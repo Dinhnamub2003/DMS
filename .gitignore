@@ -1,0 +1,125 @@
+########################################
+# Build results
+########################################
+bin/
+obj/
+out/
+publish/
+dist/
+TestResults/
+
+########################################
+# Visual Studio
+########################################
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.userosscache
+*.tss
+
+########################################
+# Rider
+########################################
+.idea/
+*.sln.iml
+
+########################################
+# ASP.NET Core Secrets, Certs
+########################################
+secrets.json
+*.pfx
+*.key
+*.cer
+
+########################################
+# Environment & Config
+########################################
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+
+########################################
+# Logs & Debugging
+########################################
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+########################################
+# NuGet
+########################################
+*.nupkg
+.nuget/
+packages/
+project.lock.json
+
+########################################
+# Resharper & DotCover
+########################################
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.dotCover
+
+########################################
+# SQLite / Local DB
+########################################
+*.db
+*.mdf
+*.ldf
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+########################################
+# Node.js (nếu dùng)
+########################################
+node_modules/
+wwwroot/node_modules/
+
+########################################
+# Docker
+########################################
+**/Dockerfile.generated
+**/docker-compose.override.yml
+**/.dockerignore
+docker-compose.override.yml
+docker-compose.*
+.docker/
+*.dockerfile
+*.containerbuild/
+*.tar
+*.img
+*.oci
+docker-images/
+
+########################################
+# CI/CD - GitHub Actions, GitLab, etc.
+########################################
+# Bỏ qua folder build tự động nếu có
+.ci/
+.build/
+_pipeline/
+.github/workflows/temp/
+*.ci.yml
+*.build.yml
+*.pipeline.yml
+
+########################################
+# Temporary files
+########################################
+*.tmp
+*.bak
+~$*
+*.swp
+*.swo
+
+########################################
+# OS/Tool specific
+########################################
+.DS_Store
+Thumbs.db
