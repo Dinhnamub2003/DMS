@@ -39,6 +39,7 @@ secrets.json
 .env.*
 appsettings.Development.json
 appsettings.Local.json
+appsettings.json
 
 ########################################
 # Logs & Debugging
