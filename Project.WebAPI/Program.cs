@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Common.AutoMapper;
@@ -12,6 +12,18 @@ using Project.WebAPI.Middleware;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Add CORS configuration
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowWebApp",
+        builder => builder
+            .WithOrigins(corsOrigins)
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials());
+});
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -63,6 +75,9 @@ var app = builder.Build();
 
 // 🔥 Sử dụng Middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// Enable CORS
+app.UseCors("AllowWebApp");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
