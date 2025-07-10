@@ -1,0 +1,106 @@
+﻿using System;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Project.Service.Service.EncryptManager
+{
+    public class EncryptionService : IEncryptService
+    {
+        private const int KeySize = 128; // bits
+
+        public byte[] GenerateKey()
+        {
+            try
+            {
+                using var aes = Aes.Create();
+                aes.KeySize = KeySize;
+                aes.GenerateKey();
+                return aes.Key;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error generating encryption key", ex);
+            }
+        }
+
+        public string EncryptToBase64(byte[] content, byte[] key)
+        {
+            try
+            {
+                using var aes = Aes.Create();
+                aes.KeySize = KeySize;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
+                aes.Key = key;
+                aes.GenerateIV();
+
+                using var encryptor = aes.CreateEncryptor();
+                var encryptedBytes = encryptor.TransformFinalBlock(content, 0, content.Length);
+
+                var result = new byte[aes.IV.Length + encryptedBytes.Length];
+                Buffer.BlockCopy(aes.IV, 0, result, 0, aes.IV.Length);
+                Buffer.BlockCopy(encryptedBytes, 0, result, aes.IV.Length, encryptedBytes.Length);
+
+                return Convert.ToBase64String(result);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error during encryption", ex);
+            }
+        }
+
+        public byte[] DecryptFromBase64(string encryptedContent, byte[] key)
+        {
+            try
+            {
+                byte[] fullCipher = Convert.FromBase64String(encryptedContent);
+
+                using var aes = Aes.Create();
+                aes.KeySize = KeySize;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
+                aes.Key = key;
+
+                int ivLength = aes.BlockSize / 8;
+                byte[] iv = new byte[ivLength];
+                byte[] cipherBytes = new byte[fullCipher.Length - ivLength];
+
+                Buffer.BlockCopy(fullCipher, 0, iv, 0, ivLength);
+                Buffer.BlockCopy(fullCipher, ivLength, cipherBytes, 0, cipherBytes.Length);
+
+                aes.IV = iv;
+
+                using var decryptor = aes.CreateDecryptor();
+                return decryptor.TransformFinalBlock(cipherBytes, 0, cipherBytes.Length);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error during decryption", ex);
+            }
+        }
+
+        public string KeyToString(byte[] key)
+        {
+            try
+            {
+                return Convert.ToBase64String(key);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error converting key to string", ex);
+            }
+        }
+
+        public byte[] StringToKey(string keyStr)
+        {
+            try
+            {
+                return Convert.FromBase64String(keyStr);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error converting string to key", ex);
+            }
+        }
+    }
+}

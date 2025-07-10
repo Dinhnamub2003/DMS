@@ -1,0 +1,73 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Project.Model.Model.DocumentModel;
+using Project.Service.Service.OrcManager;
+
+namespace Project.WebAPI.Controllers.Document
+{
+
+    [ApiController]
+    [Route("api/[controller]")]
+    public class OcrController : ControllerBase
+    {
+        private readonly IWebHostEnvironment _env;
+        private readonly OcrService _ocrService;
+        private readonly GeminiMetadataService _ai;
+
+        public OcrController(IWebHostEnvironment env, OcrService ocrService, GeminiMetadataService ai)
+        {
+            _env = env;
+            _ocrService = ocrService;
+            _ai = ai;
+        }
+
+
+        [HttpPost("extract-text")]
+        public async Task<IActionResult> ExtractText(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("Vui lòng chọn tệp cần xử lý.");
+
+            var ext = Path.GetExtension(file.FileName);
+            if (!_ocrService.IsSupportedFileExtension(ext))
+                return BadRequest("Chỉ hỗ trợ file PDF và hình ảnh (png, jpg, jpeg, bmp, tiff)");
+
+            var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ext);
+            await using (var stream = new FileStream(tempPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            try
+            {
+                // Chỉ OCR phần đầu văn bản
+                var headerText = await _ocrService.ExtractHeaderTextAsync(tempPath);
+
+                // Nhận diện có phải công văn không
+                if (!await _ai.IsLikelyOfficialDocument(headerText))
+                    return BadRequest("Tệp tải lên không phải là công văn hành chính.");
+
+                // Trích xuất metadata bằng Gemini hoặc fallback thủ công
+                MetadataResultModel metadata;
+                try
+                {
+                    metadata = await _ai.ExtractMetadataAsync(headerText);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Fallback ParseMetadata do lỗi Gemini: {ex.Message}");
+                    metadata = _ocrService.ParseMetadata(headerText);
+                }
+
+                return Ok(metadata);
+            }
+            finally
+            {
+                System.IO.File.Delete(tempPath);
+            }
+        }
+
+
+
+    }
+
+}

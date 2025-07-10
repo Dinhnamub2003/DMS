@@ -1,0 +1,60 @@
+﻿using AutoMapper;
+using Project.Model.Model.DocumentModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Project.Data.Entity;
+using Project.Common.Helper;
+using Project.Model.Model.FileUploadModel;
+namespace Project.Common.AutoMapper
+{
+    public class DocumentMapping : Profile
+    {
+        public DocumentMapping()
+        {
+            CreateMap<DocumentGoAddModel, Document>()
+             .ForMember(dest => dest.FileUploads, opt => opt.Ignore())
+             .ForMember(dest => dest.DocumentProcesses, opt => opt.Ignore())
+             .ForMember(dest => dest.Category, opt => opt.Ignore())
+             .ForMember(dest => dest.Department, opt => opt.Ignore())
+             .ForMember(dest => dest.Organization, opt => opt.Ignore())
+             .ForMember(dest => dest.DocumentFeedbacks, opt => opt.Ignore());
+
+
+            CreateMap<Document, DocumentGoViewModel>()
+            .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
+            .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))
+            .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.Organization.Name))
+            .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName))
+            .ForMember(dest => dest.Security, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Security)))
+            .ForMember(dest => dest.Urgency, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Urgency)))
+            .ForMember(dest => dest.Type, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Type)))
+            .ForMember(dest => dest.Location, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Location)))
+            .ForMember(dest => dest.CreatedDate,
+               opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+            .ForMember(dest => dest.ModifiedDate,
+               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+            .ForMember(dest => dest.ProcessingEndDate,
+               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+     
+
+
+            CreateMap<DocumentShared, DocumentShareViewModel>()
+           .ForMember(dest => dest.CreatedUserName, opt => opt.Ignore())
+           .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
+           .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+           .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+
+            CreateMap<DocumentFeedback, DocumentFeedbackViewModel>()
+            .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName));
+
+            CreateMap<DocumentFeedbackUpdateModel, DocumentFeedback>();
+
+
+
+        }
+
+    }
+}
