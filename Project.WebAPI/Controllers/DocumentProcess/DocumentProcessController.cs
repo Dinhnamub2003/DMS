@@ -20,5 +20,14 @@ namespace Project.WebAPI.Controllers.DocumentProcess
                 ? Ok(new { success = true, message = "Xử lý công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
+
+        [HttpGet("get-list-document-draft/{userId}")]
+        public async Task<IActionResult> GetListDocumentDraftByUser(int userId)
+        {
+            var result = await documentProcessService.GetListDocumentDraftByUser(userId);
+            return result.IsSuccess
+                ? Ok(new { success = true, message = "Lấy danh sách công văn nháp thành công.", data = result.Data })
+                : BadRequest(new { success = false, message = result.Error });
+        }
     }
 }

@@ -30,7 +30,7 @@ namespace Project.Common.Validation
 
             RuleFor(x => x.ProcessingEndDate)
                 .NotNull().WithMessage("Ngày xử lý không được để trống")
-                .Must(BeAFutureOrTodayDate)
+                .Must(date => BeAFutureOrTodayDate(date))
                 .WithMessage("Ngày xử lý không được là ngày trong quá khứ");
 
 

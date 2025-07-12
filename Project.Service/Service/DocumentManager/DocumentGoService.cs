@@ -11,6 +11,7 @@ using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.UserModel;
 using Project.Service.Service.DocumentHistoryManager;
+using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Shared.Common;
@@ -28,7 +29,8 @@ namespace Project.Service.Service.DocumentManager
        IEncryptService encryptService,
        IFileService fileService,
        DocumentModelValidator documentModelValidator,
-       IDocumentHistoryService documentHistoryService) : IDocumentGoService
+       IDocumentHistoryService documentHistoryService,
+       IDocumentProcessService documentProcessService) : IDocumentGoService
     {
   
         public async Task<Result<bool>> AddDocument(DocumentGoAddModel model)
@@ -91,6 +93,7 @@ namespace Project.Service.Service.DocumentManager
                     createdByName:"Nam",
                     toSomebody: null
                 );
+                await documentProcessService.SaveDraftDocument(document.Id, model.CreatedBy);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
