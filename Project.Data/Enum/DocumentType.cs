@@ -14,9 +14,6 @@ namespace Project.Data.Enum
         NewDocument = 1,
         [Display(Name = "Văn bản thu hồi")]
         RecallDocument = 2
-       
-       NewDocument =1,
-       RecallDocument =2
     }
 
 }

@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Service\Notification\**" />
+    <EmbeddedResource Remove="Service\Notification\**" />
+    <None Remove="Service\Notification\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Project.Business\Project.Business.csproj" />
     <ProjectReference Include="..\Project.Common\Project.Common.csproj" />
     <ProjectReference Include="..\Project.Data\Project.Data.csproj" />
@@ -48,7 +54,6 @@
 	<ItemGroup>
     <Folder Include="Service\Auth\" />
     <Folder Include="Service\CronJob\" />
-    <Folder Include="Service\Notification\" />
   </ItemGroup>
 
 </Project>
