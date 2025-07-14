@@ -8,7 +8,7 @@ using Project.Model.Model.UserModel.PermissionModel;
 using Project.Service.Service.Permissons;
 using Project.Shared.Common;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.Auth
 {
     [ApiController]
     [Route("api/[controller]")]

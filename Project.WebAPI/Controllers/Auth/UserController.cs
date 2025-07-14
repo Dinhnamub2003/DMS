@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Http;
 using System.Threading.Tasks;
 using System;
 using System.Linq; // Thêm để sử dụng SelectMany và Select
-using Microsoft.Extensions.Logging; // Thêm dòng này
+using Microsoft.Extensions.Logging;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.Auth
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -172,7 +172,7 @@ namespace Project.WebAPI.Controllers
                     {
                         success = false,
                         message = "Dữ liệu không hợp lệ",
-                        errors = errors
+                        errors
                     });
                 }
 

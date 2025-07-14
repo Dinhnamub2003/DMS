@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.Auth
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -62,7 +62,7 @@ namespace Project.WebAPI.Controllers
                     message = "Fake login thành công",
                     data = new
                     {
-                        token = token,
+                        token,
                         user = new
                         {
                             id = selectedUser.Id,
@@ -152,7 +152,7 @@ namespace Project.WebAPI.Controllers
                 message = $"Quick login thành công với role {role}",
                 data = new
                 {
-                    token = token,
+                    token,
                     user = new
                     {
                         id = user.Id,

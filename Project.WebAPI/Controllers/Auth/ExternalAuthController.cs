@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using Project.Model.Model.AuthModel;
 using Project.Service.Service.Auth;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.Auth
 {
     [ApiController]
     [Route("api/[controller]")]
