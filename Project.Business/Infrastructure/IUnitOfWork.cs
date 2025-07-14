@@ -15,12 +15,17 @@ namespace Project.Business.Infrastructure
         IBaseRepository<Category> CategoryRepository { get; }
         IBaseRepository<Department> DepartmentRepository { get; }
         IBaseRepository<Document> DocumentRepository { get; }
-        IBaseRepository<DocumentStatus> DocumentStatusRepository { get; }
+        IBaseRepository<DocumentProcess> DocumentProcessRepository { get; }
         IBaseRepository<FileUpload> FileUploadRepository { get; }
         IBaseRepository<Organization> OrganizationRepository { get; }
         IBaseRepository<Permission> PermissionRepository { get; }
         IBaseRepository<RolePermission> RolePermissionRepository { get; }
         IBaseRepository<UserPermission> UserPermissionRepository { get; }
+        IBaseRepository<DocumentFeedback> DocumentFeedbackRepository { get; }
+        IBaseRepository<DocumentShared> DocumentShareRepository { get; }
+        IBaseRepository<DocumentHistory> DocumentHistoryRepository { get; }
+        IBaseRepository<Notification> NotificationRepository { get; }
+
 
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;

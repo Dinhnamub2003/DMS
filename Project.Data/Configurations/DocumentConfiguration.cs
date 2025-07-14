@@ -16,6 +16,8 @@ namespace Project.Data.Configurations
             // Properties
             builder.Property(x => x.Summary)
                 .IsRequired();
+            builder.Property(x => x.ProcessingContent)
+               .IsRequired(false);
 
 
             // Properties
@@ -105,7 +107,7 @@ namespace Project.Data.Configurations
                 .HasForeignKey(x => x.OrganizationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasMany(x => x.DocumentStatuses)
+            builder.HasMany(x => x.DocumentProcesses)
                 .WithOne(x => x.Document)
                 .HasForeignKey(x => x.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -114,6 +116,19 @@ namespace Project.Data.Configurations
                 .WithOne(x => x.Document)
                 .HasForeignKey(x => x.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+
+            builder.HasMany(x => x.DocumentFeedbacks)
+                .WithOne(x => x.Document)
+                .HasForeignKey(x => x.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(x => x.DocumentHistories)
+                .WithOne(x => x.Document)
+                .HasForeignKey(x => x.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
         }
     }
 }

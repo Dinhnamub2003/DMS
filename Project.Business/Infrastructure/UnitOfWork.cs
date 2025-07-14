@@ -89,16 +89,16 @@ namespace Project.Business.Infrastructure
         }
 
         // DocumentStatus Repository
-        private IBaseRepository<DocumentStatus>? _documentStatusRepository;
-        public IBaseRepository<DocumentStatus> DocumentStatusRepository
+        private IBaseRepository<DocumentProcess>? _documentProcessRepository;
+        public IBaseRepository<DocumentProcess> DocumentProcessRepository
         {
             get
             {
-                if (_documentStatusRepository == null)
+                if (_documentProcessRepository == null)
                 {
-                    _documentStatusRepository = new DocumentStatusRepository(_appDbContext);
+                    _documentProcessRepository = new DocumentProcessRepository(_appDbContext);
                 }
-                return _documentStatusRepository;
+                return _documentProcessRepository;
             }
         }
 
@@ -171,6 +171,66 @@ namespace Project.Business.Infrastructure
                 return _userPermissionRepository;
             }
         }
+
+        // DocumentFeedback Repository
+        private IBaseRepository<DocumentFeedback>? _documentFeedbackRepository;
+        public IBaseRepository<DocumentFeedback> DocumentFeedbackRepository
+        {
+            get
+            {
+                if (_documentFeedbackRepository == null)
+                {
+                    _documentFeedbackRepository = new DocumentFeedbackRepository(_appDbContext);
+                }
+                return _documentFeedbackRepository;
+            }
+        }
+
+        // DocumentShare Repository
+        private IBaseRepository<DocumentShared>? _documentShareRepository;
+        public IBaseRepository<DocumentShared> DocumentShareRepository
+        {
+            get
+            {
+                if (_documentShareRepository == null)
+                {
+                    _documentShareRepository = new DocumentShareRepository(_appDbContext);
+                }
+                return _documentShareRepository;
+            }
+        }
+
+        private IBaseRepository<Notification>? _notificationRepository;
+        public IBaseRepository<Notification> NotificationRepository
+        {
+            get
+            {
+                if (_notificationRepository == null)
+                {
+                    _notificationRepository = new NotificationRepository(_appDbContext);
+                }
+                return _notificationRepository;
+            }
+        }
+
+
+        // DocumentHistory Repository
+        private IBaseRepository<DocumentHistory>? _documentHistoryRepository;
+        public IBaseRepository<DocumentHistory> DocumentHistoryRepository
+        {
+            get
+            {
+                if (_notificationRepository == null)
+                if (_documentHistoryRepository == null)
+                {
+                    _notificationRepository = new NotificationRepository(_appDbContext);
+                    _documentHistoryRepository = new DocumentHistoryRepository(_appDbContext);
+                }
+                return _documentHistoryRepository;
+            }
+        }
+
+
 
         // Generic Repository method
         public IBaseRepository<T> GenericRepository<T>() where T : class

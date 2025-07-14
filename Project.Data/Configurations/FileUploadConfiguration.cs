@@ -21,6 +21,8 @@ namespace Project.Data.Configurations
             builder.Property(x => x.Path)
                 .IsRequired();
 
+            builder.Property(x => x.EncryptedFileName)
+                .IsRequired();
             builder.Property(x => x.FileSize)
                 .IsRequired();
 

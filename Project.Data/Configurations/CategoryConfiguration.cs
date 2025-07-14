@@ -30,6 +30,7 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ParentCategoryId)
                 .IsRequired(false);
 
+
             // Audit Properties
             builder.Property(x => x.CreatedDate)
                 .IsRequired();
@@ -48,7 +49,7 @@ namespace Project.Data.Configurations
                 .HasDefaultValue(false);
 
             // Indexes
-            builder.HasIndex(x => new { x.DeptId, x.ParentCategoryId });
+      
             builder.HasIndex(x => x.Name);
             builder.HasIndex(x => x.CreatedDate);
 

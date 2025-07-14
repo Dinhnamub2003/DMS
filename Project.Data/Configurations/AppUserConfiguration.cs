@@ -113,6 +113,11 @@ namespace Project.Data.Configurations
                 .WithOne()
                 .HasForeignKey(ut => ut.UserId)
                 .IsRequired();
+            builder.HasMany(u => u.Documents)
+                .WithOne(d => d.User)
+                .HasForeignKey(d => d.CreatedBy)
+                .OnDelete(DeleteBehavior.Cascade); 
+
 
             // Custom relationships
             builder.HasMany(e => e.UserPermissions)
@@ -125,7 +130,11 @@ namespace Project.Data.Configurations
                 .HasForeignKey(up => up.ProvideUser)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasMany(e => e.DocumentStatuses)
+            builder.HasMany(e => e.DocumentProcesses)
+                .WithOne(ds => ds.User)
+                .HasForeignKey(ds => ds.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasMany(e => e.DocumentFeedbacks)
                 .WithOne(ds => ds.User)
                 .HasForeignKey(ds => ds.UserId)
                 .OnDelete(DeleteBehavior.Restrict);

@@ -31,5 +31,7 @@ namespace Project.Service.Service.UserManager
         Task<Result<bool>> AssignOrganizationAsync(int userId, int organizationId);
         Task<Result<bool>> AssignDepartmentAsync(int userId, int departmentId);
        
+        
+
     }
 }

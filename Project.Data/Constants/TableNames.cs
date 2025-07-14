@@ -21,12 +21,22 @@ namespace Project.Data.Constants
         internal const string Departments = "departments";
         internal const string Categories = "categories";
         internal const string Documents = "documents";
-        internal const string DocumentStatuses = "documents_status";
+        internal const string DocumentProcess = "documents_process";
+        internal const string DocumentFeedbacks = "documents_feedback";
+        internal const string DocumentShareds = "documents_shared";
+        internal const string DocumentHistory = "documents_history";
         internal const string FileUploads = "file_uploads";
+        internal const string DocumentAction = "documents_action ";
 
         // Permission Tables
         internal const string Permissions = "permission";
         internal const string RolePermissions = "role_permission";
         internal const string UserPermissions = "user_permission";
+
+        // Notification Tables
+
+        internal const string Notifications = "notifications";
+
+
     }
 }

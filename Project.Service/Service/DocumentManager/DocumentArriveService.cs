@@ -1,0 +1,126 @@
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
+using Project.Business.Infrastructure;
+using Project.Common.Validation;
+using Project.Data.Entity;
+using Project.Data.Enum;
+using Project.Model.Model.DocumentModel;
+using Project.Service.Service.EncryptManager;
+using Project.Service.Service.FileUploadManager;
+using Project.Shared.Common;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Project.Service.Service.DocumentManager
+{
+    public class DocumentArriveService(IUnitOfWork unitOfWork,
+        DocumentArriveModelValidator documentModelValidator,
+        IMapper mapper,
+       IEncryptService encryptService,
+       IFileService fileService) : IDocumentArriveService
+    {
+        public async Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel model)
+        {
+            try
+            {
+                // 1. Validate input
+                var validationResult = await documentModelValidator.ValidateAsync(model);
+                if (!validationResult.IsValid)
+                {
+                    var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
+                    return Result<bool>.Failure(errors);
+                }
+
+
+                // 2. Tạo document mới
+                var document = new Document
+                {
+                    CreatedBy = model.CreatedBy,
+                    Summary = model.Summary,
+                    ProcessingContent = model.ProcessingContent,
+                    Urgency = model.Urgency,
+                    SymbolNumber = model.SymbolNumber,
+                    Security = model.Security,
+                    Location = LocationType.Arrive,
+                    Type = DocumentType.NewDocument,
+                    ProcessingEndDate = model.ProcessingEndDate,
+                    CategoryId = model.CategoryId,
+                    DeptId = model.DeptId,
+                    OrganizationId = model.OrganizationId,
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow
+
+                };
+
+                unitOfWork.DocumentRepository.Add(document);
+                await unitOfWork.SaveChangesAsync();
+
+                // 3. Xử lý file chính (IsRelatedDoc = false)
+                foreach (var file in model.Files)
+                {
+                    await HandleFileUpload(document, file, isRelated: false);
+                }
+
+                // 4. Xử lý file đính kèm (IsRelatedDoc = true)
+                if (model.RelatedFiles != null)
+                {
+                    foreach (var file in model.RelatedFiles)
+                    {
+                        await HandleFileUpload(document, file, isRelated: true);
+                    }
+                }
+
+                // 5. Lưu DB
+                await unitOfWork.SaveChangesAsync();
+
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Error: {ex.Message}");
+            }
+        }
+        public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated)
+        {
+            // Sinh key và chuyển sang string
+            var key = encryptService.GenerateKey();
+            var keyString = encryptService.KeyToString(key);
+
+            // Đọc file
+            using var ms = new MemoryStream();
+            await file.CopyToAsync(ms);
+            var contentBytes = ms.ToArray();
+
+            // Mã hóa nội dung
+            var encryptedBase64 = encryptService.EncryptToBase64(contentBytes, key);
+            var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
+
+            // Mã hóa tên file
+            var encryptedFileName = encryptService.EncryptToBase64(Encoding.UTF8.GetBytes(file.FileName), key);
+
+            // Upload lên Azure Blob
+            var filePath = await fileService.SaveEncryptedFileToDiskAsync(encryptedBytes, file.FileName);
+
+            // Tạo entity
+            var fileUpload = new FileUpload
+            {
+                DocumentId = document.Id,
+                Version = "1.0",
+                Path = filePath,
+                FileSize = file.Length,
+                IsEncryptedFile = true,
+                EncryptedKey = keyString,
+                EncryptedFileName = encryptedFileName,
+                IsRelatedDoc = isRelated,
+                CreatedDate = DateTime.UtcNow,
+                ModifiedDate = DateTime.UtcNow
+            };
+
+            unitOfWork.FileUploadRepository.Add(fileUpload);
+        }
+
+    }
+}

@@ -26,12 +26,7 @@ namespace Project.Data.Data
             SeedAppUsers(modelBuilder);
 
             SeedCategories(modelBuilder);
-            SeedDocuments(modelBuilder);
-            SeedDocumentStatuses(modelBuilder);
-            SeedFileUploads(modelBuilder);
-
-
-            
+            SeedActions(modelBuilder);
         }
 
 
@@ -167,11 +162,24 @@ namespace Project.Data.Data
         {
             modelBuilder.Entity<Category>().HasData(
                 new Category { Id = 1, Name = "Category A", Description = "Danh mục A", Status = 1, DeptId = 1 },
-                new Category { Id = 2, Name = "Category B", Description = "Danh mục B", Status = 1, DeptId = 1, ParentCategoryId = 1 },
+                new Category { Id = 2, Name = "Category B", Description = "Danh mục B", Status = 1, DeptId = 1 },
                 new Category { Id = 3, Name = "Category C", Description = "Danh mục C", Status = 1, DeptId = 2 }
             );
         }
 
+        private static void SeedActions(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Entity.DocumentAction>().HasData(
+                new Entity.DocumentAction { Id = 1, Code = "FeedBack", Description = "Xin ý kiến của công văn" },
+                new Entity.DocumentAction { Id = 2, Code = "Submit", Description = "Trình công văn"},
+                new Entity.DocumentAction  { Id = 3, Code = "Accepted", Description = "Đã duyệt công văn"},
+                new Entity.DocumentAction { Id = 4, Code = "Rejected", Description = "Hủy công văn" },
+                new Entity.DocumentAction { Id = 5, Code = "Sign", Description = "Ký công văn" },
+                new Entity.DocumentAction { Id = 6, Code = "SendFeedBack", Description = "Đóng góp ý kiến cho công văn" },
+                new Entity.DocumentAction { Id = 7, Code = "Forward", Description = "Chuyển xử lý công văn" },
+                new Entity.DocumentAction { Id = 8, Code = "Publish", Description = "Ban hành công văn" }
+            );
+        }
 
 
         private static void SeedAppUsers(ModelBuilder modelBuilder)

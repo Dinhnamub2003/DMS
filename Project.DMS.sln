@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.Service", "Project.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.WebAPI", "Project.WebAPI\Project.WebAPI.csproj", "{802E58A1-772B-49C6-AB92-568113985320}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Project.Realtime", "Project.Realtime\Project.Realtime.csproj", "{ACB8C471-0634-405E-AEB3-7AAA10AADBEF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{802E58A1-772B-49C6-AB92-568113985320}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{802E58A1-772B-49C6-AB92-568113985320}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{802E58A1-772B-49C6-AB92-568113985320}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ACB8C471-0634-405E-AEB3-7AAA10AADBEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACB8C471-0634-405E-AEB3-7AAA10AADBEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACB8C471-0634-405E-AEB3-7AAA10AADBEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACB8C471-0634-405E-AEB3-7AAA10AADBEF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

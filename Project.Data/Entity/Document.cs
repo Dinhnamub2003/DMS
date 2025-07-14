@@ -19,12 +19,13 @@ namespace Project.Data.Entity
         public DocumentType Type { get; set; }
 
         public DateTime? ProcessingEndDate { get; set; }
+        public string? ProcessingContent {  get; set; }  
 
         public string? ProcessingContent { get; set; }
 
         public LocationType Location  { get; set; }
 
-        public string SymbolNumber { get; set; }
+        public string? SymbolNumber { get; set; }
 
         // Foreign Keys
         public int CategoryId { get; set; }
@@ -41,7 +42,14 @@ namespace Project.Data.Entity
         [ForeignKey("OrganizationId")]
         public virtual Organization Organization { get; set; }
 
-        public virtual ICollection<DocumentStatus> DocumentStatuses { get; set; } = new List<DocumentStatus>();
+        [ForeignKey("CreatedBy")]
+        public virtual AppUser User { get; set; }
+
+        public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new List<DocumentProcess>();
+        public virtual ICollection<DocumentFeedback> DocumentFeedbacks { get; set; } = new List<DocumentFeedback>();
+        public virtual ICollection<DocumentHistory> DocumentHistories { get; set; } = new List<DocumentHistory>();
+
+        public virtual ICollection<DocumentShared> DocumentShared { get; set; } = new List<DocumentShared>();
         public virtual ICollection<FileUpload> FileUploads { get; set; } = new List<FileUpload>();
     }
 }

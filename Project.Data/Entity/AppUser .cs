@@ -52,9 +52,12 @@ namespace Project.Data.Entity
 
         // Custom relationships
         public virtual ICollection<UserPermission> UserPermissions { get; set; } = new List<UserPermission>();
-        public virtual ICollection<DocumentStatus> DocumentStatuses { get; set; } = new List<DocumentStatus>();
-        public virtual ICollection<FileUpload> FileUploads { get; set; } = new List<FileUpload>();
+        public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new List<DocumentProcess>();
+        public virtual ICollection<DocumentFeedback> DocumentFeedbacks { get; set; } = new List<DocumentFeedback>();
+        public virtual ICollection<DocumentShared> DocumentShared{ get; set; } = new List<DocumentShared>();
+        
         public virtual ICollection<UserPermission> ProvidedPermissions { get; set; } = new List<UserPermission>();
+        public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
 
         // IAuditTable implementation
         public DateTimeOffset CreatedDate { get; set; }

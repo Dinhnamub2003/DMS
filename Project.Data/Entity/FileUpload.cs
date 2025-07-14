@@ -15,7 +15,7 @@ namespace Project.Data.Entity
 
         [Required]
         public string Path { get; set; }
-
+        public string? EncryptedFileName { get; set; }
         public long FileSize { get; set; }
 
         public bool IsRelatedDoc { get; set; }

@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 using Project.Business.Infrastructure;
 using Project.Common.Validation;
 using Project.Data.Entity;
@@ -25,24 +28,53 @@ namespace Project.Service.Service.UserManager
         private readonly CloudinaryService _cloudinaryService;
         private readonly UserProfileUpdateModelValidator _userProfileValidator;
 
+        private readonly IDistributedCache _cache; // Thêm IDistributedCache
+        private readonly ILogger<UserService> _logger; // Thêm logging (khuyến nghị)
+
+
         public UserService(
-            IUnitOfWork unitOfWork,
-            IMapper mapper,
-            UserManager<AppUser> userManager,
-            CloudinaryService cloudinaryService,
-            UserProfileUpdateModelValidator userProfileValidator)
+          IUnitOfWork unitOfWork,
+          IMapper mapper,
+          UserManager<AppUser> userManager,
+          CloudinaryService cloudinaryService,
+          UserProfileUpdateModelValidator userProfileValidator,
+          IDistributedCache cache,
+          ILogger<UserService> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userManager = userManager;
             _cloudinaryService = cloudinaryService;
             _userProfileValidator = userProfileValidator;
+            _cache = cache;
+            _logger = logger;
         }
+
 
         public async Task<Result<UserViewModel>> GetUserByIdAsync(int userId)
         {
             try
             {
+                // Định nghĩa cache key
+                string cacheKey = $"User:{userId}";
+
+                // Thử lấy dữ liệu từ cache
+                string cachedData = await _cache.GetStringAsync(cacheKey);
+
+                if (!string.IsNullOrEmpty(cachedData))
+                {
+                    _logger.LogInformation("Cache hit for user ID: {UserId}", userId);
+                    var cachedUser = JsonSerializer.Deserialize<UserViewModel>(cachedData);
+                    return new Result<UserViewModel>
+                    {
+                        IsSuccess = true,
+                        Data = cachedUser
+                    };
+                }
+
+                _logger.LogInformation("Cache miss for user ID: {UserId}", userId);
+
+                // Nếu không có trong cache, truy vấn từ database
                 var user = await _unitOfWork.AppUserRepository.GetQuery()
                     .Include(u => u.Organization)
                     .Include(u => u.Department)
@@ -59,6 +91,17 @@ namespace Project.Service.Service.UserManager
                 }
 
                 var userViewModel = _mapper.Map<UserViewModel>(user);
+
+                // Lưu vào cache với thời gian hết hạn
+                var cacheOptions = new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30), // Cache 30 phút
+                    SlidingExpiration = TimeSpan.FromMinutes(10) // Gia hạn nếu được truy cập trong 10 phút
+                };
+
+                string serializedData = JsonSerializer.Serialize(userViewModel);
+                await _cache.SetStringAsync(cacheKey, serializedData, cacheOptions);
+
                 return new Result<UserViewModel>
                 {
                     IsSuccess = true,
@@ -67,6 +110,7 @@ namespace Project.Service.Service.UserManager
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error retrieving user with ID: {UserId}", userId);
                 return new Result<UserViewModel>
                 {
                     IsSuccess = false,
@@ -75,6 +119,12 @@ namespace Project.Service.Service.UserManager
             }
         }
 
+        // Thêm phương thức để xóa cache khi user được cập nhật
+        private async Task InvalidateUserCache(int userId)
+        {
+            string cacheKey = $"User:{userId}";
+            await _cache.RemoveAsync(cacheKey);
+        }
         public async Task<Result<List<UserViewModel>>> GetAllUsersAsync()
         {
             try

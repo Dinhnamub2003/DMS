@@ -11,6 +11,7 @@
     <ProjectReference Include="..\Project.Common\Project.Common.csproj" />
     <ProjectReference Include="..\Project.Data\Project.Data.csproj" />
     <ProjectReference Include="..\Project.Model\Project.Model.csproj" />
+    <ProjectReference Include="..\Project.Realtime\Project.Realtime.csproj" />
   </ItemGroup>
 
 
@@ -18,6 +19,7 @@
 
 		<PackageReference Include="AutoMapper" Version="12.0.1" />
 		<PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+		<PackageReference Include="Azure.Storage.Blobs" Version="12.24.1" />
 
 		<PackageReference Include="ClosedXML" Version="0.102.3" />
 
@@ -25,10 +27,20 @@
 		<PackageReference Include="EPPlus" Version="7.2.2" />
 		<PackageReference Include="FirebaseAdmin" Version="2.1.0" />
 		<PackageReference Include="Google.Apis.Auth" Version="1.54.0" />
+		<PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.6.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Hosting" Version="2.3.0" />
+
+		<PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.17" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
 		<PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="2.2.0" />
+		<PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.0.4" />
+		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="8.0.1" />
 		<PackageReference Include="SixLabors.Fonts" Version="2.0.4" />
 		<PackageReference Include="SixLabors.ImageSharp" Version="3.1.10" />
 		<PackageReference Include="SixLabors.ImageSharp.Drawing" Version="2.1.4" />
+		<PackageReference Include="Tesseract" Version="5.2.0" />
+		<PackageReference Include="StackExchange.Redis" Version="2.8.41" />
 	
 	</ItemGroup>
 
