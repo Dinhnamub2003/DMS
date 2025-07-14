@@ -202,6 +202,18 @@ namespace Project.Business.Infrastructure
 
         private IBaseRepository<Notification>? _notificationRepository;
         public IBaseRepository<Notification> NotificationRepository
+        {
+            get
+            {
+                if (_notificationRepository == null)
+                {
+                    _notificationRepository = new NotificationRepository(_appDbContext);
+                }
+                return _notificationRepository;
+            }
+        }
+
+
         // DocumentHistory Repository
         private IBaseRepository<DocumentHistory>? _documentHistoryRepository;
         public IBaseRepository<DocumentHistory> DocumentHistoryRepository
@@ -214,7 +226,6 @@ namespace Project.Business.Infrastructure
                     _notificationRepository = new NotificationRepository(_appDbContext);
                     _documentHistoryRepository = new DocumentHistoryRepository(_appDbContext);
                 }
-                return _notificationRepository;
                 return _documentHistoryRepository;
             }
         }

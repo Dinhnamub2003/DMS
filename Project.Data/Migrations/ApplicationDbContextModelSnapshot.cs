@@ -91,21 +91,6 @@ namespace Project.Data.Migrations
                     b.ToTable("user_logins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
-
-                    b.HasKey("UserId", "RoleId");
-
-                    b.HasIndex("RoleId");
-
-                    b.ToTable("AspNetUserRoles", (string)null);
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
                 {
                     b.Property<int>("UserId")
@@ -435,7 +420,7 @@ namespace Project.Data.Migrations
                             Id = 1,
                             AccessFailedCount = 0,
                             Avatar = "avatar_1.jpg",
-                            ConcurrencyStamp = "393b4f00-6050-4e53-9e8d-5a864c0a3856",
+                            ConcurrencyStamp = "d1a53c2e-6621-448d-85e6-a2d458e93e13",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -461,7 +446,7 @@ namespace Project.Data.Migrations
                             Id = 2,
                             AccessFailedCount = 0,
                             Avatar = "avatar_2.jpg",
-                            ConcurrencyStamp = "13417a4f-8c4c-454b-99a4-dd9ea29a7ec0",
+                            ConcurrencyStamp = "8221be1b-156f-4593-bc09-e0af343e5e7e",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -487,7 +472,7 @@ namespace Project.Data.Migrations
                             Id = 3,
                             AccessFailedCount = 0,
                             Avatar = "avatar_3.jpg",
-                            ConcurrencyStamp = "d6954084-044f-4648-93d2-af100b56d68f",
+                            ConcurrencyStamp = "bc3c0dab-5c90-4c42-ae78-c8565cd7ee26",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -513,7 +498,7 @@ namespace Project.Data.Migrations
                             Id = 4,
                             AccessFailedCount = 0,
                             Avatar = "avatar_4.jpg",
-                            ConcurrencyStamp = "f656301d-e91c-460f-9e78-8071c9d8eaf6",
+                            ConcurrencyStamp = "b97860df-25f0-42bd-8a87-15277015e1c0",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -539,7 +524,7 @@ namespace Project.Data.Migrations
                             Id = 5,
                             AccessFailedCount = 0,
                             Avatar = "avatar_5.jpg",
-                            ConcurrencyStamp = "4e28fd8d-ffe6-48dd-a5de-d6d53104ed13",
+                            ConcurrencyStamp = "daee9ab4-d9bb-4760-8492-dfc9538b11e7",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -565,7 +550,7 @@ namespace Project.Data.Migrations
                             Id = 6,
                             AccessFailedCount = 0,
                             Avatar = "avatar_6.jpg",
-                            ConcurrencyStamp = "bfe9ebb5-36d8-4dea-9e0b-3c7910e6be1a",
+                            ConcurrencyStamp = "3a4c3ad4-75f8-4dae-936b-0a2415653cef",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -591,7 +576,7 @@ namespace Project.Data.Migrations
                             Id = 7,
                             AccessFailedCount = 0,
                             Avatar = "avatar_7.jpg",
-                            ConcurrencyStamp = "7e6e9f3c-cefd-4ec8-bab6-15a702f0cf5e",
+                            ConcurrencyStamp = "abe1dc0a-5606-4d7c-8751-bcf713b0b36c",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 3,
@@ -673,8 +658,6 @@ namespace Project.Data.Migrations
 
                     b.HasIndex("ParentCategoryId");
 
-                    b.HasIndex("DeptId", "ParentCategoryId");
-
                     b.ToTable("categories", (string)null);
 
                     b.HasData(
@@ -702,7 +685,6 @@ namespace Project.Data.Migrations
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category B",
-                            ParentCategoryId = 1,
                             Status = 1
                         },
                         new
@@ -946,7 +928,6 @@ namespace Project.Data.Migrations
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Xin ý kiến của công văn",
                             IsDeleted = false,
-                            Location = 1,
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
@@ -958,7 +939,6 @@ namespace Project.Data.Migrations
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Trình công văn",
                             IsDeleted = false,
-                            Location = 2,
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
@@ -1070,10 +1050,6 @@ namespace Project.Data.Migrations
                     b.Property<DateTimeOffset>("ModifiedDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
@@ -1086,7 +1062,6 @@ namespace Project.Data.Migrations
                     b.HasIndex("DocumentId", "Content");
 
                     b.ToTable("documents_feedback", (string)null);
-                        });
                 });
 
             modelBuilder.Entity("Project.Data.Entity.DocumentHistory", b =>
@@ -1125,9 +1100,9 @@ namespace Project.Data.Migrations
                     b.Property<DateTimeOffset>("ModifiedDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<List<string>>("ToSomebody")
+                    b.Property<string>("ToSomebody")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("NVARCHAR(MAX)");
 
                     b.HasKey("Id");
 
@@ -1245,8 +1220,6 @@ namespace Project.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AppUserId");
-
                     b.HasIndex("CreatedDate");
 
                     b.HasIndex("DocumentId");
@@ -1326,6 +1299,74 @@ namespace Project.Data.Migrations
                     b.HasIndex("Version");
 
                     b.ToTable("file_uploads", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("RelatedEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RelatedEntityType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("IsRead");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("notifications", (string)null);
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Organization", b =>
@@ -2445,21 +2486,6 @@ namespace Project.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
-                {
-                    b.HasOne("Project.Data.Entity.AppRole", null)
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Project.Data.Entity.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
                 {
                     b.HasOne("Project.Data.Entity.AppUser", null)
@@ -2642,6 +2668,17 @@ namespace Project.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Document");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.Notification", b =>
+                {
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.RolePermission", b =>

@@ -12,7 +12,7 @@ using Project.Data.Data;
 namespace Project.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250704094845_intDatabase")]
+    [Migration("20250714132803_intDatabase")]
     partial class intDatabase
     {
         /// <inheritdoc />
@@ -423,7 +423,7 @@ namespace Project.Data.Migrations
                             Id = 1,
                             AccessFailedCount = 0,
                             Avatar = "avatar_1.jpg",
-                            ConcurrencyStamp = "40f67c71-cd12-4197-98d7-37805e51afbd",
+                            ConcurrencyStamp = "d1a53c2e-6621-448d-85e6-a2d458e93e13",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -449,7 +449,7 @@ namespace Project.Data.Migrations
                             Id = 2,
                             AccessFailedCount = 0,
                             Avatar = "avatar_2.jpg",
-                            ConcurrencyStamp = "99ebe683-266a-48d9-903b-713095d44ebc",
+                            ConcurrencyStamp = "8221be1b-156f-4593-bc09-e0af343e5e7e",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -475,7 +475,7 @@ namespace Project.Data.Migrations
                             Id = 3,
                             AccessFailedCount = 0,
                             Avatar = "avatar_3.jpg",
-                            ConcurrencyStamp = "6c25d255-61c9-43e4-8827-06e24ecb74c7",
+                            ConcurrencyStamp = "bc3c0dab-5c90-4c42-ae78-c8565cd7ee26",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -501,7 +501,7 @@ namespace Project.Data.Migrations
                             Id = 4,
                             AccessFailedCount = 0,
                             Avatar = "avatar_4.jpg",
-                            ConcurrencyStamp = "ff5d6d16-3649-4a53-927f-a3776c7b6d94",
+                            ConcurrencyStamp = "b97860df-25f0-42bd-8a87-15277015e1c0",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -527,7 +527,7 @@ namespace Project.Data.Migrations
                             Id = 5,
                             AccessFailedCount = 0,
                             Avatar = "avatar_5.jpg",
-                            ConcurrencyStamp = "55f2a37c-c814-4879-b3db-1eb6403d83cc",
+                            ConcurrencyStamp = "daee9ab4-d9bb-4760-8492-dfc9538b11e7",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -553,7 +553,7 @@ namespace Project.Data.Migrations
                             Id = 6,
                             AccessFailedCount = 0,
                             Avatar = "avatar_6.jpg",
-                            ConcurrencyStamp = "6ff674c3-0914-4576-8491-fa7df667bc7c",
+                            ConcurrencyStamp = "3a4c3ad4-75f8-4dae-936b-0a2415653cef",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -579,7 +579,7 @@ namespace Project.Data.Migrations
                             Id = 7,
                             AccessFailedCount = 0,
                             Avatar = "avatar_7.jpg",
-                            ConcurrencyStamp = "a7004ad2-40e0-4446-9296-6478de4d44b6",
+                            ConcurrencyStamp = "abe1dc0a-5606-4d7c-8751-bcf713b0b36c",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 3,
@@ -655,11 +655,11 @@ namespace Project.Data.Migrations
 
                     b.HasIndex("CreatedDate");
 
+                    b.HasIndex("DeptId");
+
                     b.HasIndex("Name");
 
                     b.HasIndex("ParentCategoryId");
-
-                    b.HasIndex("DeptId", "ParentCategoryId");
 
                     b.ToTable("categories", (string)null);
 
@@ -688,7 +688,6 @@ namespace Project.Data.Migrations
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category B",
-                            ParentCategoryId = 1,
                             Status = 1
                         },
                         new
@@ -869,6 +868,8 @@ namespace Project.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedBy");
+
                     b.HasIndex("CreatedDate");
 
                     b.HasIndex("DeptId");
@@ -880,51 +881,242 @@ namespace Project.Data.Migrations
                     b.HasIndex("CategoryId", "Type");
 
                     b.ToTable("documents", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.DocumentAction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("documents_action ", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CategoryId = 1,
+                            Code = "FeedBack",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DeptId = 1,
+                            Description = "Xin ý kiến của công văn",
                             IsDeleted = false,
-                            Location = 1,
                             ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            OrganizationId = 1,
-                            ProcessingContent = "ProcessingContent Demo 1",
-                            ProcessingEndDate = new DateTime(2025, 7, 11, 16, 48, 43, 310, DateTimeKind.Local).AddTicks(9269),
-                            Security = 1,
-                            Summary = "Document A",
-                            SymbolNumber = "DOC-001",
-                            Type = 1,
-                            Urgency = 1
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
                         new
                         {
                             Id = 2,
-                            CategoryId = 2,
+                            Code = "Submit",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DeptId = 1,
+                            Description = "Trình công văn",
                             IsDeleted = false,
-                            Location = 2,
                             ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            OrganizationId = 1,
-                            ProcessingContent = "ProcessingContent Demo 2",
-                            ProcessingEndDate = new DateTime(2025, 7, 7, 16, 48, 43, 310, DateTimeKind.Local).AddTicks(9287),
-                            Security = 2,
-                            Summary = "Document B",
-                            SymbolNumber = "DOC-002",
-                            Type = 2,
-                            Urgency = 2
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Accepted",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Đã duyệt công văn",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "Rejected",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Hủy công văn",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "Sign",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Ký công văn",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "SendFeedBack",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Đóng góp ý kiến cho công văn",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "Forward",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Chuyển xử lý công văn",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "Publish",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Ban hành công văn",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
-            modelBuilder.Entity("Project.Data.Entity.DocumentStatus", b =>
+            modelBuilder.Entity("Project.Data.Entity.DocumentFeedback", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedByName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("DocumentId", "Content");
+
+                    b.ToTable("documents_feedback", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.DocumentHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedByName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ToSomebody")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(MAX)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionId");
+
+                    b.HasIndex("DocumentId");
+
+                    b.ToTable("documents_history", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.DocumentProcess", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -955,9 +1147,8 @@ namespace Project.Data.Migrations
                     b.Property<DateTimeOffset>("ModifiedDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -970,57 +1161,16 @@ namespace Project.Data.Migrations
 
                     b.HasIndex("DocumentId", "Status");
 
-                    b.ToTable("documents_status", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DocumentId = 1,
-                            IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Status = "Pending",
-                            UserId = 1
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DocumentId = 1,
-                            IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Status = "Approved",
-                            UserId = 2
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DocumentId = 2,
-                            IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Status = "Pending",
-                            UserId = 3
-                        });
+                    b.ToTable("documents_process", (string)null);
                 });
 
-            modelBuilder.Entity("Project.Data.Entity.FileUpload", b =>
+            modelBuilder.Entity("Project.Data.Entity.DocumentShared", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("AppUserId")
-                        .HasColumnType("int");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
@@ -1033,6 +1183,78 @@ namespace Project.Data.Migrations
 
                     b.Property<int>("DocumentId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeletable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsEditable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsViewable")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Request")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("request");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("documents_shared", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.FileUpload", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EncryptedFileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EncryptedKey")
                         .IsRequired()
@@ -1073,8 +1295,6 @@ namespace Project.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AppUserId");
-
                     b.HasIndex("CreatedDate");
 
                     b.HasIndex("DocumentId");
@@ -1082,40 +1302,6 @@ namespace Project.Data.Migrations
                     b.HasIndex("Version");
 
                     b.ToTable("file_uploads", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DocumentId = 1,
-                            EncryptedKey = "Truongcun2k3",
-                            FileSize = 1024L,
-                            IsDeleted = false,
-                            IsEncryptedFile = false,
-                            IsRelatedDoc = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Path = "~/uploads/document_a.docx",
-                            Version = "1.0"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DocumentId = 2,
-                            EncryptedKey = "ABC123",
-                            FileSize = 2048L,
-                            IsDeleted = false,
-                            IsEncryptedFile = true,
-                            IsRelatedDoc = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Path = "~/uploads/document_b.pdf",
-                            Version = "1.0"
-                        });
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Notification", b =>
@@ -2373,6 +2559,12 @@ namespace Project.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("Documents")
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Project.Data.Entity.Department", "Department")
                         .WithMany("Documents")
                         .HasForeignKey("DeptId")
@@ -2390,18 +2582,77 @@ namespace Project.Data.Migrations
                     b.Navigation("Department");
 
                     b.Navigation("Organization");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Project.Data.Entity.DocumentStatus", b =>
+            modelBuilder.Entity("Project.Data.Entity.DocumentFeedback", b =>
                 {
                     b.HasOne("Project.Data.Entity.Document", "Document")
-                        .WithMany("DocumentStatuses")
+                        .WithMany("DocumentFeedbacks")
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Project.Data.Entity.AppUser", "User")
-                        .WithMany("DocumentStatuses")
+                        .WithMany("DocumentFeedbacks")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.DocumentHistory", b =>
+                {
+                    b.HasOne("Project.Data.Entity.DocumentAction", "DocumentAction")
+                        .WithMany()
+                        .HasForeignKey("ActionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.Document", "Document")
+                        .WithMany("DocumentHistories")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+
+                    b.Navigation("DocumentAction");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.DocumentProcess", b =>
+                {
+                    b.HasOne("Project.Data.Entity.Document", "Document")
+                        .WithMany("DocumentProcesses")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("DocumentProcesses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.DocumentShared", b =>
+                {
+                    b.HasOne("Project.Data.Entity.Document", "Document")
+                        .WithMany("DocumentShared")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("DocumentShared")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2413,10 +2664,6 @@ namespace Project.Data.Migrations
 
             modelBuilder.Entity("Project.Data.Entity.FileUpload", b =>
                 {
-                    b.HasOne("Project.Data.Entity.AppUser", null)
-                        .WithMany("FileUploads")
-                        .HasForeignKey("AppUserId");
-
                     b.HasOne("Project.Data.Entity.Document", "Document")
                         .WithMany("FileUploads")
                         .HasForeignKey("DocumentId")
@@ -2496,9 +2743,13 @@ namespace Project.Data.Migrations
                 {
                     b.Navigation("Claims");
 
-                    b.Navigation("DocumentStatuses");
+                    b.Navigation("DocumentFeedbacks");
 
-                    b.Navigation("FileUploads");
+                    b.Navigation("DocumentProcesses");
+
+                    b.Navigation("DocumentShared");
+
+                    b.Navigation("Documents");
 
                     b.Navigation("Logins");
 
@@ -2527,7 +2778,13 @@ namespace Project.Data.Migrations
 
             modelBuilder.Entity("Project.Data.Entity.Document", b =>
                 {
-                    b.Navigation("DocumentStatuses");
+                    b.Navigation("DocumentFeedbacks");
+
+                    b.Navigation("DocumentHistories");
+
+                    b.Navigation("DocumentProcesses");
+
+                    b.Navigation("DocumentShared");
 
                     b.Navigation("FileUploads");
                 });
