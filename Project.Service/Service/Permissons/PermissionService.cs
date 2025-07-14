@@ -11,9 +11,9 @@ using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Model.Model.UserModel.PermissionModel;
 using Project.Shared.Common;
-using Project.Service.Service.UserManager.Notifications; // Thêm dòng này
+using Project.Service.Service.Notifications;
 
-namespace Project.Service.Service.UserManager.Permissons
+namespace Project.Service.Service.Permissons
 {
    
     public class PermissionService : IPermissionService
@@ -78,8 +78,8 @@ namespace Project.Service.Service.UserManager.Permissons
                                               !up.IsDeleted &&
                                               !up.IsExpired &&
                                               (up.IsForever ||
-                                               (up.FromDatetime <= currentDateTime &&
-                                                (up.ToDatetime == null || up.ToDatetime >= currentDateTime))));
+                                               up.FromDatetime <= currentDateTime &&
+                                                (up.ToDatetime == null || up.ToDatetime >= currentDateTime)));
 
                 if (existingPermission != null)
                 {
@@ -331,8 +331,8 @@ namespace Project.Service.Service.UserManager.Permissons
                                 !up.IsDeleted &&
                                 !up.IsExpired &&
                                 (up.IsForever ||
-                                 (up.FromDatetime <= currentDateTime &&
-                                  (up.ToDatetime == null || up.ToDatetime >= currentDateTime))))
+                                 up.FromDatetime <= currentDateTime &&
+                                  (up.ToDatetime == null || up.ToDatetime >= currentDateTime)))
                     .Select(up => up.PermissionId)
                     .ToListAsync();
 
@@ -753,8 +753,8 @@ namespace Project.Service.Service.UserManager.Permissons
                     .Where(up => !up.IsDeleted &&
                                 !up.IsExpired &&
                                 (up.IsForever ||
-                                 (up.FromDatetime <= currentDateTime &&
-                                  (up.ToDatetime == null || up.ToDatetime >= currentDateTime))))
+                                 up.FromDatetime <= currentDateTime &&
+                                  (up.ToDatetime == null || up.ToDatetime >= currentDateTime)))
                     .OrderBy(up => up.ToDatetime)
                     .ToListAsync();
 
@@ -845,8 +845,8 @@ namespace Project.Service.Service.UserManager.Permissons
                                    !up.IsDeleted &&
                                    !up.IsExpired &&
                                    (up.IsForever ||
-                                    (up.FromDatetime <= currentDateTime &&
-                                     (up.ToDatetime == null || up.ToDatetime >= currentDateTime))));
+                                    up.FromDatetime <= currentDateTime &&
+                                     (up.ToDatetime == null || up.ToDatetime >= currentDateTime)));
 
                 return new Result<bool>
                 {
@@ -898,8 +898,8 @@ namespace Project.Service.Service.UserManager.Permissons
                                 !up.IsExpired &&
                                 !up.Permission.IsDeleted &&
                                 (up.IsForever ||
-                                 (up.FromDatetime <= currentDateTime &&
-                                  (up.ToDatetime == null || up.ToDatetime >= currentDateTime))))
+                                 up.FromDatetime <= currentDateTime &&
+                                  (up.ToDatetime == null || up.ToDatetime >= currentDateTime)))
                     .Select(up => up.Permission)
                     .ToListAsync();
 
@@ -975,8 +975,8 @@ namespace Project.Service.Service.UserManager.Permissons
                                !up.IsDeleted &&
                                !up.IsExpired &&
                                (up.IsForever ||
-                                (up.FromDatetime <= currentDateTime &&
-                                 (up.ToDatetime == null || up.ToDatetime >= currentDateTime))));
+                                up.FromDatetime <= currentDateTime &&
+                                 (up.ToDatetime == null || up.ToDatetime >= currentDateTime)));
         }
 
         private async Task<List<int>> GetUserRolePermissionIdsAsync(int userId)
@@ -1004,8 +1004,8 @@ namespace Project.Service.Service.UserManager.Permissons
                             !up.IsDeleted &&
                             !up.IsExpired &&
                             (up.IsForever ||
-                             (up.FromDatetime <= currentDateTime &&
-                              (up.ToDatetime == null || up.ToDatetime >= currentDateTime))))
+                             up.FromDatetime <= currentDateTime &&
+                              (up.ToDatetime == null || up.ToDatetime >= currentDateTime)))
                 .Select(up => up.PermissionId)
                 .ToListAsync();
         }

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Project.Model.Model.UserModel.PermissionModel;
-using Project.Service.Service.UserManager.Permissons;
+using Project.Service.Service.Permissons;
 using Project.Shared.Common;
 
 namespace Project.WebAPI.Controllers

@@ -11,10 +11,9 @@ using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Model.Model.NotificationModel;
 using Project.Realtime.NotificationRealtime;
-using Project.Service.Service.UserManager.Notifications;
 using Project.Shared.Common;
 
-namespace Project.Service.Service.UserManager.Notifications
+namespace Project.Service.Service.Notifications
 {
     public class NotificationService : INotificationService
     {
@@ -46,7 +45,7 @@ namespace Project.Service.Service.UserManager.Notifications
         {
             try
             {
-                var notification = new Data.Entity.Notification
+                var notification = new Notification
                 {
                     UserId = userId,
                     Type = type,

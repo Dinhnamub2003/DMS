@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Project.Model.Model.NotificationModel;
 using Project.Shared.Common;
 
-namespace Project.Service.Service.UserManager.Notifications
+namespace Project.Service.Service.Notifications
 {
     public interface INotificationService
     {

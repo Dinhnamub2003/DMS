@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Project.Model.Model.UserModel.PermissionModel;
 using Project.Shared.Common;
 
-namespace Project.Service.Service.UserManager.Permissons
+namespace Project.Service.Service.Permissons
 {
     public interface IPermissionService
     {

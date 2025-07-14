@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Project.Service.Service.UserManager.Permissons
+namespace Project.Service.Service.Permissons
 {
     public class PermissionNotificationOptions
     {

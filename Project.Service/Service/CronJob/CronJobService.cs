@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Project.Service.Service.UserManager.Permissons;
+using Project.Service.Service.Permissons;
 
 namespace Project.Service.Service.CronJob
 {

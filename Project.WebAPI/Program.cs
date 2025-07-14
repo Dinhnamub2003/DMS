@@ -24,13 +24,13 @@ using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.OrcManager;
 using Project.Service.Service.UserManager;
-using Project.Service.Service.UserManager.Notifications;
-using Project.Service.Service.UserManager.Permissons;
 using Project.WebAPI.Middleware;
 using System.Text.Json.Serialization;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
+using Project.Service.Service.Notifications;
+using Project.Service.Service.Permissons;
 
 
 var builder = WebApplication.CreateBuilder(args);
