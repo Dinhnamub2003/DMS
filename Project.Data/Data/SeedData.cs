@@ -27,9 +27,12 @@ namespace Project.Data.Data
 
             SeedCategories(modelBuilder);
             SeedActions(modelBuilder);
+            SeedDocuments(modelBuilder);
+            SeedDocumentStatuses(modelBuilder);
+            SeedFileUploads(modelBuilder);
 
 
-
+            
 
         }
 
@@ -185,6 +188,7 @@ namespace Project.Data.Data
             );
         }
 
+
         private static void SeedAppUsers(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<AppUser>().HasData(
@@ -295,6 +299,89 @@ namespace Project.Data.Data
                 }
             );
         }
+
+
+        private static void SeedDocuments(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Document>().HasData(
+                new Document
+                {
+                    Id = 1,
+                    Summary = "Document A",
+                    Urgency = UrgencyLevel.Normal,
+                    Security = SecurityLevel.Normal,
+                    Type = DocumentType.NewDocument,
+                    ProcessingEndDate = DateTime.Now.AddDays(7),
+                    ProcessingContent = "ProcessingContent Demo 1",
+
+                    Location = LocationType.Go,
+                    SymbolNumber = "DOC-001",
+                    CategoryId = 1,
+                    DeptId = 1,
+                    OrganizationId = 1
+                },
+                new Document
+                {
+                    Id = 2,
+                    Summary = "Document B",
+                    Urgency = UrgencyLevel.Fast,
+                    Security = SecurityLevel.Confidential,
+                    Type = DocumentType.RecallDocument,
+                    ProcessingContent = "ProcessingContent Demo 2",
+
+                    ProcessingEndDate = DateTime.Now.AddDays(3),
+                    Location = LocationType.Arrive,
+                    SymbolNumber = "DOC-002",
+                    CategoryId = 2,
+                    DeptId = 1,
+                    OrganizationId = 1
+                }
+            );
+        }
+
+        private static void SeedDocumentStatuses(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<DocumentStatus>().HasData(
+                new DocumentStatus { Id = 1, DocumentId = 1, UserId = 1, Status = "Pending" },
+                new DocumentStatus { Id = 2, DocumentId = 1, UserId = 2, Status = "Approved" },
+                new DocumentStatus { Id = 3, DocumentId = 2, UserId = 3, Status = "Pending" }
+            );
+        }
+
+        private static void SeedFileUploads(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<FileUpload>().HasData(
+                new FileUpload
+                {
+                    Id = 1,
+                    DocumentId = 1,
+                    Version = "1.0",
+                    Path = "~/uploads/document_a.docx",
+                    FileSize = 1024,
+                    IsRelatedDoc = false,
+                    IsEncryptedFile = false,
+                    EncryptedKey = "Truongcun2k3"
+                },
+                new FileUpload
+                {
+                    Id = 2,
+                    DocumentId = 2,
+                    Version = "1.0",
+                    Path = "~/uploads/document_b.pdf",
+                    FileSize = 2048,
+                    IsRelatedDoc = false,
+                    IsEncryptedFile = true,
+                    EncryptedKey = "ABC123"
+                }
+            );
+        }
+
+
+
+
+
+
+
 
 
 

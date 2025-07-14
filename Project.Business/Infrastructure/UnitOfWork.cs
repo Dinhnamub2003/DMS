@@ -200,19 +200,26 @@ namespace Project.Business.Infrastructure
             }
         }
 
+        private IBaseRepository<Notification>? _notificationRepository;
+        public IBaseRepository<Notification> NotificationRepository
         // DocumentHistory Repository
         private IBaseRepository<DocumentHistory>? _documentHistoryRepository;
         public IBaseRepository<DocumentHistory> DocumentHistoryRepository
         {
             get
             {
+                if (_notificationRepository == null)
                 if (_documentHistoryRepository == null)
                 {
+                    _notificationRepository = new NotificationRepository(_appDbContext);
                     _documentHistoryRepository = new DocumentHistoryRepository(_appDbContext);
                 }
+                return _notificationRepository;
                 return _documentHistoryRepository;
             }
         }
+
+
 
         // Generic Repository method
         public IBaseRepository<T> GenericRepository<T>() where T : class

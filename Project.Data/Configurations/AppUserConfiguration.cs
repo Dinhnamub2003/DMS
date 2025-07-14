@@ -135,11 +135,11 @@ namespace Project.Data.Configurations
                 .HasForeignKey(ds => ds.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
             builder.HasMany(e => e.DocumentFeedbacks)
-              .WithOne(ds => ds.User)
-              .HasForeignKey(ds => ds.UserId)
-              .OnDelete(DeleteBehavior.Restrict);
+                .WithOne(ds => ds.User)
+                .HasForeignKey(ds => ds.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-
+           
         }
     }
 }

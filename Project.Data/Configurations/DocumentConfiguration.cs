@@ -12,16 +12,21 @@ namespace Project.Data.Configurations
             builder.ToTable(TableNames.Documents);
 
             builder.HasKey(x => x.Id);
- 
+
             // Properties
             builder.Property(x => x.Summary)
                 .IsRequired();
             builder.Property(x => x.ProcessingContent)
                .IsRequired(false);
 
+
             // Properties
             builder.Property(x => x.SymbolNumber)
-                .IsRequired(false);
+                .IsRequired();
+
+
+            builder.Property(x => x.ProcessingContent)
+               .IsRequired(false);
 
 
 
@@ -39,7 +44,7 @@ namespace Project.Data.Configurations
               .IsRequired();
 
 
-
+            
 
             builder.Property(x => x.Type)
                 .HasConversion<int>()
@@ -48,9 +53,9 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ProcessingEndDate)
                 .IsRequired(false);
 
+          
 
-
-
+           
 
             // Foreign Keys
             builder.Property(x => x.CategoryId)

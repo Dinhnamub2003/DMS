@@ -34,12 +34,16 @@ namespace Project.Data.Data
         public DbSet<DocumentFeedback> DocumentFeedbacks { get; set; }
         public DbSet<DocumentHistory> DocumentHistories { get; set; }
         public DbSet<DocumentAction> DocumentActions { get; set; }
+
+        public DbSet<Notification> Notifications { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
+            modelBuilder.Ignore<IdentityUserRole<int>>();
 
             ApplySoftDeleteQueryFilters(modelBuilder);
 

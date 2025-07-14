@@ -32,5 +32,11 @@ namespace Project.Data.Constants
         internal const string Permissions = "permission";
         internal const string RolePermissions = "role_permission";
         internal const string UserPermissions = "user_permission";
+
+        // Notification Tables
+
+        internal const string Notifications = "notifications";
+
+
     }
 }

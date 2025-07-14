@@ -655,6 +655,9 @@ namespace Project.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("ParentCategoryId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -667,6 +670,10 @@ namespace Project.Data.Migrations
                     b.HasIndex("DeptId");
 
                     b.HasIndex("Name");
+
+                    b.HasIndex("ParentCategoryId");
+
+                    b.HasIndex("DeptId", "ParentCategoryId");
 
                     b.ToTable("categories", (string)null);
 
@@ -695,6 +702,7 @@ namespace Project.Data.Migrations
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category B",
+                            ParentCategoryId = 1,
                             Status = 1
                         },
                         new
@@ -938,6 +946,7 @@ namespace Project.Data.Migrations
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Xin ý kiến của công văn",
                             IsDeleted = false,
+                            Location = 1,
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
@@ -949,6 +958,7 @@ namespace Project.Data.Migrations
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Trình công văn",
                             IsDeleted = false,
+                            Location = 2,
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         },
@@ -1060,6 +1070,10 @@ namespace Project.Data.Migrations
                     b.Property<DateTimeOffset>("ModifiedDate")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
@@ -1072,6 +1086,7 @@ namespace Project.Data.Migrations
                     b.HasIndex("DocumentId", "Content");
 
                     b.ToTable("documents_feedback", (string)null);
+                        });
                 });
 
             modelBuilder.Entity("Project.Data.Entity.DocumentHistory", b =>
@@ -1229,6 +1244,8 @@ namespace Project.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
 
                     b.HasIndex("CreatedDate");
 
@@ -2484,7 +2501,14 @@ namespace Project.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Project.Data.Entity.Category", "ParentCategory")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("ParentCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Department");
+
+                    b.Navigation("ParentCategory");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Department", b =>
@@ -2699,6 +2723,8 @@ namespace Project.Data.Migrations
             modelBuilder.Entity("Project.Data.Entity.Category", b =>
                 {
                     b.Navigation("Documents");
+
+                    b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Department", b =>

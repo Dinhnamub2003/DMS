@@ -24,6 +24,9 @@ namespace Project.Business.Infrastructure
         IBaseRepository<DocumentFeedback> DocumentFeedbackRepository { get; }
         IBaseRepository<DocumentShared> DocumentShareRepository { get; }
         IBaseRepository<DocumentHistory> DocumentHistoryRepository { get; }
+        IBaseRepository<Notification> NotificationRepository { get; }
+
+
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;
 

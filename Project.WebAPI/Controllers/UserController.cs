@@ -4,6 +4,8 @@ using Project.Model.Model.UserModel;
 using Microsoft.AspNetCore.Http;
 using System.Threading.Tasks;
 using System;
+using System.Linq; // Thêm để sử dụng SelectMany và Select
+using Microsoft.Extensions.Logging; // Thêm dòng này
 
 namespace Project.WebAPI.Controllers
 {
@@ -12,10 +14,12 @@ namespace Project.WebAPI.Controllers
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
+        private readonly ILogger<UserController> _logger; // Khai báo ILogger
 
-        public UserController(IUserService userService)
+        public UserController(IUserService userService, ILogger<UserController> logger) // Inject ILogger
         {
             _userService = userService;
+            _logger = logger; // Gán ILogger
         }
 
         /// <summary>
@@ -28,10 +32,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to get user by ID: {UserId}", id); // Log request
                 var result = await _userService.GetUserByIdAsync(id);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully retrieved user with ID: {UserId}", id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -40,6 +46,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("User with ID: {UserId} not found. Error: {Error}", id, result.Error); // Log cảnh báo nếu không tìm thấy
                 return NotFound(new
                 {
                     success = false,
@@ -48,6 +55,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error getting user by ID: {UserId}", id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -65,10 +73,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to get all users."); // Log request
                 var result = await _userService.GetAllUsersAsync();
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully retrieved {Count} users.", result.Data?.Count ?? 0); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -78,6 +88,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to retrieve all users. Error: {Error}", result.Error); // Log cảnh báo nếu thất bại
                 return BadRequest(new
                 {
                     success = false,
@@ -86,6 +97,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error getting all users."); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -104,10 +116,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to get profile for user ID: {UserId}", id); // Log request
                 var result = await _userService.GetUserProfileAsync(id);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully retrieved profile for user ID: {UserId}", id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -116,6 +130,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Profile for user ID: {UserId} not found. Error: {Error}", id, result.Error); // Log cảnh báo
                 return NotFound(new
                 {
                     success = false,
@@ -124,6 +139,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error getting profile for user ID: {UserId}", id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -143,6 +159,7 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to update profile for user ID: {UserId}", id); // Log request
                 if (!ModelState.IsValid)
                 {
                     var errors = ModelState.Values
@@ -150,6 +167,7 @@ namespace Project.WebAPI.Controllers
                         .Select(e => e.ErrorMessage)
                         .ToList();
 
+                    _logger.LogWarning("Invalid model state for updating profile for user ID: {UserId}. Errors: {Errors}", id, string.Join("; ", errors)); // Log lỗi validation
                     return BadRequest(new
                     {
                         success = false,
@@ -162,6 +180,7 @@ namespace Project.WebAPI.Controllers
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully updated profile for user ID: {UserId}", id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -169,6 +188,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to update profile for user ID: {UserId}. Error: {Error}", id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -177,6 +197,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error updating profile for user ID: {UserId}", id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -196,8 +217,10 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to update avatar for user ID: {UserId}", id); // Log request
                 if (avatarFile == null || avatarFile.Length == 0)
                 {
+                    _logger.LogWarning("No avatar file provided for user ID: {UserId}", id); // Log cảnh báo
                     return BadRequest(new
                     {
                         success = false,
@@ -209,6 +232,7 @@ namespace Project.WebAPI.Controllers
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully updated avatar for user ID: {UserId}", id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -216,6 +240,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to update avatar for user ID: {UserId}. Error: {Error}", id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -224,6 +249,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error updating avatar for user ID: {UserId}", id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -242,10 +268,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to delete user with ID: {UserId}", id); // Log request
                 var result = await _userService.DeleteUserAsync(id);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully soft-deleted user with ID: {UserId}", id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -253,6 +281,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to soft-delete user with ID: {UserId}. Error: {Error}", id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -261,6 +290,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error soft-deleting user with ID: {UserId}", id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -279,10 +309,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to restore user with ID: {UserId}", id); // Log request
                 var result = await _userService.RestoreUserAsync(id);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully restored user with ID: {UserId}", id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -290,6 +322,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to restore user with ID: {UserId}. Error: {Error}", id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -298,6 +331,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error restoring user with ID: {UserId}", id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -316,10 +350,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to get users by organization ID: {OrganizationId}", organizationId); // Log request
                 var result = await _userService.GetUsersByOrganizationAsync(organizationId);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully retrieved {Count} users for organization ID: {OrganizationId}", result.Data?.Count ?? 0, organizationId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -329,6 +365,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to retrieve users for organization ID: {OrganizationId}. Error: {Error}", organizationId, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -337,6 +374,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error getting users by organization ID: {OrganizationId}", organizationId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -355,10 +393,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to get users by department ID: {DepartmentId}", departmentId); // Log request
                 var result = await _userService.GetUsersByDepartmentAsync(departmentId);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully retrieved {Count} users for department ID: {DepartmentId}", result.Data?.Count ?? 0, departmentId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -368,6 +408,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to retrieve users for department ID: {DepartmentId}. Error: {Error}", departmentId, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -376,6 +417,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error getting users by department ID: {DepartmentId}", departmentId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -394,10 +436,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to get users by role ID: {RoleId}", roleId); // Log request
                 var result = await _userService.GetUsersByRoleAsync(roleId);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully retrieved {Count} users for role ID: {RoleId}", result.Data?.Count ?? 0, roleId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -407,6 +451,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to retrieve users for role ID: {RoleId}. Error: {Error}", roleId, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -415,6 +460,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error getting users by role ID: {RoleId}", roleId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -434,10 +480,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to change status for user ID: {UserId} to status: {Status}", id, status); // Log request
                 var result = await _userService.ChangeUserStatusAsync(id, status);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully changed status for user ID: {UserId} to status: {Status}", id, status); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -445,6 +493,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to change status for user ID: {UserId} to status: {Status}. Error: {Error}", id, status, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -453,6 +502,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error changing status for user ID: {UserId} to status: {Status}", id, status); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -472,10 +522,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to assign role ID: {RoleId} to user ID: {UserId}", roleId, id); // Log request
                 var result = await _userService.AssignRoleAsync(id, roleId);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully assigned role ID: {RoleId} to user ID: {UserId}", roleId, id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -483,6 +535,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to assign role ID: {RoleId} to user ID: {UserId}. Error: {Error}", roleId, id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -491,6 +544,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error assigning role ID: {RoleId} to user ID: {UserId}", roleId, id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -510,10 +564,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to assign organization ID: {OrganizationId} to user ID: {UserId}", organizationId, id); // Log request
                 var result = await _userService.AssignOrganizationAsync(id, organizationId);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully assigned organization ID: {OrganizationId} to user ID: {UserId}", organizationId, id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -521,6 +577,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to assign organization ID: {OrganizationId} to user ID: {UserId}. Error: {Error}", organizationId, id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -529,6 +586,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error assigning organization ID: {OrganizationId} to user ID: {UserId}", organizationId, id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -548,10 +606,12 @@ namespace Project.WebAPI.Controllers
         {
             try
             {
+                _logger.LogInformation("Request received to assign department ID: {DepartmentId} to user ID: {UserId}", departmentId, id); // Log request
                 var result = await _userService.AssignDepartmentAsync(id, departmentId);
 
                 if (result.IsSuccess)
                 {
+                    _logger.LogInformation("Successfully assigned department ID: {DepartmentId} to user ID: {UserId}", departmentId, id); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -559,6 +619,7 @@ namespace Project.WebAPI.Controllers
                     });
                 }
 
+                _logger.LogWarning("Failed to assign department ID: {DepartmentId} to user ID: {UserId}. Error: {Error}", departmentId, id, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -567,6 +628,7 @@ namespace Project.WebAPI.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error assigning department ID: {DepartmentId} to user ID: {UserId}", departmentId, id); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,

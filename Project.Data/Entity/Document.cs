@@ -17,8 +17,11 @@ namespace Project.Data.Entity
         public UrgencyLevel Urgency { get; set; }
         public SecurityLevel Security { get; set; }
         public DocumentType Type { get; set; }
+
         public DateTime? ProcessingEndDate { get; set; }
         public string? ProcessingContent {  get; set; }  
+
+        public string? ProcessingContent { get; set; }
 
         public LocationType Location  { get; set; }
 
@@ -28,6 +31,7 @@ namespace Project.Data.Entity
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
         public int OrganizationId { get; set; }
+
         // Navigation Properties
         [ForeignKey("CategoryId")]
         public virtual Category Category { get; set; }
