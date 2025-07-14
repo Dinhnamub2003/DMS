@@ -1,0 +1,36 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Project.Data.Entity;
+
+namespace Project.Business.Infrastructure
+{
+    public interface IUnitOfWork : IDisposable
+    {
+        // Repository cho các entity từ ảnh
+        IBaseRepository<AppRole> AppRoleRepository { get; }
+        IBaseRepository<AppUser> AppUserRepository { get; }
+        IBaseRepository<Category> CategoryRepository { get; }
+        IBaseRepository<Department> DepartmentRepository { get; }
+        IBaseRepository<Document> DocumentRepository { get; }
+        IBaseRepository<DocumentStatus> DocumentStatusRepository { get; }
+        IBaseRepository<FileUpload> FileUploadRepository { get; }
+        IBaseRepository<Organization> OrganizationRepository { get; }
+        IBaseRepository<Permission> PermissionRepository { get; }
+        IBaseRepository<RolePermission> RolePermissionRepository { get; }
+        IBaseRepository<UserPermission> UserPermissionRepository { get; }
+        IBaseRepository<Notification> NotificationRepository { get; }
+
+
+        // Generic repository method
+        IBaseRepository<T> GenericRepository<T>() where T : class;
+
+        // Save methods
+        int SaveChanges();
+        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+        Task<int> SaveChangesAsync();
+    }
+
+}
