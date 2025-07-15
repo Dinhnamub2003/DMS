@@ -28,7 +28,7 @@ namespace Project.Data.Data
             SeedCategories(modelBuilder);
             SeedActions(modelBuilder);
             SeedDocuments(modelBuilder);
-            SeedFileUploads(modelBuilder);
+
         }
 
 
@@ -337,34 +337,6 @@ namespace Project.Data.Data
         }
 
        
-
-        private static void SeedFileUploads(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<FileUpload>().HasData(
-                new FileUpload
-                {
-                    Id = 1,
-                    DocumentId = 1,
-                    Version = "1.0",
-                    Path = "~/uploads/document_a.docx",
-                    FileSize = 1024,
-                    IsRelatedDoc = false,
-                    IsEncryptedFile = false,
-                    EncryptedKey = "Truongcun2k3"
-                },
-                new FileUpload
-                {
-                    Id = 2,
-                    DocumentId = 2,
-                    Version = "1.0",
-                    Path = "~/uploads/document_b.pdf",
-                    FileSize = 2048,
-                    IsRelatedDoc = false,
-                    IsEncryptedFile = true,
-                    EncryptedKey = "ABC123"
-                }
-            );
-        }
 
 
 
