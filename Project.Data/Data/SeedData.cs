@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -28,6 +28,7 @@ namespace Project.Data.Data
             SeedCategories(modelBuilder);
             SeedActions(modelBuilder);
             SeedDocuments(modelBuilder);
+            SeedFileUploads(modelBuilder);
         }
 
 
@@ -312,7 +313,8 @@ namespace Project.Data.Data
                     SymbolNumber = "DOC-001",
                     CategoryId = 1,
                     DeptId = 1,
-                    OrganizationId = 1
+                    OrganizationId = 1,
+                    CreatedBy = 1
                 },
                 new Document
                 {
@@ -328,7 +330,8 @@ namespace Project.Data.Data
                     SymbolNumber = "DOC-002",
                     CategoryId = 2,
                     DeptId = 1,
-                    OrganizationId = 1
+                    OrganizationId = 1,
+                    CreatedBy = 1
                 }
             );
         }
