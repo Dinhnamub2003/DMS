@@ -15,7 +15,6 @@ namespace Project.Model.Model.DocumentModel
         public string Summary { get; set; }
         public string? ProcessingContent { get; set; }
         public UrgencyLevel Urgency { get; set; }
-        public SecurityLevel Security { get; set; }
         [Required]
         public DateTime ProcessingEndDate { get; set; }
  

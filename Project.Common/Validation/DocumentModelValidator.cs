@@ -24,9 +24,6 @@ namespace Project.Common.Validation
             RuleFor(x => x.Urgency)
                 .IsInEnum().WithMessage("Độ khẩn không hợp lệ");
 
-            RuleFor(x => x.Security)
-                .IsInEnum().WithMessage("Mức độ mật không hợp lệ");
-
 
             RuleFor(x => x.ProcessingEndDate)
                 .NotNull().WithMessage("Ngày xử lý không được để trống")

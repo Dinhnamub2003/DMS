@@ -54,7 +54,7 @@ namespace Project.Service.Service.DocumentManager
                     ProcessingContent = model.ProcessingContent,
                     Urgency = model.Urgency,
                     SymbolNumber = "",
-                    Security = model.Security,
+                    Security = SecurityLevel.Normal,
                     Location = LocationType.Go,
                     Type = DocumentType.NewDocument,
                     ProcessingEndDate = model.ProcessingEndDate,
