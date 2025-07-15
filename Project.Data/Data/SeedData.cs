@@ -27,6 +27,7 @@ namespace Project.Data.Data
 
             SeedCategories(modelBuilder);
             SeedActions(modelBuilder);
+            SeedDocuments(modelBuilder);
         }
 
 
@@ -332,14 +333,7 @@ namespace Project.Data.Data
             );
         }
 
-        private static void SeedDocumentStatuses(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<DocumentStatus>().HasData(
-                new DocumentStatus { Id = 1, DocumentId = 1, UserId = 1, Status = "Pending" },
-                new DocumentStatus { Id = 2, DocumentId = 1, UserId = 2, Status = "Approved" },
-                new DocumentStatus { Id = 3, DocumentId = 2, UserId = 3, Status = "Pending" }
-            );
-        }
+       
 
         private static void SeedFileUploads(ModelBuilder modelBuilder)
         {
