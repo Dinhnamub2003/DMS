@@ -16,7 +16,7 @@ namespace Project.Service.Service.DocumentManager
         Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId);
         Task<Result<bool>> UpdateDocument(DocumentGoViewModel document);
         Task<Result<bool>> DeleteDocument(int documentId);
-        Task<Result<bool>> AddDocument(DocumentGoAddModel document);
+        Task<Result<bool>> AddDocument(DocumentGoAddModel document, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
     }
 }

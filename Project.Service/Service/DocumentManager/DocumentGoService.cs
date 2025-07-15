@@ -33,7 +33,7 @@ namespace Project.Service.Service.DocumentManager
        IDocumentProcessService documentProcessService) : IDocumentGoService
     {
   
-        public async Task<Result<bool>> AddDocument(DocumentGoAddModel model)
+        public async Task<Result<bool>> AddDocument(DocumentGoAddModel model, int userId)
         {
             try
             {
@@ -49,7 +49,7 @@ namespace Project.Service.Service.DocumentManager
                 // 2. Tạo document mới
                 var document = new Document
                 {
-                    CreatedBy = model.CreatedBy,
+                    CreatedBy = userId,
                     Summary = model.Summary,
                     ProcessingContent = model.ProcessingContent,
                     Urgency = model.Urgency,
@@ -86,14 +86,14 @@ namespace Project.Service.Service.DocumentManager
 
                 // 5. Lưu DB
                 await unitOfWork.SaveChangesAsync();
-                // Document History
-                await documentHistoryService.CreateHistoryAsync(
-                    documentId: document.Id,
-                    actionId: 1,
-                    createdByName:"Nam",
-                    toSomebody: null
-                );
-                await documentProcessService.SaveDraftDocument(document.Id, model.CreatedBy);
+                //// Document History
+                //await documentHistoryService.CreateHistoryAsync(
+                //    documentId: document.Id,
+                //    actionId: 1,
+                //    createdByName:"Nam",
+                //    toSomebody: null
+                //);
+                await documentProcessService.SaveDraftDocument(document.Id, userId);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)

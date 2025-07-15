@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Document
 {
@@ -12,6 +13,11 @@ namespace Project.WebAPI.Controllers.Document
         [HttpGet("list-document/{userId}")]
         public async Task<IActionResult> GetAllDocument(int userId)
         {
+            //userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            //if (userId <= 0)
+            //{
+            //    return Unauthorized(new { success = false, message = "Unauthorized access" });
+            //}
             var result = await documentService.GetAllDocumentByUser(userId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Lấy danh sách thành công" })
@@ -19,9 +25,18 @@ namespace Project.WebAPI.Controllers.Document
         }
 
         [HttpPost("add-document")]
-        public async Task<IActionResult> AddDocument([FromForm] DocumentGoAddModel model)
+        public async Task<IActionResult> AddDocument([FromForm] DocumentGoAddModel model, int userId)
         {
-            var result = await documentService.AddDocument(model);
+            //userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            //if (userId <= 0)
+            //{
+            //    return Unauthorized(new { success = false, message = "Unauthorized access" });
+            //}
+            //if (model == null)
+            //{
+            //    return BadRequest(new { success = false, message = "Invalid document data" });
+            //}
+            var result = await documentService.AddDocument(model,userId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Thêm mới công văn thành công" })
                 : BadRequest(new { success = false, message = result.Error });
