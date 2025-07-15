@@ -28,6 +28,7 @@ namespace Project.Data.Data
             SeedCategories(modelBuilder);
             SeedActions(modelBuilder);
             SeedDocuments(modelBuilder);
+
         }
 
 
@@ -312,7 +313,8 @@ namespace Project.Data.Data
                     SymbolNumber = "DOC-001",
                     CategoryId = 1,
                     DeptId = 1,
-                    OrganizationId = 1
+                    OrganizationId = 1,
+                    CreatedBy = 1
                 },
                 new Document
                 {
@@ -328,40 +330,13 @@ namespace Project.Data.Data
                     SymbolNumber = "DOC-002",
                     CategoryId = 2,
                     DeptId = 1,
-                    OrganizationId = 1
+                    OrganizationId = 1,
+                    CreatedBy = 1
                 }
             );
         }
 
        
-
-        private static void SeedFileUploads(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<FileUpload>().HasData(
-                new FileUpload
-                {
-                    Id = 1,
-                    DocumentId = 1,
-                    Version = "1.0",
-                    Path = "~/uploads/document_a.docx",
-                    FileSize = 1024,
-                    IsRelatedDoc = false,
-                    IsEncryptedFile = false,
-                    EncryptedKey = "Truongcun2k3"
-                },
-                new FileUpload
-                {
-                    Id = 2,
-                    DocumentId = 2,
-                    Version = "1.0",
-                    Path = "~/uploads/document_b.pdf",
-                    FileSize = 2048,
-                    IsRelatedDoc = false,
-                    IsEncryptedFile = true,
-                    EncryptedKey = "ABC123"
-                }
-            );
-        }
 
 
 
