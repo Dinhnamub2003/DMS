@@ -34,10 +34,10 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpGet("detail-shared-document/{documentId}")]
-        public async Task<IActionResult> GetSharedDocument(int documentId)
+        [HttpGet("detail-shared-document/{documentId}/userId/{userId}")]
+        public async Task<IActionResult> GetSharedDocument(int documentId, int userId)
         {
-            var result = await documentShareService.GetSharedDocumentById(documentId);
+            var result = await documentShareService.GetSharedDocumentById(documentId, userId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -58,5 +58,22 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, message = "Thu hồi công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
+        [HttpGet("get-shared-document-by-me/{createdBy}")]
+        public async Task<IActionResult> GetSharedDocumentByUser(int createdBy)
+        {
+            var result = await documentShareService.GetSharedDocumentsByMe(createdBy);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã chia sẻ thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+        [HttpGet("get-shared-document-by-me/{createdBy}/detail/{documentId}")]
+        public async Task<IActionResult> GetSharedDocumentByMe(int createdBy, int documentId)
+        {
+            var result = await documentShareService.GetDetailSharedDocumentByMe(createdBy, documentId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết công văn đã chia sẻ thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
     }
 }

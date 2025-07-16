@@ -41,7 +41,7 @@ namespace Project.Service.Service.DocumentProcessManager
             }
             catch (Exception ex)
             {
-                return Task.FromResult(Result<List<DocumentDraftViewModel>>.Failure($"Error: {ex.Message}"));
+                return Task.FromResult(Result<List<DocumentDraftViewModel>>.Failure($"Lỗi: {ex.Message}"));
             }
         }
 
@@ -64,7 +64,7 @@ namespace Project.Service.Service.DocumentProcessManager
             }
             catch(Exception ex)
             {
-                return Result<bool>.Failure($"Error: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
@@ -77,7 +77,7 @@ namespace Project.Service.Service.DocumentProcessManager
                     DocumentId = documentId,
                     UserId = userId,
                     Status = Data.Enum.DocumentProcess.Draft,
-                    CreatedDate = DateTime.UtcNow
+                    CreatedDate = DateTime.Now
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
                 return unitOfWork.SaveChangesAsync().ContinueWith(task =>
@@ -88,13 +88,13 @@ namespace Project.Service.Service.DocumentProcessManager
                     }
                     else
                     {
-                        return Result<bool>.Failure("Failed to save draft document.");
+                        return Result<bool>.Failure("Lỗi khi lưu nháp công văn.");
                     }
                 });
             }
             catch (Exception ex)
             {
-                return Task.FromResult(Result<bool>.Failure($"Error: {ex.Message}"));
+                return Task.FromResult(Result<bool>.Failure($"Lỗi: {ex.Message}"));
             }
         }
     }

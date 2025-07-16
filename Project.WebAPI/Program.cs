@@ -31,6 +31,7 @@ using Serilog.Events;
 using Serilog.Formatting.Compact;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.Permissons;
+using Project.Service.Service.OrganizationManager;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -113,7 +114,19 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-
+builder.Services.AddScoped<IDocumentGoService, DocumentGoService>();
+builder.Services.AddScoped<IDocumentArriveService, DocumentArriveService>();
+builder.Services.AddScoped<IDocumentFeedbackService, DocumentFeedbackService>();
+builder.Services.AddScoped<IDocumentShareService, DocumentShareService>();
+builder.Services.AddScoped<IDocumentProcessService, DocumentProcessService>();
+builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<IEncryptService, EncryptionService>();
+builder.Services.AddScoped<OcrService>();
+builder.Services.AddScoped<GeminiMetadataService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.Configure<PermissionNotificationOptions>(
 builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
 
@@ -173,18 +186,8 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddScoped<IDocumentGoService, DocumentGoService>();
-builder.Services.AddScoped<IDocumentArriveService, DocumentArriveService>();
-builder.Services.AddScoped<IDocumentFeedbackService, DocumentFeedbackService>();
-builder.Services.AddScoped<IDocumentShareService, DocumentShareService>();
-builder.Services.AddScoped<IDocumentProcessService, DocumentProcessService>();
-builder.Services.AddScoped<IFileService, FileService>();
-builder.Services.AddScoped<IEncryptService, EncryptionService>();
-builder.Services.AddScoped< OcrService>();
-builder.Services.AddScoped<GeminiMetadataService>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<IDepartmentService, DepartmentService>();
-builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
+
+
 var app = builder.Build();
 
 // 🔥 Sử dụng Middleware

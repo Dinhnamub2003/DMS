@@ -19,7 +19,7 @@ namespace Project.Service.Service.EncryptManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error generating encryption key", ex);
+                throw new Exception("Lỗi khi tạo key", ex);
             }
         }
 
@@ -45,7 +45,7 @@ namespace Project.Service.Service.EncryptManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error during encryption", ex);
+                throw new Exception("Lỗi khi encrypt", ex);
             }
         }
 
@@ -75,7 +75,7 @@ namespace Project.Service.Service.EncryptManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error during decryption", ex);
+                throw new Exception("Lỗi khi decryption", ex);
             }
         }
 
@@ -87,7 +87,7 @@ namespace Project.Service.Service.EncryptManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error converting key to string", ex);
+                throw new Exception("Lỗi converting key to string", ex);
             }
         }
 
@@ -99,7 +99,7 @@ namespace Project.Service.Service.EncryptManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error converting string to key", ex);
+                throw new Exception("Lỗi converting string to key", ex);
             }
         }
     }

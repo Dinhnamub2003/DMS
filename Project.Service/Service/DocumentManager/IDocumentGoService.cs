@@ -14,6 +14,7 @@ namespace Project.Service.Service.DocumentManager
     {
         Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId);
         Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId);
+        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created);
         Task<Result<bool>> UpdateDocument(DocumentGoViewModel document);
         Task<Result<bool>> DeleteDocument(int documentId);
         Task<Result<bool>> AddDocument(DocumentGoAddModel document);

@@ -37,7 +37,7 @@ namespace Project.Common.Validation
                 RuleFor(x => x.ProcessingEndDate)
                     .NotNull().WithMessage("Ngày xử lý không được để trống")
                     .Must(BeAFutureOrTodayDate)
-                    .WithMessage("Ngày xử lý không được là ngày trong quá khứ");
+                    .WithMessage("Ngày xử lý không hợp lệ");
 
 
                 // Optional: Validate file uploads
@@ -52,11 +52,24 @@ namespace Project.Common.Validation
                 });
             }
 
-            private bool BeAFutureOrTodayDate(DateTime? date)
+        private bool BeAFutureOrTodayDate(DateTime? date)
+        {
+            if (!date.HasValue) return false;
+
+            var now = DateTime.Now;
+            var selected = date.Value;
+
+            // Nếu ngày giống nhau thì phải kiểm tra giờ/phút/giây
+            if (selected.Date == now.Date)
             {
-                return date.HasValue && date.Value.Date >= DateTime.Now.Date;
+                return selected.TimeOfDay >= now.TimeOfDay;
             }
 
+            // Ngày sau hiện tại thì hợp lệ
+            return selected.Date > now.Date;
         }
+
+
     }
+}
 

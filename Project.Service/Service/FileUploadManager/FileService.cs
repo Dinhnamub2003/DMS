@@ -34,7 +34,7 @@ namespace Project.Service.Service.FileUploadManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error initializing Azure Blob container client", ex);
+                throw new Exception("Lỗi khởi tạo Azure Blob container client", ex);
             }
 
             _unitOfWork = unitOfWork;
@@ -56,7 +56,7 @@ namespace Project.Service.Service.FileUploadManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error saving encrypted file to blob storage", ex);
+                throw new Exception("Lỗi lưu  encrypted file to blob storage", ex);
             }
         }
 
@@ -75,7 +75,7 @@ namespace Project.Service.Service.FileUploadManager
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error downloading encrypted file '{blobName}'", ex);
+                throw new Exception($"Lỗi downloading encrypted file '{blobName}'", ex);
             }
         }
 
@@ -110,7 +110,7 @@ namespace Project.Service.Service.FileUploadManager
             }
             catch (Exception ex)
             {
-                throw new Exception("Error decrypting file", ex);
+                throw new Exception("Lỗi decrypting file", ex);
             }
         }
 
@@ -191,7 +191,7 @@ namespace Project.Service.Service.FileUploadManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 

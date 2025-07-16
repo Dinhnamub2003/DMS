@@ -2,11 +2,7 @@
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Shared.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Project.Service.Service.CategoryManager
 {
@@ -18,17 +14,20 @@ namespace Project.Service.Service.CategoryManager
         {
             try
             {
-                var categories = await unitOfWork.AppUserRepository.GetQuery()
-                .Where(u => u.Id == userId)
-                .SelectMany(u => u.Department.Categories)
-                .ToListAsync();
-
+                var categories = await unitOfWork.CategoryRepository
+                    .GetQuery()
+                    .Where(u => u.Id == userId)
+                    .SelectMany(u => u.Department.Categories)
+                    .ToListAsync();
+                if (categories == null || !categories.Any())
+                {
+                    return Result<List<Category>>.Failure("Không tìm thấy hình thức công văn.");
+                }
                 return Result<List<Category>>.Success(categories);
             }
             catch (Exception ex)
             {
-                return Result<List<Category>>.Failure($"Error fetching categories: {ex.Message}");
-
+                return Result<List<Category>>.Failure(ex.Message);
             }
         }
     }

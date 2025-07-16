@@ -7,19 +7,11 @@ namespace Project.WebAPI.Controllers.Document
 
     [ApiController]
     [Route("api/[controller]")]
-    public class OcrController : ControllerBase
+    public class OcrController(IWebHostEnvironment env, OcrService ocrService, GeminiMetadataService ai) : ControllerBase
     {
-        private readonly IWebHostEnvironment _env;
-        private readonly OcrService _ocrService;
-        private readonly GeminiMetadataService _ai;
-
-        public OcrController(IWebHostEnvironment env, OcrService ocrService, GeminiMetadataService ai)
-        {
-            _env = env;
-            _ocrService = ocrService;
-            _ai = ai;
-        }
-
+        private readonly IWebHostEnvironment _env = env;
+        private readonly OcrService _ocrService = ocrService;
+        private readonly GeminiMetadataService _ai = ai;
 
         [HttpPost("extract-text")]
         public async Task<IActionResult> ExtractText(IFormFile file)

@@ -16,5 +16,21 @@ namespace Project.WebAPI.Controllers.Document
                 ? Ok(new { success = true, message = "Thêm công văn đến thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
+        [HttpGet("list-document-arrive/{userId}")]
+        public async Task<IActionResult> GetAllDocumentArrive( int userId)
+        {
+            var result = await documentArriveService.GetAllDocumentByUser(userId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+        [HttpGet("get-document-arrive/{id}")]
+        public async Task<IActionResult> GetDocumentArriveById(int id)
+        {
+            var result = await documentArriveService.GetDocumentById(id);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data })
+                : BadRequest(new { success = false, message = result.Error });
+        }
     }
 }

@@ -22,7 +22,7 @@ namespace Project.Service.Service.DepartmentManager
                     .FirstOrDefaultAsync();
                 if(departments == null)
                 {
-                    return Result<Department>.Failure("No departments found for the specified user.");
+                    return Result<Department>.Failure("Không tìm thấy phòng ban nào.");
                 }
                 return Result<Department>.Success(departments);
             }

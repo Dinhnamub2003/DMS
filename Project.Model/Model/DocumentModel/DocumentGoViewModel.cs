@@ -24,9 +24,6 @@ namespace Project.Model.Model.DocumentModel
         public string UserName { get; set; }
 
         public string Location { get; set; }
-
-        public string SymbolNumber { get; set; }
-
  
         public string CategoryName { get; set; }
 

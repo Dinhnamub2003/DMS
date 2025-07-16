@@ -52,7 +52,24 @@ namespace Project.Common.AutoMapper
 
             CreateMap<DocumentFeedbackUpdateModel, DocumentFeedback>();
 
-            
+            CreateMap<Document, DocumentArriveViewModel>()
+             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
+            .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))
+            .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.Organization.Name))
+            .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName))
+            .ForMember(dest => dest.Security, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Security)))
+            .ForMember(dest => dest.Urgency, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Urgency)))
+            .ForMember(dest => dest.Type, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Type)))
+            .ForMember(dest => dest.Location, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Location)))
+            .ForMember(dest => dest.CreatedDate,
+               opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+            .ForMember(dest => dest.ModifiedDate,
+               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+            .ForMember(dest => dest.ProcessingEndDate,
+               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+
+
+
 
 
 

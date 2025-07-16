@@ -31,5 +31,7 @@ namespace Project.Model.Model.DocumentModel
         public string ModifiedDate { get; set; }
         public List<FileUploadViewModel> MainFiles { get; set; } // File chính
         public List<FileUploadViewModel> RelatedFiles { get; set; } // File đính kèm
+        public List<string> SharedToUserNames { get; set; } = new(); // Danh sách người được chia sẻ
+
     }
 }

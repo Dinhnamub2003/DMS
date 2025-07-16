@@ -12,7 +12,7 @@ namespace Project.WebAPI.Controllers.Department
         {
             var result = await departmentService.GetDepartmentsByUserId(userId);
             return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách phòng ban thành công" })
+                ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin phòng ban thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
     }

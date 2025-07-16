@@ -57,8 +57,8 @@ namespace Project.Service.Service.DocumentFeedbackManager
                     return Result<bool>.Failure($"Document feedback with ID {documentId} not found");
                 }
 
-
-                unitOfWork.DocumentFeedbackRepository.Delete(feedback);
+                feedback.IsDeleted = true;
+                unitOfWork.DocumentFeedbackRepository.Update(feedback);
                 await unitOfWork.SaveChangesAsync();
 
                 return Result<bool>.Success(true);
@@ -127,7 +127,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
                 var feedbacks = await unitOfWork.DocumentFeedbackRepository.GetQuery()
                     .Include(f => f.User)
                     .Include(f => f.Document)
-                    .Where(f => f.DocumentId == documentId)
+                    .Where(f => f.DocumentId == documentId && f.IsDeleted == false)
                     .OrderByDescending(f => f.CreatedDate)
                     .ToListAsync();
 

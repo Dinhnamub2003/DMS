@@ -32,7 +32,7 @@ namespace Project.Service.Service.DocumentManager
        IDocumentHistoryService documentHistoryService,
        IDocumentProcessService documentProcessService) : IDocumentGoService
     {
-  
+
         public async Task<Result<bool>> AddDocument(DocumentGoAddModel model)
         {
             try
@@ -61,9 +61,9 @@ namespace Project.Service.Service.DocumentManager
                     CategoryId = model.CategoryId,
                     DeptId = model.DeptId,
                     OrganizationId = model.OrganizationId,
-                    CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow
-              
+                    CreatedDate = DateTime.Now,
+                    ModifiedDate = DateTime.Now
+
                 };
 
                 unitOfWork.DocumentRepository.Add(document);
@@ -90,7 +90,7 @@ namespace Project.Service.Service.DocumentManager
                 await documentHistoryService.CreateHistoryAsync(
                     documentId: document.Id,
                     actionId: 1,
-                    createdByName:"Nam",
+                    createdByName: "Nam",
                     toSomebody: null
                 );
                 await documentProcessService.SaveDraftDocument(document.Id, model.CreatedBy);
@@ -98,7 +98,7 @@ namespace Project.Service.Service.DocumentManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
         public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated)
@@ -133,8 +133,8 @@ namespace Project.Service.Service.DocumentManager
                 EncryptedKey = keyString,
                 EncryptedFileName = encryptedFileName,
                 IsRelatedDoc = isRelated,
-                CreatedDate = DateTime.UtcNow,
-                ModifiedDate = DateTime.UtcNow
+                CreatedDate = DateTime.Now,
+                ModifiedDate = DateTime.Now
             };
 
             unitOfWork.FileUploadRepository.Add(fileUpload);
@@ -151,7 +151,7 @@ namespace Project.Service.Service.DocumentManager
                     .FirstOrDefaultAsync(d => d.Id == documentId && !d.IsDeleted);
 
                 if (document == null)
-                    return Result<bool>.Failure("Not found document.");
+                    return Result<bool>.Failure("Không tìm thấy công văn.");
 
                 // 2. Lấy danh sách file path từ các file đính kèm
                 var blobNames = document.FileUploads?
@@ -162,16 +162,19 @@ namespace Project.Service.Service.DocumentManager
                 // 3. Xóa file khỏi Azure Blob Storage
                 var deleteResult = await fileService.DeleteMultipleFilesFromBlobAsync(blobNames);
                 if (!deleteResult.IsSuccess)
-                    return Result<bool>.Failure($"Delete failed: {deleteResult.Error}");
+                    return Result<bool>.Failure($"Xóa file thất bại: {deleteResult.Error}");
 
                 // 4. Soft-delete document và các file đính kèm
                 document.IsDeleted = true;
-                document.DeleteAt = DateTime.UtcNow;
+                document.DeleteAt = DateTime.Now;
 
-                foreach (var file in document.FileUploads)
+                if (document.FileUploads != null) 
                 {
-                    file.IsDeleted = true;
-                    file.DeleteAt = DateTime.UtcNow;
+                    foreach (var file in document.FileUploads)
+                    {
+                        file.IsDeleted = true;
+                        file.DeleteAt = DateTime.Now;
+                    }
                 }
 
                 unitOfWork.DocumentRepository.Update(document);
@@ -181,7 +184,7 @@ namespace Project.Service.Service.DocumentManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Delete document failed: {ex.Message}");
+                return Result<bool>.Failure($"Xóa công văn thất bại: {ex.Message}");
             }
         }
 
@@ -205,7 +208,7 @@ namespace Project.Service.Service.DocumentManager
             }
             catch (Exception ex)
             {
-                return Result<List<DocumentGoViewModel>>.Failure($"Error retrieving Document: {ex.Message}");
+                return Result<List<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
             }
         }
 
@@ -220,24 +223,24 @@ namespace Project.Service.Service.DocumentManager
                     .Include(d => d.DocumentProcesses)
                     .Include(d => d.FileUploads)
                     .Include(d => d.DocumentFeedbacks)
-                    .Include(d =>d.User)
+                    .Include(d => d.User)
                     .FirstOrDefaultAsync(d => d.Id == documentId);
 
                 if (document == null)
                 {
-                    return Result<DocumentGoViewModel>.Failure($"Document  with ID {documentId} not found");
+                    return Result<DocumentGoViewModel>.Failure($"Không tìm thấy công văn {documentId}");
 
                 }
-            
+
                 var documentViewModel = mapper.Map<DocumentGoViewModel>(document);
-                
+
 
                 return Result<DocumentGoViewModel>.Success(documentViewModel);
 
             }
             catch (Exception ex)
             {
-                return Result<DocumentGoViewModel>.Failure($"Error retrieving document: {ex.Message}");
+                return Result<DocumentGoViewModel>.Failure($"Lỗi: {ex.Message}");
 
             }
         }
@@ -247,5 +250,32 @@ namespace Project.Service.Service.DocumentManager
         {
             throw new NotImplementedException();
         }
+
+        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created)
+        {
+            try
+            {
+                var documents = await unitOfWork.DocumentRepository.GetQuery()
+                    .Include(d => d.Organization)
+                    .Include(d => d.Category)
+                    .Include(d => d.Department)
+                    .Include(d => d.DocumentProcesses)
+                    .Include(d => d.FileUploads)
+                    .Include(d => d.User)
+                    .Where(d => d.CreatedBy == created && !d.IsDeleted)
+                    .Where(d => unitOfWork.DocumentShareRepository.GetQuery()
+                        .Any(s => s.DocumentId == d.Id && s.CreatedBy == created))
+                    .ToListAsync();
+
+                var documentViewModels = mapper.Map<List<DocumentGoViewModel>>(documents);
+                return Result<List<DocumentGoViewModel>>.Success(documentViewModels);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
+            }
+        }
+
     }
 }
+

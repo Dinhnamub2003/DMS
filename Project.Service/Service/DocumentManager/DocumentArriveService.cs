@@ -50,8 +50,8 @@ namespace Project.Service.Service.DocumentManager
                     CategoryId = model.CategoryId,
                     DeptId = model.DeptId,
                     OrganizationId = model.OrganizationId,
-                    CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow
+                    CreatedDate = DateTime.Now,
+                    ModifiedDate = DateTime.Now
 
                 };
 
@@ -80,7 +80,7 @@ namespace Project.Service.Service.DocumentManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
         public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated)
@@ -115,12 +115,49 @@ namespace Project.Service.Service.DocumentManager
                 EncryptedKey = keyString,
                 EncryptedFileName = encryptedFileName,
                 IsRelatedDoc = isRelated,
-                CreatedDate = DateTime.UtcNow,
-                ModifiedDate = DateTime.UtcNow
+                CreatedDate = DateTime.Now,
+                ModifiedDate = DateTime.Now
             };
 
             unitOfWork.FileUploadRepository.Add(fileUpload);
         }
 
+        public Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId)
+        {
+            try
+            {
+                var document = unitOfWork.DocumentRepository.GetById(documentId);
+                if (document == null)
+                {
+                    return Task.FromResult(Result<DocumentArriveViewModel>.Failure("Không tìm thấy công văn"));
+                }
+                var viewModel = mapper.Map<DocumentArriveViewModel>(document);
+                return Task.FromResult(Result<DocumentArriveViewModel>.Success(viewModel));
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult(Result<DocumentArriveViewModel>.Failure($"Lỗi: {ex.Message}"));
+            }
+        }
+
+        public Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId)
+        {
+            try
+            {
+                var documents = unitOfWork.DocumentRepository.GetQuery()
+                    .Where(d => d.CreatedBy == userId && d.Location == LocationType.Arrive)
+                    .ToList();
+                if (documents == null || !documents.Any())
+                {
+                    return Task.FromResult(Result<List<DocumentArriveViewModel>>.Failure("Không tìm thấy công văn"));
+                }
+                var viewModels = mapper.Map<List<DocumentArriveViewModel>>(documents);
+                return Task.FromResult(Result<List<DocumentArriveViewModel>>.Success(viewModels));
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult(Result<List<DocumentArriveViewModel>>.Failure($"Lỗi: {ex.Message}"));
+            }
+        }
     }
 }

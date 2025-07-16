@@ -32,6 +32,5 @@ namespace Project.Model.Model.DocumentModel
         public List<IFormFile> Files { get; set; }
         public List<IFormFile>? RelatedFiles { get; set; }
 
-        public bool UseOcr { get; set; } = false;
     }
 }

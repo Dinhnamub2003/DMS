@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Azure.Core;
+using DocumentFormat.OpenXml.Office2010.Word;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
@@ -8,6 +9,7 @@ using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.UserManager;
@@ -55,12 +57,11 @@ namespace Project.Service.Service.DocumentShareManager
                 unitOfWork.DocumentShareRepository.AddRange(sharedList);
                 await unitOfWork.SaveChangesAsync();
 
-
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
         public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId)
@@ -94,12 +95,12 @@ namespace Project.Service.Service.DocumentShareManager
                     }
                 }
 
-
+                
                 return Result<List<DocumentShareViewModel>>.Success(viewModels);
             }
             catch (Exception ex)
             {
-                return Result<List<DocumentShareViewModel>>.Failure($"Error: {ex.Message}");
+                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
@@ -113,7 +114,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .FirstOrDefaultAsync(d => d.Id == documentId);
                 if (document == null)
                 {
-                    return Result<bool>.Failure($"Document  with ID {documentId} not found");
+                    return Result<bool>.Failure($"Không tìm thấy công văn:  {documentId} ");
 
                 }
 
@@ -129,12 +130,12 @@ namespace Project.Service.Service.DocumentShareManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error handle Document: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi khi xử lý công văn: {ex.Message}");
             }
 
         }
 
-        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId)
+        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId)
         {
             try
             {
@@ -142,10 +143,10 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
                     .Include(d => d.User)
-                    .FirstOrDefaultAsync(d => d.DocumentId == documentId);
+                    .FirstOrDefaultAsync(d => d.DocumentId == documentId &&  d.UserId == userId);
 
                 if (documentShared == null)
-                    return Result<DocumentShareViewModel>.Failure("Not found document shared for you");
+                    return Result<DocumentShareViewModel>.Failure("Không tìm thấy công văn nào chia sẻ với bạn");
 
                 // Lấy người chia sẻ
                 var sender = await unitOfWork.AppUserRepository.GetQuery()
@@ -184,7 +185,7 @@ namespace Project.Service.Service.DocumentShareManager
             }
             catch (Exception ex)
             {
-                return Result<DocumentShareViewModel>.Failure($"Error when shared document: {ex.Message}");
+                return Result<DocumentShareViewModel>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
         }
 
@@ -192,28 +193,92 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                var document = await unitOfWork.DocumentShareRepository.GetQuery()
+           
+                var documentStatus = await unitOfWork.DocumentProcessRepository.GetQuery()
                     .FirstOrDefaultAsync(d => d.DocumentId == documentId);
-                if (document == null)
+
+                if (documentStatus == null || !documentStatus.Status.Equals("Chưa xử lý"))
                 {
-                    return Result<bool>.Failure($"Document with ID {documentId} not found");
+                    return Result<bool>.Failure("Công văn đang trong quá trình xử lý hoặc không tìm thấy");
                 }
-                // Xóa tất cả bản ghi chia sẻ của tài liệu này
+
+                // Lấy danh sách chia sẻ chưa xử lý
                 var sharedDocuments = await unitOfWork.DocumentShareRepository.GetQuery()
                     .Where(d => d.DocumentId == documentId && d.Status == "Chưa xử lý")
                     .ToListAsync();
-                if (sharedDocuments.Count == 0)
+
+                if (!sharedDocuments.Any())
                 {
-                    return Result<bool>.Failure($"No shared documents found for document ID {documentId}");
+                    return Result<bool>.Failure($"Không tìm thấy công văn: {documentId}");
                 }
+
                 unitOfWork.DocumentShareRepository.DeleteRange(sharedDocuments);
                 await unitOfWork.SaveChangesAsync();
+
                 return Result<bool>.Success(true);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error when recall document shared: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi khi thu hồi công văn: {ex.Message}");
             }
         }
+
+
+        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsByMe(int createdBy)
+        {
+            try
+            {
+                var sharedList = await unitOfWork.DocumentShareRepository
+                    .GetQuery()
+                    .Where(ds => ds.CreatedBy == createdBy)
+                    .ToListAsync();
+                
+                var viewModels =  mapper.Map<List<DocumentShareViewModel>>(sharedList);
+                return Result<List<DocumentShareViewModel>>.Success(viewModels);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId)
+        {
+            try
+            {
+                // Lấy danh sách chia sẻ do người dùng tạo
+                var sharedList = await unitOfWork.DocumentShareRepository
+                    .GetQuery()
+                    .Where(ds => ds.CreatedBy == createdBy && ds.Document.Id == documentId)
+                    .ToListAsync();
+
+                if (sharedList.Count == 0)
+                    return Result<DocumentShareViewModel>.Failure($"Không tìm thấy công văn nào ");
+
+                // Dùng bản ghi đầu tiên để lấy các thông tin chung (DocumentId, Status,...)
+                var firstShared = sharedList.First();
+
+                var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
+
+                // Lấy danh sách UserId được chia sẻ đến
+                var sharedToUserIds = sharedList.Select(x => x.UserId).Distinct().ToList();
+
+                // Truy vấn tên người dùng
+                var userNames = await unitOfWork.AppUserRepository
+                    .GetQuery()
+                    .Where(u => sharedToUserIds.Contains(u.Id))
+                    .Select(u => u.FullName)
+                    .ToListAsync();
+
+                viewModel.SharedToUserNames = userNames;
+
+                return Result<DocumentShareViewModel>.Success(viewModel);
+            }
+            catch (Exception ex)
+            {
+                return Result<DocumentShareViewModel>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
     }
 }

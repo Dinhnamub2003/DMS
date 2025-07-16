@@ -9,7 +9,7 @@ namespace Project.WebAPI.Controllers.Document
     [Route("api/[controller]")]
     public class DocumentGoController(IDocumentGoService documentService) : ControllerBase
     {
-        [HttpGet("list-document/{userId}")]
+        [HttpGet("list-document-go/{userId}")]
         public async Task<IActionResult> GetAllDocument(int userId)
         {
             var result = await documentService.GetAllDocumentByUser(userId);
@@ -18,7 +18,7 @@ namespace Project.WebAPI.Controllers.Document
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpPost("add-document")]
+        [HttpPost("add-document-go")]
         public async Task<IActionResult> AddDocument([FromForm] DocumentGoAddModel model)
         {
             var result = await documentService.AddDocument(model);
@@ -27,7 +27,7 @@ namespace Project.WebAPI.Controllers.Document
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpGet("get-document/{id}")]
+        [HttpGet("get-document-go/{id}")]
         public async Task<IActionResult> GetDocumentById(int id)
         {
             var result = await documentService.GetDocumentById(id);
@@ -36,7 +36,7 @@ namespace Project.WebAPI.Controllers.Document
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpDelete("delete-documents/{id}")]
+        [HttpDelete("delete-document-go/{id}")]
         public async Task<IActionResult> DeleteDocument(int id)
         {
             var result = await documentService.DeleteDocument(id);
@@ -44,5 +44,15 @@ namespace Project.WebAPI.Controllers.Document
                 ? Ok(new { success = true, message = "Xóa văn bản thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
+        [HttpGet("get-document-created/{created}")]
+        public async Task<IActionResult> GetDocumentCreated(int created)
+        {
+            var result = await documentService.GetAllDocumentCreated(created);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã xử lý thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+
     }
 }
