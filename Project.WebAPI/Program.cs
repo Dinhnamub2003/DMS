@@ -72,17 +72,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "API chính của ứng dụng." // Có thể thêm mô tả chi tiết hơn
     });
 
-    // Cấu hình cho External Auth API (nếu bạn muốn có một tài liệu Swagger riêng cho nó,
-    // bạn cần đặt tên khác, ví dụ "v1-auth" hoặc gộp chung vào "v1")
-    // Nếu bạn muốn gộp chung, hãy thêm mô tả vào tài liệu "v1" ở trên.
-    // Nếu bạn muốn có 2 tài liệu, hãy đổi tên key:
-    // options.SwaggerDoc("v1-auth", new OpenApiInfo
-    // {
-    //     Title = "External Auth API",
-    //     Version = "v1", // Version của tài liệu này
-    //     Description = "API để gọi đến Auth Service external"
-    // });
-
 
     options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
@@ -229,6 +218,10 @@ builder.Services.AddScoped<GeminiMetadataService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
+// Đăng ký Generic Repository
+
+
+//builder.Services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository< , ApplicationDbContext>));
 
 
 // JWT Authentication Configuration
@@ -298,6 +291,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 
+
+// Trong Program.cs
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Đặt thời gian timeout cho session (ví dụ: 30 phút)
+    options.Cookie.HttpOnly = true; // Cookie chỉ có thể truy cập bởi server
+    options.Cookie.IsEssential = true; // Đánh dấu cookie là cần thiết để session hoạt động
+});
+
+
 var app = builder.Build();
 
 // 🔥 Sử dụng Middleware
@@ -320,10 +323,18 @@ if (app.Environment.IsDevelopment())
 app.UseCors("AllowWebApp");
 
 
+
+
 app.UseHttpsRedirection();
+
+app.UseSession(); // Thêm dòng này ở đây
+
+app.UseRouting(); // Phải sau UseSession()
+
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseHttpsRedirection();
+
+
 app.UseMiddleware<JwtMiddleware>();
 app.MapControllers();
 

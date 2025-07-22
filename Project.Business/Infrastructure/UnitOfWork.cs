@@ -214,6 +214,22 @@ namespace Project.Business.Infrastructure
         }
 
 
+
+        private IBaseRepository<AppRefreshToken>? _refreshTokenRepository;
+        public IBaseRepository<AppRefreshToken> AppRefreshTokenRepository
+        {
+            get
+            {
+                if (_refreshTokenRepository == null)
+                {
+                    _refreshTokenRepository = new AppRefreshTokenRepository(_appDbContext);
+                }
+                return _refreshTokenRepository;
+            }
+        }
+
+
+
         // DocumentHistory Repository
         private IBaseRepository<DocumentHistory>? _documentHistoryRepository;
         public IBaseRepository<DocumentHistory> DocumentHistoryRepository

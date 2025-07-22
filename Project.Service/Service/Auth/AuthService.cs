@@ -16,7 +16,8 @@ using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Service.Service.Email;
 using Project.Shared.Common;
-
+using Project.Data.Constants; // Thêm dòng này
+using Project.Model.Model.AuthModel; // Thêm dòng này
 
 namespace Project.Service.Service.Auth
 {
@@ -29,6 +30,8 @@ namespace Project.Service.Service.Auth
         private readonly ILogger<AuthService> _logger;
         private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        // Sử dụng AppRefreshTokenRepository từ UnitOfWork
+        private readonly IBaseRepository<AppRefreshToken> _refreshTokenRepository;
 
         public AuthService(
             IUnitOfWork unitOfWork,
@@ -46,9 +49,11 @@ namespace Project.Service.Service.Auth
             _logger = logger;
             _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
+            // Khởi tạo _refreshTokenRepository từ UnitOfWork
+            _refreshTokenRepository = _unitOfWork.AppRefreshTokenRepository;
         }
 
-        public async Task<Result<string>> LoginAsync(string username, string password)
+        public async Task<Result<AuthResponseModel>> LoginAsync(string username, string password) // THAY ĐỔI KIỂU TRẢ VỀ
         {
             try
             {
@@ -61,7 +66,7 @@ namespace Project.Service.Service.Auth
                 if (user == null)
                 {
                     _logger.LogWarning("User not found: {Username}", username);
-                    return new Result<string>
+                    return new Result<AuthResponseModel>
                     {
                         IsSuccess = false,
                         Error = "Invalid username or password."
@@ -71,7 +76,7 @@ namespace Project.Service.Service.Auth
                 // Check if user is verified
                 if (!user.EmailConfirmed)
                 {
-                    return new Result<string>
+                    return new Result<AuthResponseModel>
                     {
                         IsSuccess = false,
                         Error = "Please verify your email before logging in."
@@ -81,7 +86,7 @@ namespace Project.Service.Service.Auth
                 // Check user status
                 if (user.Status == 0) // Assuming 0 = inactive
                 {
-                    return new Result<string>
+                    return new Result<AuthResponseModel>
                     {
                         IsSuccess = false,
                         Error = "Your account has been deactivated."
@@ -94,7 +99,7 @@ namespace Project.Service.Service.Auth
                 {
                     if (result.IsLockedOut)
                     {
-                        return new Result<string>
+                        return new Result<AuthResponseModel>
                         {
                             IsSuccess = false,
                             Error = "Account locked due to multiple failed login attempts."
@@ -102,44 +107,54 @@ namespace Project.Service.Service.Auth
                     }
 
                     _logger.LogWarning("Invalid password for user: {Username}", username);
-                    return new Result<string>
+                    return new Result<AuthResponseModel>
                     {
                         IsSuccess = false,
                         Error = "Invalid username or password."
                     };
                 }
 
-                // Generate JWT Token
-                var token = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30));
+                // Lấy Jti từ Access Token để liên kết với Refresh Token
+                var jti = Guid.NewGuid().ToString();
+                // Generate JWT Access Token
+                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30), jti);
 
-                if (string.IsNullOrEmpty(token))
+                if (string.IsNullOrEmpty(accessToken))
                 {
                     _logger.LogError("Failed to generate JWT token for user: {Username}", username);
-                    return new Result<string>
+                    return new Result<AuthResponseModel>
                     {
                         IsSuccess = false,
                         Error = "Login failed. Please try again later."
                     };
                 }
 
-                // Set token in cookie
-                SetJwtTokenInCookie(token);
+                // Generate and save Refresh Token
+                var refreshToken = GenerateRefreshToken();
+                await SaveRefreshTokenAsync(user.Id, refreshToken, jti);
+
+                // Set Access Token in cookie (optional, consider if client-side storage is preferred)
+                SetJwtTokenInCookie(accessToken);
 
                 // Update last login
                 user.ModifiedDate = DateTimeOffset.UtcNow;
                 await _userManager.UpdateAsync(user);
 
                 _logger.LogInformation("User logged in successfully: {Username}", username);
-                return new Result<string>
+                return new Result<AuthResponseModel>
                 {
                     IsSuccess = true,
-                    Data = token
+                    Data = new AuthResponseModel
+                    {
+                        AccessToken = accessToken,
+                        RefreshToken = refreshToken
+                    }
                 };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during login for user: {Username}", username);
-                return new Result<string>
+                return new Result<AuthResponseModel>
                 {
                     IsSuccess = false,
                     Error = "An error occurred during login."
@@ -382,6 +397,25 @@ namespace Project.Service.Service.Auth
             {
                 await _signInManager.SignOutAsync();
 
+                // Lấy UserId từ HttpContext (từ Access Token hiện tại)
+                var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier);
+                if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+                {
+                    var activeRefreshTokens = await _refreshTokenRepository.GetQuery()
+                        .Where(rt => rt.UserId == userId && rt.Revoked == null && rt.Expires > DateTimeOffset.UtcNow && !rt.IsDeleted)
+                        .ToListAsync();
+
+                    foreach (var token in activeRefreshTokens)
+                    {
+                        await RevokeRefreshTokenAsync(token, "User logged out");
+                    }
+                    _logger.LogInformation("All refresh tokens revoked for user: {UserId}", userId);
+                }
+                else
+                {
+                    _logger.LogWarning("Could not retrieve UserId from HttpContext for logout.");
+                }
+
                 // Clear JWT token from cookie
                 _httpContextAccessor.HttpContext?.Response.Cookies.Delete("JWTToken");
                 _httpContextAccessor.HttpContext?.Session.Clear();
@@ -404,31 +438,79 @@ namespace Project.Service.Service.Auth
             }
         }
 
-        public async Task<Result<string>> RefreshTokenAsync(string refreshToken)
+        public async Task<Result<AuthResponseModel>> RefreshTokenAsync(string refreshToken) // THAY ĐỔI KIỂU TRẢ VỀ
         {
             try
             {
-                var user = await ValidateRefreshTokenAsync(refreshToken);
-                if (user == null)
+                var storedRefreshToken = await GetValidRefreshTokenAsync(refreshToken);
+                if (storedRefreshToken == null)
                 {
-                    return new Result<string>
+                    return new Result<AuthResponseModel>
                     {
                         IsSuccess = false,
-                        Error = "Invalid refresh token."
+                        Error = "Invalid or expired refresh token."
                     };
                 }
 
-                var newToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30));
-                return new Result<string>
+                var user = await _userManager.FindByIdAsync(storedRefreshToken.UserId.ToString());
+                if (user == null || user.IsDeleted)
+                {
+                    _logger.LogWarning("User not found or deleted for refresh token: {RefreshToken}", refreshToken);
+                    return new Result<AuthResponseModel>
+                    {
+                        IsSuccess = false,
+                        Error = "User associated with refresh token not found."
+                    };
+                }
+
+                // Thu hồi Refresh Token cũ
+                await RevokeRefreshTokenAsync(storedRefreshToken, "Used for new token generation");
+
+                // Tạo một Jti duy nhất cho Access Token mới
+                var newJti = Guid.NewGuid().ToString();
+
+                // Tạo Access Token mới
+                var newAccessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30), newJti);
+
+                // Tạo Refresh Token mới
+                var newRefreshToken = GenerateRefreshToken();
+
+                // Lưu Refresh Token mới và liên kết nó với token cũ đã bị thu hồi
+                var newAppRefreshToken = new AppRefreshToken
+                {
+                    UserId = user.Id,
+                    Token = newRefreshToken,
+                    JwtId = newJti,
+                    Created = DateTimeOffset.UtcNow,
+                    Expires = DateTimeOffset.UtcNow.AddDays(RefreshTokenConstants.RefreshTokenLifetimeDays),
+                    CreatedDate = DateTimeOffset.UtcNow,
+                    ModifiedDate = DateTimeOffset.UtcNow,
+                    CreatedBy = user.Id,
+                    ModifiedBy = user.Id,
+                    IsDeleted = false
+                };
+                 _refreshTokenRepository.Add(newAppRefreshToken);
+                await _unitOfWork.SaveChangesAsync();
+
+                // Cập nhật token cũ đã bị thu hồi để tham chiếu đến token mới
+                storedRefreshToken.ReplacedByToken = newRefreshToken;
+                await _unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation("Refresh token successfully generated new tokens for user: {UserId}", user.Id);
+                return new Result<AuthResponseModel>
                 {
                     IsSuccess = true,
-                    Data = newToken
+                    Data = new AuthResponseModel
+                    {
+                        AccessToken = newAccessToken,
+                        RefreshToken = newRefreshToken
+                    }
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error refreshing token");
-                return new Result<string>
+                _logger.LogError(ex, "Error refreshing token for refresh token: {RefreshToken}", refreshToken);
+                return new Result<AuthResponseModel>
                 {
                     IsSuccess = false,
                     Error = "An error occurred while refreshing the token."
@@ -474,13 +556,18 @@ namespace Project.Service.Service.Auth
                     await _userManager.AddLoginAsync(user, loginInfo);
                 }
 
-                var token = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30));
-                SetJwtTokenInCookie(token);
+                // Generate JWT Token and Refresh Token for external login as well
+                var jti = Guid.NewGuid().ToString();
+                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30), jti);
+                var refreshToken = GenerateRefreshToken();
+                await SaveRefreshTokenAsync(user.Id, refreshToken, jti);
 
-                return new Result<string>
+                SetJwtTokenInCookie(accessToken);
+
+                return new Result<string> // Cần thay đổi kiểu trả về nếu muốn trả về cả 2 token
                 {
                     IsSuccess = true,
-                    Data = token
+                    Data = accessToken // Hiện tại chỉ trả về AccessToken, cần AuthResponseModel để trả về cả 2
                 };
             }
             catch (Exception ex)
@@ -613,20 +700,20 @@ namespace Project.Service.Service.Auth
 
         #region Private Methods
 
-        private async Task<string> GenerateJwtTokenAsync(AppUser user, TimeSpan tokenLifetime)
+        private async Task<string> GenerateJwtTokenAsync(AppUser user, TimeSpan tokenLifetime, string jti) // THÊM THAM SỐ JTI
         {
             var secretKey = _configuration["JWT:Secret"];
             var claims = new List<Claim>
-          {
-              new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-              new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-              new Claim(ClaimTypes.Name, user.UserName),
-              new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-              new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-              new Claim("firstName", user.FirstName ?? string.Empty),
-              new Claim("lastName", user.LastName ?? string.Empty),
-              new Claim("fullName", user.FullName)
-          };
+            {
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
+                new Claim(ClaimTypes.Name, user.UserName),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, jti), // SỬ DỤNG JTI ĐƯỢC TRUYỀN VÀO
+                new Claim("firstName", user.FirstName ?? string.Empty),
+                new Claim("lastName", user.LastName ?? string.Empty),
+                new Claim("fullName", user.FullName)
+            };
 
             // Add role claim if user has a role
             if (user.Role != null)
@@ -678,27 +765,110 @@ namespace Project.Service.Service.Auth
             _httpContextAccessor.HttpContext?.Session.SetString("JWTToken", token);
         }
 
-        private async Task<AppUser> ValidateRefreshTokenAsync(string refreshToken)
+        // Phương thức tạo Refresh Token ngẫu nhiên
+        private string GenerateRefreshToken()
         {
-            var handler = new JwtSecurityTokenHandler();
-            try
+            var randomNumber = new byte[32];
+            using (var rng = RandomNumberGenerator.Create())
             {
-                var claimsPrincipal = handler.ValidateToken(refreshToken, GetTokenValidationParameters(), out var validatedToken);
-                var userIdClaim = claimsPrincipal.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
-
-                if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
-                {
-                    return await _userManager.Users
-                        .Include(u => u.Role)
-                        .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
-                }
+                rng.GetBytes(randomNumber);
+                return Convert.ToBase64String(randomNumber);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Invalid refresh token");
-            }
-            return null;
         }
+
+        // Phương thức lưu Refresh Token vào DB
+        private async Task SaveRefreshTokenAsync(int userId, string refreshToken, string jwtId)
+        {
+            var newRefreshToken = new AppRefreshToken
+            {
+                UserId = userId,
+                Token = refreshToken,
+                JwtId = jwtId,
+                Created = DateTimeOffset.UtcNow,
+                Expires = DateTimeOffset.UtcNow.AddDays(RefreshTokenConstants.RefreshTokenLifetimeDays), // Sử dụng hằng số
+                CreatedDate = DateTimeOffset.UtcNow,
+                ModifiedDate = DateTimeOffset.UtcNow,
+                CreatedBy = userId, // Hoặc 0 nếu không có người tạo cụ thể
+                ModifiedBy = userId, // Hoặc 0
+                IsDeleted = false
+            };
+
+             _refreshTokenRepository.Add(newRefreshToken);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        // Phương thức xác thực Refresh Token
+        private async Task<AppRefreshToken> GetValidRefreshTokenAsync(string refreshToken)
+        {
+            var storedToken = await _refreshTokenRepository.GetQuery()
+                .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+
+            if (storedToken == null)
+            {
+                _logger.LogWarning("Refresh token not found: {RefreshToken}", refreshToken);
+                return null;
+            }
+
+            if (storedToken.IsRevoked)
+            {
+                _logger.LogWarning("Refresh token is revoked: {RefreshToken}", refreshToken);
+                return null;
+            }
+
+            if (storedToken.IsExpired)
+            {
+                _logger.LogWarning("Refresh token is expired: {RefreshToken}", refreshToken);
+                return null;
+            }
+
+            // Nếu token đã bị thay thế bởi một token mới, đây là dấu hiệu của việc sử dụng lại token cũ (potential attack)
+            // Trong trường hợp này, bạn có thể muốn thu hồi tất cả các token liên quan đến chuỗi này để tăng cường bảo mật.
+            if (!string.IsNullOrEmpty(storedToken.ReplacedByToken))
+            {
+                _logger.LogWarning("Refresh token already replaced: {RefreshToken}", refreshToken);
+                // Bạn có thể thêm logic để thu hồi tất cả các token trong chuỗi này ở đây
+                // Ví dụ: await RevokeDescendantRefreshTokens(storedToken.Token);
+                return null;
+            }
+
+            return storedToken;
+        }
+
+        // Phương thức thu hồi Refresh Token
+        private async Task RevokeRefreshTokenAsync(AppRefreshToken refreshToken, string reason, string replacedByToken = null)
+        {
+            refreshToken.Revoked = DateTimeOffset.UtcNow;
+            refreshToken.ReasonRevoked = reason;
+            refreshToken.ReplacedByToken = replacedByToken;
+            refreshToken.ModifiedDate = DateTimeOffset.UtcNow;
+            refreshToken.ModifiedBy = refreshToken.UserId; // Cập nhật người sửa đổi
+
+            _refreshTokenRepository.Update(refreshToken);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        // Phương thức này không còn được sử dụng trực tiếp trong RefreshTokenAsync mới
+        // private async Task<AppUser> ValidateRefreshTokenAsync(string refreshToken)
+        // {
+        //     var handler = new JwtSecurityTokenHandler();
+        //     try
+        //     {
+        //         var claimsPrincipal = handler.ValidateToken(refreshToken, GetTokenValidationParameters(), out var validatedToken);
+        //         var userIdClaim = claimsPrincipal.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
+
+        //         if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+        //         {
+        //             return await _userManager.Users
+        //                 .Include(u => u.Role)
+        //                 .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
+        //         }
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         _logger.LogError(ex, "Invalid refresh token");
+        //     }
+        //     return null;
+        // }
 
         private TokenValidationParameters GetTokenValidationParameters()
         {
