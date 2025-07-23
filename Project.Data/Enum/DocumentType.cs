@@ -10,10 +10,10 @@ namespace Project.Data.Enum
 {
     public enum DocumentType
     {
-        [Display(Name = "Văn bản mới")]
+        [Display(Name = "Văn bản đến")]
         NewDocument = 1,
-        [Display(Name = "Văn bản thu hồi")]
-        RecallDocument = 2
+        [Display(Name = "Văn bản đi")]
+        ArriveDocument = 2
     }
 
 }

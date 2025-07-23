@@ -17,9 +17,9 @@ namespace Project.WebAPI.Controllers.Document
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("list-document-arrive/{userId}")]
-        public async Task<IActionResult> GetAllDocumentArrive( int userId)
+        public async Task<IActionResult> GetAllDocumentArrive( int userId, int pageIndex = 1, int pageSize = 10)
         {
-            var result = await documentArriveService.GetAllDocumentByUser(userId);
+            var result = await documentArriveService.GetAllDocumentByUser(userId, pageIndex,pageSize);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data })
                 : BadRequest(new { success = false, message = result.Error });

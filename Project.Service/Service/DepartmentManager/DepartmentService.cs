@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -10,8 +12,43 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DepartmentManager
 {
-    public class DepartmentService(IUnitOfWork unitOfWork) : IDepartmentService
+    public class DepartmentService(IUnitOfWork unitOfWork, IMapper mapper) : IDepartmentService
     {
+        public async Task<Result<List<Department>>> GetAllDepartmentsAsync(int pageIndex, int pageSize)
+        {
+            try
+            {
+                var departments = unitOfWork.DepartmentRepository.GetQuery();
+                var pageEntities = await PaginatedList<Department>.CreateAsync(
+                      departments.AsQueryable(),
+                      pageIndex,
+                      pageSize
+                  );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<Department>>.Failure("Không tìm thấy phòng ban");
+                }
+                var pageViewModels = new PaginatedList<Department>(
+                      mapper.Map<List<Department>>(pageEntities),
+                      pageEntities.TotalPages,
+                      pageEntities.PageIndex,
+                      pageSize
+                  );
+
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<Department>>.Failure("Không tìm thấy phòng ban nào.");
+                }
+
+                return Result<List<Department>>.Success(pageViewModels);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<Department>>.Failure($"Error fetching departments: {ex.Message}");
+            }
+        }
+
         public async Task<Result<Department>> GetDepartmentsByUserId(int userId)
         {
             try
@@ -31,5 +68,6 @@ namespace Project.Service.Service.DepartmentManager
                 return Result<Department>.Failure($"Error fetching departments: {ex.Message}");
             }
         }
+
     }
 }

@@ -11,5 +11,6 @@ namespace Project.Service.Service.DepartmentManager
     public interface IDepartmentService
     {
         Task<Result<Department>> GetDepartmentsByUserId(int userId);
+        Task<Result<List<Department>>> GetAllDepartmentsAsync(int pageIndex, int pageSize);
     }
 }

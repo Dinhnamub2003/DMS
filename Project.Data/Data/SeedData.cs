@@ -322,7 +322,7 @@ namespace Project.Data.Data
                     Summary = "Document B",
                     Urgency = UrgencyLevel.Fast,
                     Security = SecurityLevel.Confidential,
-                    Type = DocumentType.RecallDocument,
+                    Type = DocumentType.ArriveDocument,
                     ProcessingContent = "ProcessingContent Demo 2",
 
                     ProcessingEndDate = DateTime.Now.AddDays(3),

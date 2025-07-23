@@ -21,7 +21,7 @@ namespace Project.Common.AutoMapper
              .ForMember(dest => dest.Department, opt => opt.Ignore())
              .ForMember(dest => dest.Organization, opt => opt.Ignore())
              .ForMember(dest => dest.DocumentFeedbacks, opt => opt.Ignore());
-
+            
 
             CreateMap<Document, DocumentGoViewModel>()
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))

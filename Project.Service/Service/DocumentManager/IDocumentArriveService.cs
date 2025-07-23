@@ -17,6 +17,6 @@ namespace Project.Service.Service.DocumentManager
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
 
         Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId);
-        Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId);
+        Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
     }
 }

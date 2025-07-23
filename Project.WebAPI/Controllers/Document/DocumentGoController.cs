@@ -10,9 +10,9 @@ namespace Project.WebAPI.Controllers.Document
     public class DocumentGoController(IDocumentGoService documentService) : ControllerBase
     {
         [HttpGet("list-document-go/{userId}")]
-        public async Task<IActionResult> GetAllDocument(int userId)
+        public async Task<IActionResult> GetAllDocument(int userId, int pageIndex = 1, int pageSize = 10)
         {
-            var result = await documentService.GetAllDocumentByUser(userId);
+            var result = await documentService.GetAllDocumentByUser(userId, pageIndex, pageSize);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Lấy danh sách thành công" })
                 : BadRequest(new { success = false, message = result.Error });
@@ -45,9 +45,9 @@ namespace Project.WebAPI.Controllers.Document
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("get-document-created/{created}")]
-        public async Task<IActionResult> GetDocumentCreated(int created)
+        public async Task<IActionResult> GetDocumentCreated(int created, int pageIndex = 1, int pageSize = 10)
         {
-            var result = await documentService.GetAllDocumentCreated(created);
+            var result = await documentService.GetAllDocumentCreated(created,pageIndex,pageSize);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã xử lý thành công" })
                 : BadRequest(new { success = false, message = result.Error });

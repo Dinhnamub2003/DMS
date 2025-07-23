@@ -18,7 +18,7 @@ namespace Project.Service.Service.Paginiated
             AddRange(items);
         }
 
-        public static PaginatedList<T> Create(IQueryable<T> query, int pageIndex, int pageSize)
+        public static async Task<PaginatedList<T>> CreateAsync(IQueryable<T> query, int pageIndex, int pageSize)
         {
             var count = query.Count();
             var items = query.Skip((pageIndex - 1) * pageSize).Take(pageSize).ToList();

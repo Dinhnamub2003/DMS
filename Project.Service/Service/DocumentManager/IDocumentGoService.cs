@@ -13,8 +13,8 @@ namespace Project.Service.Service.DocumentManager
     public interface IDocumentGoService
     {
         Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId);
-        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId);
-        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created);
+        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
+        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize);
         Task<Result<bool>> UpdateDocument(DocumentGoViewModel document);
         Task<Result<bool>> DeleteDocument(int documentId);
         Task<Result<bool>> AddDocument(DocumentGoAddModel document);

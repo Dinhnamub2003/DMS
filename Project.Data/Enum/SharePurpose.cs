@@ -17,5 +17,7 @@ namespace Project.Data.Enum
         SubmitForSign = 2,
         [Display(Name = "Chuyển xử lý")]
         Forward = 3,
+        [Display(Name = "Gửi lại")]
+        SendBack = 4,
     }
 }

@@ -14,6 +14,7 @@ using Project.Service.Service.DocumentHistoryManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -190,7 +191,7 @@ namespace Project.Service.Service.DocumentManager
 
 
 
-        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId)
+        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize)
         {
             try
             {
@@ -203,8 +204,23 @@ namespace Project.Service.Service.DocumentManager
                     .Include(d => d.User)
                     .Where(d => d.User.Id == userId)
                     .ToListAsync();
-                var documentViewModels = mapper.Map<List<DocumentGoViewModel>>(documents);
-                return Result<List<DocumentGoViewModel>>.Success(documentViewModels);
+                var pageEntities = await PaginatedList<Document>.CreateAsync(
+                    documents.AsQueryable(),
+                    pageIndex,
+                    pageSize
+                );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<DocumentGoViewModel>>.Failure("Không có công văn nào được tìm thấy.");
+                }
+                var pageViewModels = new PaginatedList<DocumentGoViewModel>(
+                    mapper.Map<List<DocumentGoViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+                return Result<List<DocumentGoViewModel>>.Success(pageViewModels);
             }
             catch (Exception ex)
             {
@@ -251,7 +267,7 @@ namespace Project.Service.Service.DocumentManager
             throw new NotImplementedException();
         }
 
-        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created)
+        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize)
         {
             try
             {
@@ -266,9 +282,23 @@ namespace Project.Service.Service.DocumentManager
                     .Where(d => unitOfWork.DocumentShareRepository.GetQuery()
                         .Any(s => s.DocumentId == d.Id && s.CreatedBy == created))
                     .ToListAsync();
-
-                var documentViewModels = mapper.Map<List<DocumentGoViewModel>>(documents);
-                return Result<List<DocumentGoViewModel>>.Success(documentViewModels);
+                var pageEntities = await PaginatedList<Document>.CreateAsync(
+                   documents.AsQueryable(),
+                   pageIndex,
+                   pageSize
+               );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<DocumentGoViewModel>>.Failure("Không có công văn nào được tìm thấy.");
+                }
+                var pageViewModels = new PaginatedList<DocumentGoViewModel>(
+                    mapper.Map<List<DocumentGoViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+                return Result<List<DocumentGoViewModel>>.Success(pageViewModels);
             }
             catch (Exception ex)
             {

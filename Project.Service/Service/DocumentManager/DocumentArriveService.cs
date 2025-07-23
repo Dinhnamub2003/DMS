@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Common.Validation;
 using Project.Data.Entity;
@@ -7,6 +8,7 @@ using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -122,25 +124,26 @@ namespace Project.Service.Service.DocumentManager
             unitOfWork.FileUploadRepository.Add(fileUpload);
         }
 
-        public Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId)
+        public async Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId)
         {
             try
             {
-                var document = unitOfWork.DocumentRepository.GetById(documentId);
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .FirstOrDefaultAsync(d => d.Id == documentId);
                 if (document == null)
                 {
-                    return Task.FromResult(Result<DocumentArriveViewModel>.Failure("Không tìm thấy công văn"));
+                    return Result<DocumentArriveViewModel>.Failure("Không tìm thấy công văn");
                 }
-                var viewModel = mapper.Map<DocumentArriveViewModel>(document);
-                return Task.FromResult(Result<DocumentArriveViewModel>.Success(viewModel));
+                var viewModel =  mapper.Map<DocumentArriveViewModel>(document);
+                return Result<DocumentArriveViewModel>.Success(viewModel);
             }
             catch (Exception ex)
             {
-                return Task.FromResult(Result<DocumentArriveViewModel>.Failure($"Lỗi: {ex.Message}"));
+                return Result<DocumentArriveViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
-        public Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId)
+        public async Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize)
         {
             try
             {
@@ -149,14 +152,31 @@ namespace Project.Service.Service.DocumentManager
                     .ToList();
                 if (documents == null || !documents.Any())
                 {
-                    return Task.FromResult(Result<List<DocumentArriveViewModel>>.Failure("Không tìm thấy công văn"));
+                    return Result<List<DocumentArriveViewModel>>.Failure("Không tìm thấy công văn");
                 }
+                
+                var pageEntities = await PaginatedList<Document>.CreateAsync(
+                   documents.AsQueryable(),
+                   pageIndex,
+                   pageSize
+               );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<DocumentArriveViewModel>>.Failure("Không có công văn nào được tìm thấy.");
+                }
+                var pageViewModels = new PaginatedList<DocumentArriveViewModel>(
+                    mapper.Map<List<DocumentArriveViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
                 var viewModels = mapper.Map<List<DocumentArriveViewModel>>(documents);
-                return Task.FromResult(Result<List<DocumentArriveViewModel>>.Success(viewModels));
+                return Result<List<DocumentArriveViewModel>>.Success(viewModels);
             }
             catch (Exception ex)
             {
-                return Task.FromResult(Result<List<DocumentArriveViewModel>>.Failure($"Lỗi: {ex.Message}"));
+                return Result<List<DocumentArriveViewModel>>.Failure($"Lỗi: {ex.Message}");
             }
         }
     }

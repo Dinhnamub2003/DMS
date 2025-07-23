@@ -21,5 +21,7 @@ namespace Project.Data.Enum
         Promulgate = 4,
         [Display(Name = "Bản nháp")]
         Draft = 5,
+        [Display(Name = "Đã gửi lại")]
+        SendBack = 6,
     }
 }

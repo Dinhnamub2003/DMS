@@ -39,7 +39,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
@@ -54,7 +54,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
 
                 if (feedback == null)
                 {
-                    return Result<bool>.Failure($"Document feedback with ID {documentId} not found");
+                    return Result<bool>.Failure($"Không tìm thấy feedback");
                 }
 
                 feedback.IsDeleted = true;
@@ -65,7 +65,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Error retrieving feedback: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
@@ -80,14 +80,14 @@ namespace Project.Service.Service.DocumentFeedbackManager
 
                 if (feedback == null)
                 {
-                    return Result<DocumentFeedbackViewModel>.Failure($"Document feedback with ID {documentFeedbackId} not found");
+                    return Result<DocumentFeedbackViewModel>.Failure($"Không tìm thấy feedback");
                 }
                 var feedbackViewModel = mapper.Map<DocumentFeedbackViewModel>(feedback);
                 return Result<DocumentFeedbackViewModel>.Success(feedbackViewModel);
             }
             catch (Exception ex)
             {
-                return Result<DocumentFeedbackViewModel>.Failure($"Error retrieving feedback: {ex.Message}");
+                return Result<DocumentFeedbackViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
 

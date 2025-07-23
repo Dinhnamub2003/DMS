@@ -12,6 +12,7 @@ using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
+using Project.Service.Service.Paginiated;
 using Project.Service.Service.UserManager;
 using Project.Shared.Common;
 using System;
@@ -25,31 +26,49 @@ namespace Project.Service.Service.DocumentShareManager
     public class DocumentShareService(IUnitOfWork unitOfWork,
        IMapper mapper, IFileService fileUploadService) : IDocumentShareService
     {
-        
-        public async Task<Result<bool>> ShareDocumentWithPurpose( List<int> userIds,int documentId,int createdBy,SharePurpose purpose, string requestComment)
+
+        public async Task<Result<bool>> ShareDocumentWithPurpose(DocumentShareAddModel model)
         {
             try
             {
-                bool isEditable = false;
-                bool isDeletable = false;
-
-                // Nếu chuyển xử lý thì cấp toàn quyền
-                if (purpose == SharePurpose.Forward)
+                if (model.UserIds == null || !model.UserIds.Any())
                 {
-                    isEditable = true;
-                    isDeletable = true;
+                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
                 }
-
-                var sharedList = userIds.Select(userId => new DocumentShared
+                // Nếu là hành động Gửi lại
+                if (model.Purpose == SharePurpose.SendBack)
                 {
-                    CreatedBy = createdBy,
-                    DocumentId = documentId,
+                    foreach (var userId in model.UserIds)
+                    {
+                        // Tìm bản ghi trước đó mà người đó gửi cho mình, đang xử lý
+                        var sharedEntry = await unitOfWork.DocumentShareRepository.GetQuery()
+                            .FirstOrDefaultAsync(d =>
+                                d.DocumentId == model.DocumentId &&
+                                d.UserId == model.CreatedBy &&         // người gửi cũ
+                                d.CreatedBy == userId &&              // mình là người nhận
+                                d.Purpose == SharePurpose.RequestFeedback &&
+                                d.Status == "Đang xử lý");
+
+                        if (sharedEntry != null)
+                        {
+                            sharedEntry.Status = "Đã xử lý";
+                            sharedEntry.ModifiedDate = DateTime.Now;
+                            sharedEntry.ModifiedBy = model.CreatedBy;
+
+                            unitOfWork.DocumentShareRepository.Update(sharedEntry);
+                        }
+                    }
+                }
+                var sharedList = model.UserIds.Select(userId => new DocumentShared
+                {
+                    DocumentId = model.DocumentId,
+                    CreatedBy = model.CreatedBy,
                     UserId = userId,
-                    IsViewable = true,
-                    IsEditable = isEditable,
-                    IsDeletable = isDeletable,
-                    Request = requestComment,
-                    Purpose = purpose,
+                    IsViewable = model.IsViewable,
+                    IsEditable = model.IsEditable,
+                    IsDeletable = model.IsDeletable,
+                    Request = model.Request,
+                    Purpose = model.Purpose,
                     CreatedDate = DateTime.Now,
                     Status = "Chưa xử lý"
                 }).ToList();
@@ -64,7 +83,8 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
-        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId)
+
+        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId, int pageSize, int pageIndex)
         {
             try
             {
@@ -95,8 +115,24 @@ namespace Project.Service.Service.DocumentShareManager
                     }
                 }
 
-                
-                return Result<List<DocumentShareViewModel>>.Success(viewModels);
+                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
+                       sharedList.AsQueryable(),
+                       pageIndex,
+                       pageSize
+                   );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
+                }
+                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
+                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+
+                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
             }
             catch (Exception ex)
             {
@@ -224,7 +260,7 @@ namespace Project.Service.Service.DocumentShareManager
         }
 
 
-        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsByMe(int createdBy)
+        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsByMe(int createdBy, int pageSize, int pageIndex)
         {
             try
             {
@@ -232,9 +268,25 @@ namespace Project.Service.Service.DocumentShareManager
                     .GetQuery()
                     .Where(ds => ds.CreatedBy == createdBy)
                     .ToListAsync();
-                
+                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
+                       sharedList.AsQueryable(),
+                       pageIndex,
+                       pageSize
+                   );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
+                }
+                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
+                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+
                 var viewModels =  mapper.Map<List<DocumentShareViewModel>>(sharedList);
-                return Result<List<DocumentShareViewModel>>.Success(viewModels);
+                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
             }
             catch (Exception ex)
             {
@@ -280,5 +332,6 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
+     
     }
 }

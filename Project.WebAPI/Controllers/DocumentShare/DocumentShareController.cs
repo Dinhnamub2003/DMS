@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Project.Data.Enum;
+using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentShareManager;
 
@@ -12,23 +14,18 @@ namespace Project.WebAPI.Controllers.DocumentShare
 
 
         [HttpPost("share-document")]
-        public async Task<IActionResult> ShareDocument(
-        [FromForm] List<int> userIds,
-        [FromForm] int documentId,
-        [FromForm] int createdBy,
-        [FromForm] SharePurpose purpose,
-        [FromForm] string request)
+        public async Task<IActionResult> ShareDocument([FromForm] DocumentShareAddModel model)
         {
-            var result = await documentShareService.ShareDocumentWithPurpose(userIds, documentId, createdBy, purpose, request);
+            var result = await documentShareService.ShareDocumentWithPurpose(model);
 
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Chia sẻ công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("list-shared-with-me/{userId}")]
-        public async Task<IActionResult> GetSharedWithUser(int userId)
+        public async Task<IActionResult> GetSharedWithUser(int userId, int pageSize = 10, int pageIndex = 1)
         {
-            var result = await documentShareService.GetSharedDocumentsForUserAsync(userId);
+            var result = await documentShareService.GetSharedDocumentsForUserAsync(userId,pageSize,pageIndex);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -59,9 +56,9 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("get-shared-document-by-me/{createdBy}")]
-        public async Task<IActionResult> GetSharedDocumentByUser(int createdBy)
+        public async Task<IActionResult> GetSharedDocumentByUser(int createdBy,int pageSize = 10, int pageIndex = 1)
         {
-            var result = await documentShareService.GetSharedDocumentsByMe(createdBy);
+            var result = await documentShareService.GetSharedDocumentsByMe(createdBy, pageSize, pageIndex);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -74,6 +71,6 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết công văn đã chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-
+        
     }
 }
