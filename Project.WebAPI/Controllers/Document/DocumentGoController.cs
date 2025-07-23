@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Document
 {
@@ -21,7 +22,16 @@ namespace Project.WebAPI.Controllers.Document
         [HttpPost("add-document-go")]
         public async Task<IActionResult> AddDocument([FromForm] DocumentGoAddModel model)
         {
-            var result = await documentService.AddDocument(model);
+            //userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+            //if (userId <= 0)
+            //{
+            //    return Unauthorized(new { success = false, message = "Unauthorized access" });
+            //}
+            //if (model == null)
+            //{
+            //    return BadRequest(new { success = false, message = "Invalid document data" });
+            //}
+            var result = await documentService.AddDocument(model,userId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Thêm mới công văn thành công" })
                 : BadRequest(new { success = false, message = result.Error });

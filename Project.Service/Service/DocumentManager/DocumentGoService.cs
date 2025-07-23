@@ -50,7 +50,7 @@ namespace Project.Service.Service.DocumentManager
                 // 2. Tạo document mới
                 var document = new Document
                 {
-                    CreatedBy = model.CreatedBy,
+                    CreatedBy = userId,
                     Summary = model.Summary,
                     ProcessingContent = model.ProcessingContent,
                     Urgency = model.Urgency,

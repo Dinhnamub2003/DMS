@@ -24,5 +24,10 @@ namespace Project.Business.Infrastructure
         IQueryable<T> GetQuery(Expression<Func<T, bool>> where);
         T GetById(int Id);
         Task<T?> GetByIdAsync(int id);
+
+
+
+
+
     }
 }

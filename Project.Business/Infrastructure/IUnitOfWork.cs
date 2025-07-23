@@ -27,6 +27,9 @@ namespace Project.Business.Infrastructure
         IBaseRepository<Notification> NotificationRepository { get; }
 
 
+        IBaseRepository<AppRefreshToken> AppRefreshTokenRepository { get; }
+
+
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;
 

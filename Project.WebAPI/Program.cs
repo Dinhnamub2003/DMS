@@ -31,6 +31,9 @@ using Serilog.Events;
 using Serilog.Formatting.Compact;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.Permissons;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using Project.Service.Service.OrganizationManager;
 
 
@@ -53,10 +56,54 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve;
-        
+
     });
+
+// Chỉ gọi AddEndpointsApiExplorer một lần
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+// Gộp tất cả cấu hình SwaggerGen vào một khối duy nhất
+builder.Services.AddSwaggerGen(options =>
+{
+    // Cấu hình cho API chính của bạn (Demo API)
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Demo API",
+        Version = "v1",
+        Description = "API chính của ứng dụng." // Có thể thêm mô tả chi tiết hơn
+    });
+
+
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Please enter a valid token",
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        BearerFormat = "JWT",
+        Scheme = "Bearer"
+    });
+
+    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] { }
+        }
+    });
+
+    // Nếu bạn có các XML comments cho Swagger, hãy thêm dòng này
+    // var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    // options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+});
+
 
 // 🔥 Cấu hình ASP.NET Core Identity
 builder.Services.AddIdentity<AppUser, IdentityRole<int>>(options =>
@@ -114,19 +161,10 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IDocumentGoService, DocumentGoService>();
-builder.Services.AddScoped<IDocumentArriveService, DocumentArriveService>();
-builder.Services.AddScoped<IDocumentFeedbackService, DocumentFeedbackService>();
-builder.Services.AddScoped<IDocumentShareService, DocumentShareService>();
-builder.Services.AddScoped<IDocumentProcessService, DocumentProcessService>();
-builder.Services.AddScoped<IFileService, FileService>();
-builder.Services.AddScoped<IEncryptService, EncryptionService>();
-builder.Services.AddScoped<OcrService>();
-builder.Services.AddScoped<GeminiMetadataService>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<IDepartmentService, DepartmentService>();
-builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
-builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+
 builder.Services.Configure<PermissionNotificationOptions>(
 builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
 
@@ -137,8 +175,6 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = builder.Configuration.GetValue<string>("Redis:ConnectionString");
     options.InstanceName = builder.Configuration.GetValue<string>("Redis:InstanceName");
 });
-
-
 
 
 builder.Host.UseSerilog((context, services, configuration) => configuration
@@ -169,6 +205,101 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
 // )
 );
 // --- Kết thúc cấu hình Serilog ---
+
+
+builder.Services.AddScoped<IDocumentGoService, DocumentGoService>();
+builder.Services.AddScoped<IDocumentArriveService, DocumentArriveService>();
+builder.Services.AddScoped<IDocumentFeedbackService, DocumentFeedbackService>();
+builder.Services.AddScoped<IDocumentShareService, DocumentShareService>();
+builder.Services.AddScoped<IDocumentProcessService, DocumentProcessService>();
+builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<IEncryptService, EncryptionService>();
+builder.Services.AddScoped<OcrService>();
+builder.Services.AddScoped<GeminiMetadataService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
+// Đăng ký Generic Repository
+
+
+//builder.Services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository< , ApplicationDbContext>));
+
+
+// JWT Authentication Configuration
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.SaveToken = true;
+    options.RequireHttpsMetadata = false;
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            // Try to get token from cookie first
+            var token = context.Request.Cookies["JWTToken"];
+
+            // If not in cookie, try to get from Authorization header
+            if (string.IsNullOrEmpty(token))
+            {
+                var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+                if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
+                {
+                    token = authHeader.Substring("Bearer ".Length).Trim();
+                }
+            }
+
+            if (!string.IsNullOrEmpty(token))
+            {
+                context.Token = token;
+            }
+
+            return Task.CompletedTask;
+        },
+        OnAuthenticationFailed = context =>
+        {
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError($"Authentication failed: {context.Exception.Message}");
+            return Task.CompletedTask;
+        }
+    };
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["JWT:ValidIssuer"],
+        ValidAudience = builder.Configuration["JWT:ValidAudience"],
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(builder.Configuration["JWT:Secret"])),
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "JWTToken";  // Name your cookie
+    options.Cookie.SameSite = SameSiteMode.None;  // Allow cross-site cookies
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;  // Ensure the cookie is sent over HTTPS
+    options.Cookie.HttpOnly = true;  // Prevent access to the cookie from JavaScript
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(30);  // Set cookie expiration
+    options.SlidingExpiration = true;  // Enable sliding expiration
+});
+
+
+
+// Trong Program.cs
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Đặt thời gian timeout cho session (ví dụ: 30 phút)
+    options.Cookie.HttpOnly = true; // Cookie chỉ có thể truy cập bởi server
+    options.Cookie.IsEssential = true; // Đánh dấu cookie là cần thiết để session hoạt động
+});
 
 
 
@@ -202,7 +333,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "External Auth API V1");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Demo API V1");
+        // Nếu bạn có nhiều tài liệu Swagger (ví dụ: "v1-auth"), hãy thêm dòng này:
+        // c.SwaggerEndpoint("/swagger/v1-auth/swagger.json", "External Auth API V1");
     });
 }
 app.UseCors("AllowWebApp");
@@ -211,10 +344,16 @@ app.UseCors("AllowWebApp");
 
 
 app.UseHttpsRedirection();
+
+app.UseSession(); // Thêm dòng này ở đây
+
+app.UseRouting(); // Phải sau UseSession()
+
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseHttpsRedirection();
 
+
+app.UseMiddleware<JwtMiddleware>();
 app.MapControllers();
 
 app.Run();

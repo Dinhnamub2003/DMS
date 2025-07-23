@@ -15,6 +15,7 @@ namespace Project.Data.Constants
         internal const string UserLogins = "user_logins";
         internal const string UserTokens = "user_tokens";
         internal const string RoleClaims = "role_claims";
+        internal const string RefreshTokens = "refresh_tokens";
 
         // Business Tables
         internal const string Organizations = "organizations";
