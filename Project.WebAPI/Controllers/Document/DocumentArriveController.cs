@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Document
 {
@@ -8,18 +9,34 @@ namespace Project.WebAPI.Controllers.Document
     [Route("api/[controller]")]
     public class DocumentArriveController(IDocumentArriveService documentArriveService) : ControllerBase
     {
+        private int UserId
+        {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
         [HttpPost("store-document")]
         public async Task<IActionResult> StoreDocumentArrive([FromForm] DocumentArriveAddModel model)
         {
-            var result = await documentArriveService.StoreDocumentArrive(model);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentArriveService.StoreDocumentArrive(model, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Thêm công văn đến thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpGet("list-document-arrive/{userId}")]
-        public async Task<IActionResult> GetAllDocumentArrive( int userId, int pageIndex = 1, int pageSize = 10)
+        [HttpGet("list-document-arrive")]
+        public async Task<IActionResult> GetAllDocumentArrive( int pageIndex = 1, int pageSize = 10)
         {
-            var result = await documentArriveService.GetAllDocumentByUser(userId, pageIndex,pageSize);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentArriveService.GetAllDocumentByUser(UserId, pageIndex,pageSize);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data })
                 : BadRequest(new { success = false, message = result.Error });

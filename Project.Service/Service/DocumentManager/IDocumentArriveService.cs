@@ -13,7 +13,7 @@ namespace Project.Service.Service.DocumentManager
     public interface IDocumentArriveService
     {
 
-        Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel document);
+        Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel document, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
 
         Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId);

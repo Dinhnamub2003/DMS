@@ -4,6 +4,7 @@ using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentShareManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.DocumentShare
 {
@@ -11,30 +12,49 @@ namespace Project.WebAPI.Controllers.DocumentShare
     [Route("api/[controller]")]
     public class DocumentShareController(IDocumentShareService documentShareService) : ControllerBase
     {
-
+        private int UserId
+        {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
 
         [HttpPost("share-document")]
         public async Task<IActionResult> ShareDocument([FromForm] DocumentShareAddModel model)
         {
-            var result = await documentShareService.ShareDocumentWithPurpose(model);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentShareService.ShareDocumentWithPurpose(model, UserId);
 
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Chia sẻ công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpGet("list-shared-with-me/{userId}")]
-        public async Task<IActionResult> GetSharedWithUser(int userId, int pageSize = 10, int pageIndex = 1)
+        [HttpGet("list-shared-with-me")]
+        public async Task<IActionResult> GetSharedWithUser( int pageSize = 10, int pageIndex = 1)
         {
-            var result = await documentShareService.GetSharedDocumentsForUserAsync(userId,pageSize,pageIndex);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentShareService.GetSharedDocumentsForUserAsync(UserId, pageSize,pageIndex);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpGet("detail-shared-document/{documentId}/userId/{userId}")]
-        public async Task<IActionResult> GetSharedDocument(int documentId, int userId)
+        [HttpGet("detail-shared-document/{documentId}")]
+        public async Task<IActionResult> GetSharedDocument(int documentId)
         {
-            var result = await documentShareService.GetSharedDocumentById(documentId, userId);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentShareService.GetSharedDocumentById(documentId, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -55,18 +75,26 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, message = "Thu hồi công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpGet("get-shared-document-by-me/{createdBy}")]
-        public async Task<IActionResult> GetSharedDocumentByUser(int createdBy,int pageSize = 10, int pageIndex = 1)
+        [HttpGet("get-shared-document-by-me")]
+        public async Task<IActionResult> GetSharedDocumentByUser(int pageSize = 10, int pageIndex = 1)
         {
-            var result = await documentShareService.GetSharedDocumentsByMe(createdBy, pageSize, pageIndex);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentShareService.GetSharedDocumentsByMe(UserId, pageSize, pageIndex);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpGet("get-shared-document-by-me/{createdBy}/detail/{documentId}")]
-        public async Task<IActionResult> GetSharedDocumentByMe(int createdBy, int documentId)
+        [HttpGet("get-shared-document-by-me/detail/{documentId}")]
+        public async Task<IActionResult> GetSharedDocumentByMe( int documentId)
         {
-            var result = await documentShareService.GetDetailSharedDocumentByMe(createdBy, documentId);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentShareService.GetDetailSharedDocumentByMe(UserId, documentId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết công văn đã chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });

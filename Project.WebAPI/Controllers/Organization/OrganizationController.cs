@@ -3,16 +3,29 @@ using Microsoft.AspNetCore.Mvc;
 using Project.Data.Entity;
 using Project.Service.Service.DepartmentManager;
 using Project.Service.Service.OrganizationManager;
+using System.Security.Claims;
 namespace Project.WebAPI.Controllers.Organization
 {
     [ApiController]
     [Route("api/[controller]")]
     public class OrganizationController(IOrganizationService organizationService) : ControllerBase
     {
-        [HttpGet("get-organization/{userId}")]
-        public async Task<IActionResult> GetOrganizationByUser(int userId)
+        private int UserId
         {
-            var result = await organizationService.GetOrganizationByUser(userId);
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
+        [HttpGet("get-organization")]
+        public async Task<IActionResult> GetOrganizationByUser()
+        {
+            if (UserId <= 0)
+            {
+                return BadRequest(new { success = false, message = "Invalid user ID" });
+            }
+            var result = await organizationService.GetOrganizationByUser(UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin đơn vị thành công thành công" })
                 : BadRequest(new { success = false, message = result.Error });

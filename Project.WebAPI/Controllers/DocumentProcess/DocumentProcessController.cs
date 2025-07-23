@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.DocumentProcess
 {
@@ -9,22 +10,38 @@ namespace Project.WebAPI.Controllers.DocumentProcess
     [Route("api/[controller]")]
     public class DocumentProcessController(IDocumentProcessService documentProcessService) : ControllerBase
     {
+        private int UserId
+        {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
+
         [HttpPost("process-document")]
         public async Task<IActionResult> ProcessDocument(
             [FromForm] int documentId,
-            [FromForm] int userId,
             [FromForm] Project.Data.Enum.DocumentProcess status)
         {
-            var result = await documentProcessService.ProcessDocumentAsync(documentId, userId, status);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentProcessService.ProcessDocumentAsync(documentId, UserId, status);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Xử lý công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpGet("get-list-document-draft/{userId}")]
-        public async Task<IActionResult> GetListDocumentDraftByUser(int userId)
+        [HttpGet("get-list-document-draft")]
+        public async Task<IActionResult> GetListDocumentDraftByUser(int pageIndex = 1, int pageSize = 10)
         {
-            var result = await documentProcessService.GetListDocumentDraftByUser(userId);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentProcessService.GetListDocumentDraftByUser(UserId, pageIndex, pageSize);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Lấy danh sách công văn nháp thành công.", data = result.Data })
                 : BadRequest(new { success = false, message = result.Error });

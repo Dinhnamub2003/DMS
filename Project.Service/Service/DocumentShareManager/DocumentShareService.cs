@@ -27,7 +27,7 @@ namespace Project.Service.Service.DocumentShareManager
        IMapper mapper, IFileService fileUploadService) : IDocumentShareService
     {
 
-        public async Task<Result<bool>> ShareDocumentWithPurpose(DocumentShareAddModel model)
+        public async Task<Result<bool>> ShareDocumentWithPurpose(DocumentShareAddModel model,int createdBy)
         {
             try
             {
@@ -44,7 +44,7 @@ namespace Project.Service.Service.DocumentShareManager
                         var sharedEntry = await unitOfWork.DocumentShareRepository.GetQuery()
                             .FirstOrDefaultAsync(d =>
                                 d.DocumentId == model.DocumentId &&
-                                d.UserId == model.CreatedBy &&         // người gửi cũ
+                                d.UserId == createdBy &&         // người gửi cũ
                                 d.CreatedBy == userId &&              // mình là người nhận
                                 d.Purpose == SharePurpose.RequestFeedback &&
                                 d.Status == "Đang xử lý");
@@ -53,7 +53,7 @@ namespace Project.Service.Service.DocumentShareManager
                         {
                             sharedEntry.Status = "Đã xử lý";
                             sharedEntry.ModifiedDate = DateTime.Now;
-                            sharedEntry.ModifiedBy = model.CreatedBy;
+                            sharedEntry.ModifiedBy = createdBy;
 
                             unitOfWork.DocumentShareRepository.Update(sharedEntry);
                         }
@@ -62,7 +62,7 @@ namespace Project.Service.Service.DocumentShareManager
                 var sharedList = model.UserIds.Select(userId => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
-                    CreatedBy = model.CreatedBy,
+                    CreatedBy = createdBy,
                     UserId = userId,
                     IsViewable = model.IsViewable,
                     IsEditable = model.IsEditable,
@@ -93,27 +93,11 @@ namespace Project.Service.Service.DocumentShareManager
                     .Where(ds => ds.UserId == userId)
                     .ToListAsync();
 
-                var createdByIds = sharedList.Select(s => s.CreatedBy).Distinct().ToList();
-
-                var senders = await unitOfWork.AppUserRepository
-                    .GetQuery()
-                    .Where(u => createdByIds.Contains(u.Id))
-                    .ToDictionaryAsync(u => u.Id, u => u.FullName);
+              
 
                 var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
 
-                foreach (var item in viewModels)
-                {
-                    var shared = sharedList.FirstOrDefault(s => s.DocumentId == item.DocumentId);
-                    if (shared != null && senders.TryGetValue(shared.CreatedBy, out var fullName))
-                    {
-                        item.CreatedUserName = fullName;
-                    }
-                    else
-                    {
-                        item.CreatedUserName = "Unknow";
-                    }
-                }
+                
 
                 var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
                        sharedList.AsQueryable(),
@@ -199,7 +183,7 @@ namespace Project.Service.Service.DocumentShareManager
 
 
                 var documentViewModel = mapper.Map<DocumentShareViewModel>(documentShared);
-                documentViewModel.CreatedUserName = !string.IsNullOrEmpty(sender) ? sender : "Unknow";
+      
 
                 // Lấy file
                 var mainFilesResult = await fileUploadService.GetLatestFilesByDocumentAsync(documentId, false);
@@ -215,7 +199,6 @@ namespace Project.Service.Service.DocumentShareManager
                     .Select(p => p.Status)
                     .FirstOrDefaultAsync();
 
-                documentViewModel.ProcessStatus = EnumHelper.GetDisplayName(processEnum);
 
                 return Result<DocumentShareViewModel>.Success(documentViewModel);
             }

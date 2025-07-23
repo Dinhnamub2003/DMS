@@ -34,7 +34,7 @@ namespace Project.Service.Service.DocumentManager
        IDocumentProcessService documentProcessService) : IDocumentGoService
     {
 
-        public async Task<Result<bool>> AddDocument(DocumentGoAddModel model)
+        public async Task<Result<bool>> AddDocument(DocumentGoAddModel model, int userId)
         {
             try
             {
@@ -94,7 +94,7 @@ namespace Project.Service.Service.DocumentManager
                     createdByName: "Nam",
                     toSomebody: null
                 );
-                await documentProcessService.SaveDraftDocument(document.Id, model.CreatedBy);
+                await documentProcessService.SaveDraftDocument(document.Id, userId);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -169,7 +169,7 @@ namespace Project.Service.Service.DocumentManager
                 document.IsDeleted = true;
                 document.DeleteAt = DateTime.Now;
 
-                if (document.FileUploads != null) 
+                if (document.FileUploads != null)
                 {
                     foreach (var file in document.FileUploads)
                     {

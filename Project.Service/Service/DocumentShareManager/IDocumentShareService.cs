@@ -12,7 +12,7 @@ namespace Project.Service.Service.DocumentShareManager
 {
     public interface IDocumentShareService
     {
-        Task<Result<bool>> ShareDocumentWithPurpose( DocumentShareAddModel model);
+        Task<Result<bool>> ShareDocumentWithPurpose( DocumentShareAddModel model, int createdBy);
         Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId , int pageSize, int pageIndex);
         Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId);
         Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsByMe(int createdBy, int pageSize, int pageIndex);

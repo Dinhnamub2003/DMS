@@ -21,14 +21,14 @@ namespace Project.Service.Service.DocumentFeedbackManager
        IUnitOfWork unitOfWork,
        IMapper mapper) : IDocumentFeedbackService
     {
-        public async Task<Result<bool>> AddDocumentFeedback(DocumentFeedbackAddModel documentFeedback)
+        public async Task<Result<bool>> AddDocumentFeedback(DocumentFeedbackAddModel documentFeedback, int userID)
         {
             try
             {
                 var feedback = new DocumentFeedback
                 {
                     Content = documentFeedback.Content,
-                    UserId = documentFeedback.UserId,
+                    UserId = userID,
                     DocumentId = documentFeedback.DocumentId,
                     CreatedDate = DateTime.Now,
                 };

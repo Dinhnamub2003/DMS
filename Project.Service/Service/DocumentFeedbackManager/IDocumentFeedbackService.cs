@@ -13,7 +13,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
 {
     public interface IDocumentFeedbackService
     {
-        Task<Result<bool>> AddDocumentFeedback(DocumentFeedbackAddModel documentFeedback);
+        Task<Result<bool>> AddDocumentFeedback(DocumentFeedbackAddModel documentFeedback, int userID);
         Task<Result<bool>> UpdateDocumentFeedback(DocumentFeedbackUpdateModel documentFeedbackUpdateModel, int documentId);
         Task<Result<bool>> DeleteDocumentFeedback(int documentId);
         Task<Result<DocumentFeedbackViewModel>> GetFeedbackById(int documentFeedbackId);

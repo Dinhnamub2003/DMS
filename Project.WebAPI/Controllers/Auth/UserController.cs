@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Project.Service.Service.UserManager;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Project.Model.Model.UserModel;
-using Microsoft.AspNetCore.Http;
-using System.Threading.Tasks;
+using Project.Service.Service.UserManager;
 using System;
 using System.Linq; // Thêm để sử dụng SelectMany và Select
-using Microsoft.Extensions.Logging;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace Project.WebAPI.Controllers.Auth
 {
@@ -21,23 +22,30 @@ namespace Project.WebAPI.Controllers.Auth
             _userService = userService;
             _logger = logger; // Gán ILogger
         }
-
+        private int UserId
+        {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
         /// <summary>
         /// Lấy thông tin user theo ID
         /// </summary>
         /// <param name="id">User ID</param>
         /// <returns>Thông tin user</returns>
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetUserById(int id)
+        [HttpGet("/get-user")]
+        public async Task<IActionResult> GetUserById()
         {
             try
             {
-                _logger.LogInformation("Request received to get user by ID: {UserId}", id); // Log request
-                var result = await _userService.GetUserByIdAsync(id);
+                _logger.LogInformation("Request received to get user by ID: {UserId}", UserId); // Log request
+                var result = await _userService.GetUserByIdAsync(UserId);
 
                 if (result.IsSuccess)
                 {
-                    _logger.LogInformation("Successfully retrieved user with ID: {UserId}", id); // Log thành công
+                    _logger.LogInformation("Successfully retrieved user with ID: {UserId}", UserId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -46,7 +54,7 @@ namespace Project.WebAPI.Controllers.Auth
                     });
                 }
 
-                _logger.LogWarning("User with ID: {UserId} not found. Error: {Error}", id, result.Error); // Log cảnh báo nếu không tìm thấy
+                _logger.LogWarning("User with ID: {UserId} not found. Error: {Error}", UserId, result.Error); // Log cảnh báo nếu không tìm thấy
                 return NotFound(new
                 {
                     success = false,
@@ -55,7 +63,7 @@ namespace Project.WebAPI.Controllers.Auth
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting user by ID: {UserId}", id); // Log lỗi exception
+                _logger.LogError(ex, "Error getting user by ID: {UserId}", UserId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -68,7 +76,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// Lấy danh sách tất cả users
         /// </summary>
         /// <returns>Danh sách users</returns>
-        [HttpGet]
+        [HttpGet("list-user")]
         public async Task<IActionResult> GetAllUsers()
         {
             try
@@ -111,17 +119,17 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <param name="id">User ID</param>
         /// <returns>Profile user</returns>
-        [HttpGet("{id}/profile")]
-        public async Task<IActionResult> GetUserProfile(int id)
+        [HttpGet("/get-profile")]
+        public async Task<IActionResult> GetUserProfile()
         {
             try
             {
-                _logger.LogInformation("Request received to get profile for user ID: {UserId}", id); // Log request
-                var result = await _userService.GetUserProfileAsync(id);
+                _logger.LogInformation("Request received to get profile for user ID: {UserId}", UserId); // Log request
+                var result = await _userService.GetUserProfileAsync(UserId);
 
                 if (result.IsSuccess)
                 {
-                    _logger.LogInformation("Successfully retrieved profile for user ID: {UserId}", id); // Log thành công
+                    _logger.LogInformation("Successfully retrieved profile for user ID: {UserId}", UserId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -130,7 +138,7 @@ namespace Project.WebAPI.Controllers.Auth
                     });
                 }
 
-                _logger.LogWarning("Profile for user ID: {UserId} not found. Error: {Error}", id, result.Error); // Log cảnh báo
+                _logger.LogWarning("Profile for user ID: {UserId} not found. Error: {Error}", UserId, result.Error); // Log cảnh báo
                 return NotFound(new
                 {
                     success = false,
@@ -139,7 +147,7 @@ namespace Project.WebAPI.Controllers.Auth
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting profile for user ID: {UserId}", id); // Log lỗi exception
+                _logger.LogError(ex, "Error getting profile for user ID: {UserId}", UserId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -154,12 +162,12 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="id">User ID</param>
         /// <param name="profileModel">Dữ liệu profile cần cập nhật</param>
         /// <returns>Kết quả cập nhật</returns>
-        [HttpPut("{id}/profile")]
-        public async Task<IActionResult> UpdateProfile(int id, [FromBody] UserProfileUpdateModel profileModel)
+        [HttpPut("/update-profile")]
+        public async Task<IActionResult> UpdateProfile( [FromBody] UserProfileUpdateModel profileModel)
         {
             try
             {
-                _logger.LogInformation("Request received to update profile for user ID: {UserId}", id); // Log request
+                _logger.LogInformation("Request received to update profile for user ID: {UserId}", UserId); // Log request
                 if (!ModelState.IsValid)
                 {
                     var errors = ModelState.Values
@@ -167,7 +175,7 @@ namespace Project.WebAPI.Controllers.Auth
                         .Select(e => e.ErrorMessage)
                         .ToList();
 
-                    _logger.LogWarning("Invalid model state for updating profile for user ID: {UserId}. Errors: {Errors}", id, string.Join("; ", errors)); // Log lỗi validation
+                    _logger.LogWarning("Invalid model state for updating profile for user ID: {UserId}. Errors: {Errors}", UserId, string.Join("; ", errors)); // Log lỗi validation
                     return BadRequest(new
                     {
                         success = false,
@@ -176,11 +184,11 @@ namespace Project.WebAPI.Controllers.Auth
                     });
                 }
 
-                var result = await _userService.UpdateProfileAsync(id, profileModel);
+                var result = await _userService.UpdateProfileAsync(UserId, profileModel);
 
                 if (result.IsSuccess)
-                {
-                    _logger.LogInformation("Successfully updated profile for user ID: {UserId}", id); // Log thành công
+                {   
+                    _logger.LogInformation("Successfully updated profile for user ID: {UserId}", UserId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -188,7 +196,7 @@ namespace Project.WebAPI.Controllers.Auth
                     });
                 }
 
-                _logger.LogWarning("Failed to update profile for user ID: {UserId}. Error: {Error}", id, result.Error); // Log cảnh báo
+                _logger.LogWarning("Failed to update profile for user ID: {UserId}. Error: {Error}", UserId, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -197,7 +205,7 @@ namespace Project.WebAPI.Controllers.Auth
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating profile for user ID: {UserId}", id); // Log lỗi exception
+                _logger.LogError(ex, "Error updating profile for user ID: {UserId}", UserId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,
@@ -212,15 +220,15 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="id">User ID</param>
         /// <param name="avatarFile">File avatar</param>
         /// <returns>Kết quả cập nhật</returns>
-        [HttpPut("{id}/avatar")]
-        public async Task<IActionResult> UpdateAvatar(int id, IFormFile avatarFile)
+        [HttpPut("/update-avatar")]
+        public async Task<IActionResult> UpdateAvatar( IFormFile avatarFile)
         {
             try
             {
-                _logger.LogInformation("Request received to update avatar for user ID: {UserId}", id); // Log request
+                _logger.LogInformation("Request received to update avatar for user ID: {UserId}", UserId); // Log request
                 if (avatarFile == null || avatarFile.Length == 0)
                 {
-                    _logger.LogWarning("No avatar file provided for user ID: {UserId}", id); // Log cảnh báo
+                    _logger.LogWarning("No avatar file provided for user ID: {UserId}", UserId); // Log cảnh báo
                     return BadRequest(new
                     {
                         success = false,
@@ -228,11 +236,11 @@ namespace Project.WebAPI.Controllers.Auth
                     });
                 }
 
-                var result = await _userService.UpdateAvatarAsync(id, avatarFile);
+                var result = await _userService.UpdateAvatarAsync(UserId, avatarFile);
 
                 if (result.IsSuccess)
                 {
-                    _logger.LogInformation("Successfully updated avatar for user ID: {UserId}", id); // Log thành công
+                    _logger.LogInformation("Successfully updated avatar for user ID: {UserId}", UserId); // Log thành công
                     return Ok(new
                     {
                         success = true,
@@ -240,7 +248,7 @@ namespace Project.WebAPI.Controllers.Auth
                     });
                 }
 
-                _logger.LogWarning("Failed to update avatar for user ID: {UserId}. Error: {Error}", id, result.Error); // Log cảnh báo
+                _logger.LogWarning("Failed to update avatar for user ID: {UserId}. Error: {Error}", UserId, result.Error); // Log cảnh báo
                 return BadRequest(new
                 {
                     success = false,
@@ -249,7 +257,7 @@ namespace Project.WebAPI.Controllers.Auth
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating avatar for user ID: {UserId}", id); // Log lỗi exception
+                _logger.LogError(ex, "Error updating avatar for user ID: {UserId}", UserId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,

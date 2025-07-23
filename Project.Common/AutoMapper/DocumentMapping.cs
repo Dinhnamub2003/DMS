@@ -21,7 +21,8 @@ namespace Project.Common.AutoMapper
              .ForMember(dest => dest.Department, opt => opt.Ignore())
              .ForMember(dest => dest.Organization, opt => opt.Ignore())
              .ForMember(dest => dest.DocumentFeedbacks, opt => opt.Ignore());
-            
+
+
 
             CreateMap<Document, DocumentGoViewModel>()
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
@@ -42,7 +43,6 @@ namespace Project.Common.AutoMapper
 
 
             CreateMap<DocumentShared, DocumentShareViewModel>()
-           .ForMember(dest => dest.CreatedUserName, opt => opt.Ignore())
            .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
            .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
            .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));

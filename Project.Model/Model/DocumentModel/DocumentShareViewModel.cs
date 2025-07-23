@@ -14,18 +14,16 @@ namespace Project.Model.Model.DocumentModel
     {
         public int DocumentId { get; set; }
 
-        public string CreatedUserName { get; set; }
 
         public string Status { get; set; }
 
         public string Purpose { get; set; }
 
-        public bool IsViewable { get; set; } = true;
+        public bool IsViewable { get; set; } 
 
-        public bool IsEditable { get; set; } = false;
+        public bool IsEditable { get; set; } 
 
-        public bool IsDeletable { get; set; } = false;
-        public string ProcessStatus { get; set; }
+        public bool IsDeletable { get; set; } 
         public string Request { get; set; }
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }

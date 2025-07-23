@@ -21,6 +21,5 @@ namespace Project.Model.Model.DocumentModel
 
         public List<int> UserIds { get; set; } = new List<int>();
         public string Request { get; set; }
-        public int CreatedBy { get; set; }
     }
 }

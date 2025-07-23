@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.DepartmentManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Department
 {
@@ -7,10 +8,22 @@ namespace Project.WebAPI.Controllers.Department
     [Route("api/[controller]")]
     public class DepartmentController(IDepartmentService departmentService) : ControllerBase
     {
-        [HttpGet("get-departments/{userId}")]
-        public async Task<IActionResult> GetDepartmentsByUserId(int userId)
+        private int UserId
         {
-            var result = await departmentService.GetDepartmentsByUserId(userId);
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
+        [HttpGet("get-departments")]
+        public async Task<IActionResult> GetDepartmentsByUserId()
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await departmentService.GetDepartmentsByUserId(UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin phòng ban thành công" })
                 : BadRequest(new { success = false, message = result.Error });

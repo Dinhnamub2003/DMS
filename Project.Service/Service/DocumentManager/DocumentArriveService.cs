@@ -24,7 +24,7 @@ namespace Project.Service.Service.DocumentManager
        IEncryptService encryptService,
        IFileService fileService) : IDocumentArriveService
     {
-        public async Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel model)
+        public async Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel model, int userId)
         {
             try
             {
@@ -40,7 +40,7 @@ namespace Project.Service.Service.DocumentManager
                 // 2. Tạo document mới
                 var document = new Document
                 {
-                    CreatedBy = model.CreatedBy,
+                    CreatedBy = userId,
                     Summary = model.Summary,
                     ProcessingContent = model.ProcessingContent,
                     Urgency = model.Urgency,

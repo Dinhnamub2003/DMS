@@ -13,7 +13,7 @@ namespace Project.Service.Service.DocumentProcessManager
     {
         Task<Result<bool>> ProcessDocumentAsync(int documentId, int userId, Project.Data.Enum.DocumentProcess status);
         Task<Result<bool>> SaveDraftDocument(int documentId, int userId);
-        Task<Result<List<DocumentDraftViewModel>>> GetListDocumentDraftByUser(int userId);
+        Task<Result<List<DocumentDraftViewModel>>> GetListDocumentDraftByUser(int userId, int pageIndex, int pageSize);
 
     }
 }

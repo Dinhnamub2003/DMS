@@ -110,6 +110,76 @@ namespace Project.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.AppRefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("Expires")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("JwtId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ReasonRevoked")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("ReplacedByToken")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("Revoked")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsDeleted");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("refresh_tokens", (string)null);
+                });
+
             modelBuilder.Entity("Project.Data.Entity.AppRole", b =>
                 {
                     b.Property<int>("Id")
@@ -419,183 +489,497 @@ namespace Project.Data.Migrations
                         {
                             Id = 1,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_1.jpg",
-                            ConcurrencyStamp = "6165fc3f-7586-495b-bfe0-8400b4abe4a4",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Avatar = "https://via.placeholder.com/150/1.jpg",
+                            ConcurrencyStamp = "cd9079c3-b223-4d0c-8551-d9c15ce97ab2",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
-                            Dob = new DateTime(1980, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "org_leader@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Org",
+                            Dob = new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "truong.donvi@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Nguyễn Văn",
                             Gender = true,
                             IsDeleted = false,
-                            LastName = "Leader",
+                            LastName = "Minh",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONG.DONVI@COMPANY.VN",
+                            NormalizedUserName = "TRUONG.DONVI",
                             OrganizationId = 1,
-                            PhoneNumberConfirmed = false,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234567",
+                            PhoneNumberConfirmed = true,
                             RoleId = 1,
+                            SecurityStamp = "dd207ce0-08ab-476d-be33-5ac9ea1b86a2",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "org_leader"
+                            UserName = "truong.donvi"
                         },
                         new
                         {
                             Id = 2,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_2.jpg",
-                            ConcurrencyStamp = "f6c96a58-4e5a-4825-a826-82c898649aa3",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Avatar = "https://via.placeholder.com/150/2.jpg",
+                            ConcurrencyStamp = "d68ba564-2789-437e-ac13-384fcfbb8939",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
-                            Dob = new DateTime(1985, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "sub_org_leader@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Sub Org",
-                            Gender = true,
+                            Dob = new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "pho.truong.donvi@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Trần Thị",
+                            Gender = false,
                             IsDeleted = false,
-                            LastName = "Leader",
+                            LastName = "Hoa",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "PHO.TRUONG.DONVI@COMPANY.VN",
+                            NormalizedUserName = "PHO.TRUONG.DONVI",
                             OrganizationId = 1,
-                            PhoneNumberConfirmed = false,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234568",
+                            PhoneNumberConfirmed = true,
                             RoleId = 2,
+                            SecurityStamp = "c16b1748-155b-42e6-ad18-40a9329b1a39",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "sub_org_leader"
+                            UserName = "pho.truong.donvi"
                         },
                         new
                         {
                             Id = 3,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_3.jpg",
-                            ConcurrencyStamp = "614bebc4-491d-4ea4-9383-9e4faf8477fe",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DeptId = 2,
-                            Dob = new DateTime(1982, 9, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "dept_leader@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Dept",
+                            Avatar = "https://via.placeholder.com/150/3.jpg",
+                            ConcurrencyStamp = "6a33def2-5809-4f7d-aebc-c9830bec3486",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 1,
+                            Dob = new DateTime(1978, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "truong.phongban.a@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Lê Văn",
                             Gender = true,
                             IsDeleted = false,
-                            LastName = "Leader",
+                            LastName = "Đức",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONG.PHONGBAN.A@COMPANY.VN",
+                            NormalizedUserName = "TRUONG.PHONGBAN.A",
                             OrganizationId = 1,
-                            PhoneNumberConfirmed = false,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234569",
+                            PhoneNumberConfirmed = true,
                             RoleId = 3,
+                            SecurityStamp = "55ad30dc-222c-4ae9-850d-9ed4afa4f187",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "dept_leader"
+                            UserName = "truong.phongban.a"
                         },
                         new
                         {
                             Id = 4,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_4.jpg",
-                            ConcurrencyStamp = "8a617158-fdfe-4bc7-a2ab-e9ee7da6e0b1",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Avatar = "https://via.placeholder.com/150/4.jpg",
+                            ConcurrencyStamp = "0ce7686d-90e2-44f7-b80a-426b790fd26b",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
-                            Dob = new DateTime(1988, 3, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "sub_dept_leader@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Sub Dept",
-                            Gender = true,
+                            Dob = new DateTime(1982, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "truong.phongban.b@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Phạm Thị",
+                            Gender = false,
                             IsDeleted = false,
-                            LastName = "Leader",
+                            LastName = "Lan",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONG.PHONGBAN.B@COMPANY.VN",
+                            NormalizedUserName = "TRUONG.PHONGBAN.B",
                             OrganizationId = 1,
-                            PhoneNumberConfirmed = false,
-                            RoleId = 4,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234570",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 3,
+                            SecurityStamp = "6fcee037-da34-4cb9-8d51-69e3ce40604d",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "sub_dept_leader"
+                            UserName = "truong.phongban.b"
                         },
                         new
                         {
                             Id = 5,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_5.jpg",
-                            ConcurrencyStamp = "2d5e10f7-9e45-498f-9019-ebb3ceafa557",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Avatar = "https://via.placeholder.com/150/5.jpg",
+                            ConcurrencyStamp = "137bea69-573f-4b59-99cd-8b97207497b8",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
-                            Dob = new DateTime(1990, 7, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "team_leader@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Team",
+                            Dob = new DateTime(1985, 9, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "pho.phongban.a@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Hoàng Văn",
                             Gender = true,
                             IsDeleted = false,
-                            LastName = "Leader",
+                            LastName = "Tùng",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "PHO.PHONGBAN.A@COMPANY.VN",
+                            NormalizedUserName = "PHO.PHONGBAN.A",
                             OrganizationId = 1,
-                            PhoneNumberConfirmed = false,
-                            RoleId = 5,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234571",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 4,
+                            SecurityStamp = "3d41a62e-b534-42de-91ef-3b5e7f7bc8fa",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "team_leader"
+                            UserName = "pho.phongban.a"
                         },
                         new
                         {
                             Id = 6,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_6.jpg",
-                            ConcurrencyStamp = "baf3758c-f1e7-4043-a22d-3e57479016bc",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Avatar = "https://via.placeholder.com/150/6.jpg",
+                            ConcurrencyStamp = "3f50a301-1fb5-4ff3-af3c-56d3e504b5cb",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
-                            Dob = new DateTime(1992, 11, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "doc_handler@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Doc",
-                            Gender = true,
+                            Dob = new DateTime(1987, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "pho.phongban.b@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Vũ Thị",
+                            Gender = false,
                             IsDeleted = false,
-                            LastName = "Handler",
+                            LastName = "Mai",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "PHO.PHONGBAN.B@COMPANY.VN",
+                            NormalizedUserName = "PHO.PHONGBAN.B",
                             OrganizationId = 1,
-                            PhoneNumberConfirmed = false,
-                            RoleId = 6,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234572",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 4,
+                            SecurityStamp = "9ec2c6fc-0fdd-43e6-b104-f790e2f10b76",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "doc_handler"
+                            UserName = "pho.phongban.b"
                         },
                         new
                         {
                             Id = 7,
                             AccessFailedCount = 0,
-                            Avatar = "avatar_7.jpg",
-                            ConcurrencyStamp = "1c1a5c44-93c4-4546-a69d-51d20092b98a",
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DeptId = 3,
-                            Dob = new DateTime(1995, 4, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "doc_officer@example.com",
-                            EmailConfirmed = false,
-                            FirstName = "Doc",
+                            Avatar = "https://via.placeholder.com/150/7.jpg",
+                            ConcurrencyStamp = "36ec80c0-e322-4bca-a592-de8e797b3a1a",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 1,
+                            Dob = new DateTime(1988, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "to.truong.a1@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Đặng Văn",
                             Gender = true,
                             IsDeleted = false,
-                            LastName = "Officer",
+                            LastName = "Hải",
                             LockoutEnabled = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            OrganizationId = 2,
-                            PhoneNumberConfirmed = false,
-                            RoleId = 7,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TO.TRUONG.A1@COMPANY.VN",
+                            NormalizedUserName = "TO.TRUONG.A1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234573",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 5,
+                            SecurityStamp = "ea54cb37-7997-4e87-8f44-102bd6f3ae40",
                             Status = 1,
                             TwoFactorEnabled = false,
-                            UserName = "doc_officer"
+                            UserName = "to.truong.a1"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/8.jpg",
+                            ConcurrencyStamp = "b266a217-87ce-41fc-8693-b126ca64b2b3",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 2,
+                            Dob = new DateTime(1990, 2, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "to.truong.b1@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Bùi Thị",
+                            Gender = false,
+                            IsDeleted = false,
+                            LastName = "Nga",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TO.TRUONG.B1@COMPANY.VN",
+                            NormalizedUserName = "TO.TRUONG.B1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234574",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 5,
+                            SecurityStamp = "915c7575-c6a6-47c3-b3d4-83f925dc23ff",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "to.truong.b1"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/9.jpg",
+                            ConcurrencyStamp = "f3cf0f62-2a2b-4504-9a15-4657b607c89a",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 1,
+                            Dob = new DateTime(1992, 8, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "chuyenvien.a1@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Ngô Văn",
+                            Gender = true,
+                            IsDeleted = false,
+                            LastName = "Thành",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.A1@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.A1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234575",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "eab14199-e4c9-4092-9e96-ea7df16c2a63",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "chuyenvien.a1"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/10.jpg",
+                            ConcurrencyStamp = "e5581df0-fe91-4e80-ae9c-aa7242e44c8a",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 1,
+                            Dob = new DateTime(1993, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "chuyenvien.a2@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Đinh Thị",
+                            Gender = false,
+                            IsDeleted = false,
+                            LastName = "Linh",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.A2@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.A2",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234576",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "0105d718-695d-4f49-9c94-3f47526dd0b8",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "chuyenvien.a2"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/11.jpg",
+                            ConcurrencyStamp = "593af662-deb4-46f0-8bf2-c6b00b2a8396",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 2,
+                            Dob = new DateTime(1991, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "chuyenvien.b1@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Lý Văn",
+                            Gender = true,
+                            IsDeleted = false,
+                            LastName = "Quang",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.B1@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.B1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234577",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "9a065138-34bb-4a58-8c99-84b415d26b2e",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "chuyenvien.b1"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/12.jpg",
+                            ConcurrencyStamp = "27037986-4919-4648-8c73-1e552d40f572",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 2,
+                            Dob = new DateTime(1994, 1, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "chuyenvien.b2@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Cao Thị",
+                            Gender = false,
+                            IsDeleted = false,
+                            LastName = "Hương",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.B2@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.B2",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234578",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "10215f95-21a3-49d3-a9d1-be3b4eda81d7",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "chuyenvien.b2"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/13.jpg",
+                            ConcurrencyStamp = "f879ea28-3fc4-4bc6-8a73-792aea4ad7e4",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 1,
+                            Dob = new DateTime(1989, 7, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "vanthu.org1@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Tô Văn",
+                            Gender = true,
+                            IsDeleted = false,
+                            LastName = "Bình",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "VANTHU.ORG1@COMPANY.VN",
+                            NormalizedUserName = "VANTHU.ORG1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234579",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 7,
+                            SecurityStamp = "7e823c46-fa24-4fa0-a898-a93dfcfe1ece",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "vanthu.org1"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/14.jpg",
+                            ConcurrencyStamp = "582c596b-cbe0-4ef9-8729-f7235eefe46d",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 3,
+                            Dob = new DateTime(1986, 3, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "vanthu.org2@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Dương Thị",
+                            Gender = false,
+                            IsDeleted = false,
+                            LastName = "Thu",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "VANTHU.ORG2@COMPANY.VN",
+                            NormalizedUserName = "VANTHU.ORG2",
+                            OrganizationId = 2,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234580",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 7,
+                            SecurityStamp = "63001da6-2b8b-4e04-bb3f-3786a44f8e1d",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "vanthu.org2"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/15.jpg",
+                            ConcurrencyStamp = "5e8f17da-ffae-4887-a719-d92e7d3f3e8a",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 1,
+                            Dob = new DateTime(1983, 12, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "admin.org1@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Admin",
+                            Gender = true,
+                            IsDeleted = false,
+                            LastName = "Org1",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "ADMIN.ORG1@COMPANY.VN",
+                            NormalizedUserName = "ADMIN.ORG1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234581",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 8,
+                            SecurityStamp = "7f294882-85e3-4577-a82d-ba77fd4f6ff6",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "admin.org1"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/16.jpg",
+                            ConcurrencyStamp = "810761f9-036d-44cb-ae9f-48f1a0f5a853",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 3,
+                            Dob = new DateTime(1981, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "admin.org2@company.vn",
+                            EmailConfirmed = true,
+                            FirstName = "Admin",
+                            Gender = false,
+                            IsDeleted = false,
+                            LastName = "Org2",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 23, 3, 8, 26, 391, DateTimeKind.Unspecified).AddTicks(7392), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "ADMIN.ORG2@COMPANY.VN",
+                            NormalizedUserName = "ADMIN.ORG2",
+                            OrganizationId = 2,
+                            PasswordHash = "AQAAAAIAAYagAAAAEPjo4sGWJMvoUp7dDG4itREarl4wYnDFqrc716W1JC3eu8on/TgvCLe3D4X9WO0A4A==",
+                            PhoneNumber = "0901234582",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 8,
+                            SecurityStamp = "4570b8f2-5d75-4149-a592-fdbe0a979cce",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "admin.org2"
                         });
                 });
 
@@ -893,7 +1277,7 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 1",
-                            ProcessingEndDate = new DateTime(2025, 7, 22, 22, 42, 53, 553, DateTimeKind.Local).AddTicks(915),
+                            ProcessingEndDate = new DateTime(2025, 7, 30, 10, 8, 26, 457, DateTimeKind.Local).AddTicks(5377),
                             Security = 1,
                             Summary = "Document A",
                             SymbolNumber = "DOC-001",
@@ -913,7 +1297,7 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 2",
-                            ProcessingEndDate = new DateTime(2025, 7, 18, 22, 42, 53, 553, DateTimeKind.Local).AddTicks(929),
+                            ProcessingEndDate = new DateTime(2025, 7, 26, 10, 8, 26, 457, DateTimeKind.Local).AddTicks(5413),
                             Security = 2,
                             Summary = "Document B",
                             SymbolNumber = "DOC-002",
@@ -2535,6 +2919,17 @@ namespace Project.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.AppRefreshToken", b =>
+                {
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.AppUser", b =>

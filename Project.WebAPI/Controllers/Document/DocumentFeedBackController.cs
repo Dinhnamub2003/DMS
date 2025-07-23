@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentFeedbackManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Document
 {
@@ -8,10 +9,22 @@ namespace Project.WebAPI.Controllers.Document
     [Route("api/[controller]")]
     public class DocumentFeedbackController(IDocumentFeedbackService documentFeedbackService) : ControllerBase
     {
+        private int UserId
+        {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
         [HttpPost("add-feedback")]
         public async Task<IActionResult> AddFeedback([FromForm] DocumentFeedbackAddModel model)
         {
-            var result = await documentFeedbackService.AddDocumentFeedback(model);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await documentFeedbackService.AddDocumentFeedback(model, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Thêm mới ý kiến thành công" })
                 : BadRequest(new { success = false, message = result.Error });

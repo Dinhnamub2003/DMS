@@ -17,7 +17,7 @@ namespace Project.Model.Model.DocumentModel
         public UrgencyLevel Urgency { get; set; }
         [Required]
         public DateTime ProcessingEndDate { get; set; }
- 
+
         [Required]
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
