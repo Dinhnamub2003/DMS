@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
+using Project.Service.Service.Permissons;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.DocumentProcess
@@ -8,7 +9,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
 
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentProcessController(IDocumentProcessService documentProcessService) : ControllerBase
+    public class DocumentProcessController(IDocumentProcessService documentProcessService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId
         {
@@ -40,6 +41,15 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
             }
             var result = await documentProcessService.GetListDocumentDraftByUser(UserId, pageIndex, pageSize);
             return result.IsSuccess

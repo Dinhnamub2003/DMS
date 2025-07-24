@@ -1,16 +1,18 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentShareManager;
+using Project.Service.Service.Permissons;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.DocumentShare
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentShareController(IDocumentShareService documentShareService) : ControllerBase
+    public class DocumentShareController(IDocumentShareService documentShareService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId
         {
@@ -28,6 +30,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SUBMIT_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentShareService.ShareDocumentWithPurpose(model, UserId);
 
             return result.IsSuccess
@@ -40,6 +51,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
             }
             var result = await documentShareService.GetSharedDocumentsForUserAsync(UserId, pageSize,pageIndex);
             return result.IsSuccess
@@ -54,6 +74,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentShareService.GetSharedDocumentById(documentId, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
@@ -62,6 +91,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
         [HttpPut("handle-document/{documentId}")]
         public async Task<IActionResult> HandleDocument(int documentId, [FromQuery] string status)
         {
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentShareService.HandleDocument(documentId, status);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Cập nhật trạng thái thành công." })
@@ -82,6 +120,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentShareService.GetSharedDocumentsByMe(UserId, pageSize, pageIndex);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã chia sẻ thành công." })
@@ -93,6 +140,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
             }
             var result = await documentShareService.GetDetailSharedDocumentByMe(UserId, documentId);
             return result.IsSuccess

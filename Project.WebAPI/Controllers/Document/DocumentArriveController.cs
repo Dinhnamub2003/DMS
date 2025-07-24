@@ -1,13 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
+using Project.Service.Service.Permissons;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Document
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentArriveController(IDocumentArriveService documentArriveService) : ControllerBase
+    public class DocumentArriveController(IDocumentArriveService documentArriveService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId
         {
@@ -24,6 +25,15 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentArriveService.StoreDocumentArrive(model, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Thêm công văn đến thành công" })
@@ -36,6 +46,15 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentArriveService.GetAllDocumentByUser(UserId, pageIndex,pageSize);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data })
@@ -44,6 +63,15 @@ namespace Project.WebAPI.Controllers.Document
         [HttpGet("get-document-arrive/{id}")]
         public async Task<IActionResult> GetDocumentArriveById(int id)
         {
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentArriveService.GetDocumentById(id);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data })

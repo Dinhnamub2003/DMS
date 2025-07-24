@@ -32,7 +32,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="request">Thông tin gán quyền</param>
         /// <returns>Kết quả gán quyền</returns>
         [HttpPost("grant")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> GrantTemporaryPermission([FromBody] GrantPermissionRequest request)
         {
             try
@@ -42,12 +42,12 @@ namespace Project.WebAPI.Controllers.Auth
                     return BadRequest(ModelState);
                 }
 
-                //// Lấy admin user ID từ token
-                //var adminUserId = GetCurrentUserId();
-                //if (adminUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                // Lấy admin user ID từ token
+                var adminUserId = GetCurrentUserId();
+                if (adminUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
                 // Validate thời gian hết hạn
                 if (!request.IsForever && (!request.ToDatetime.HasValue || request.ToDatetime <= DateTime.Now))
@@ -58,7 +58,7 @@ namespace Project.WebAPI.Controllers.Auth
                 var toDatetime = request.IsForever ? DateTime.MaxValue : request.ToDatetime.Value;
 
                 var result = await _permissionService.GrantTemporaryPermissionAsync(
-                    1,
+                    adminUserId,
                     request.TargetUserId,
                     request.PermissionId,
                     toDatetime,
@@ -67,7 +67,7 @@ namespace Project.WebAPI.Controllers.Auth
                 if (result.IsSuccess)
                 {
                     _logger.LogInformation("Admin {AdminId} granted permission {PermissionId} to user {UserId}",
-                        1, request.PermissionId, request.TargetUserId);
+                        adminUserId, request.PermissionId, request.TargetUserId);
                     return Ok(new { success = true, message = "Gán quyền thành công." });
                 }
 
@@ -87,24 +87,24 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="permissionId">ID của quyền cần thu hồi</param>
         /// <returns>Kết quả thu hồi quyền</returns>
         [HttpDelete("revoke/{targetUserId}/{permissionId}")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> RevokeTemporaryPermission(int targetUserId, int permissionId)
         {
             try
             {
-                //var adminUserId = GetCurrentUserId();
-                //if (adminUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                var adminUserId = GetCurrentUserId();
+                if (adminUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
                 var result = await _permissionService.RevokeTemporaryPermissionAsync(
-                    1, targetUserId, permissionId);
+                    adminUserId, targetUserId, permissionId);
 
                 if (result.IsSuccess)
                 {
                     _logger.LogInformation("Admin {AdminId} revoked permission {PermissionId} from user {UserId}",
-                        1, permissionId, targetUserId);
+                        adminUserId, permissionId, targetUserId);
                     return Ok(new { success = true, message = "Thu hồi quyền thành công." });
                 }
 
@@ -127,21 +127,21 @@ namespace Project.WebAPI.Controllers.Auth
         {
             try
             {
-                //var targetUserId = userId ?? GetCurrentUserId();
-                //if (targetUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                var targetUserId = userId ?? GetCurrentUserId();
+                if (targetUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
-                //// Chỉ admin mới có thể xem quyền của user khác
-                //var currentUserId = GetCurrentUserId();
-                //if (userId.HasValue && userId != currentUserId && !IsCurrentUserAdmin())
-                //{
-                //    return Forbid("Bạn không có quyền xem quyền của user khác.");
-                //}
+                // Chỉ admin mới có thể xem quyền của user khác
+                var currentUserId = GetCurrentUserId();
+                if (userId.HasValue && userId != currentUserId && !IsCurrentUserAdmin())
+                {
+                    return Forbid("Bạn không có quyền xem quyền của user khác.");
+                }
 
-                //var result = await _permissionService.GetUserTemporaryPermissionsAsync(targetUserId);
-                var result = await _permissionService.GetUserTemporaryPermissionsAsync(5);
+                var result = await _permissionService.GetUserTemporaryPermissionsAsync((int)userId);
+
 
                 if (result.IsSuccess)
                 {
@@ -163,7 +163,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="userId">ID của user</param>
         /// <returns>Danh sách quyền có thể gán</returns>
         [HttpGet("available-permissions/{userId}")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> GetAvailablePermissionsForUser(int userId)
         {
             try
@@ -191,18 +191,18 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="permissionId">ID của quyền</param>
         /// <returns>Kết quả kiểm tra</returns>
         [HttpGet("can-grant/{targetUserId}/{permissionId}")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> CanGrantPermission(int targetUserId, int permissionId)
         {
             try
             {
-                //var adminUserId = GetCurrentUserId();
-                //if (adminUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                var adminUserId = GetCurrentUserId();
+                if (adminUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
-                var result = await _permissionService.CanGrantPermissionAsync(1, targetUserId, permissionId);
+                var result = await _permissionService.CanGrantPermissionAsync(adminUserId, targetUserId, permissionId);
 
                 if (result.IsSuccess)
                 {
@@ -224,7 +224,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="daysBeforeExpiry">Số ngày trước khi hết hạn (mặc định 7 ngày)</param>
         /// <returns>Danh sách quyền sắp hết hạn</returns>
         [HttpGet("expiring")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> GetExpiringPermissions([FromQuery] int daysBeforeExpiry = 7)
         {
             try
@@ -251,7 +251,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="request">Thông tin gia hạn quyền</param>
         /// <returns>Kết quả gia hạn</returns>
         [HttpPut("extend")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> ExtendPermission([FromBody] ExtendPermissionRequest request)
         {
             try
@@ -261,11 +261,11 @@ namespace Project.WebAPI.Controllers.Auth
                     return BadRequest(ModelState);
                 }
 
-                //var adminUserId = GetCurrentUserId();
-                //if (adminUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                var adminUserId = GetCurrentUserId();
+                if (adminUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
                 // Validate thời gian gia hạn
                 if (!request.MakeForever && (!request.NewToDatetime.HasValue || request.NewToDatetime <= DateTime.Now))
@@ -276,12 +276,12 @@ namespace Project.WebAPI.Controllers.Auth
                 var newToDatetime = request.MakeForever ? DateTime.MaxValue : request.NewToDatetime.Value;
 
                 var result = await _permissionService.ExtendPermissionAsync(
-                    1, request.UserId, request.PermissionId, newToDatetime);
+                    adminUserId, request.UserId, request.PermissionId, newToDatetime);
 
                 if (result.IsSuccess)
                 {
                     _logger.LogInformation("Admin {AdminId} extended permission {PermissionId} for user {UserId}",
-                        1, request.PermissionId, request.UserId);
+                       adminUserId, request.PermissionId, request.UserId);
                     return Ok(new { success = true, message = "Gia hạn quyền thành công." });
                 }
 
@@ -299,7 +299,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <returns>Số lượng quyền đã được đánh dấu hết hạn</returns>
         [HttpPost("cleanup-expired")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> CleanupExpiredPermissions()
         {
             try
@@ -327,7 +327,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="adminUserId">ID của admin (optional, nếu không có thì lấy của admin hiện tại)</param>
         /// <returns>Lịch sử gán quyền</returns>
         [HttpGet("history")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> GetPermissionHistoryByAdmin([FromQuery] int? adminUserId = null)
         {
             try
@@ -359,7 +359,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <returns>Danh sách quyền tạm thời đang hoạt động</returns>
         [HttpGet("active")]
-        //[Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> GetAllActiveTemporaryPermissions()
         {
             try
@@ -391,21 +391,21 @@ namespace Project.WebAPI.Controllers.Auth
         {
             try
             {
-                //var targetUserId = userId ?? GetCurrentUserId();
-                //if (targetUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                var targetUserId = userId ?? GetCurrentUserId();
+                if (targetUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
-                //// Chỉ admin mới có thể kiểm tra quyền của user khác
-                //var currentUserId = GetCurrentUserId();
-                //if (userId.HasValue && userId != currentUserId && !IsCurrentUserAdmin())
-                //{
-                //    return Forbid("Bạn không có quyền kiểm tra quyền của user khác.");
-                //}
+                // Chỉ admin mới có thể kiểm tra quyền của user khác
+                var currentUserId = GetCurrentUserId();
+                if (userId.HasValue && userId != currentUserId && !IsCurrentUserAdmin())
+                {
+                    return Forbid("Bạn không có quyền kiểm tra quyền của user khác.");
+                }
 
-                var result = await _permissionService.HasPermissionAsync(1, permissionCode);
-                //var result = await _permissionService.HasPermissionAsync(targetUserId, permissionCode);
+
+                var result = await _permissionService.HasPermissionAsync(targetUserId, permissionCode);
 
 
                 if (result.IsSuccess)
@@ -432,19 +432,19 @@ namespace Project.WebAPI.Controllers.Auth
         {
             try
             {
-                //var targetUserId = userId ?? GetCurrentUserId();
-                //if (targetUserId == 0)
-                //{
-                //    return Unauthorized("Không thể xác định user hiện tại.");
-                //}
+                var targetUserId = userId ?? GetCurrentUserId();
+                if (targetUserId == 0)
+                {
+                    return Unauthorized("Không thể xác định user hiện tại.");
+                }
 
-                //var currentUserId = GetCurrentUserId();
-                //if (userId.HasValue && userId != currentUserId && !IsCurrentUserAdmin())
-                //{
-                //    return Forbid("Bạn không có quyền xem quyền của user khác.");
-                //}
+                var currentUserId = GetCurrentUserId();
+                if (userId.HasValue && userId != currentUserId && !IsCurrentUserAdmin())
+                {
+                    return Forbid("Bạn không có quyền xem quyền của user khác.");
+                }
 
-                var result = await _permissionService.GetUserAllPermissionsAsync(1);
+                var result = await _permissionService.GetUserAllPermissionsAsync((int)userId);
 
                 if (result.IsSuccess)
                 {
