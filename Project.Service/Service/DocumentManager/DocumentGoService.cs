@@ -12,6 +12,7 @@ using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.UserModel;
 using Project.Service.Service.DocumentHistoryManager;
 using Project.Service.Service.DocumentProcessManager;
+using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Paginiated;
@@ -29,54 +30,52 @@ namespace Project.Service.Service.DocumentManager
        IMapper mapper,
        IEncryptService encryptService,
        IFileService fileService,
-       DocumentModelValidator documentModelValidator,
-       IDocumentHistoryService documentHistoryService,
-       IDocumentProcessService documentProcessService) : IDocumentGoService
+       DocumentModelValidator documentModelValidator, IDocumentShareService documentShareService) : IDocumentGoService
     {
-
-        public async Task<Result<bool>> AddDocument(DocumentGoAddModel model, int userId)
+        public async Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId)
         {
             try
             {
-                // 1. Validate input
+                // 1. Validate
                 var validationResult = await documentModelValidator.ValidateAsync(model);
                 if (!validationResult.IsValid)
                 {
                     var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                    return Result<bool>.Failure(errors);
+                    return Result<Document>.Failure(errors);
                 }
 
+                // 2. Tạo hoặc cập nhật
+               
+                 var   document = new Document
+                    {
+                        CreatedBy = userId,
+                        Summary = model.Summary,
+                        ProcessingContent = model.ProcessingContent,
+                        Urgency = model.Urgency,
+                        SymbolNumber = "",
+                        Security = SecurityLevel.Normal,
+                        Location = LocationType.Go,
+                        Type = DocumentType.NewDocument,
+                        ProcessingEndDate = model.ProcessingEndDate,
+                        CategoryId = model.CategoryId,
+                        DeptId = model.DeptId,
+                        OrganizationId = model.OrganizationId,
+                        CreatedDate = DateTime.Now,
+                        ModifiedDate = DateTime.Now
+                    };
 
-                // 2. Tạo document mới
-                var document = new Document
+                    unitOfWork.DocumentRepository.Add(document);
+                     await unitOfWork.SaveChangesAsync();
+
+                // 3. Upload files
+                if (model.Files != null)
                 {
-                    CreatedBy = userId,
-                    Summary = model.Summary,
-                    ProcessingContent = model.ProcessingContent,
-                    Urgency = model.Urgency,
-                    SymbolNumber = "",
-                    Security = SecurityLevel.Normal,
-                    Location = LocationType.Go,
-                    Type = DocumentType.NewDocument,
-                    ProcessingEndDate = model.ProcessingEndDate,
-                    CategoryId = model.CategoryId,
-                    DeptId = model.DeptId,
-                    OrganizationId = model.OrganizationId,
-                    CreatedDate = DateTime.Now,
-                    ModifiedDate = DateTime.Now
-
-                };
-
-                unitOfWork.DocumentRepository.Add(document);
-                await unitOfWork.SaveChangesAsync();
-
-                // 3. Xử lý file chính (IsRelatedDoc = false)
-                foreach (var file in model.Files)
-                {
-                    await HandleFileUpload(document, file, isRelated: false);
+                    foreach (var file in model.Files)
+                    {
+                        await HandleFileUpload(document, file, isRelated: false);
+                    }
                 }
 
-                // 4. Xử lý file đính kèm (IsRelatedDoc = true)
                 if (model.RelatedFiles != null)
                 {
                     foreach (var file in model.RelatedFiles)
@@ -85,23 +84,17 @@ namespace Project.Service.Service.DocumentManager
                     }
                 }
 
-                // 5. Lưu DB
                 await unitOfWork.SaveChangesAsync();
-                // Document History
-                await documentHistoryService.CreateHistoryAsync(
-                    documentId: document.Id,
-                    actionId: 1,
-                    createdByName: "Nam",
-                    toSomebody: null
-                );
-                await documentProcessService.SaveDraftDocument(document.Id, userId);
-                return Result<bool>.Success(true);
+
+
+                return Result<Document>.Success(document);
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Lỗi: {ex.Message}");
+                return Result<Document>.Failure($"Lỗi: {ex.Message}");
             }
         }
+
         public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated)
         {
             // Sinh key và chuyển sang string
@@ -262,7 +255,7 @@ namespace Project.Service.Service.DocumentManager
         }
 
 
-        public Task<Result<bool>> UpdateDocument(DocumentGoViewModel document)
+        public Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId)
         {
             throw new NotImplementedException();
         }
@@ -305,6 +298,87 @@ namespace Project.Service.Service.DocumentManager
                 return Result<List<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
         }
+        public async Task<Result<Document>> SubmitDocumentAsync(DocumentGoAddModel model,  DocumentShareAddModel shareModel, int userId)
+        {
+            try
+            {
+                Document document;
+
+       
+                if (!shareModel.DocumentId.HasValue || shareModel.DocumentId == 0)
+                {
+                    var addResult = await AddDocumentAsync(model, userId);
+                    if (!addResult.IsSuccess)
+                        return Result<Document>.Failure(addResult.Errors);
+
+                    document = addResult.Data;
+                    shareModel.DocumentId = document.Id; 
+                }
+                else
+                {
+                
+                    document = await unitOfWork.DocumentRepository.GetByIdAsync(shareModel.DocumentId.Value);
+                    if (document == null)
+                    {
+                        return Result<Document>.Failure($"Không tìm thấy công văn với ID = {shareModel.DocumentId}");
+                    }
+                }
+
+              
+                var shareResult = await documentShareService.SubmitDocument(shareModel, userId);
+                if (!shareResult.IsSuccess)
+                {
+                    return Result<Document>.Failure("Chia sẻ thất bại: " + string.Join(", ", shareResult.Errors));
+                }
+
+                return Result<Document>.Success(document);
+            }
+            catch (Exception ex)
+            {
+                return Result<Document>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<Document>> SendRequestFeedBackDocument(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId)
+        {
+            try
+            {
+                Document document;
+
+                // 🧠 Nếu DocumentId không có hoặc bằng 0 → tạo mới
+                if (!shareModel.DocumentId.HasValue || shareModel.DocumentId == 0)
+                {
+                    var addResult = await AddDocumentAsync(model, userId);
+                    if (!addResult.IsSuccess)
+                        return Result<Document>.Failure(addResult.Errors);
+
+                    document = addResult.Data;
+                    shareModel.DocumentId = document.Id; 
+                }
+                else
+                {
+           
+                    document = await unitOfWork.DocumentRepository.GetByIdAsync(shareModel.DocumentId.Value);
+                    if (document == null)
+                    {
+                        return Result<Document>.Failure($"Không tìm thấy công văn với ID = {shareModel.DocumentId}");
+                    }
+                }
+
+                var shareResult = await documentShareService.SendRequestFeedBack(shareModel, userId);
+                if (!shareResult.IsSuccess)
+                {
+                    return Result<Document>.Failure("Chia sẻ thất bại: " + string.Join(", ", shareResult.Errors));
+                }
+
+                return Result<Document>.Success(document);
+            }
+            catch (Exception ex)
+            {
+                return Result<Document>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
 
     }
 }

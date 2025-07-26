@@ -15,9 +15,11 @@ namespace Project.Service.Service.DocumentManager
         Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId);
         Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
         Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize);
-        Task<Result<bool>> UpdateDocument(DocumentGoViewModel document);
+        Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId);
         Task<Result<bool>> DeleteDocument(int documentId);
-        Task<Result<bool>> AddDocument(DocumentGoAddModel document, int userId);
+        Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
+        Task<Result<Document>> SubmitDocumentAsync(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId);
+        Task<Result<Document>> SendRequestFeedBackDocument(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId);
     }
 }

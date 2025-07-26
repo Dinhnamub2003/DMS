@@ -18,9 +18,7 @@ namespace Project.Data.Enum
         [Display(Name = "Đã gửi")]
         Sent = 3,
         [Display(Name = "Đã ban hành")]
-        Promulgate = 4,
-        [Display(Name = "Bản nháp")]
-        Draft = 5,
+        Publish = 4,
         [Display(Name = "Đã gửi lại")]
         SendBack = 6,
     }

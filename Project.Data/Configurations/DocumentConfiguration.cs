@@ -107,10 +107,6 @@ namespace Project.Data.Configurations
                 .HasForeignKey(x => x.OrganizationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasMany(x => x.DocumentProcesses)
-                .WithOne(x => x.Document)
-                .HasForeignKey(x => x.DocumentId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(x => x.FileUploads)
                 .WithOne(x => x.Document)

@@ -17,11 +17,6 @@ namespace Project.Data.Configurations
             builder.Property(x => x.Status)
                 .IsRequired();
 
-            builder.Property(x => x.UserId)
-                .IsRequired();
-
-            builder.Property(x => x.DocumentId)
-                .IsRequired();
 
             // Audit Properties
             builder.Property(x => x.CreatedDate)
@@ -40,21 +35,20 @@ namespace Project.Data.Configurations
             builder.Property(x => x.IsDeleted)
                 .HasDefaultValue(false);
 
-            // Indexes
-            builder.HasIndex(x => new { x.DocumentId, x.Status });
-            builder.HasIndex(x => x.UserId);
+        
             builder.HasIndex(x => x.CreatedDate);
 
-            // Relationships
-            builder.HasOne(x => x.User)
-                .WithMany(x => x.DocumentProcesses)
-                .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Document)
-                .WithMany(x => x.DocumentProcesses)
-                .HasForeignKey(x => x.DocumentId)
-                .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(x => x.DocumentShare)
+             .WithMany(x => x.DocumentProcesses)
+             .HasForeignKey(x => x.DocumentShareId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+
+            builder.HasOne(x => x.User)
+             .WithMany(x => x.DocumentProcesses)
+             .HasForeignKey(x => x.UserId)
+             .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

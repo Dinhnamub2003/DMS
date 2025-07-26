@@ -7,11 +7,9 @@ using System.Threading.Tasks;
 
 namespace Project.Model.Model.DocumentModel
 {
-    public class DocumentShareAddModel
+    public class DocumentShareAddModel 
     {
-        public int DocumentId { get; set; }
-
-        public SharePurpose Purpose { get; set; }
+        public int? DocumentId { get; set; }
 
         public bool IsViewable { get; set; } = true;
 
@@ -21,5 +19,7 @@ namespace Project.Model.Model.DocumentModel
 
         public List<int> UserIds { get; set; } = new List<int>();
         public string Request { get; set; }
+
+        //public int WorkFlowId { get; set; }
     }
 }

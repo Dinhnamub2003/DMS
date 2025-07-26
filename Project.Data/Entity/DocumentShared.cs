@@ -11,7 +11,7 @@ namespace Project.Data.Entity
 {
     public class DocumentShared :EntityAuditBase<int>
     {
-        public int DocumentId { get; set; }
+        public int? DocumentId { get; set; }
 
         public int UserId { get; set; }
 
@@ -33,6 +33,7 @@ namespace Project.Data.Entity
 
         [ForeignKey("UserId")]
         public virtual AppUser User { get; set; }
+        public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new List<DocumentProcess>();
 
     }
 

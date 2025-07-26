@@ -54,7 +54,6 @@
 
 	<ItemGroup>
     <Folder Include="Service\CronJob\" />
-    <Folder Include="Service\NewFolder\" />
   </ItemGroup>
 
 </Project>

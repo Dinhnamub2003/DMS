@@ -11,9 +11,12 @@ namespace Project.Service.Service.DocumentProcessManager
 {
     public interface IDocumentProcessService
     {
-        Task<Result<bool>> ProcessDocumentAsync(int documentId, int userId, Project.Data.Enum.DocumentProcess status);
-        Task<Result<bool>> SaveDraftDocument(int documentId, int userId);
-        Task<Result<List<DocumentDraftViewModel>>> GetListDocumentDraftByUser(int userId, int pageIndex, int pageSize);
+        Task<Result<bool>> ProcessDocumentAsync(int documentId, int created, Project.Data.Enum.DocumentProcess status);
+
+        Task<Result<bool>> AcceptDocument(int documentId, int created);
+        Task<Result<bool>> RejectDocument(int documentId, int created);
+        Task<Result<bool>> SendBackDocument(int documentId, int created);
+
 
     }
 }

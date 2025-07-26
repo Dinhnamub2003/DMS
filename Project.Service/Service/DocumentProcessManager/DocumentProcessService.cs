@@ -8,6 +8,7 @@ using Project.Data.Entity;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Paginiated;
+using Project.Service.Service.UserManager;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -17,65 +18,47 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DocumentProcessManager
 {
-    public class DocumentProcessService(IUnitOfWork unitOfWork, IDocumentShareService documentShareService, IMapper mapper) : IDocumentProcessService
+    public class DocumentProcessService(IUnitOfWork unitOfWork, IUserService userService) : IDocumentProcessService
     {
-        public async Task<Result<List<DocumentDraftViewModel>>> GetListDocumentDraftByUser(int userId, int pageIndex, int pageSize)
+        public  async Task<Result<bool>> AcceptDocument(int documentId, int created)
         {
             try
             {
-                var query = unitOfWork.DocumentProcessRepository.GetQuery()
-                   .Include(dp => dp.Document)
-                     .ThenInclude(d => d.Category)
-                   .Include(dp => dp.Document)
-                     .ThenInclude(d => d.Department)
-                   .Include(dp => dp.Document)
-                     .ThenInclude(d => d.Organization)
-                   .Where(dp => dp.UserId == userId && dp.Status == Data.Enum.DocumentProcess.Draft);
 
-                var pageEntities = await PaginatedList<DocumentProcess>.CreateAsync(query, pageIndex, pageSize);
-
-                if (!pageEntities.Any())
+                var document = new DocumentProcess
                 {
-                    return Result<List<DocumentDraftViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
+                    DocumentId = documentId,
+                    Status = Data.Enum.DocumentProcess.Accepted,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = created,
 
-                var viewModels = pageEntities.Select(dp => new DocumentDraftViewModel
-                {
-                    Status = EnumHelper.GetDisplayName(dp.Status),
-                    CategoryName = dp.Document.Category.Name,
-                    DepartmentName = dp.Document.Department.Name,
-                    OrganizationName = dp.Document.Organization.Name,
-                    Summary = dp.Document.Summary,
-                    Type = EnumHelper.GetDisplayName(dp.Document.Type),
-                    Ugency = EnumHelper.GetDisplayName(dp.Document.Urgency),
-                    ProcessingEndDate = dp.Document.ProcessingEndDate?.ToString("dd-MM-yyyy HH:mm:ss"),
-                    CreatedDate = dp.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")
-                }).ToList();
-
-                return Result<List<DocumentDraftViewModel>>.Success(viewModels);
+                };
+                unitOfWork.DocumentProcessRepository.Add(document);
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                return Result<List<DocumentDraftViewModel>>.Failure($"Lỗi: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
+        
 
-        public async Task<Result<bool>> ProcessDocumentAsync(int documentId, int userId, Project.Data.Enum.DocumentProcess status)
+        public async Task<Result<bool>> ProcessDocumentAsync(int documentId, int created, Project.Data.Enum.DocumentProcess status)
         {
             try
             {
                 var document = new DocumentProcess
                 {
                     DocumentId = documentId,
-                    UserId = userId,
                     Status = status,
-                    ModifiedDate = DateTime.UtcNow
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = created,
 
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
                 await unitOfWork.SaveChangesAsync();
-                await documentShareService.HandleDocument(documentId, "Đã xử lý");
                 return Result<bool>.Success(true);
             }
             catch(Exception ex)
@@ -84,33 +67,48 @@ namespace Project.Service.Service.DocumentProcessManager
             }
         }
 
-        public Task<Result<bool>> SaveDraftDocument(int documentId, int userId)
+        public async Task<Result<bool>> RejectDocument(int documentId, int created)
+        {
+            try
+            {
+                
+                var document = new DocumentProcess
+                {
+                    DocumentId = documentId,
+                    Status = Data.Enum.DocumentProcess.Rejected,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = created,
+
+                };
+                unitOfWork.DocumentProcessRepository.Add(document);
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> SendBackDocument(int documentId, int created)
         {
             try
             {
                 var document = new DocumentProcess
                 {
                     DocumentId = documentId,
-                    UserId = userId,
-                    Status = Data.Enum.DocumentProcess.Draft,
-                    CreatedDate = DateTime.Now
+                    Status = Data.Enum.DocumentProcess.SendBack,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = created,
+
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
-                return unitOfWork.SaveChangesAsync().ContinueWith(task =>
-                {
-                    if (task.IsCompletedSuccessfully)
-                    {
-                        return Result<bool>.Success(true);
-                    }
-                    else
-                    {
-                        return Result<bool>.Failure("Lỗi khi lưu nháp công văn.");
-                    }
-                });
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                return Task.FromResult(Result<bool>.Failure($"Lỗi: {ex.Message}"));
+                return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
     }

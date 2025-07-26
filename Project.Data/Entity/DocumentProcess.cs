@@ -8,16 +8,12 @@ namespace Project.Data.Entity
     {
         [Required]
         public Project.Data.Enum.DocumentProcess Status { get; set; }
-
-        // Foreign Keys
+        public int? DocumentId { get; set; }
+        public int? DocumentShareId { get; set; }
         public int UserId { get; set; }
-        public int DocumentId { get; set; }
-
-        // Navigation Properties
+        [ForeignKey("DocumentShareId")]
+        public virtual DocumentShared? DocumentShare { get; set; }
         [ForeignKey("UserId")]
         public virtual AppUser User { get; set; }
-
-        [ForeignKey("DocumentId")]
-        public virtual Document Document { get; set; }
     }
 }

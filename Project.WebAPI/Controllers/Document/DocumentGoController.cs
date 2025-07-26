@@ -66,7 +66,7 @@ namespace Project.WebAPI.Controllers.Document
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentService.AddDocument(model, UserId);
+            var result = await documentService.AddDocumentAsync(model, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Thêm mới công văn thành công" })
                 : BadRequest(new { success = false, message = result.Error });

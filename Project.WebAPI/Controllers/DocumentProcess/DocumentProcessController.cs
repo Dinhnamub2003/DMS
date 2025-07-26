@@ -9,7 +9,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
 
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentProcessController(IDocumentProcessService documentProcessService, IPermissionService permissionService) : ControllerBase
+    public class DocumentProcessController(IDocumentProcessService documentProcessService, IPermissionService permissionService, IDocumentShareService documentShareService) : ControllerBase
     {
         private int UserId
         {
@@ -20,29 +20,15 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             }
         }
 
-        [HttpPost("process-document")]
-        public async Task<IActionResult> ProcessDocument(
-            [FromForm] int documentId,
-            [FromForm] Project.Data.Enum.DocumentProcess status)
+        [HttpPost("accept-document")]
+        public async Task<IActionResult> AcceptDocument(
+            [FromForm] int documentId)
         {
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await documentProcessService.ProcessDocumentAsync(documentId, UserId, status);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Xử lý công văn thành công." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
-
-        [HttpGet("get-list-document-draft")]
-        public async Task<IActionResult> GetListDocumentDraftByUser(int pageIndex = 1, int pageSize = 10)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -51,9 +37,40 @@ namespace Project.WebAPI.Controllers.DocumentProcess
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentProcessService.GetListDocumentDraftByUser(UserId, pageIndex, pageSize);
+            var result = await documentProcessService.AcceptDocument(documentId, UserId);
+            if (result.IsSuccess)
+            {
+                await documentShareService.FinishDocument(documentId);
+            }
             return result.IsSuccess
-                ? Ok(new { success = true, message = "Lấy danh sách công văn nháp thành công.", data = result.Data })
+                ? Ok(new { success = true, message = "Duyệt công văn thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        [HttpPost("reject-document")]
+        public async Task<IActionResult> RejectDocument(
+          [FromForm] int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
+            var result = await documentProcessService.RejectDocument(documentId, UserId);
+            if(result.IsSuccess)
+            {
+                await documentShareService.FinishDocument(documentId);
+            }
+            return result.IsSuccess
+                ? Ok(new { success = true, message = "Từ chối công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
     }

@@ -19,5 +19,7 @@ namespace Project.Data.Enum
         Forward = 3,
         [Display(Name = "Gửi lại")]
         SendBack = 4,
+        [Display(Name = "Ban hành")]
+        Publish = 3,
     }
 }
