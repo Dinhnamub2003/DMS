@@ -172,6 +172,90 @@ namespace Project.Business.Infrastructure
             }
         }
 
+        // Administrator Repository
+        private IBaseRepository<Administrator>? _administratorRepository;
+        public IBaseRepository<Administrator> AdministratorRepository
+        {
+            get
+            {
+                if (_administratorRepository == null)
+                {
+                    _administratorRepository = new AdministratorRepository(_appDbContext);
+                }
+                return _administratorRepository;
+            }
+        }
+
+        // Follower Repository
+        private IBaseRepository<Follower>? _followerRepository;
+        public IBaseRepository<Follower> FollowerRepository
+        {
+            get
+            {
+                if (_followerRepository == null)
+                {
+                    _followerRepository = new FollowerRepository(_appDbContext);
+                }
+                return _followerRepository;
+            }
+        }
+
+        // TrackingBook Repository
+        private IBaseRepository<TrackingBook>? _trackingBookRepository;
+        public IBaseRepository<TrackingBook> TrackingBookRepository
+        {
+            get
+            {
+                if (_trackingBookRepository == null)
+                {
+                    _trackingBookRepository = new TrackingBookRepository(_appDbContext);
+                }
+                return _trackingBookRepository;
+            }
+        }
+
+        // TrackingBookCategory Repository
+        private IBaseRepository<TrackingBookCategory>? _trackingBookCategoryRepository;
+        public IBaseRepository<TrackingBookCategory> TrackingBookCategoryRepository
+        {
+            get
+            {
+                if (_trackingBookCategoryRepository == null)
+                {
+                    _trackingBookCategoryRepository = new TrackingBookCategoryRepository(_appDbContext);
+                }
+                return _trackingBookCategoryRepository;
+            }
+        }
+
+        // ReferenceTemplate Repository
+        private IBaseRepository<ReferenceTemplate>? _referenceTemplateRepository;
+        public IBaseRepository<ReferenceTemplate> ReferenceTemplateRepository
+        {
+            get
+            {
+                if (_referenceTemplateRepository == null)
+                {
+                    _referenceTemplateRepository = new ReferenceTemplateRepository(_appDbContext);
+                }
+                return _referenceTemplateRepository;
+            }
+        }
+
+        // ComponentReferenceTemplate Repository
+        private IBaseRepository<ComponentReferenceTemplate>? _componentReferenceTemplateRepository;
+        public IBaseRepository<ComponentReferenceTemplate> ComponentReferenceTemplateRepository
+        {
+            get
+            {
+                if (_componentReferenceTemplateRepository == null)
+                {
+                    _componentReferenceTemplateRepository = new ComponentReferenceTemplateRepository(_appDbContext);
+                }
+                return _componentReferenceTemplateRepository;
+            }
+        }
+
         // Generic Repository method
         public IBaseRepository<T> GenericRepository<T>() where T : class
         {

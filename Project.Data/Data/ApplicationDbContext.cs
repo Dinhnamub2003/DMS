@@ -31,7 +31,12 @@ namespace Project.Data.Data
         public DbSet<Document> Documents { get; set; }
         public DbSet<DocumentStatus> DocumentStatuses { get; set; }
         public DbSet<FileUpload> FileUploads { get; set; }
-
+        public DbSet<TrackingBook> TrackingBooks { get; set; }
+        public DbSet<TrackingBookCategory> TrackingBookCategories { get; set; }
+        public DbSet<Administrator> Administrators { get; set; }
+        public DbSet<Follower> Followers { get; set; }
+        public DbSet<ReferenceTemplate> ReferenceTemplates { get; set; }
+        public DbSet<ComponentReferenceTemplate> ComponentReferenceTemplates { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

@@ -110,6 +110,51 @@ namespace Project.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.Administrator", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "TrackingBookId");
+
+                    b.ToTable("administrators", (string)null);
+                });
+
             modelBuilder.Entity("Project.Data.Entity.AppRole", b =>
                 {
                     b.Property<int>("Id")
@@ -420,7 +465,7 @@ namespace Project.Data.Migrations
                             Id = 1,
                             AccessFailedCount = 0,
                             Avatar = "avatar_1.jpg",
-                            ConcurrencyStamp = "25b946d6-7379-4773-9f93-957ca6d89c92",
+                            ConcurrencyStamp = "9e68377a-4b22-4410-981b-3f9936aa5910",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -446,7 +491,7 @@ namespace Project.Data.Migrations
                             Id = 2,
                             AccessFailedCount = 0,
                             Avatar = "avatar_2.jpg",
-                            ConcurrencyStamp = "5ef54eec-6ce3-4872-99cd-53c92cb062cb",
+                            ConcurrencyStamp = "b55ec20a-8847-4498-9e01-078a96072561",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -472,7 +517,7 @@ namespace Project.Data.Migrations
                             Id = 3,
                             AccessFailedCount = 0,
                             Avatar = "avatar_3.jpg",
-                            ConcurrencyStamp = "f5674ad8-088d-4221-9a59-ab96070c6e72",
+                            ConcurrencyStamp = "71e2436f-f6c3-4c12-b1ac-91731bb48f50",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -498,7 +543,7 @@ namespace Project.Data.Migrations
                             Id = 4,
                             AccessFailedCount = 0,
                             Avatar = "avatar_4.jpg",
-                            ConcurrencyStamp = "d3c7ce50-7ccb-4411-894f-737d7b8fb82c",
+                            ConcurrencyStamp = "8023eedc-ba5e-488b-800b-cf72d86c654c",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -524,7 +569,7 @@ namespace Project.Data.Migrations
                             Id = 5,
                             AccessFailedCount = 0,
                             Avatar = "avatar_5.jpg",
-                            ConcurrencyStamp = "849746d2-b84c-42da-898a-24fee7c6499d",
+                            ConcurrencyStamp = "7d498f50-69d4-4972-a46a-5f5427e9bfec",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
@@ -550,7 +595,7 @@ namespace Project.Data.Migrations
                             Id = 6,
                             AccessFailedCount = 0,
                             Avatar = "avatar_6.jpg",
-                            ConcurrencyStamp = "2c6bdf16-7bf3-4777-8390-c928d75e1fad",
+                            ConcurrencyStamp = "c0967298-94fd-436e-af35-99ff41a0828b",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
@@ -576,7 +621,7 @@ namespace Project.Data.Migrations
                             Id = 7,
                             AccessFailedCount = 0,
                             Avatar = "avatar_7.jpg",
-                            ConcurrencyStamp = "1f128844-16a3-4b43-be8e-de5e5f1c78f1",
+                            ConcurrencyStamp = "b1842829-c7d7-4c57-a7d4-03671fd6a035",
                             CreatedBy = 0,
                             CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 3,
@@ -606,6 +651,11 @@ namespace Project.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Acronym")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
@@ -664,26 +714,28 @@ namespace Project.Data.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Acronym = "CA",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Description = "Danh mục A",
                             IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category A",
                             Status = 1
                         },
                         new
                         {
                             Id = 2,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Acronym = "CB",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Description = "Danh mục B",
                             IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category B",
                             ParentCategoryId = 1,
                             Status = 1
@@ -691,16 +743,60 @@ namespace Project.Data.Migrations
                         new
                         {
                             Id = 3,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Acronym = "CC",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Description = "Danh mục C",
                             IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category C",
                             Status = 1
                         });
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.ComponentReferenceTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Acronym")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Element")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("component_reference_template", (string)null);
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Department", b =>
@@ -892,7 +988,7 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 1",
-                            ProcessingEndDate = new DateTime(2025, 6, 30, 13, 10, 52, 506, DateTimeKind.Local).AddTicks(3354),
+                            ProcessingEndDate = new DateTime(2025, 8, 1, 21, 49, 44, 512, DateTimeKind.Local).AddTicks(948),
                             Security = 1,
                             Summary = "Document A",
                             SymbolNumber = "DOC-001",
@@ -912,7 +1008,7 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 2",
-                            ProcessingEndDate = new DateTime(2025, 6, 26, 13, 10, 52, 506, DateTimeKind.Local).AddTicks(3371),
+                            ProcessingEndDate = new DateTime(2025, 7, 28, 21, 49, 44, 512, DateTimeKind.Local).AddTicks(989),
                             Security = 2,
                             Summary = "Document B",
                             SymbolNumber = "DOC-002",
@@ -1113,6 +1209,51 @@ namespace Project.Data.Migrations
                             Path = "~/uploads/document_b.pdf",
                             Version = "1.0"
                         });
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.Follower", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "TrackingBookId");
+
+                    b.ToTable("followers", (string)null);
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Organization", b =>
@@ -1512,6 +1653,64 @@ namespace Project.Data.Migrations
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.ReferenceTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("NumberType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NumberingType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TemplateReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ValueReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumberingType");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("TrackingBookId", "NumberingType");
+
+                    b.ToTable("reference_templates", (string)null);
                 });
 
             modelBuilder.Entity("Project.Data.Entity.RolePermission", b =>
@@ -2133,6 +2332,131 @@ namespace Project.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.TrackingBook", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DisplayOrderNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ResetBook")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StartNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasMaxLength(255)
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("DisplayOrderNumber");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("StartDate");
+
+                    b.HasIndex("StartNumber");
+
+                    b.HasIndex("Type");
+
+                    b.HasIndex("OrganizationId", "Type");
+
+                    b.ToTable("tracking_books", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBookCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CurrentNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("CategoryId", "TrackingBookId");
+
+                    b.ToTable("tracking_book_categories", (string)null);
+                });
+
             modelBuilder.Entity("Project.Data.Entity.UserPermission", b =>
                 {
                     b.Property<int>("Id")
@@ -2239,6 +2563,25 @@ namespace Project.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.Administrator", b =>
+                {
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("Administrators")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("Administrators")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TrackingBook");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.AppUser", b =>
@@ -2355,6 +2698,36 @@ namespace Project.Data.Migrations
                     b.Navigation("Document");
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.Follower", b =>
+                {
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("Followers")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("Followers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TrackingBook");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.ReferenceTemplate", b =>
+                {
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("ReferenceTemplates")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TrackingBook");
+                });
+
             modelBuilder.Entity("Project.Data.Entity.RolePermission", b =>
                 {
                     b.HasOne("Project.Data.Entity.Permission", "Permission")
@@ -2372,6 +2745,36 @@ namespace Project.Data.Migrations
                     b.Navigation("Permission");
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBook", b =>
+                {
+                    b.HasOne("Project.Data.Entity.Organization", "Organization")
+                        .WithMany("TrackingBooks")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBookCategory", b =>
+                {
+                    b.HasOne("Project.Data.Entity.Category", "Category")
+                        .WithMany("TrackingBookCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("TrackingBookCategories")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("TrackingBook");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.UserPermission", b =>
@@ -2412,11 +2815,15 @@ namespace Project.Data.Migrations
 
             modelBuilder.Entity("Project.Data.Entity.AppUser", b =>
                 {
+                    b.Navigation("Administrators");
+
                     b.Navigation("Claims");
 
                     b.Navigation("DocumentStatuses");
 
                     b.Navigation("FileUploads");
+
+                    b.Navigation("Followers");
 
                     b.Navigation("Logins");
 
@@ -2432,6 +2839,8 @@ namespace Project.Data.Migrations
                     b.Navigation("Documents");
 
                     b.Navigation("SubCategories");
+
+                    b.Navigation("TrackingBookCategories");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Department", b =>
@@ -2456,6 +2865,8 @@ namespace Project.Data.Migrations
 
                     b.Navigation("Documents");
 
+                    b.Navigation("TrackingBooks");
+
                     b.Navigation("Users");
                 });
 
@@ -2464,6 +2875,17 @@ namespace Project.Data.Migrations
                     b.Navigation("RolePermissions");
 
                     b.Navigation("UserPermissions");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBook", b =>
+                {
+                    b.Navigation("Administrators");
+
+                    b.Navigation("Followers");
+
+                    b.Navigation("ReferenceTemplates");
+
+                    b.Navigation("TrackingBookCategories");
                 });
 #pragma warning restore 612, 618
         }

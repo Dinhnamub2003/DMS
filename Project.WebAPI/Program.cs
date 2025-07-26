@@ -8,6 +8,10 @@ using Project.Data.Entity;
 using Project.Service.Service.Captcha;
 using Project.Service.Service.Email;
 using Project.Service.Service.UserManager;
+using Project.Service.Service.TrackingBookManager;
+using Project.Service.Service.ReferenceTemplateManager;
+using Project.Service.Service.AdministratorManager;
+using Project.Service.Service.FollowerManager;
 using Project.WebAPI.Middleware;
 
 
@@ -58,6 +62,10 @@ builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ITrackingBookService, TrackingBookService>();
+builder.Services.AddScoped<IReferenceTemplateService, ReferenceTemplateService>();
+builder.Services.AddScoped<IAdministratorService, AdministratorService>();
+builder.Services.AddScoped<IFollowerService, FollowerService>();
 
 var app = builder.Build();
 

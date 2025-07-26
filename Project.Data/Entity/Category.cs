@@ -14,6 +14,9 @@ namespace Project.Data.Entity
         [StringLength(500)]
         public string Description { get; set; }
 
+        [StringLength(25)]
+        public string Acronym { get; set; }
+
         public int Status { get; set; }
 
         // Foreign Keys
@@ -29,5 +32,6 @@ namespace Project.Data.Entity
 
         public virtual ICollection<Category> SubCategories { get; set; } = new List<Category>();
         public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
+        public virtual ICollection<TrackingBookCategory> TrackingBookCategories { get; set; } = new List<TrackingBookCategory>();
     }
 }

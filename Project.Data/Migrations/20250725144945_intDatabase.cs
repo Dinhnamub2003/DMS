@@ -14,6 +14,26 @@ namespace Project.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "component_reference_template",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Element = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    Acronym = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_component_reference_template", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "organizations",
                 columns: table => new
                 {
@@ -107,6 +127,39 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "tracking_books",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Status = table.Column<int>(type: "int", maxLength: 255, nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    StartNumber = table.Column<int>(type: "int", nullable: false),
+                    DisplayOrderNumber = table.Column<int>(type: "int", nullable: false),
+                    ResetBook = table.Column<bool>(type: "bit", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    OrganizationId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_tracking_books", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_tracking_books_organizations_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "organizations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "role_claims",
                 columns: table => new
                 {
@@ -169,6 +222,7 @@ namespace Project.Data.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Acronym = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
                     DeptId = table.Column<int>(type: "int", nullable: false),
                     ParentCategoryId = table.Column<int>(type: "int", nullable: true),
@@ -256,6 +310,35 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "reference_templates",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TemplateReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    NumberType = table.Column<int>(type: "int", nullable: false),
+                    NumberingType = table.Column<int>(type: "int", nullable: false),
+                    ValueReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_reference_templates", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_reference_templates_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "documents",
                 columns: table => new
                 {
@@ -298,6 +381,103 @@ namespace Project.Data.Migrations
                         name: "FK_documents_organizations_OrganizationId",
                         column: x => x.OrganizationId,
                         principalTable: "organizations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "tracking_book_categories",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CategoryId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CurrentNumber = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_tracking_book_categories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_tracking_book_categories_categories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "categories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_tracking_book_categories_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "administrators",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_administrators", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_administrators_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_administrators_user_UserId",
+                        column: x => x.UserId,
+                        principalTable: "user",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "followers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_followers", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_followers_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_followers_user_UserId",
+                        column: x => x.UserId,
+                        principalTable: "user",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -591,11 +771,11 @@ namespace Project.Data.Migrations
 
             migrationBuilder.InsertData(
                 table: "categories",
-                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "ParentCategoryId", "Status" },
+                columns: new[] { "Id", "Acronym", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "ParentCategoryId", "Status" },
                 values: new object[,]
                 {
-                    { 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục A", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Category A", null, 1 },
-                    { 3, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "Danh mục C", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Category C", null, 1 }
+                    { 1, "CA", 1, new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục A", 1, new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)), "Category A", null, 1 },
+                    { 3, "CC", 1, new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "Danh mục C", 1, new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)), "Category C", null, 1 }
                 });
 
             migrationBuilder.InsertData(
@@ -603,27 +783,27 @@ namespace Project.Data.Migrations
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
                 values: new object[,]
                 {
-                    { 1, 0, "avatar_1.jpg", "25b946d6-7379-4773-9f93-957ca6d89c92", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1980, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "org_leader@example.com", false, "Org", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 1, null, 1, false, "org_leader" },
-                    { 2, 0, "avatar_2.jpg", "5ef54eec-6ce3-4872-99cd-53c92cb062cb", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1985, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "sub_org_leader@example.com", false, "Sub Org", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 2, null, 1, false, "sub_org_leader" },
-                    { 3, 0, "avatar_3.jpg", "f5674ad8-088d-4221-9a59-ab96070c6e72", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1982, 9, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept_leader@example.com", false, "Dept", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 3, null, 1, false, "dept_leader" },
-                    { 4, 0, "avatar_4.jpg", "d3c7ce50-7ccb-4411-894f-737d7b8fb82c", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1988, 3, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "sub_dept_leader@example.com", false, "Sub Dept", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 4, null, 1, false, "sub_dept_leader" },
-                    { 5, 0, "avatar_5.jpg", "849746d2-b84c-42da-898a-24fee7c6499d", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1990, 7, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "team_leader@example.com", false, "Team", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 5, null, 1, false, "team_leader" },
-                    { 6, 0, "avatar_6.jpg", "2c6bdf16-7bf3-4777-8390-c928d75e1fad", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1992, 11, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), "doc_handler@example.com", false, "Doc", true, "Handler", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 6, null, 1, false, "doc_handler" },
-                    { 7, 0, "avatar_7.jpg", "1f128844-16a3-4b43-be8e-de5e5f1c78f1", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1995, 4, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "doc_officer@example.com", false, "Doc", true, "Officer", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 2, null, null, false, 7, null, 1, false, "doc_officer" }
+                    { 1, 0, "avatar_1.jpg", "9e68377a-4b22-4410-981b-3f9936aa5910", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1980, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "org_leader@example.com", false, "Org", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 1, null, 1, false, "org_leader" },
+                    { 2, 0, "avatar_2.jpg", "b55ec20a-8847-4498-9e01-078a96072561", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1985, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "sub_org_leader@example.com", false, "Sub Org", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 2, null, 1, false, "sub_org_leader" },
+                    { 3, 0, "avatar_3.jpg", "71e2436f-f6c3-4c12-b1ac-91731bb48f50", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1982, 9, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept_leader@example.com", false, "Dept", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 3, null, 1, false, "dept_leader" },
+                    { 4, 0, "avatar_4.jpg", "8023eedc-ba5e-488b-800b-cf72d86c654c", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1988, 3, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "sub_dept_leader@example.com", false, "Sub Dept", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 4, null, 1, false, "sub_dept_leader" },
+                    { 5, 0, "avatar_5.jpg", "7d498f50-69d4-4972-a46a-5f5427e9bfec", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1990, 7, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "team_leader@example.com", false, "Team", true, "Leader", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 5, null, 1, false, "team_leader" },
+                    { 6, 0, "avatar_6.jpg", "c0967298-94fd-436e-af35-99ff41a0828b", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1992, 11, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), "doc_handler@example.com", false, "Doc", true, "Handler", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 1, null, null, false, 6, null, 1, false, "doc_handler" },
+                    { 7, 0, "avatar_7.jpg", "b1842829-c7d7-4c57-a7d4-03671fd6a035", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1995, 4, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "doc_officer@example.com", false, "Doc", true, "Officer", false, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, null, 2, null, null, false, 7, null, 1, false, "doc_officer" }
                 });
 
             migrationBuilder.InsertData(
                 table: "categories",
-                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "ParentCategoryId", "Status" },
-                values: new object[] { 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục B", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Category B", 1, 1 });
+                columns: new[] { "Id", "Acronym", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "ParentCategoryId", "Status" },
+                values: new object[] { 2, "CB", 1, new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục B", 1, new DateTimeOffset(new DateTime(2025, 7, 25, 14, 49, 44, 512, DateTimeKind.Unspecified).AddTicks(851), new TimeSpan(0, 0, 0, 0, 0)), "Category B", 1, 1 });
 
             migrationBuilder.InsertData(
                 table: "documents",
                 columns: new[] { "Id", "CategoryId", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Location", "ModifiedBy", "ModifiedDate", "OrganizationId", "ProcessingContent", "ProcessingEndDate", "Security", "Summary", "SymbolNumber", "Type", "Urgency" },
                 values: new object[,]
                 {
-                    { 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 1", new DateTime(2025, 6, 30, 13, 10, 52, 506, DateTimeKind.Local).AddTicks(3354), 1, "Document A", "DOC-001", 1, 1 },
-                    { 2, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 2", new DateTime(2025, 6, 26, 13, 10, 52, 506, DateTimeKind.Local).AddTicks(3371), 2, "Document B", "DOC-002", 2, 2 }
+                    { 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 1", new DateTime(2025, 8, 1, 21, 49, 44, 512, DateTimeKind.Local).AddTicks(948), 1, "Document A", "DOC-001", 1, 1 },
+                    { 2, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 2", new DateTime(2025, 7, 28, 21, 49, 44, 512, DateTimeKind.Local).AddTicks(989), 2, "Document B", "DOC-002", 2, 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -649,6 +829,21 @@ namespace Project.Data.Migrations
                 table: "file_uploads",
                 columns: new[] { "Id", "AppUserId", "CreatedBy", "CreatedDate", "DeleteAt", "DocumentId", "EncryptedKey", "FileSize", "IsEncryptedFile", "ModifiedBy", "ModifiedDate", "Path", "Version" },
                 values: new object[] { 2, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "ABC123", 2048L, true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "~/uploads/document_b.pdf", "1.0" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_administrators_TrackingBookId",
+                table: "administrators",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_administrators_UserId",
+                table: "administrators",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_administrators_UserId_TrackingBookId",
+                table: "administrators",
+                columns: new[] { "UserId", "TrackingBookId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_categories_CreatedDate",
@@ -746,6 +941,21 @@ namespace Project.Data.Migrations
                 column: "Version");
 
             migrationBuilder.CreateIndex(
+                name: "IX_followers_TrackingBookId",
+                table: "followers",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_followers_UserId",
+                table: "followers",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_followers_UserId_TrackingBookId",
+                table: "followers",
+                columns: new[] { "UserId", "TrackingBookId" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_organizations_CreatedDate",
                 table: "organizations",
                 column: "CreatedDate");
@@ -770,6 +980,21 @@ namespace Project.Data.Migrations
                 name: "IX_permission_DisplayName",
                 table: "permission",
                 column: "DisplayName");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_NumberingType",
+                table: "reference_templates",
+                column: "NumberingType");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_TrackingBookId",
+                table: "reference_templates",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_TrackingBookId_NumberingType",
+                table: "reference_templates",
+                columns: new[] { "TrackingBookId", "NumberingType" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_role_CreatedDate",
@@ -814,6 +1039,56 @@ namespace Project.Data.Migrations
                 table: "role_permission",
                 columns: new[] { "RoleId", "PermissionId" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_categories_CategoryId",
+                table: "tracking_book_categories",
+                column: "CategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_categories_CategoryId_TrackingBookId",
+                table: "tracking_book_categories",
+                columns: new[] { "CategoryId", "TrackingBookId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_categories_TrackingBookId",
+                table: "tracking_book_categories",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_CreatedDate",
+                table: "tracking_books",
+                column: "CreatedDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_DisplayOrderNumber",
+                table: "tracking_books",
+                column: "DisplayOrderNumber");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_OrganizationId",
+                table: "tracking_books",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_OrganizationId_Type",
+                table: "tracking_books",
+                columns: new[] { "OrganizationId", "Type" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_StartDate",
+                table: "tracking_books",
+                column: "StartDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_StartNumber",
+                table: "tracking_books",
+                column: "StartNumber");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_Type",
+                table: "tracking_books",
+                column: "Type");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
@@ -910,16 +1185,31 @@ namespace Project.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "administrators");
+
+            migrationBuilder.DropTable(
+                name: "component_reference_template");
+
+            migrationBuilder.DropTable(
                 name: "documents_status");
 
             migrationBuilder.DropTable(
                 name: "file_uploads");
 
             migrationBuilder.DropTable(
+                name: "followers");
+
+            migrationBuilder.DropTable(
+                name: "reference_templates");
+
+            migrationBuilder.DropTable(
                 name: "role_claims");
 
             migrationBuilder.DropTable(
                 name: "role_permission");
+
+            migrationBuilder.DropTable(
+                name: "tracking_book_categories");
 
             migrationBuilder.DropTable(
                 name: "user_claims");
@@ -935,6 +1225,9 @@ namespace Project.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "documents");
+
+            migrationBuilder.DropTable(
+                name: "tracking_books");
 
             migrationBuilder.DropTable(
                 name: "permission");

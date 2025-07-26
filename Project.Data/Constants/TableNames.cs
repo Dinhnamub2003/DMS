@@ -23,6 +23,12 @@ namespace Project.Data.Constants
         internal const string Documents = "documents";
         internal const string DocumentStatuses = "documents_status";
         internal const string FileUploads = "file_uploads";
+        internal const string TrackingBooks = "tracking_books";
+        internal const string ReferenceTemplates = "reference_templates";
+        internal const string ComponentReferenceTemplate = "component_reference_template";
+        internal const string TrackingBookCategories = "tracking_book_categories";
+        internal const string Administrators = "administrators";
+        internal const string Followers = "followers";
 
         // Permission Tables
         internal const string Permissions = "permission";

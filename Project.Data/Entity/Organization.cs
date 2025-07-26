@@ -20,5 +20,6 @@ namespace Project.Data.Entity
         public virtual ICollection<Department> Departments { get; set; } = new List<Department>();
         public virtual ICollection<AppUser> Users { get; set; } = new List<AppUser>();
         public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
+        public virtual ICollection<TrackingBook> TrackingBooks { get; set; } = new List<TrackingBook>();
     }
 }

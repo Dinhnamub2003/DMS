@@ -21,6 +21,12 @@ namespace Project.Business.Infrastructure
         IBaseRepository<Permission> PermissionRepository { get; }
         IBaseRepository<RolePermission> RolePermissionRepository { get; }
         IBaseRepository<UserPermission> UserPermissionRepository { get; }
+        IBaseRepository<Administrator> AdministratorRepository { get; }
+        IBaseRepository<Follower> FollowerRepository { get; }
+        IBaseRepository<TrackingBook> TrackingBookRepository { get; }
+        IBaseRepository<ComponentReferenceTemplate> ComponentReferenceTemplateRepository { get; }
+        IBaseRepository<ReferenceTemplate> ReferenceTemplateRepository { get; }
+        IBaseRepository<TrackingBookCategory> TrackingBookCategoryRepository { get; }
 
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;
