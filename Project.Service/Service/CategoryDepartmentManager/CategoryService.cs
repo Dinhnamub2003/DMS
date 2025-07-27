@@ -32,9 +32,7 @@ namespace Project.Service.Service.CategoryManager
                 // Nếu có từ khóa tìm kiếm thì lọc lại danh sách
                 if (!string.IsNullOrWhiteSpace(keyword))
                 {
-                    categories = categories
-                        .Where(c => c.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                        .ToList();
+                    categories = [.. categories.Where(c => c.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))];
                 }
 
                 if (!categories.Any())

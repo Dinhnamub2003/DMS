@@ -17,13 +17,13 @@ namespace Project.WebAPI.Controllers.Department
             }
         }
         [HttpGet("get-departments")]
-        public async Task<IActionResult> GetDepartmentsByUserId()
+        public async Task<IActionResult> GetDepartmentsByUserId(string? keyword)
         {
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await departmentService.GetDepartmentsByUserId(UserId);
+            var result = await departmentService.GetDepartmentsByUserId(UserId,keyword);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin phòng ban thành công" })
                 : BadRequest(new { success = false, message = result.Error });

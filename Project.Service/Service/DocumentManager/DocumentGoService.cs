@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using DocumentFormat.OpenXml.InkML;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +10,7 @@ using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FileUploadModel;
+using Project.Model.Model.FilterModel;
 using Project.Model.Model.UserModel;
 using Project.Service.Service.DocumentHistoryManager;
 using Project.Service.Service.DocumentProcessManager;
@@ -378,6 +380,40 @@ namespace Project.Service.Service.DocumentManager
             }
         }
 
+        public async Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created)
+        {
+            try
+            {
+                var query = unitOfWork.DocumentRepository
+                                .GetQuery(d => d.CreatedBy == created);
+
+                if (!string.IsNullOrWhiteSpace(filter.Summary))
+                    query = query.Where(x => x.Summary.Contains(filter.Summary));
+
+                if (filter.FromDate.HasValue)
+                    query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
+
+                if (filter.ToDate.HasValue)
+                    query = query.Where(x => x.ModifiedDate <= filter.ToDate.Value);
+
+                if (filter.Category.HasValue)
+                    query = query.Where(x => x.CategoryId == filter.Category);
+
+                // Project to ViewModel BEFORE paging
+                var projectedQuery = query
+                     .OrderByDescending(x => x.CreatedDate)
+                     .ProjectTo<DocumentGoViewModel>(mapper.ConfigurationProvider);
+
+                var paginatedResult = await PaginatedList<DocumentGoViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+
+                return Result<PaginatedList<DocumentGoViewModel>>.Success(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                return Result<PaginatedList<DocumentGoViewModel>>.Failure($"Lỗi khi tìm kiếm công văn: {ex.Message}");
+            }
+            
+        }
 
     }
 }

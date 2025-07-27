@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Project.Data.Entity;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -21,5 +23,7 @@ namespace Project.Service.Service.DocumentManager
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
         Task<Result<Document>> SubmitDocumentAsync(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId);
         Task<Result<Document>> SendRequestFeedBackDocument(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId);
+        Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created);
+
     }
 }

@@ -12,23 +12,27 @@ namespace Project.Service.Service.OrganizationManager
 {
     public class OrganizationService(IUnitOfWork unitOfWork) : IOrganizationService
     {
-        public async Task<Result<Organization>> GetOrganizationByUser(int userId)
+        public async Task<Result<List<Organization>>> GetOrganizationByUser(int userId, string? keyword = null)
         {
             try
             {
                 var organization = await unitOfWork.AppUserRepository.GetQuery()
                     .Where(u => u.Id == userId)
                     .Select(u => u.Organization)
-                    .FirstOrDefaultAsync();
+                    .ToListAsync();
                 if (organization == null)
                 {
-                    return Result<Organization>.Failure("Không tim thấy đơn vị nào.");
+                    return Result<List<Organization>>.Failure("Không tim thấy đơn vị nào.");
                 }
-                return Result<Organization>.Success(organization);
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {   
+                    organization = [.. organization.Where(o => o.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))];
+                }
+                return Result<List<Organization>>.Success(organization);
             }
             catch (Exception ex)
             {
-                return Result<Organization>.Failure($"Lỗi: {ex.Message}");
+                return Result<List<Organization>>.Failure($"Lỗi: {ex.Message}");
             }
         }
     }

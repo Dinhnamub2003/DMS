@@ -11,7 +11,7 @@ namespace Project.Service.Service.OrganizationManager
     public interface IOrganizationService
     {
 
-        Task<Result<Organization>> GetOrganizationByUser(int userId);
+        Task<Result<List<Organization>>> GetOrganizationByUser(int userId, string? keyword = null);
        
     }
 }

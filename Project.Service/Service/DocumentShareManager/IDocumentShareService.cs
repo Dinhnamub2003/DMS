@@ -1,6 +1,8 @@
 ﻿using Azure.Core;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -29,6 +31,7 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<List<DocumentShareViewModel>>> GetListDocumentPendingAsync(int created, int pageSize, int pageIndex);
 
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
+        Task<Result<PaginatedList<DocumentShareViewModel>>> SearchDocuments(DocumentShareFilterModel filter, int created);
 
     }
 }

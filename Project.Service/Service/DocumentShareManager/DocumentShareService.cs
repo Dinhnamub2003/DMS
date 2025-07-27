@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Azure.Core;
 using DocumentFormat.OpenXml.Office2010.Word;
 using DocumentFormat.OpenXml.Spreadsheet;
@@ -9,6 +10,7 @@ using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
@@ -641,5 +643,43 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
+        public  async Task<Result<PaginatedList<DocumentShareViewModel>>> SearchDocuments(DocumentShareFilterModel filter, int created)
+        {
+            try
+            {
+                var query = unitOfWork.DocumentShareRepository.GetQuery()
+                    .Include(ds => ds.Document)
+                    .Include(ds => ds.User)
+                    .Where(ds => !ds.IsDeleted && ds.CreatedBy == created );
+
+                if (!string.IsNullOrEmpty(filter.Status))
+                {
+                    query = query.Where(ds => ds.Status.Equals(filter.Status, StringComparison.OrdinalIgnoreCase));
+                }
+                if (!string.IsNullOrWhiteSpace(filter.Summary))
+                    query = query.Where(x => x.Document.Summary.Contains(filter.Summary));
+
+                if (filter.FromDate.HasValue)
+                    query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
+
+                if (filter.ToDate.HasValue)
+                    query = query.Where(x => x.ModifiedDate <= filter.ToDate.Value);
+
+                if (filter.Category.HasValue)
+                    query = query.Where(x => x.Document.CategoryId == filter.Category);
+
+                var projectedQuery = query
+                     .OrderByDescending(x => x.CreatedDate)
+                     .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
+
+                var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+
+                return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi tìm kiếm công văn: {ex.Message}");
+            }
+        }
     }
 }

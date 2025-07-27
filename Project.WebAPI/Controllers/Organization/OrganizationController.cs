@@ -19,13 +19,13 @@ namespace Project.WebAPI.Controllers.Organization
             }
         }
         [HttpGet("get-organization")]
-        public async Task<IActionResult> GetOrganizationByUser()
+        public async Task<IActionResult> GetOrganizationByUser(string? keyword)
         {
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await organizationService.GetOrganizationByUser(UserId);
+            var result = await organizationService.GetOrganizationByUser(UserId, keyword);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin đơn vị thành công thành công" })
                 : BadRequest(new { success = false, message = result.Error });

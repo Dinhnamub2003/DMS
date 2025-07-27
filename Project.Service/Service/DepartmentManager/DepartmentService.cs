@@ -49,23 +49,27 @@ namespace Project.Service.Service.DepartmentManager
             }
         }
 
-        public async Task<Result<Department>> GetDepartmentsByUserId(int userId)
+        public async Task<Result<List<Department>>> GetDepartmentsByUserId(int userId, string? keyword = null)
         {
             try
             {
                 var departments = await unitOfWork.AppUserRepository.GetQuery()
                     .Where(u => u.Id == userId)
                     .Select(u => u.Department)
-                    .FirstOrDefaultAsync();
+                    .ToListAsync();
                 if(departments == null)
                 {
-                    return Result<Department>.Failure("Không tìm thấy phòng ban nào.");
+                    return Result<List<Department>>.Failure("Không tìm thấy phòng ban nào.");
                 }
-                return Result<Department>.Success(departments);
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    departments = [.. departments.Where(c => c.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))];
+                }
+                return Result<List<Department>>.Success(departments);
             }
             catch (Exception ex)
             {
-                return Result<Department>.Failure($"Error fetching departments: {ex.Message}");
+                return Result<List<Department>>.Failure($"Error fetching departments: {ex.Message}");
             }
         }
 

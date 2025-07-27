@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Project.Data.Entity;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -18,5 +20,6 @@ namespace Project.Service.Service.DocumentManager
 
         Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId);
         Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
+        Task<Result<PaginatedList<DocumentArriveViewModel>>> SearchDocuments(DocumentArriveFilterModel filter, int created);
     }
 }
