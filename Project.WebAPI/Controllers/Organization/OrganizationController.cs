@@ -23,7 +23,7 @@ namespace Project.WebAPI.Controllers.Organization
         {
             if (UserId <= 0)
             {
-                return BadRequest(new { success = false, message = "Invalid user ID" });
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
             var result = await organizationService.GetOrganizationByUser(UserId);
             return result.IsSuccess

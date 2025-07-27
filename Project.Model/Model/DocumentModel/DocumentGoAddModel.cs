@@ -11,20 +11,20 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentGoAddModel
     {
-        [Required]
-        public string Summary { get; set; }
+ 
+        public string? Summary { get; set; }
         public string? ProcessingContent { get; set; }
-        [Required]
+    
         public UrgencyLevel Urgency { get; set; }
-        [Required]
+
         public DateTime ProcessingEndDate { get; set; }
 
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
 
         public int OrganizationId { get; set; }
-        [Required]
-        public List<IFormFile> Files { get; set; }
+
+        public List<IFormFile>? Files { get; set; }
         public List<IFormFile>? RelatedFiles { get; set; }
     }
 }

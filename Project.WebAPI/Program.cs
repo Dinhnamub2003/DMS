@@ -22,6 +22,7 @@ using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.OrcManager;
+using Project.Service.Service.OrganizationManager;
 using Project.Service.Service.Permissons;
 using Project.Service.Service.UserManager;
 using Project.WebAPI.Middleware;
@@ -48,7 +49,9 @@ builder.Services.AddCors(options =>
 // ========= Controllers & JSON =========
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
-    options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve;
+    //options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve;
+    options.JsonSerializerOptions.WriteIndented = true;
+    options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
 });
 
 // ========= Swagger =========
@@ -209,6 +212,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddSingleton<CloudinaryService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddHttpClient<IAuthApiService, AuthApiService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);

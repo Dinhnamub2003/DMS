@@ -18,9 +18,13 @@ namespace Project.WebAPI.Controllers.Category
             }
         }
         [HttpGet("get-categories")]
-        public async Task<IActionResult> GetCategoriesByUserId( int pageIndex = 1, int pageSize = 10)
+        public async Task<IActionResult> GetCategoriesByUserId(string? keyword)
         {
-            var result = await categoryService.GetCategoriesByUserId(UserId, pageIndex, pageSize);
+            if(UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await categoryService.GetCategoriesByUserId(UserId,keyword);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách danh mục thành công" })
                 : BadRequest(new { success = false, message = result.Error });

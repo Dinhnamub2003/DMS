@@ -272,9 +272,8 @@ namespace Project.Service.Service.DocumentManager
                     .Include(d => d.FileUploads)
                     .Include(d => d.User)
                     .Where(d => d.CreatedBy == created && !d.IsDeleted)
-                    .Where(d => unitOfWork.DocumentShareRepository.GetQuery()
-                        .Any(s => s.DocumentId == d.Id && s.CreatedBy == created))
                     .ToListAsync();
+
                 var pageEntities = await PaginatedList<Document>.CreateAsync(
                    documents.AsQueryable(),
                    pageIndex,

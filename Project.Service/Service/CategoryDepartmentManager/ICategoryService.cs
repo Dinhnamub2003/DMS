@@ -6,6 +6,6 @@ namespace Project.Service.Service.CategoryManager
 {
     public interface ICategoryService
     {
-        Task<Result<List<Category>>> GetCategoriesByUserId(int userId, int pageIndex, int pageSize);
+        Task<Result<List<Category>>> GetCategoriesByUserId(int userId, string? keyword = null);
     }
 }

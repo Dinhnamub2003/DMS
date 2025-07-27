@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DocumentFormat.OpenXml.Bibliography;
 using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
@@ -9,11 +10,11 @@ using Project.Shared.Common;
 
 namespace Project.Service.Service.CategoryManager
 {
-    public class CategoryService(IUnitOfWork unitOfWork, IMapper mapper) : ICategoryService
+    public class CategoryService(IUnitOfWork unitOfWork) : ICategoryService
     {
 
 
-        public async Task<Result<List<Category>>> GetCategoriesByUserId(int userId,int pageIndex, int pageSize)
+        public async Task<Result<List<Category>>> GetCategoriesByUserId(int userId, string? keyword = null)
         {
             try
             {
@@ -22,28 +23,32 @@ namespace Project.Service.Service.CategoryManager
                     .Where(u => u.Id == userId)
                     .SelectMany(u => u.Department.Categories)
                     .ToListAsync();
-                var pageEntities = await PaginatedList<Category>.CreateAsync(
-                      categories.AsQueryable(),
-                      pageIndex,
-                      pageSize
-                  );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
+
+                if (categories == null || !categories.Any())
                 {
-                    return Result<List<Category>>.Failure("Không tìm thấy hình thức công văn");
+                    return Result<List<Category>>.Failure("Không tìm thấy danh mục nào.");
                 }
-                var pageViewModels = new PaginatedList<Category>(
-                      mapper.Map<List<Category>>(pageEntities),
-                      pageEntities.TotalPages,
-                      pageEntities.PageIndex,
-                      pageSize
-                  );
-                return Result<List<Category>>.Success(pageViewModels);
+
+                // Nếu có từ khóa tìm kiếm thì lọc lại danh sách
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    categories = categories
+                        .Where(c => c.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                }
+
+                if (!categories.Any())
+                {
+                    return Result<List<Category>>.Failure("Không tìm thấy danh mục nào phù hợp với từ khóa.");
+                }
+
+                return Result<List<Category>>.Success(categories);
             }
             catch (Exception ex)
             {
                 return Result<List<Category>>.Failure(ex.Message);
             }
         }
+
     }
 }
