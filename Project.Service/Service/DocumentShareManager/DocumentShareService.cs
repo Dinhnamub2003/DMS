@@ -313,7 +313,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var sharedList = model.UserIds.Select(receiverId => new DocumentShared
                 {
-                    DocumentId = (int)model.DocumentId,
+                    DocumentId = model.DocumentId,
                     CreatedBy = created,
                     UserId = receiverId,
                     IsViewable = model.IsViewable,
@@ -348,7 +348,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var sharedList = model.UserIds.Select(receiverId => new DocumentShared
                 {
-                    DocumentId = (int)model.DocumentId,
+                    DocumentId = model.DocumentId,
                     CreatedBy = created,
                     UserId = receiverId,
                     IsViewable = model.IsViewable,
@@ -383,7 +383,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var sharedList = model.UserIds.Select(receiverId => new DocumentShared
                 {
-                    DocumentId = (int)model.DocumentId,
+                    DocumentId = model.DocumentId,
                     CreatedBy = created,
                     UserId = receiverId,
                     IsViewable = model.IsViewable,
@@ -418,7 +418,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var sharedList = model.UserIds.Select(receiverId => new DocumentShared
                 {
-                    DocumentId = (int)model.DocumentId,
+                    DocumentId = model.DocumentId,
                     CreatedBy = created,
                     UserId = receiverId,
                     IsViewable = true,
@@ -452,7 +452,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var sharedList = model.UserIds.Select(receiverId => new DocumentShared
                 {
-                    DocumentId = (int)model.DocumentId,
+                    DocumentId = model.DocumentId,
                     CreatedBy = created,
                     UserId = receiverId,
                     IsViewable = true,
@@ -652,12 +652,13 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(ds => ds.User)
                     .Where(ds => !ds.IsDeleted && ds.CreatedBy == created );
 
+                var filterSummary = filter.Summary?.Trim();
                 if (!string.IsNullOrEmpty(filter.Status))
                 {
                     query = query.Where(ds => ds.Status.Equals(filter.Status, StringComparison.OrdinalIgnoreCase));
                 }
-                if (!string.IsNullOrWhiteSpace(filter.Summary))
-                    query = query.Where(x => x.Document.Summary.Contains(filter.Summary));
+                if (!string.IsNullOrWhiteSpace(filterSummary))
+                    query = query.Where(x => x.Document.Summary.Contains(filterSummary));
 
                 if (filter.FromDate.HasValue)
                     query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);

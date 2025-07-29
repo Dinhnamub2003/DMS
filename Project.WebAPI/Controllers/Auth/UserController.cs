@@ -644,5 +644,40 @@ namespace Project.WebAPI.Controllers.Auth
                 });
             }
         }
+        [HttpGet("get-list-user-send-feedback")]
+        public async Task<IActionResult> GetListUserSendFeedback(int pageIndex = 1, int pageSize = 10)
+        {
+            try
+            {
+                _logger.LogInformation("Request received to get list of users who sent feedback."); // Log request
+                var result = await _userService.GetAllUsersForSendFeedbackAsync(pageIndex, pageSize);
+                if (result.IsSuccess)
+                {
+                    _logger.LogInformation("Successfully retrieved {Count} users who sent feedback.", result.Data?.Count ?? 0); // Log thành công
+                    return Ok(new
+                    {
+                        success = true,
+                        data = result.Data,
+                        count = result.Data?.Count ?? 0,
+                        message = "Get list user successful!"
+                    });
+                }
+                _logger.LogWarning("Failed to retrieve users who sent feedback. Error: {Error}", result.Error); // Log cảnh báo nếu thất bại
+                return BadRequest(new
+                {
+                    success = false,
+                    message = result.Error
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting list of users who sent feedback."); // Log lỗi exception
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = $"Lỗi server: {ex.Message}"
+                });
+            }
+        }
     }
 }

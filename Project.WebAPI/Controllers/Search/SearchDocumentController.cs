@@ -2,13 +2,16 @@
 using Project.Model.Model.FilterModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentShareManager;
+using Project.Service.Service.UserManager;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Search
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class SearchDocumentController(IDocumentGoService documentGoService, IDocumentShareService documentShareService, IDocumentArriveService documentArriveService) : ControllerBase
+    public class SearchDocumentController(IDocumentGoService documentGoService,
+        IDocumentShareService documentShareService,
+        IDocumentArriveService documentArriveService) : ControllerBase
     {
         private int UserId
         {
@@ -28,11 +31,11 @@ namespace Project.WebAPI.Controllers.Search
             }
             if (filter == null)
             {
-                return BadRequest(new { success = false, message = "Nội dung nhập vào không hợp lệ" });
+                return BadRequest(new { success = false, message = "Input value invalid" });
             }
             var result = await documentGoService.SearchDocuments(filter, UserId);
             return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Tìm kiếm thành công!" })
+                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Finding success!" })
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("search-document-share")]
@@ -45,11 +48,11 @@ namespace Project.WebAPI.Controllers.Search
             }
             if (filter == null)
             {
-                return BadRequest(new { success = false, message = "Nội dung nhập vào không hợp lệ" });
+                return BadRequest(new { success = false, message = "Input value invalid" });
             }
             var result = await documentShareService.SearchDocuments(filter, UserId);
             return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Tìm kiếm thành công!" })
+                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Finding success!" })
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("search-document-arrive")]
@@ -62,13 +65,14 @@ namespace Project.WebAPI.Controllers.Search
             }
             if (filter == null)
             {
-                return BadRequest(new { success = false, message = "Nội dung nhập vào không hợp lệ" });
+                return BadRequest(new { success = false, message = "Input value invalid" });
             }
             var result = await documentArriveService.SearchDocuments(filter, UserId);
             return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Tìm kiếm thành công!" })
+                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Finding success!" })
                 : BadRequest(new { success = false, message = result.Error });
 
         }
+        
     }
 }

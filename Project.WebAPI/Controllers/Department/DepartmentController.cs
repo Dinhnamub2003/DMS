@@ -28,5 +28,21 @@ namespace Project.WebAPI.Controllers.Department
                 ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin phòng ban thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
+        [HttpGet("get-department-in-organization")]
+        public async Task<IActionResult> GetDepartmentInOrganization()
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await departmentService.GetDepartmentInOrganizationAsync(UserId);
+            if(result.Data == null || result.Data.Count == 0)
+            {
+                return NotFound(new { success = false, message = "Department not found in the organization" });
+            }
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Get department sucess" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
     }
 }

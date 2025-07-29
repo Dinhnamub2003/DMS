@@ -35,17 +35,18 @@ namespace Project.Common.AutoMapper
             .ForMember(dest => dest.Location, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Location)))
             .ForMember(dest => dest.CreatedDate,
                opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
-            .ForMember(dest => dest.ModifiedDate,
-               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+             .ForMember(dest => dest.ModifiedDate,
+               opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
             .ForMember(dest => dest.ProcessingEndDate,
-               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+               opt => opt.MapFrom(src => src.ProcessingEndDate));
      
 
 
             CreateMap<DocumentShared, DocumentShareViewModel>()
            .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
            .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
-           .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+            .ForMember(dest => dest.ModifiedDate,
+               opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 
             CreateMap<DocumentFeedback, DocumentFeedbackViewModel>()
             .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName));
@@ -63,8 +64,8 @@ namespace Project.Common.AutoMapper
             .ForMember(dest => dest.Location, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Location)))
             .ForMember(dest => dest.CreatedDate,
                opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
-            .ForMember(dest => dest.ModifiedDate,
-               opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+             .ForMember(dest => dest.ModifiedDate,
+               opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
             .ForMember(dest => dest.ProcessingEndDate,
                opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 

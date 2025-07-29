@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
+using Project.Service.Service.OrganizationManager;
 using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DepartmentManager
 {
-    public class DepartmentService(IUnitOfWork unitOfWork, IMapper mapper) : IDepartmentService
+    public class DepartmentService(IUnitOfWork unitOfWork, IMapper mapper, IOrganizationService organizationService) : IDepartmentService
     {
         public async Task<Result<List<Department>>> GetAllDepartmentsAsync(int pageIndex, int pageSize)
         {
@@ -27,7 +28,7 @@ namespace Project.Service.Service.DepartmentManager
                 // Chuyển đổi sang ViewModel
                 if (pageEntities == null || !pageEntities.Any())
                 {
-                    return Result<List<Department>>.Failure("Không tìm thấy phòng ban");
+                    return Result<List<Department>>.Failure("Department not found");
                 }
                 var pageViewModels = new PaginatedList<Department>(
                       mapper.Map<List<Department>>(pageEntities),
@@ -36,16 +37,38 @@ namespace Project.Service.Service.DepartmentManager
                       pageSize
                   );
 
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<Department>>.Failure("Không tìm thấy phòng ban nào.");
-                }
-
                 return Result<List<Department>>.Success(pageViewModels);
             }
             catch (Exception ex)
             {
                 return Result<List<Department>>.Failure($"Error fetching departments: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<List<Department>>> GetDepartmentInOrganizationAsync( int userId)
+        {
+            try
+            {
+                var organizationResult = await organizationService.GetOrganizationIdByUser(userId);
+                if(!organizationResult.IsSuccess)
+                {
+                    return Result<List<Department>>.Failure("Organization not found for the user.");
+                }
+                var organizationId = organizationResult.Data;
+                var department = await unitOfWork.DepartmentRepository.GetQuery()
+                    .Where( d=> d.OrganizationId == organizationId)
+                    .ToListAsync();
+                if (department == null)
+                {
+                    return Result<List<Department>>.Failure("Department not found.");
+                }
+               
+
+                return Result<List<Department>>.Success(department);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<Department>>.Failure($"Error fetching department: {ex.Message}");
             }
         }
 
@@ -59,7 +82,7 @@ namespace Project.Service.Service.DepartmentManager
                     .ToListAsync();
                 if(departments == null)
                 {
-                    return Result<List<Department>>.Failure("Không tìm thấy phòng ban nào.");
+                    return Result<List<Department>>.Failure("Department not found");
                 }
                 if (!string.IsNullOrWhiteSpace(keyword))
                 {

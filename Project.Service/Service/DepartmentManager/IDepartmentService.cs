@@ -12,5 +12,6 @@ namespace Project.Service.Service.DepartmentManager
     {
         Task<Result<List<Department>>> GetDepartmentsByUserId(int userId, string? keyword = null);
         Task<Result<List<Department>>> GetAllDepartmentsAsync(int pageIndex, int pageSize);
+        Task<Result<List<Department>>> GetDepartmentInOrganizationAsync( int userId);
     }
 }

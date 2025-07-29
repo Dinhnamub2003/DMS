@@ -12,6 +12,7 @@ namespace Project.Service.Service.OrganizationManager
     {
 
         Task<Result<List<Organization>>> GetOrganizationByUser(int userId, string? keyword = null);
-       
+        Task<Result<int>> GetOrganizationIdByUser(int userId);
+
     }
 }

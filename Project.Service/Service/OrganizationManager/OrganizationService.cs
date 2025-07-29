@@ -22,7 +22,7 @@ namespace Project.Service.Service.OrganizationManager
                     .ToListAsync();
                 if (organization == null)
                 {
-                    return Result<List<Organization>>.Failure("Không tim thấy đơn vị nào.");
+                    return Result<List<Organization>>.Failure("Organization not found.");
                 }
                 if (!string.IsNullOrWhiteSpace(keyword))
                 {   
@@ -32,7 +32,28 @@ namespace Project.Service.Service.OrganizationManager
             }
             catch (Exception ex)
             {
-                return Result<List<Organization>>.Failure($"Lỗi: {ex.Message}");
+                return Result<List<Organization>>.Failure($"Error: {ex.Message}");
+            }
+        }
+        public async Task<Result<int>> GetOrganizationIdByUser(int userId)
+        {
+            try
+            {
+                var organizationId = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == userId)
+                    .Select(u => u.OrganizationId)
+                    .FirstOrDefaultAsync();
+                
+                if (organizationId <= 0)
+                {
+                    return Result<int>.Failure("Organization not found");
+                }
+                
+                return Result<int>.Success((int)organizationId);
+            }
+            catch (Exception ex)
+            {
+                return Result<int>.Failure($"Error: {ex.Message}");
             }
         }
     }

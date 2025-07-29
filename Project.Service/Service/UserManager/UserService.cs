@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using FluentValidation;
+using Google.Apis.Util;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -14,8 +11,16 @@ using Project.Business.Infrastructure;
 using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Data.Exceptions;
+using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
 using Project.Model.Model.UserModel;
+using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace Project.Service.Service.UserManager
 {
@@ -136,6 +141,7 @@ namespace Project.Service.Service.UserManager
                     .Where(u => !u.IsDeleted)
                     .OrderBy(u => u.FirstName)
                     .ThenBy(u => u.LastName)
+                    .OrderByDescending(u => u.CreatedDate)
                     .ToListAsync();
 
                 var userViewModels = _mapper.Map<List<UserViewModel>>(users);
@@ -627,6 +633,69 @@ namespace Project.Service.Service.UserManager
                     IsSuccess = false,
                     Error = $"Error assigning department: {ex.Message}"
                 };
+            }
+        }
+
+        public async Task<Result<PaginatedList<UserViewModel>>> FilterUserSendFeedback(UserFeedbackFilterModel userFilterModel)
+        {
+            try
+            {
+                var query = _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Department).AsQueryable();
+
+                var filterKeyword = userFilterModel.Keyword?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(filterKeyword))
+                    query = query.Where(u => (u.FirstName + " " + u.LastName).Contains(filterKeyword) || 
+                    u.FirstName.Contains(filterKeyword) || u.LastName.Contains(filterKeyword));
+
+                if(userFilterModel.Department.HasValue)
+                    query = query.Where(u => u.DeptId == userFilterModel.Department.Value);
+
+                var projectedQuery = query
+                     .OrderByDescending(x => x.CreatedDate)
+                     .ProjectTo<UserViewModel>(_mapper.ConfigurationProvider);
+                var paginatedResult = await PaginatedList<UserViewModel>.CreateAsync(projectedQuery, userFilterModel.PageIndex, userFilterModel.PageSize);
+
+                return Result<PaginatedList<UserViewModel>>.Success(paginatedResult);
+
+
+            }
+            catch (Exception ex)
+            {
+                return Result<PaginatedList<UserViewModel>>.Failure($"Error filtering users: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<PaginatedList<UserViewModel>>> GetAllUsersForSendFeedbackAsync(int pageIndex, int pageSize)
+        {
+            try
+            {
+                var query = await _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Department)
+                    .Include(u => u.Role)
+                    .Where(u => !u.IsDeleted)
+                    .OrderByDescending(u => u.CreatedDate).ToListAsync();
+                var pageEntities = await PaginatedList<AppUser>.CreateAsync(
+                    query.AsQueryable(),
+                    pageIndex,
+                    pageSize
+                );
+                if(pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<PaginatedList<UserViewModel>>.Failure("No users found for feedback.");
+                }
+                var pageViewModels = new PaginatedList<UserViewModel>(
+                    _mapper.Map<List<UserViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+                return Result<PaginatedList<UserViewModel>>.Success(pageViewModels);
+            }
+            catch
+            {
+                return Result<PaginatedList<UserViewModel>>.Failure("Error retrieving users for feedback.");
             }
         }
     }

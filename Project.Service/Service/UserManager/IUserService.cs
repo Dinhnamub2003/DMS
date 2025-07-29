@@ -1,13 +1,15 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Http;
+using Project.Data.Exceptions;
+using Project.Model.Model.FilterModel;
+using Project.Model.Model.UserModel;
+using Project.Service.Service.Paginiated;
+using Project.Shared.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DocumentFormat.OpenXml.Spreadsheet;
-using Microsoft.AspNetCore.Http;
-using Project.Data.Exceptions;
-using Project.Model.Model.UserModel;
-using Project.Shared.Common;
 
 namespace Project.Service.Service.UserManager
 {
@@ -30,8 +32,9 @@ namespace Project.Service.Service.UserManager
         Task<Result<bool>> AssignRoleAsync(int userId, int roleId);
         Task<Result<bool>> AssignOrganizationAsync(int userId, int organizationId);
         Task<Result<bool>> AssignDepartmentAsync(int userId, int departmentId);
-       
-        
+        Task<Result<PaginatedList<UserViewModel>>> FilterUserSendFeedback(UserFeedbackFilterModel userFilterModel);
+        Task<Result<PaginatedList<UserViewModel>>> GetAllUsersForSendFeedbackAsync(int pageIndex, int pageSize);
+
 
     }
 }

@@ -188,8 +188,10 @@ namespace Project.Service.Service.DocumentManager
             {
                 var query = unitOfWork.DocumentRepository.GetQuery(d => d.CreatedBy == created);
 
-                if (!string.IsNullOrWhiteSpace(filter.Summary))
-                    query = query.Where(x => x.Summary.Contains(filter.Summary));
+                var filterSummary = filter.Summary?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(filterSummary))
+                    query = query.Where(x => x.Summary.Contains(filterSummary));
 
                 if (filter.FromDate.HasValue)
                     query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
