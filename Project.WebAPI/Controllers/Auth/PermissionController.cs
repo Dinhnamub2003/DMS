@@ -140,8 +140,8 @@ namespace Project.WebAPI.Controllers.Auth
                     return Forbid("Bạn không có quyền xem quyền của user khác.");
                 }
 
-                var result = await _permissionService.GetUserTemporaryPermissionsAsync((int)userId);
-
+                //var result = await _permissionService.GetUserTemporaryPermissionsAsync(targetUserId);
+                var result = await _permissionService.GetUserTemporaryPermissionsAsync(userId??0);
 
                 if (result.IsSuccess)
                 {
@@ -159,6 +159,7 @@ namespace Project.WebAPI.Controllers.Auth
 
         /// <summary>
         /// Lấy danh sách quyền có thể gán cho user
+        /// Nghĩa là đây là danh sách quyền mà user này không có
         /// </summary>
         /// <param name="userId">ID của user</param>
         /// <returns>Danh sách quyền có thể gán</returns>

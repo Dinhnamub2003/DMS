@@ -865,7 +865,7 @@ namespace Project.Service.Service.Permissons
             }
         }
 
-        public async Task<Result<List<PermissionViewModel>>> GetUserAllPermissionsAsync(int userId)
+        public async Task<Result<List<PermissionViewModel>>> GetUserAllPermissionsAsync(int userId )
         {
             try
             {
@@ -885,8 +885,13 @@ namespace Project.Service.Service.Permissons
                     .Select(rp => rp.PermissionName)
                     .ToListAsync();
 
+                //var rolePermissionNames = await _unitOfWork.RolePermissionRepository.GetQuery()
+                //  .Where(rp => rp.RoleId ==  && !rp.IsDeleted)
+                //  .Select(rp => rp.PermissionName)
+                //  .ToListAsync();
+
                 var rolePermissions = await _unitOfWork.PermissionRepository.GetQuery()
-                    .Where(p => rolePermissionNames.Contains(p.DisplayName) && !p.IsDeleted)
+                    .Where(p => rolePermissionNames.Contains(p.Code) && !p.IsDeleted)
                     .ToListAsync();
 
                 var currentDateTime = DateTime.Now;

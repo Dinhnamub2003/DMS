@@ -37,6 +37,15 @@ namespace Project.Data.Data
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<AppRefreshToken> RefreshTokens { get; set; } // <--- THÊM DÒNG NÀY
 
+        public DbSet<InvitationToken> InvitationTokens { get; set; }
+
+        public DbSet<EmailRequestQueue> EmailRequestQueues { get; set; }
+        public DbSet<EmailTemplate> EmailTemplates { get; set; }
+
+
+        public DbSet<OrganizationInvitation> OrganizationInvitations { get; set; }
+        public DbSet<OrganizationLink> OrganizationLinks { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

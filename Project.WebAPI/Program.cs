@@ -30,6 +30,11 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 using System.Text;
+using Project.Service.Service.OrganizationAndLink;
+using Project.WebAPI.Filters;
+using Project.Service.Service.Email.QueueService;
+using Project.Service.Service.Email.TemplateService;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,9 +83,15 @@ builder.Services.AddSwaggerGen(options =>
             new string[] {}
         }
     });
+
+    options.OperationFilter<SwaggerRoleEnumFilter>();
+    // Nếu bạn có các XML comments cho Swagger, hãy thêm dòng này
+    // var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    // options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
 });
 
-// ========= Identity =========
+
+// 🔥 Cấu hình ASP.NET Core Identity
 builder.Services.AddIdentity<AppUser, IdentityRole<int>>(options =>
 {
     options.Password.RequireDigit = true;
@@ -161,7 +172,48 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddAutoMapper(typeof(UserMappingProfile));
 builder.Services.AddAutoMapper(typeof(PermissionMappingProfile));
 
-// ========= Serilog =========
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// 🔥 Đăng ký Middleware
+builder.Services.AddScoped<ExceptionHandlingMiddleware>();
+
+builder.Services.AddSignalR();
+
+// 🔥 Đăng ký Validators
+builder.Services.AddScoped<UserProfileUpdateModelValidator>();
+builder.Services.AddScoped<DocumentModelValidator>();
+builder.Services.AddScoped<DocumentArriveModelValidator>();
+
+// Other services
+builder.Services.AddScoped<IAuthApiService, AuthApiService>();
+builder.Services.AddSingleton<CloudinaryService>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IPermissionService, PermissionService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
+builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();
+
+
+builder.Services.Configure<PermissionNotificationOptions>(
+builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
+
+builder.Services.AddHostedService<CronJobService>();
+builder.Services.AddHostedService<TokenCleanupService>();
+builder.Services.AddHostedService<EmailQueueBackgroundService>();
+
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetValue<string>("Redis:ConnectionString");
+    options.InstanceName = builder.Configuration.GetValue<string>("Redis:InstanceName");
+});
+
+
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration) // Đọc cấu hình từ appsettings.json
     .ReadFrom.Services(services) // Cho phép Serilog sử dụng các dịch vụ đã đăng ký
@@ -212,6 +264,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddSingleton<CloudinaryService>();
+builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
+
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddHttpClient<IAuthApiService, AuthApiService>(client =>
 {
