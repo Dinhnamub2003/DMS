@@ -321,5 +321,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
+       
+
     }
 }

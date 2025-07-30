@@ -12,7 +12,7 @@ namespace Project.WebAPI.Controllers.Document
 {
     [ApiController]
     [Route("api/[controller]")]
-
+    [Authorize]
     public class DocumentGoController(IDocumentGoService documentService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId

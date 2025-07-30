@@ -35,7 +35,7 @@ namespace Project.WebAPI.Controllers.Email
         /// <param name="dto">Thông tin template mới</param>
         /// <returns>Template đã được tạo</returns>
         [HttpPost("create")]
-        //[Authorize(Roles = "Admin,EmailManager")]
+
         public async Task<IActionResult> CreateTemplate([FromBody] CreateEmailTemplateDto dto)
         {
             if (!ModelState.IsValid)
