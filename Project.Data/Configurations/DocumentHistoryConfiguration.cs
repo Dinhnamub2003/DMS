@@ -30,10 +30,6 @@ namespace Project.Data.Configurations
                    )
                    .HasColumnType("NVARCHAR(MAX)");
 
-            builder.HasOne(dh => dh.DocumentAction)
-                   .WithMany()
-                   .OnDelete(DeleteBehavior.Cascade);
-
             builder.HasOne(dh => dh.Document)
                    .WithMany(d => d.DocumentHistories)
                    .HasForeignKey(x => x.DocumentId)

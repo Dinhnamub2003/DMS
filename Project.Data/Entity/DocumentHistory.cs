@@ -21,9 +21,6 @@ namespace Project.Data.Entity
         public List<string> ToSomebody { get; set; }
 
 
-        [ForeignKey("ActionId")]
-        public virtual DocumentAction? DocumentAction { get; set; }
-
         [ForeignKey("DocumentId")]
         public virtual Document Document { get; set; }
     }
