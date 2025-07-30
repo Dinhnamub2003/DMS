@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Project.Business.Infrastructure.EmailRepository;
+using Project.Business.Infrastructure.Repository;
 using Project.Data.Entity;
 
 namespace Project.Business.Infrastructure
@@ -29,6 +31,14 @@ namespace Project.Business.Infrastructure
 
         IBaseRepository<AppRefreshToken> AppRefreshTokenRepository { get; }
 
+
+        IBaseRepository<OrganizationInvitation> OrganizationInvitationRepository { get; }
+
+        IBaseRepository<OrganizationLink> OrganizationLinkRepository { get; }
+
+        IBaseRepository<InvitationToken> InvitationTokenRepository { get; }
+        IEmailRequestQueueRepository EmailRequestQueueRepository { get; }
+        IEmailTemplateRepository EmailTemplateRepository { get; }
 
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;

@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Microsoft.EntityFrameworkCore;
 using Project.Data.Constants;
 using Project.Data.Entity;
 
@@ -113,11 +108,11 @@ namespace Project.Data.Configurations
                 .WithOne()
                 .HasForeignKey(ut => ut.UserId)
                 .IsRequired();
+
             builder.HasMany(u => u.Documents)
                 .WithOne(d => d.User)
                 .HasForeignKey(d => d.CreatedBy)
-                .OnDelete(DeleteBehavior.Cascade); 
-
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Custom relationships
             builder.HasMany(e => e.UserPermissions)
@@ -134,12 +129,36 @@ namespace Project.Data.Configurations
                 .WithOne(ds => ds.User)
                 .HasForeignKey(ds => ds.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasMany(e => e.DocumentFeedbacks)
                 .WithOne(ds => ds.User)
                 .HasForeignKey(ds => ds.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-           
+            // NEW: Relationships for OrganizationInvitation
+            builder.HasMany(u => u.SentInvitations)
+                .WithOne(oi => oi.SenderUser)
+                .HasForeignKey(oi => oi.SenderUserId)
+                .OnDelete(DeleteBehavior.Restrict); // Không xóa người gửi nếu có lời mời
+
+            builder.HasMany(u => u.HandledInvitations)
+                .WithOne(oi => oi.ReceiverUser)
+                .HasForeignKey(oi => oi.ReceiverUserId)
+                .OnDelete(DeleteBehavior.SetNull); // Người xử lý có thể bị xóa, lời mời vẫn tồn tại
+
+
+
+            builder.HasMany(u => u.SentInvitationTokens)
+               .WithOne(it => it.SenderUser)
+               .HasForeignKey(it => it.SenderUserId)
+               .OnDelete(DeleteBehavior.Restrict); // Không xóa người gửi nếu còn token liên quan
+
+            builder.HasMany(u => u.UsedInvitationTokens)
+                .WithOne(it => it.UsedByUser)
+                .HasForeignKey(it => it.UsedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+
+
         }
     }
 }

@@ -141,7 +141,7 @@ namespace Project.WebAPI.Controllers.Auth
                 //}
 
                 //var result = await _permissionService.GetUserTemporaryPermissionsAsync(targetUserId);
-                var result = await _permissionService.GetUserTemporaryPermissionsAsync(5);
+                var result = await _permissionService.GetUserTemporaryPermissionsAsync(userId??0);
 
                 if (result.IsSuccess)
                 {
@@ -159,10 +159,11 @@ namespace Project.WebAPI.Controllers.Auth
 
         /// <summary>
         /// Lấy danh sách quyền có thể gán cho user
+        /// Nghĩa là đây là danh sách quyền mà user này không có
         /// </summary>
         /// <param name="userId">ID của user</param>
         /// <returns>Danh sách quyền có thể gán</returns>
-        [HttpGet("available-permissions/{userId}")]
+        [HttpGet("available-permissions-huhu/{userId}")]
         //[Authorize(Roles = "Org_leader,Admin_org")]
         public async Task<IActionResult> GetAvailablePermissionsForUser(int userId)
         {
@@ -404,7 +405,7 @@ namespace Project.WebAPI.Controllers.Auth
                 //    return Forbid("Bạn không có quyền kiểm tra quyền của user khác.");
                 //}
 
-                var result = await _permissionService.HasPermissionAsync(1, permissionCode);
+                var result = await _permissionService.HasPermissionAsync(userId??0, permissionCode);
                 //var result = await _permissionService.HasPermissionAsync(targetUserId, permissionCode);
 
 
@@ -444,7 +445,7 @@ namespace Project.WebAPI.Controllers.Auth
                 //    return Forbid("Bạn không có quyền xem quyền của user khác.");
                 //}
 
-                var result = await _permissionService.GetUserAllPermissionsAsync(1);
+                var result = await _permissionService.GetUserAllPermissionsAsync(userId??0);
 
                 if (result.IsSuccess)
                 {

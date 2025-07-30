@@ -6,7 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using System.Threading;
+using Project.Business.Infrastructure.EmailRepository;
 namespace Project.Business.Infrastructure
 {
     public class UnitOfWork : IUnitOfWork
@@ -237,15 +238,94 @@ namespace Project.Business.Infrastructure
             get
             {
                 if (_notificationRepository == null)
-                if (_documentHistoryRepository == null)
-                {
-                    _notificationRepository = new NotificationRepository(_appDbContext);
-                    _documentHistoryRepository = new DocumentHistoryRepository(_appDbContext);
-                }
+                    if (_documentHistoryRepository == null)
+                    {
+                        _notificationRepository = new NotificationRepository(_appDbContext);
+                        _documentHistoryRepository = new DocumentHistoryRepository(_appDbContext);
+                    }
                 return _documentHistoryRepository;
             }
         }
 
+
+
+
+
+
+        // EmailRequestQueue Repository
+        private IEmailRequestQueueRepository? _emailRequestQueueRepository;
+        public IEmailRequestQueueRepository EmailRequestQueueRepository
+        {
+            get
+            {
+                if (_emailRequestQueueRepository == null)
+                {
+                    // Sửa lỗi ở đây: Sử dụng đúng namespace
+                    _emailRequestQueueRepository = new EmailRequestQueueRepository(_appDbContext);
+                }
+                return _emailRequestQueueRepository;
+            }
+        }
+
+        // EmailTemplate Repository
+        private IEmailTemplateRepository? _emailTemplateRepository;
+        public IEmailTemplateRepository EmailTemplateRepository
+        {
+            get
+            {
+                if (_emailTemplateRepository == null)
+                {
+                    // Sửa lỗi ở đây: Sử dụng đúng namespace
+                    _emailTemplateRepository = new EmailTemplateRepository(_appDbContext);
+                }
+                return _emailTemplateRepository;
+            }
+        }
+
+
+
+        // NEW: OrganizationInvitation Repository
+        private IBaseRepository<OrganizationInvitation>? _organizationInvitationRepository;
+        public IBaseRepository<OrganizationInvitation> OrganizationInvitationRepository
+        {
+            get
+            {
+                if (_organizationInvitationRepository == null)
+                {
+                    _organizationInvitationRepository = new OrganizationInvitationRepository(_appDbContext);
+                }
+                return _organizationInvitationRepository;
+            }
+        }
+
+        // NEW: OrganizationLink Repository
+        private IBaseRepository<OrganizationLink>? _organizationLinkRepository;
+        public IBaseRepository<OrganizationLink> OrganizationLinkRepository
+        {
+            get
+            {
+                if (_organizationLinkRepository == null)
+                {
+                    _organizationLinkRepository = new OrganizationLinkRepository(_appDbContext);
+                }
+                return _organizationLinkRepository;
+            }
+        }
+        
+
+
+               private IBaseRepository<InvitationToken>? _invitationTokensRepository;
+        public IBaseRepository<InvitationToken> InvitationTokenRepository
+        {
+            get
+            {
+                if (_invitationTokensRepository == null)
+                {
+                    _invitationTokensRepository = new InvitationTokenRepository(_appDbContext);
+                }
+                return _invitationTokensRepository;
+            }
+        }
 
 
         // Generic Repository method

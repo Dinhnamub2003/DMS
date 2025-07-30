@@ -199,8 +199,8 @@ namespace Project.Data.Data
                     Id = 1,
                     UserName = "truong.donvi",
                     NormalizedUserName = "TRUONG.DONVI",
-                    Email = "truong.donvi@company.vn",
-                    NormalizedEmail = "TRUONG.DONVI@COMPANY.VN",
+                    Email = "truongkunnn1@gmail.com",
+                    NormalizedEmail = "TRUONGKUNNN1@GMAIL.COM",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
                     FirstName = "Nguyễn Văn",
@@ -223,6 +223,75 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
+
+
+                 new AppUser
+                 {
+                     Id = 17,
+                     UserName = "truong.donvi2",
+                     NormalizedUserName = "TRUONG.DONVI2",
+                     Email = "kibyhunter99@gmail.com",
+                     NormalizedEmail = "KIBYHUNTER99@GMAIL.COM",
+                     EmailConfirmed = true,
+                     PasswordHash = hashedPassword,
+                     FirstName = "Nguyễn Văn",
+                     LastName = "Trường",
+                     Avatar = "https://via.placeholder.com/150/1.jpg",
+                     Dob = new DateTime(1977, 3, 15),
+                     Gender = true,
+                     Status = 1,
+                     OrganizationId = 2,
+                     DeptId = 2,
+                     RoleId = 1,
+                     PhoneNumber = "0901234554",
+                     PhoneNumberConfirmed = true,
+                     CreatedDate = createdDate,
+                     ModifiedDate = createdDate,
+                     CreatedBy = 1,
+                     ModifiedBy = 1,
+                     IsDeleted = false,
+                     DeleteAt = null,
+                     SecurityStamp = Guid.NewGuid().ToString(),
+                     ConcurrencyStamp = Guid.NewGuid().ToString()
+                 },
+
+
+
+
+
+                // Sub_org_leader (Role ID: 2)
+                new AppUser
+                {
+                    Id = 18,
+                    UserName = "pho.truong2.donvi",
+                    NormalizedUserName = "PHO.TRUONG2.DONVI",
+                    Email = "truongvx2003nb@gmail.com",
+                    NormalizedEmail = "TRUONGVX2003NB@GMAIL.COM",
+                    EmailConfirmed = true,
+                    PasswordHash = hashedPassword,
+                    FirstName = "Vũ Xuân",
+                    LastName = "Trường",
+                    Avatar = "https://via.placeholder.com/150/2.jpg",
+                    Dob = new DateTime(1980, 7, 22),
+                    Gender = false,
+                    Status = 1,
+                    OrganizationId = 2,
+                    DeptId = 2,
+                    RoleId = 2,
+                    PhoneNumber = "0988291471",
+                    PhoneNumberConfirmed = true,
+                    CreatedDate = createdDate,
+                    ModifiedDate = createdDate,
+                    CreatedBy = 1,
+                    ModifiedBy = 1,
+                    IsDeleted = false,
+                    DeleteAt = null,
+                    SecurityStamp = Guid.NewGuid().ToString(),
+                    ConcurrencyStamp = Guid.NewGuid().ToString()
+                },
+
+
+
 
                 // Sub_org_leader (Role ID: 2)
                 new AppUser

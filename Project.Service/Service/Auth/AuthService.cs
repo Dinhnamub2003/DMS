@@ -53,6 +53,91 @@ namespace Project.Service.Service.Auth
             _refreshTokenRepository = _unitOfWork.AppRefreshTokenRepository;
         }
 
+
+
+
+
+
+
+        public async Task<Result<AuthResponseModel>> LoginWithSeededRoleAsync(string roleName)
+        {
+            _logger.LogInformation("Attempting to login with seeded role: {RoleName}", roleName);
+
+            // Mật khẩu mặc định cho tất cả các tài khoản seed
+            const string seededPassword = "Password123!";
+
+            // Tìm người dùng dựa trên roleName
+            // Chúng ta sẽ lấy người dùng đầu tiên tìm thấy với role đó
+            AppUser userToLogin = null;
+
+            switch (roleName.ToLower())
+            {
+                case "org_leader": // Trưởng đơn vị
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Org_leader" && !u.IsDeleted);
+                    break;
+                case "sub_org_leader": // Phó trưởng đơn vị
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Sub_org_leader" && !u.IsDeleted);
+                    break;
+                case "dept_leader": // Trưởng phòng ban (lấy của phòng A)
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Dept_leader" && u.Department.Name == "Department A" && !u.IsDeleted);
+                    break;
+                case "sub_dept_leader": // Phó phòng ban (lấy của phòng A)
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Sub_dept_leader" && u.Department.Name == "Department A" && !u.IsDeleted);
+                    break;
+                case "team_leader": // Tổ trưởng (lấy của phòng A)
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Team_leader" && u.Department.Name == "Department A" && !u.IsDeleted);
+                    break;
+                case "doc_handler": // Chuyên viên (lấy của phòng A)
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Doc_handler" && u.Department.Name == "Department A" && !u.IsDeleted);
+                    break;
+                case "doc_officer": // Văn thư (lấy của tổ chức 1)
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Doc_officer" && u.Organization.Name == "Organization A" && !u.IsDeleted);
+                    break;
+                case "admin_org": // Admin đơn vị (lấy của tổ chức 1)
+                    userToLogin = await _userManager.Users
+                        .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                        .FirstOrDefaultAsync(u => u.Role.Name == "Admin_org" && u.Organization.Name == "Organization A" && !u.IsDeleted);
+                    break;
+                default:
+                    _logger.LogWarning("Invalid seeded role name provided: {RoleName}", roleName);
+                    return new Result<AuthResponseModel>
+                    {
+                        IsSuccess = false,
+                        Error = $"Vai trò '{roleName}' không được hỗ trợ hoặc không tìm thấy người dùng mẫu."
+                    };
+            }
+
+            if (userToLogin == null)
+            {
+                _logger.LogWarning("No seeded user found for role: {RoleName}", roleName);
+                return new Result<AuthResponseModel>
+                {
+                    IsSuccess = false,
+                    Error = $"Không tìm thấy người dùng mẫu cho vai trò '{roleName}'."
+                };
+            }
+
+            // Gọi phương thức LoginAsync hiện có để xử lý logic đăng nhập đầy đủ
+            // Bao gồm kiểm tra mật khẩu, tạo token, lưu refresh token, v.v.
+            return await LoginAsync(userToLogin.UserName, seededPassword);
+        }
+
+
+
         public async Task<Result<AuthResponseModel>> LoginAsync(string username, string password) // THAY ĐỔI KIỂU TRẢ VỀ
         {
             try

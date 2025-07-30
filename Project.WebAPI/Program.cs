@@ -34,6 +34,10 @@ using Project.Service.Service.Permissons;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Project.Service.Service.OrganizationAndLink;
+using Project.WebAPI.Filters;
+using Project.Service.Service.Email.QueueService;
+using Project.Service.Service.Email.TemplateService;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -98,6 +102,7 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 
+    options.OperationFilter<SwaggerRoleEnumFilter>();
     // Nếu bạn có các XML comments cho Swagger, hãy thêm dòng này
     // var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     // options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
@@ -162,12 +167,17 @@ builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
+builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();
 
 
 builder.Services.Configure<PermissionNotificationOptions>(
 builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
 
 builder.Services.AddHostedService<CronJobService>();
+builder.Services.AddHostedService<TokenCleanupService>();
+builder.Services.AddHostedService<EmailQueueBackgroundService>();
+
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
@@ -218,6 +228,8 @@ builder.Services.AddScoped<GeminiMetadataService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
+builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
+
 // Đăng ký Generic Repository
 
 
