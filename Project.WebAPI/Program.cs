@@ -105,8 +105,11 @@ builder.Services.AddIdentity<AppUser, IdentityRole<int>>(options =>
 .AddDefaultTokenProviders();
 
 // ========= JWT Auth =========
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+}).AddJwtBearer(options =>
     {
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
@@ -207,11 +210,6 @@ builder.Services.AddHostedService<TokenCleanupService>();
 builder.Services.AddHostedService<EmailQueueBackgroundService>();
 
 
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetValue<string>("Redis:ConnectionString");
-    options.InstanceName = builder.Configuration.GetValue<string>("Redis:InstanceName");
-});
 
 
 builder.Host.UseSerilog((context, services, configuration) => configuration
