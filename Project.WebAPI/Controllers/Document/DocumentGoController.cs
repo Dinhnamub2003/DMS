@@ -68,7 +68,7 @@ namespace Project.WebAPI.Controllers.Document
             }
             var result = await documentService.AddDocumentAsync(model, UserId);
             return result.IsSuccess
-                ? Ok(new { success = true, message = "Thêm mới công văn thành công" })
+                ? Ok(new { success = true, message = "Thêm mới công văn thành công", data = result.Data.Id })
                 : BadRequest(new { success = false, message = result.Error });
         }
 

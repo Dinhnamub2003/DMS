@@ -21,8 +21,7 @@ namespace Project.Service.Service.DocumentManager
         Task<Result<bool>> DeleteDocument(int documentId);
         Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
-        Task<Result<Document>> SubmitDocumentAsync(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId);
-        Task<Result<Document>> SendRequestFeedBackDocument(DocumentGoAddModel model, DocumentShareAddModel shareModel, int userId);
+       
         Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created);
 
     }

@@ -130,7 +130,7 @@ namespace Project.Service.Service.UserManager
             string cacheKey = $"User:{userId}";
             await _cache.RemoveAsync(cacheKey);
         }
-        public async Task<Result<List<UserViewModel>>> GetAllUsersAsync()
+        public async Task<Result<PaginatedList<UserViewModel>>> GetAllUsersAsync(int pageIndex, int pageSize)
         {
             try
             {
@@ -144,16 +144,27 @@ namespace Project.Service.Service.UserManager
                     .OrderByDescending(u => u.CreatedDate)
                     .ToListAsync();
 
-                var userViewModels = _mapper.Map<List<UserViewModel>>(users);
-                return new Result<List<UserViewModel>>
+                var pageEntities = await PaginatedList<AppUser>.CreateAsync(
+                   users.AsQueryable(),
+                   pageIndex,
+                   pageSize
+               );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
                 {
-                    IsSuccess = true,
-                    Data = userViewModels
-                };
+                    return Result< PaginatedList<UserViewModel>>.Failure("User not found");
+                }
+                var pageViewModels = new PaginatedList<UserViewModel>(
+                    _mapper.Map<List<UserViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+                return Result<PaginatedList<UserViewModel>>.Success(pageViewModels);
             }
             catch (Exception ex)
             {
-                return new Result<List<UserViewModel>>
+                return new Result<PaginatedList<UserViewModel>>
                 {
                     IsSuccess = false,
                     Error = $"Error retrieving users: {ex.Message}"

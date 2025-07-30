@@ -14,6 +14,7 @@ namespace Project.Common.AutoMapper
     {
         public DocumentMapping()
         {
+            CreateMap<FileUpload, FileUploadViewModel>();
             CreateMap<DocumentGoAddModel, Document>()
              .ForMember(dest => dest.FileUploads, opt => opt.Ignore())
              .ForMember(dest => dest.DocumentProcesses, opt => opt.Ignore())
@@ -29,6 +30,7 @@ namespace Project.Common.AutoMapper
             .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))
             .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.Organization.Name))
             .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName))
+             .ForMember(dest => dest.FileUploads, opt => opt.MapFrom(src => src.FileUploads))
             .ForMember(dest => dest.Security, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Security)))
             .ForMember(dest => dest.Urgency, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Urgency)))
             .ForMember(dest => dest.Type, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Type)))

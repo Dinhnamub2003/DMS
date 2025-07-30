@@ -1,13 +1,14 @@
-﻿using Project.Data.Entity;
+﻿using Microsoft.AspNetCore.Http;
+using Project.Data.Entity;
 using Project.Data.Enum;
+using Project.Model.Model.FileUploadModel;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Project.Model.Model.FileUploadModel;
 
 namespace Project.Model.Model.DocumentModel
 {
@@ -34,6 +35,7 @@ namespace Project.Model.Model.DocumentModel
         public string OrganizationName { get; set; }
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }
+        public List<FileUploadViewModel> FileUploads { get; set; }
 
     }
 }

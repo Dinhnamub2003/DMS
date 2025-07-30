@@ -24,7 +24,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
         }
 
         [HttpPost("send-request-feedback")]
-        public async Task<IActionResult> SendRequestFeedBack([FromForm] DocumentGoAddModel model, [FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> SendRequestFeedBack([FromForm] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -39,10 +39,10 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentGoService.SendRequestFeedBackDocument(model, shareModel, UserId);
+            var result = await documentShareService.SendRequestFeedBack(shareModel, UserId);
 
             return result.IsSuccess
-                ? Ok(new { success = true, message = "Chia sẻ công văn thành công." })
+                ? Ok(new { success = true, message = "Chia sẻ công văn thành công."})
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("list-shared-with-me")]
@@ -154,7 +154,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("submit-document")]
-        public async Task<IActionResult> CreateOrShare([FromForm] DocumentGoAddModel model, [FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> CreateOrShare([FromForm] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -169,7 +169,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentGoService.SubmitDocumentAsync(model, shareModel, UserId);
+            var result = await documentShareService.SubmitDocument(shareModel, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -192,7 +192,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
             var result = await documentShareService.SubmitForSign(shareModel, UserId);
             return result.IsSuccess
-                ? Ok(new { success = true, message = "Chia sẻ thành công." })
+                ? Ok(new { success = true, message = "Chia sẻ thành công.",data = result.Data })
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("publish-document")]

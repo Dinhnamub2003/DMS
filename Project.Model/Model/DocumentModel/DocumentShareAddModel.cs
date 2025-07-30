@@ -18,7 +18,7 @@ namespace Project.Model.Model.DocumentModel
         public bool IsDeletable { get; set; } = false;
 
         public List<int> UserIds { get; set; } = new List<int>();
-        public string Request { get; set; }
+        public string? Request { get; set; }
 
         //public int WorkFlowId { get; set; }
     }

@@ -77,12 +77,12 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <returns>Danh sách users</returns>
         [HttpGet("list-user")]
-        public async Task<IActionResult> GetAllUsers()
+        public async Task<IActionResult> GetAllUsers(int pageIndex = 1, int pageSize = 10)
         {
             try
             {
                 _logger.LogInformation("Request received to get all users."); // Log request
-                var result = await _userService.GetAllUsersAsync();
+                var result = await _userService.GetAllUsersAsync(pageIndex,pageSize);
 
                 if (result.IsSuccess)
                 {

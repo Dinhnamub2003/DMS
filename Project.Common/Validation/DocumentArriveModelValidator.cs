@@ -55,19 +55,11 @@ namespace Project.Common.Validation
         private bool BeAFutureOrTodayDate(DateTime? date)
         {
             if (!date.HasValue) return false;
-
-            var now = DateTime.Now;
-            var selected = date.Value;
-
-            // Nếu ngày giống nhau thì phải kiểm tra giờ/phút/giây
-            if (selected.Date == now.Date)
-            {
-                return selected.TimeOfDay >= now.TimeOfDay;
-            }
-
-            // Ngày sau hiện tại thì hợp lệ
-            return selected.Date > now.Date;
+            var now = DateTime.Now.Date;
+            var selected = date.Value.Date;
+            return selected >= now;
         }
+
 
 
     }
