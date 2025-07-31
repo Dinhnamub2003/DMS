@@ -490,9 +490,21 @@ namespace Project.Data.Migrations
                             Id = 1,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/1.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "6206b0e1-7d02-469a-8da3-bce47071bb1a",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "705e69fc-48a8-4cde-9480-7c28cecf45e4",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "338edbf5-0ffa-4a92-a30c-086544cd6ccb",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truongkunnn1@gmail.com",
@@ -503,21 +515,43 @@ namespace Project.Data.Migrations
                             LastName = "Minh",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TRUONGKUNNN1@GMAIL.COM",
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONG.DONVI@COMPANY.VN",
+>>>>>>> Stashed changes
                             NormalizedUserName = "TRUONG.DONVI",
                             OrganizationId = 1,
                             PasswordHash = "AQAAAAIAAYagAAAAEHGlY81k5PW14hlh0t2PCJsv9r8848hmrVkLcFpLbSPiRGjx487Ml939/bmIoQp0GQ==",
                             PhoneNumber = "0901234567",
                             PhoneNumberConfirmed = true,
                             RoleId = 1,
+<<<<<<< Updated upstream
                             SecurityStamp = "74fd79bd-1a68-4093-a5cc-2c35d79e6ee1",
+=======
+                            SecurityStamp = "84b72f39-2796-4021-8286-04578f9f0269",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONGKUNNN1@GMAIL.COM",
+                            NormalizedUserName = "TRUONG.DONVI",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234567",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 1,
+                            SecurityStamp = "5cd55765-7293-4754-a00f-9f3a93b0b6c1",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.donvi"
                         },
                         new
                         {
+<<<<<<< Updated upstream
                             Id = 17,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/1.jpg",
@@ -580,12 +614,89 @@ namespace Project.Data.Migrations
                         },
                         new
                         {
+=======
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
                             Id = 2,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/2.jpg",
                             ConcurrencyStamp = "f3b68e44-98bd-4b4f-bb97-5b13abb8b707",
                             CreatedBy = 1,
+<<<<<<< Updated upstream
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            Id = 17,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/1.jpg",
+                            ConcurrencyStamp = "e6d54d00-d2b1-4936-b952-925ac6ac3784",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 2,
+                            Dob = new DateTime(1977, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "kibyhunter99@gmail.com",
+                            EmailConfirmed = true,
+                            FirstName = "Nguyễn Văn",
+                            Gender = true,
+                            IsDeleted = false,
+                            LastName = "Trường",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "KIBYHUNTER99@GMAIL.COM",
+                            NormalizedUserName = "TRUONG.DONVI2",
+                            OrganizationId = 2,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234554",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 1,
+                            SecurityStamp = "debb964b-6424-425c-9e8a-205233ecaafd",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "truong.donvi2"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/2.jpg",
+                            ConcurrencyStamp = "061eea30-2a5e-4c4b-9e6c-edfdf00216ce",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            DeptId = 2,
+                            Dob = new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "truongvx2003nb@gmail.com",
+                            EmailConfirmed = true,
+                            FirstName = "Vũ Xuân",
+                            Gender = false,
+                            IsDeleted = false,
+                            LastName = "Trường",
+                            LockoutEnabled = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONGVX2003NB@GMAIL.COM",
+                            NormalizedUserName = "PHO.TRUONG2.DONVI",
+                            OrganizationId = 2,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0988291471",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 2,
+                            SecurityStamp = "51f04a76-ca34-4256-89b4-d8e4fc6c8cbd",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "pho.truong2.donvi"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AccessFailedCount = 0,
+                            Avatar = "https://via.placeholder.com/150/2.jpg",
+                            ConcurrencyStamp = "c8df24c3-4a92-4ece-a32e-75d06b058ade",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "pho.truong.donvi@company.vn",
@@ -596,7 +707,12 @@ namespace Project.Data.Migrations
                             LastName = "Hoa",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "PHO.TRUONG.DONVI@COMPANY.VN",
                             NormalizedUserName = "PHO.TRUONG.DONVI",
                             OrganizationId = 1,
@@ -604,7 +720,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234568",
                             PhoneNumberConfirmed = true,
                             RoleId = 2,
+<<<<<<< Updated upstream
                             SecurityStamp = "d1d83251-0f9a-4c6c-89c0-ef381e4b3001",
+=======
+                            SecurityStamp = "728016c0-1b87-4971-be79-0e2f9f57adc3",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "PHO.TRUONG.DONVI@COMPANY.VN",
+                            NormalizedUserName = "PHO.TRUONG.DONVI",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234568",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 2,
+                            SecurityStamp = "7cf38a71-86ec-42c1-b730-f9f0583d0af8",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.truong.donvi"
@@ -614,9 +745,21 @@ namespace Project.Data.Migrations
                             Id = 3,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/3.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "701a0a42-6c26-42a6-b7ee-8443a2d1b262",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "2c11bd73-5fc5-4990-8675-9db0f144e8b7",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "faa1fb1f-9f58-413d-88cb-f8639ed832a1",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1978, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truong.phongban.a@company.vn",
@@ -627,7 +770,12 @@ namespace Project.Data.Migrations
                             LastName = "Đức",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "TRUONG.PHONGBAN.A@COMPANY.VN",
                             NormalizedUserName = "TRUONG.PHONGBAN.A",
                             OrganizationId = 1,
@@ -635,7 +783,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234569",
                             PhoneNumberConfirmed = true,
                             RoleId = 3,
+<<<<<<< Updated upstream
                             SecurityStamp = "ca0d7ce6-4e2a-4831-8d1c-69cf935c5c59",
+=======
+                            SecurityStamp = "ac11d54f-6a24-453c-97dc-0d7944c57cbc",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONG.PHONGBAN.A@COMPANY.VN",
+                            NormalizedUserName = "TRUONG.PHONGBAN.A",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234569",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 3,
+                            SecurityStamp = "a89805c0-ff2f-4dd4-a029-a54a2eb26594",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.phongban.a"
@@ -645,9 +808,21 @@ namespace Project.Data.Migrations
                             Id = 4,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/4.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "cfed14b5-422a-47d9-a852-bcbbf95f0a78",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "0851fe8c-251b-4e74-967e-36443967d4b0",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "e1c41ee0-00f4-4091-8728-baaa3850fb4c",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 2,
                             Dob = new DateTime(1982, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truong.phongban.b@company.vn",
@@ -658,7 +833,12 @@ namespace Project.Data.Migrations
                             LastName = "Lan",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "TRUONG.PHONGBAN.B@COMPANY.VN",
                             NormalizedUserName = "TRUONG.PHONGBAN.B",
                             OrganizationId = 1,
@@ -666,7 +846,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234570",
                             PhoneNumberConfirmed = true,
                             RoleId = 3,
+<<<<<<< Updated upstream
                             SecurityStamp = "93860643-d84d-475d-a24c-3c434a7ac573",
+=======
+                            SecurityStamp = "99c17240-1655-4c52-8682-facbc0d36e96",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TRUONG.PHONGBAN.B@COMPANY.VN",
+                            NormalizedUserName = "TRUONG.PHONGBAN.B",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234570",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 3,
+                            SecurityStamp = "fdb2e7fa-5b17-4495-8790-172c77b0ddb1",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.phongban.b"
@@ -676,9 +871,21 @@ namespace Project.Data.Migrations
                             Id = 5,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/5.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "2bf15369-1bd1-4e5f-a388-e18bdbebf1da",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "540ada9c-f744-42a5-972f-b1b31e61290e",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "c5084359-6971-410a-b207-1133f7483c5a",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1985, 9, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "pho.phongban.a@company.vn",
@@ -689,7 +896,12 @@ namespace Project.Data.Migrations
                             LastName = "Tùng",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "PHO.PHONGBAN.A@COMPANY.VN",
                             NormalizedUserName = "PHO.PHONGBAN.A",
                             OrganizationId = 1,
@@ -697,7 +909,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234571",
                             PhoneNumberConfirmed = true,
                             RoleId = 4,
+<<<<<<< Updated upstream
                             SecurityStamp = "52f0c28e-971f-48ff-8667-fb2197dba635",
+=======
+                            SecurityStamp = "350ecf7a-f6f7-42c4-927a-cb5a412845de",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "PHO.PHONGBAN.A@COMPANY.VN",
+                            NormalizedUserName = "PHO.PHONGBAN.A",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234571",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 4,
+                            SecurityStamp = "63906056-99f4-4173-bdab-199cc0128c10",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.phongban.a"
@@ -707,9 +934,21 @@ namespace Project.Data.Migrations
                             Id = 6,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/6.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "37d4cfe1-84c5-4cdc-b8a3-bcc907c41516",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "080c3413-4529-4471-aacd-2c1c47e18f9d",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "eddd0bc9-0b92-4765-9009-fd948474dfe0",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 2,
                             Dob = new DateTime(1987, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "pho.phongban.b@company.vn",
@@ -720,7 +959,12 @@ namespace Project.Data.Migrations
                             LastName = "Mai",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "PHO.PHONGBAN.B@COMPANY.VN",
                             NormalizedUserName = "PHO.PHONGBAN.B",
                             OrganizationId = 1,
@@ -728,7 +972,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234572",
                             PhoneNumberConfirmed = true,
                             RoleId = 4,
+<<<<<<< Updated upstream
                             SecurityStamp = "f3dab051-e799-46a4-ae2e-ffa5c71f2cac",
+=======
+                            SecurityStamp = "feefaff6-12c1-4d45-a57f-c1f1142c4184",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "PHO.PHONGBAN.B@COMPANY.VN",
+                            NormalizedUserName = "PHO.PHONGBAN.B",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234572",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 4,
+                            SecurityStamp = "d91847b7-7783-4da2-8eec-c9a61fc33886",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.phongban.b"
@@ -738,9 +997,21 @@ namespace Project.Data.Migrations
                             Id = 7,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/7.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "fb52f101-d5df-4044-8b50-e8d7441cf9cf",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "5e8d6d75-ee1e-4cd2-b460-eb3a77bb0dd1",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "e6918240-8e8b-44cb-b25e-03086ea16ed4",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1988, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "to.truong.a1@company.vn",
@@ -751,7 +1022,12 @@ namespace Project.Data.Migrations
                             LastName = "Hải",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "TO.TRUONG.A1@COMPANY.VN",
                             NormalizedUserName = "TO.TRUONG.A1",
                             OrganizationId = 1,
@@ -759,7 +1035,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234573",
                             PhoneNumberConfirmed = true,
                             RoleId = 5,
+<<<<<<< Updated upstream
                             SecurityStamp = "1736b9e4-752f-490c-9455-02c4cb72f70e",
+=======
+                            SecurityStamp = "4d1b16d2-e5f4-42fa-9743-222427ba5c57",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TO.TRUONG.A1@COMPANY.VN",
+                            NormalizedUserName = "TO.TRUONG.A1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234573",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 5,
+                            SecurityStamp = "80b93872-25f0-432e-b115-8a995a148465",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "to.truong.a1"
@@ -769,9 +1060,21 @@ namespace Project.Data.Migrations
                             Id = 8,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/8.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "00f7439d-ad87-4a5a-b9d3-10444a9dcefc",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "7300e051-c893-4bce-976f-8ba9c5748bfd",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "0693d1f9-a767-4a7e-9516-c07265e0af4c",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 2,
                             Dob = new DateTime(1990, 2, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "to.truong.b1@company.vn",
@@ -782,7 +1085,12 @@ namespace Project.Data.Migrations
                             LastName = "Nga",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "TO.TRUONG.B1@COMPANY.VN",
                             NormalizedUserName = "TO.TRUONG.B1",
                             OrganizationId = 1,
@@ -790,7 +1098,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234574",
                             PhoneNumberConfirmed = true,
                             RoleId = 5,
+<<<<<<< Updated upstream
                             SecurityStamp = "a16ea39b-88f5-442d-8605-3c6dcfec413e",
+=======
+                            SecurityStamp = "3c385347-c4a9-4744-9926-aa0bfcfab532",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "TO.TRUONG.B1@COMPANY.VN",
+                            NormalizedUserName = "TO.TRUONG.B1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234574",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 5,
+                            SecurityStamp = "9fb69c7f-c012-4803-bcbf-b016d3fafa23",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "to.truong.b1"
@@ -800,9 +1123,21 @@ namespace Project.Data.Migrations
                             Id = 9,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/9.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "362114aa-d82b-4d69-bdf5-911be3453ac2",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "9e98394b-31a1-4974-9060-1f812687e709",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "1a514e84-58cf-4062-b8b7-d2b27469caa5",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1992, 8, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.a1@company.vn",
@@ -813,7 +1148,12 @@ namespace Project.Data.Migrations
                             LastName = "Thành",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "CHUYENVIEN.A1@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.A1",
                             OrganizationId = 1,
@@ -821,7 +1161,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234575",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
+<<<<<<< Updated upstream
                             SecurityStamp = "cf2bb248-0cb7-46e1-b6a6-c3717626f03e",
+=======
+                            SecurityStamp = "a0b61cac-3107-48c6-9c21-eae92d44cf8e",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.A1@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.A1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234575",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "4dc079de-1b07-4e70-ac45-b003fab94a53",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.a1"
@@ -831,9 +1186,21 @@ namespace Project.Data.Migrations
                             Id = 10,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/10.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "b7f54597-1e21-42d0-9c9e-3e11134c53a8",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "c517b8e9-c332-431a-ad0d-3b0a81f38258",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "9221dbe2-f334-459a-b9c1-cf4272f685ae",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1993, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.a2@company.vn",
@@ -844,7 +1211,12 @@ namespace Project.Data.Migrations
                             LastName = "Linh",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "CHUYENVIEN.A2@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.A2",
                             OrganizationId = 1,
@@ -852,7 +1224,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234576",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
+<<<<<<< Updated upstream
                             SecurityStamp = "9ea2d4ea-7db0-48c2-9544-58d8731dd4ac",
+=======
+                            SecurityStamp = "48c9bb24-dbda-4108-bb99-b2f2f12e5554",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.A2@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.A2",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234576",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "16f0a7bc-e616-4bb1-82cc-1027add60645",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.a2"
@@ -862,9 +1249,21 @@ namespace Project.Data.Migrations
                             Id = 11,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/11.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "50db60f6-3338-480d-b7be-dd0f6f792d9f",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "d3bcd485-e457-4c1e-b314-576744e0f667",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "ba8bf70c-5f89-4d78-bd71-e8761ec51057",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 2,
                             Dob = new DateTime(1991, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.b1@company.vn",
@@ -875,7 +1274,12 @@ namespace Project.Data.Migrations
                             LastName = "Quang",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "CHUYENVIEN.B1@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.B1",
                             OrganizationId = 1,
@@ -883,7 +1287,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234577",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
+<<<<<<< Updated upstream
                             SecurityStamp = "a4f13f82-ab35-4b64-86b4-44649d650970",
+=======
+                            SecurityStamp = "94c933e9-7520-4b22-8755-04504ec47ab6",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.B1@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.B1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234577",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "6770ebb5-3d84-4267-b6cc-1766f61874f1",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.b1"
@@ -893,9 +1312,21 @@ namespace Project.Data.Migrations
                             Id = 12,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/12.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "73611952-cc43-4f89-914d-f10e016f66ce",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "23973e3e-b92f-4196-95a3-4b1d8b3e29c3",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "709902bf-dacb-4e8c-a012-c94e84d17c44",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 2,
                             Dob = new DateTime(1994, 1, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.b2@company.vn",
@@ -906,7 +1337,12 @@ namespace Project.Data.Migrations
                             LastName = "Hương",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "CHUYENVIEN.B2@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.B2",
                             OrganizationId = 1,
@@ -914,7 +1350,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234578",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
+<<<<<<< Updated upstream
                             SecurityStamp = "10e58617-55b2-4050-9f00-238b25741d7e",
+=======
+                            SecurityStamp = "ea19839b-18f2-4084-a18a-05413d82b481",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "CHUYENVIEN.B2@COMPANY.VN",
+                            NormalizedUserName = "CHUYENVIEN.B2",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234578",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 6,
+                            SecurityStamp = "6301056f-7214-4c81-bff7-e8ed309551ca",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.b2"
@@ -924,9 +1375,21 @@ namespace Project.Data.Migrations
                             Id = 13,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/13.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "add021ad-b763-428f-a812-b55e3488004a",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "e5fabc12-e78b-4ca3-a565-17d53b37dc57",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "f25dcc0d-769b-4d41-8b4e-1ee912a6acdc",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1989, 7, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "vanthu.org1@company.vn",
@@ -937,7 +1400,12 @@ namespace Project.Data.Migrations
                             LastName = "Bình",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "VANTHU.ORG1@COMPANY.VN",
                             NormalizedUserName = "VANTHU.ORG1",
                             OrganizationId = 1,
@@ -945,7 +1413,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234579",
                             PhoneNumberConfirmed = true,
                             RoleId = 7,
+<<<<<<< Updated upstream
                             SecurityStamp = "d354a5be-5529-41d6-8fd1-4e9a5502b475",
+=======
+                            SecurityStamp = "d4574c9e-811d-4082-831b-dd28449256ef",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "VANTHU.ORG1@COMPANY.VN",
+                            NormalizedUserName = "VANTHU.ORG1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234579",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 7,
+                            SecurityStamp = "7591af9a-1a9f-428b-a5c0-63a9fbc6050b",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "vanthu.org1"
@@ -955,9 +1438,21 @@ namespace Project.Data.Migrations
                             Id = 14,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/14.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "6d8e8dc3-82fc-4808-9774-ce3fd3bd69d1",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "a26cf895-5cff-4609-890e-dcf268be0bbf",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "3f9fa2f6-85a0-499b-9ac6-edd8e814fc78",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 3,
                             Dob = new DateTime(1986, 3, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "vanthu.org2@company.vn",
@@ -968,7 +1463,12 @@ namespace Project.Data.Migrations
                             LastName = "Thu",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "VANTHU.ORG2@COMPANY.VN",
                             NormalizedUserName = "VANTHU.ORG2",
                             OrganizationId = 2,
@@ -976,7 +1476,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234580",
                             PhoneNumberConfirmed = true,
                             RoleId = 7,
+<<<<<<< Updated upstream
                             SecurityStamp = "0e0aa873-2367-4684-be56-1e4148709812",
+=======
+                            SecurityStamp = "55d61aaa-8efb-434b-af23-f531a91a0c39",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "VANTHU.ORG2@COMPANY.VN",
+                            NormalizedUserName = "VANTHU.ORG2",
+                            OrganizationId = 2,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234580",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 7,
+                            SecurityStamp = "efeb9e80-ff03-410f-bad6-ca86c6936592",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "vanthu.org2"
@@ -986,9 +1501,21 @@ namespace Project.Data.Migrations
                             Id = 15,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/15.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "d345933e-3578-4941-92b5-8fbb16de821c",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "108672f5-3051-4190-a86e-6b79b1d326c1",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "1d501706-78e3-4bc7-b0ed-ae7d6eedb188",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 1,
                             Dob = new DateTime(1983, 12, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin.org1@company.vn",
@@ -999,7 +1526,12 @@ namespace Project.Data.Migrations
                             LastName = "Org1",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "ADMIN.ORG1@COMPANY.VN",
                             NormalizedUserName = "ADMIN.ORG1",
                             OrganizationId = 1,
@@ -1007,7 +1539,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234581",
                             PhoneNumberConfirmed = true,
                             RoleId = 8,
+<<<<<<< Updated upstream
                             SecurityStamp = "8d07b3f1-928f-4c91-aca1-e7920ab92f2e",
+=======
+                            SecurityStamp = "b2ac39da-4486-4045-a3c9-f4e1cb687d96",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "ADMIN.ORG1@COMPANY.VN",
+                            NormalizedUserName = "ADMIN.ORG1",
+                            OrganizationId = 1,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234581",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 8,
+                            SecurityStamp = "2bccbdfe-4718-4c78-84e1-b56448bafeb5",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "admin.org1"
@@ -1017,9 +1564,21 @@ namespace Project.Data.Migrations
                             Id = 16,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/16.jpg",
+<<<<<<< Updated upstream
                             ConcurrencyStamp = "c0a08d2c-d00c-4227-9084-33c0c378ec0d",
                             CreatedBy = 1,
                             CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ConcurrencyStamp = "413b497a-61e5-4f3d-ad89-37fed6b37142",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+                            ConcurrencyStamp = "d46f067f-ba62-43e6-8f36-93acd460ed85",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             DeptId = 3,
                             Dob = new DateTime(1981, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin.org2@company.vn",
@@ -1030,7 +1589,12 @@ namespace Project.Data.Migrations
                             LastName = "Org2",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
+<<<<<<< Updated upstream
                             ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 30, 17, 18, 4, 143, DateTimeKind.Unspecified).AddTicks(7442), new TimeSpan(0, 0, 0, 0, 0)),
+=======
+<<<<<<< Updated upstream
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 26, 10, 35, 50, 239, DateTimeKind.Unspecified).AddTicks(419), new TimeSpan(0, 0, 0, 0, 0)),
+>>>>>>> Stashed changes
                             NormalizedEmail = "ADMIN.ORG2@COMPANY.VN",
                             NormalizedUserName = "ADMIN.ORG2",
                             OrganizationId = 2,
@@ -1038,7 +1602,22 @@ namespace Project.Data.Migrations
                             PhoneNumber = "0901234582",
                             PhoneNumberConfirmed = true,
                             RoleId = 8,
+<<<<<<< Updated upstream
                             SecurityStamp = "0fd7bba4-b74b-4caa-9a68-45e257731194",
+=======
+                            SecurityStamp = "1bb7a4d4-ebb0-430e-b43f-10befbdef8d0",
+=======
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 7, 31, 14, 55, 38, 848, DateTimeKind.Unspecified).AddTicks(1071), new TimeSpan(0, 0, 0, 0, 0)),
+                            NormalizedEmail = "ADMIN.ORG2@COMPANY.VN",
+                            NormalizedUserName = "ADMIN.ORG2",
+                            OrganizationId = 2,
+                            PasswordHash = "AQAAAAIAAYagAAAAENxMJ2kK4vMWsZztoacEzXYF3O1Dw1m71LyAkbN/0Te4gr5QeNy/BPPgZRva6im8jQ==",
+                            PhoneNumber = "0901234582",
+                            PhoneNumberConfirmed = true,
+                            RoleId = 8,
+                            SecurityStamp = "aba2b7c0-0e8d-4fde-b34b-a1d42a70f9fe",
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "admin.org2"
@@ -1339,7 +1918,15 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 1",
+<<<<<<< Updated upstream
                             ProcessingEndDate = new DateTime(2025, 8, 7, 0, 18, 4, 218, DateTimeKind.Local).AddTicks(2728),
+=======
+<<<<<<< Updated upstream
+                            ProcessingEndDate = new DateTime(2025, 8, 2, 17, 35, 50, 297, DateTimeKind.Local).AddTicks(1187),
+=======
+                            ProcessingEndDate = new DateTime(2025, 8, 7, 21, 55, 38, 913, DateTimeKind.Local).AddTicks(8169),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Security = 1,
                             Summary = "Document A",
                             SymbolNumber = "DOC-001",
@@ -1359,7 +1946,15 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 2",
+<<<<<<< Updated upstream
                             ProcessingEndDate = new DateTime(2025, 8, 3, 0, 18, 4, 218, DateTimeKind.Local).AddTicks(2767),
+=======
+<<<<<<< Updated upstream
+                            ProcessingEndDate = new DateTime(2025, 7, 29, 17, 35, 50, 297, DateTimeKind.Local).AddTicks(1226),
+=======
+                            ProcessingEndDate = new DateTime(2025, 8, 3, 21, 55, 38, 913, DateTimeKind.Local).AddTicks(8194),
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
                             Security = 2,
                             Summary = "Document B",
                             SymbolNumber = "DOC-002",
@@ -1503,21 +2098,20 @@ namespace Project.Data.Migrations
                     b.Property<DateTimeOffset>("ModifiedDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
 
                     b.HasIndex("CreatedDate");
 
                     b.HasIndex("DocumentId");
 
                     b.HasIndex("DocumentShareId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("documents_process", (string)null);
                 });
@@ -3110,6 +3704,11 @@ namespace Project.Data.Migrations
                         });
                 });
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
             modelBuilder.Entity("Project.Data.Entity.SignDocument", b =>
                 {
                     b.Property<int>("Id")
@@ -3141,6 +3740,7 @@ namespace Project.Data.Migrations
                     b.Property<DateTimeOffset>("ModifiedDate")
                         .HasColumnType("datetimeoffset");
 
+<<<<<<< Updated upstream
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
@@ -3153,6 +3753,32 @@ namespace Project.Data.Migrations
                     b.ToTable("SignDo", (string)null);
                 });
 
+=======
+                    b.Property<string>("SingNowDocumentId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool?>("isCompleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("DocumentId");
+
+                    b.ToTable("sign_documents", (string)null);
+                });
+
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
             modelBuilder.Entity("Project.Data.Entity.UserPermission", b =>
                 {
                     b.Property<int>("Id")
@@ -3392,6 +4018,12 @@ namespace Project.Data.Migrations
 
             modelBuilder.Entity("Project.Data.Entity.DocumentProcess", b =>
                 {
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("DocumentProcesses")
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Project.Data.Entity.Document", null)
                         .WithMany("DocumentProcesses")
                         .HasForeignKey("DocumentId");
@@ -3400,12 +4032,6 @@ namespace Project.Data.Migrations
                         .WithMany("DocumentProcesses")
                         .HasForeignKey("DocumentShareId")
                         .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("Project.Data.Entity.AppUser", "User")
-                        .WithMany("DocumentProcesses")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
 
                     b.Navigation("DocumentShare");
 
@@ -3550,25 +4176,45 @@ namespace Project.Data.Migrations
                     b.Navigation("Role");
                 });
 
+<<<<<<< Updated upstream
             modelBuilder.Entity("Project.Data.Entity.SignDocument", b =>
                 {
+=======
+<<<<<<< Updated upstream
+=======
+            modelBuilder.Entity("Project.Data.Entity.SignDocument", b =>
+                {
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+>>>>>>> Stashed changes
                     b.HasOne("Project.Data.Entity.Document", "Document")
                         .WithMany()
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+<<<<<<< Updated upstream
                     b.HasOne("Project.Data.Entity.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+=======
+>>>>>>> Stashed changes
                     b.Navigation("Document");
 
                     b.Navigation("User");
                 });
 
+<<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
             modelBuilder.Entity("Project.Data.Entity.UserPermission", b =>
                 {
                     b.HasOne("Project.Data.Entity.Permission", "Permission")
