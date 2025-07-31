@@ -127,7 +127,7 @@ namespace Project.Data.Configurations
 
             builder.HasMany(e => e.DocumentProcesses)
                 .WithOne(ds => ds.User)
-                .HasForeignKey(ds => ds.UserId)
+                .HasForeignKey(ds => ds.CreatedBy)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(e => e.DocumentFeedbacks)

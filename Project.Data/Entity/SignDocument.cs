@@ -11,7 +11,10 @@ namespace Project.Data.Entity
     public class SignDocument : EntityAuditBase<int>
     {
         public int DocumentId { get; set; }
-        public int UserId { get; set; }
+        public int CreatedBy { get; set; }
+        public string? Status { get; set; }
+        public string SingNowDocumentId { get; set; } 
+        public bool? isCompleted { get; set; }
         [ForeignKey("DocumentId")]
         public virtual Document Document { get; set; }
         [ForeignKey("CreatedBy")]

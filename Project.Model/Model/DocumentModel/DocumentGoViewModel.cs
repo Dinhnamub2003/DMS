@@ -14,7 +14,7 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentGoViewModel
     {
-
+        public int Id { get; set; }
         public string Summary { get; set; }
         public string ProcessingContent { get; set; }
         public string Urgency { get; set; }

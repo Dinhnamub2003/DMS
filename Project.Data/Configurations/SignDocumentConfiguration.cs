@@ -20,18 +20,19 @@ namespace Project.Data.Configurations
             // Properties
             builder.Property(x => x.DocumentId)
                 .IsRequired();
-            builder.Property(x => x.UserId)
+            builder.Property(x => x.CreatedBy)
                 .IsRequired();
-            // Relationships
-            builder.HasOne(x => x.Document)
-                .WithMany() 
-                .HasForeignKey(x => x.DocumentId)
-                .OnDelete(DeleteBehavior.Cascade);
-            builder.HasOne(x => x.User)
-                .WithMany() 
-                .HasForeignKey(x => x.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(x => x.Status)
+                .HasMaxLength(100)
+                .IsRequired();
 
+            builder.Property(x => x.SingNowDocumentId)
+                .IsRequired();
+
+            builder.Property(x => x.isCompleted)
+                .HasDefaultValue(false);
+
+            // Audit Properties
             builder.Property(x => x.CreatedDate)
                 .IsRequired();
             builder.Property(x => x.ModifiedDate)
@@ -43,6 +44,17 @@ namespace Project.Data.Configurations
             // Soft Delete Properties
             builder.Property(x => x.IsDeleted)
                 .HasDefaultValue(false);
+            // Relationships
+            builder.HasOne(x => x.Document)
+                .WithMany()
+                .HasForeignKey(x => x.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.CreatedBy)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
         }
     }
 

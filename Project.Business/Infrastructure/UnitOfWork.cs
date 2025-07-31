@@ -312,7 +312,19 @@ namespace Project.Business.Infrastructure
             }
         }
         
-
+        // NEW: SignDocument Repository
+        private IBaseRepository<SignDocument>? _signDocumentRepository;
+        public IBaseRepository<SignDocument> SignDocumentRepository
+        {
+            get
+            {
+                if (_signDocumentRepository == null)
+                {
+                    _signDocumentRepository = new SignDocumentRepository(_appDbContext);
+                }
+                return _signDocumentRepository;
+            }
+        }
 
                private IBaseRepository<InvitationToken>? _invitationTokensRepository;
         public IBaseRepository<InvitationToken> InvitationTokenRepository

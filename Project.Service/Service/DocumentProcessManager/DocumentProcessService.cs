@@ -24,13 +24,24 @@ namespace Project.Service.Service.DocumentProcessManager
         {
             try
             {
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+               .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
 
+                if (documentShare == null)
+                {
+                    return Result<bool>.Failure("Not found document");
+                }
+                if(documentShare.Status != "Đang xử lý")
+                {
+                    return Result<bool>.Failure("Document is not in processing status");    
+                }
                 var document = new DocumentProcess
                 {
                     DocumentId = documentId,
-                    Status = Data.Enum.DocumentProcess.Accepted,
+                    Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
+                    DocumentShareId = documentShare.Id
 
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
@@ -45,16 +56,24 @@ namespace Project.Service.Service.DocumentProcessManager
 
         
 
-        public async Task<Result<bool>> ProcessDocumentAsync(int documentId, int created, Project.Data.Enum.DocumentProcess status)
+        public async Task<Result<bool>> ProcessDocumentAsync(int documentId, int created, Project.Data.Enum.ProcessStatus status)
         {
             try
             {
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+               .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
+
+                if (documentShare == null)
+                {
+                    return Result<bool>.Failure("Not found document");
+                }
                 var document = new DocumentProcess
                 {
                     DocumentId = documentId,
-                    Status = status,
+                    Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
+                    DocumentShareId = documentShare.Id
 
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
@@ -71,13 +90,25 @@ namespace Project.Service.Service.DocumentProcessManager
         {
             try
             {
-                
+
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
+
+                if (documentShare == null)
+                {
+                    return Result<bool>.Failure("Not found document");
+                }
+                if (documentShare.Status != "Đang xử lý")
+                {
+                    return Result<bool>.Failure("Document is not in processing status");
+                }
                 var document = new DocumentProcess
                 {
                     DocumentId = documentId,
-                    Status = Data.Enum.DocumentProcess.Rejected,
+                    Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
+                    DocumentShareId = documentShare.Id
 
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
@@ -94,12 +125,24 @@ namespace Project.Service.Service.DocumentProcessManager
         {
             try
             {
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+               .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
+
+                if (documentShare == null)
+                {
+                    return Result<bool>.Failure("Not found document");
+                }
+                if (documentShare.Status != "Đang xử lý")
+                {
+                    return Result<bool>.Failure("Document is not in processing status");
+                }
                 var document = new DocumentProcess
                 {
                     DocumentId = documentId,
-                    Status = Data.Enum.DocumentProcess.SendBack,
+                    Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
+                    DocumentShareId = documentShare.Id
 
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);

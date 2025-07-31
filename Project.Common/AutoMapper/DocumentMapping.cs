@@ -26,6 +26,7 @@ namespace Project.Common.AutoMapper
 
 
             CreateMap<Document, DocumentGoViewModel>()
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
             .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))
             .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.Organization.Name))
@@ -70,10 +71,6 @@ namespace Project.Common.AutoMapper
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
             .ForMember(dest => dest.ProcessingEndDate,
                opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
-
-
-
-
 
 
         }
