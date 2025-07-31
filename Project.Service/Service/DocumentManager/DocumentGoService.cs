@@ -32,7 +32,7 @@ namespace Project.Service.Service.DocumentManager
        IMapper mapper,
        IEncryptService encryptService,
        IFileService fileService,
-       DocumentModelValidator documentModelValidator, IDocumentShareService documentShareService) : IDocumentGoService
+       DocumentModelValidator documentModelValidator) : IDocumentGoService
     {
         public async Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId)
         {
@@ -132,6 +132,7 @@ namespace Project.Service.Service.DocumentManager
                 CreatedDate = DateTime.Now,
                 ModifiedDate = DateTime.Now
             };
+            
 
             unitOfWork.FileUploadRepository.Add(fileUpload);
         }

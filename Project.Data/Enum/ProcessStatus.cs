@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Project.Data.Enum
 {
-    public enum DocumentProcess
+    public enum ProcessStatus
     {
         [Display(Name = "Đã duyệt")]
         Accepted = 1,

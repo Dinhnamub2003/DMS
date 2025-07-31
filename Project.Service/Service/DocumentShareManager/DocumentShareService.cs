@@ -177,12 +177,7 @@ namespace Project.Service.Service.DocumentShareManager
                 documentViewModel.MainFiles = mainFilesResult.IsSuccess ? mainFilesResult.Data : [];
                 documentViewModel.RelatedFiles = relatedFilesResult.IsSuccess ? relatedFilesResult.Data : [];
 
-                // Lấy trạng thái xử lý từ bảng DocumentProcess
-                var processEnum = await unitOfWork.DocumentProcessRepository.GetQuery()
-                    .Where(p => p.DocumentId == documentId)
-                    .OrderByDescending(p => p.ModifiedDate)
-                    .Select(p => p.Status)
-                    .FirstOrDefaultAsync();
+    
 
 
                 return Result<DocumentShareViewModel>.Success(documentViewModel);
@@ -197,14 +192,6 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-
-                var documentStatus = await unitOfWork.DocumentProcessRepository.GetQuery()
-                    .FirstOrDefaultAsync(d => d.DocumentId == documentId);
-
-                if (documentStatus == null || !documentStatus.Status.Equals("Chưa xử lý"))
-                {
-                    return Result<bool>.Failure("Công văn đang trong quá trình xử lý hoặc không tìm thấy");
-                }
 
                 // Lấy danh sách chia sẻ chưa xử lý
                 var sharedDocuments = await unitOfWork.DocumentShareRepository.GetQuery()

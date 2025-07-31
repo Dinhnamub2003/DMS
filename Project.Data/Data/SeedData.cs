@@ -26,6 +26,7 @@ namespace Project.Data.Data
             SeedAppUsers(modelBuilder);
 
             SeedCategories(modelBuilder);
+    
 
             SeedDocuments(modelBuilder);
 

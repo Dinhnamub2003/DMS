@@ -15,7 +15,9 @@ namespace Project.Data.Configurations
 
             // Properties
             builder.Property(x => x.Status)
-                .IsRequired();
+               .HasConversion<string>()
+               .HasMaxLength(50)
+               .IsRequired();
 
 
             // Audit Properties
@@ -47,7 +49,7 @@ namespace Project.Data.Configurations
 
             builder.HasOne(x => x.User)
              .WithMany(x => x.DocumentProcesses)
-             .HasForeignKey(x => x.UserId)
+             .HasForeignKey(x => x.CreatedBy)
              .OnDelete(DeleteBehavior.Restrict);
         }
     }

@@ -37,6 +37,7 @@ namespace Project.Business.Infrastructure
         IBaseRepository<OrganizationLink> OrganizationLinkRepository { get; }
 
         IBaseRepository<InvitationToken> InvitationTokenRepository { get; }
+        IBaseRepository<SignDocument> SignDocumentRepository { get; }
         IEmailRequestQueueRepository EmailRequestQueueRepository { get; }
         IEmailTemplateRepository EmailTemplateRepository { get; }
 

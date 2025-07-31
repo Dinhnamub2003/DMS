@@ -31,9 +31,11 @@ using Serilog.Events;
 using Serilog.Formatting.Compact;
 using System.Text;
 using Project.Service.Service.OrganizationAndLink;
+
 using Project.WebAPI.Filters;
 using Project.Service.Service.Email.QueueService;
 using Project.Service.Service.Email.TemplateService;
+using Project.Service.Service.SignNowManager;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -265,6 +267,15 @@ builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
 
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddScoped<ISignNowService, SignNowService>();
+
+// Add HttpClient for SignNow API
+builder.Services.AddHttpClient<SignNowService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("User-Agent", "DMS-SignNow/1.0");
+});
+
 builder.Services.AddHttpClient<IAuthApiService, AuthApiService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
