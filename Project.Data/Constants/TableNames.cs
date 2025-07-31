@@ -17,7 +17,7 @@ namespace Project.Data.Constants
         internal const string RoleClaims = "role_claims";
         internal const string RefreshTokens = "refresh_tokens";
         internal const string InvitationTokens = "invitation_tokens";
-
+        
         
         // Business Tables
         internal const string Organizations = "organizations";
@@ -32,7 +32,7 @@ namespace Project.Data.Constants
         internal const string DocumentAction = "documents_action";
         internal const string OrganizationInvitations = "organization_invitations";
         internal const string OrganizationLinks = "organization_links";
-
+        internal const string SignDocuments = "sign_documents";
 
         // Permission Tables
         internal const string Permissions = "permission";

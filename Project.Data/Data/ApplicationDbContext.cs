@@ -33,8 +33,9 @@ namespace Project.Data.Data
         public DbSet<FileUpload> FileUploads { get; set; }
         public DbSet<DocumentFeedback> DocumentFeedbacks { get; set; }
         public DbSet<DocumentHistory> DocumentHistories { get; set; }
-
+        public DbSet<SignDocument> SignDocuments { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<DocumentShared> DocumentShareds { get; set; }
         public DbSet<AppRefreshToken> RefreshTokens { get; set; } // <--- THÊM DÒNG NÀY
 
         public DbSet<InvitationToken> InvitationTokens { get; set; }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Project.Data.Abstractions.Entities;
+using Project.Data.Constants;
 using Project.Data.Entity;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ namespace Project.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<SignDocument> builder)
         {
-            builder.ToTable("SignDo");
+            builder.ToTable(TableNames.SignDocuments);
             builder.HasKey(x => x.Id);
             // Properties
             builder.Property(x => x.DocumentId)
