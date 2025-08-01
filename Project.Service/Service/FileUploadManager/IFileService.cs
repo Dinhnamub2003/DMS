@@ -16,10 +16,12 @@ namespace Project.Service.Service.FileUploadManager
         Task<string> SaveEncryptedFileToDiskAsync(byte[] content, string originalFileName);
         Task<byte[]> DownloadEncryptedFileAsync(string path);
         Task<(byte[] content, string contentType, string fileName)> DownloadDecryptedFileAsync(FileUpload file, EncryptionService encryptionService);
+        Task<(byte[] encryptedContent, string contentType, string fileName)> DownloadEncryptedFileWithMetadataAsync(FileUpload file, EncryptionService encryptionService);
         Task<Result<bool>> AddNewFileVersionAsync(int fileId, IFormFile newFile);
         Task<Result<List<FileUploadViewModel>>> GetFileVersionsByDocumentAndType(int documentId, bool isRelated);
         Task<Result<List<FileUploadViewModel>>> GetLatestFilesByDocumentAsync(int documentId, bool isRelated);
         Task<Result<bool>> DeleteFileFromBlobAsync(string blobName);
         Task<Result<bool>> DeleteMultipleFilesFromBlobAsync(List<string> blobNames);
+        Task<Result<bool>> UpdateEncryptedBlobFileByIdAsync(int fileId, byte[] newEncryptedContent);
     }
 }

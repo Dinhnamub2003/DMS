@@ -15,6 +15,7 @@ namespace Project.Data.Entity
         public string? Status { get; set; }
         public string SingNowDocumentId { get; set; } 
         public bool? isCompleted { get; set; }
+        public int? FileId { get; set; }
         [ForeignKey("DocumentId")]
         public virtual Document Document { get; set; }
         [ForeignKey("CreatedBy")]

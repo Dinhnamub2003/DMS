@@ -114,6 +114,44 @@ namespace Project.Service.Service.FileUploadManager
             }
         }
 
+        public async Task<(byte[] encryptedContent, string contentType, string fileName)> DownloadEncryptedFileWithMetadataAsync(FileUpload file, EncryptionService encryptionService)
+        {
+            try
+            {
+                if (file == null || string.IsNullOrEmpty(file.Path) || string.IsNullOrEmpty(file.EncryptedKey))
+                    throw new ArgumentException("Invalid file metadata");
+
+                // Tải file encrypted từ Azure (không giải mã content)
+                var encryptedBytes = await DownloadEncryptedFileAsync(file.Path);
+                
+                // Giải mã tên file để có tên file gốc và content type
+                var keyBytes = encryptionService.StringToKey(file.EncryptedKey);
+                string fileName = "encrypted-file.enc";
+                
+                if (!string.IsNullOrEmpty(file.EncryptedFileName))
+                {
+                    try
+                    {
+                        var fileNameBytes = encryptionService.DecryptFromBase64(file.EncryptedFileName, keyBytes);
+                        fileName = Encoding.UTF8.GetString(fileNameBytes);
+                        // Thêm .enc extension để chỉ rõ đây là file encrypted
+                        fileName = $"{fileName}.enc";
+                    }
+                    catch
+                    {
+                        fileName = "error-decoding-name.enc";
+                    }
+                }
+
+                var contentType = "application/octet-stream"; // Encrypted file nên dùng binary content type
+                return (encryptedBytes, contentType, fileName);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Lỗi downloading encrypted file with metadata", ex);
+            }
+        }
+
         private string GetContentType(string filePath)
         {
             var extension = Path.GetExtension(filePath).ToLower();
@@ -123,7 +161,23 @@ namespace Project.Service.Service.FileUploadManager
                 ".pdf" => "application/pdf",
                 ".doc" => "application/msword",
                 ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                _ => MediaTypeNames.Application.Octet
+                ".xls" => "application/vnd.ms-excel",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                ".ppt" => "application/vnd.ms-powerpoint",
+                ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".gif" => "image/gif",
+                ".bmp" => "image/bmp",
+                ".tiff" or ".tif" => "image/tiff",
+                ".rtf" => "application/rtf",
+                ".csv" => "text/csv",
+                ".xml" => "application/xml",
+                ".html" or ".htm" => "text/html",
+                ".zip" => "application/zip",
+                ".rar" => "application/x-rar-compressed",
+                ".7z" => "application/x-7z-compressed",
+                _ => "application/pdf" // Default to PDF for SignNow compatibility
             };
         }
 
@@ -360,7 +414,38 @@ namespace Project.Service.Service.FileUploadManager
             }
         }
 
+        public async Task<Result<bool>> UpdateEncryptedBlobFileByIdAsync(int fileId, byte[] newEncryptedContent)
+        {
+            if (newEncryptedContent == null || newEncryptedContent.Length == 0)
+                return Result<bool>.Failure("New file content is empty.");
 
+            try
+            {
+                // Lấy thông tin file từ DB (gồm tên đã mã hóa)
+                var fileEntity = await _unitOfWork.FileUploadRepository.GetQuery(f => f.Id == fileId && !f.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (fileEntity == null)
+                    return Result<bool>.Failure("File record not found in database.");
+
+                var encryptedBlobName = fileEntity.Path; 
+                var blobClient = _containerClient.GetBlobClient(encryptedBlobName);
+
+                // Kiểm tra tồn tại trên Blob
+                if (!await blobClient.ExistsAsync())
+                    return Result<bool>.Failure("Encrypted blob file does not exist in storage.");
+
+                // Ghi đè nội dung đã mã hóa mới
+                using var stream = new MemoryStream(newEncryptedContent);
+                await blobClient.UploadAsync(stream, overwrite: true);
+
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Error updating encrypted file: {ex.Message}");
+            }
+        }
 
     }
 }

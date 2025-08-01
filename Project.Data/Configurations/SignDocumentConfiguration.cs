@@ -22,6 +22,8 @@ namespace Project.Data.Configurations
                 .IsRequired();
             builder.Property(x => x.CreatedBy)
                 .IsRequired();
+            builder.Property(x => x.FileId)
+                .IsRequired();
             builder.Property(x => x.Status)
                 .HasMaxLength(100)
                 .IsRequired();

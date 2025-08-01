@@ -14,5 +14,7 @@ namespace Project.Service.Service.EncryptManager
         byte[] DecryptFromBase64(string encryptedContent, byte[] key);
         string KeyToString(byte[] key);
         byte[] StringToKey(string keyStr);
+        byte[] Encrypt(byte[] data, byte[] key);
+        byte[] Decrypt(byte[] encryptedData, byte[] key);
     }
 }

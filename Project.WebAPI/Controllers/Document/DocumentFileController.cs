@@ -9,31 +9,53 @@ namespace Project.WebAPI.Controllers.Document
     [ApiController]
     [Route("api/files")]
     public class DocumentFileController(
-        IUnitOfWork unitOfWork,
-        IFileService fileService,
-        EncryptionService encryptionService) : ControllerBase
+        IFileService _fileService, IEncryptService _encryptService, IUnitOfWork _unitOfWork) : ControllerBase
     {
-  
+
 
         [HttpGet("download-decrypted/{fileId}")]
         public async Task<IActionResult> DownloadDecryptedFile(int fileId)
         {
-            var file = await unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
-            if (file == null)
-                return NotFound("File not found");
-
             try
             {
-                var (content, contentType, fileName) = await fileService.DownloadDecryptedFileAsync(file, encryptionService);
+                var file = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
+
+                if (file == null)
+                    return NotFound("Không tìm thấy thông tin file.");
+
+                var (content, contentType, fileName) = await _fileService.DownloadDecryptedFileAsync(file, (EncryptionService)_encryptService);
+
                 return File(content, contentType, fileName);
             }
-            catch
+            catch (Exception ex)
             {
-                return StatusCode(500, "Error when decrypted file");
+                return BadRequest($"Lỗi khi tải file: {ex.Message}");
             }
         }
 
-        
+        [HttpGet("download-encrypted")]
+        public async Task<IActionResult> DownloadEncryptedFile([FromQuery] string blobName)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(blobName))
+                    return BadRequest("Thiếu thông tin tên blob.");
+
+                var encryptedBytes = await _fileService.DownloadEncryptedFileAsync(blobName);
+
+                // Trả về file nhị phân (application/octet-stream)
+                return File(encryptedBytes, "application/octet-stream", $"{blobName}");
+            }
+            catch (FileNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Lỗi khi tải file mã hóa: {ex.Message}");
+            }
+        }
+
 
 
 

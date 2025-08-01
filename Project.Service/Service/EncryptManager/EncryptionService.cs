@@ -102,5 +102,50 @@ namespace Project.Service.Service.EncryptManager
                 throw new Exception("Lỗi converting string to key", ex);
             }
         }
+
+        public byte[] Encrypt(byte[] data, byte[] key)
+        {
+            using var aes = Aes.Create();
+            aes.Key = key;
+            aes.GenerateIV();
+            var iv = aes.IV;
+
+            using var encryptor = aes.CreateEncryptor();
+            using var ms = new MemoryStream();
+            ms.Write(iv, 0, iv.Length); // prepend IV
+            using (var cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+            {
+                cs.Write(data, 0, data.Length);
+            }
+            return ms.ToArray();
+        }
+        public byte[] Decrypt(byte[] encryptedData, byte[] key)
+        {
+            try
+            {
+                using var aes = Aes.Create();
+                aes.Key = key;
+
+                int ivLength = aes.BlockSize / 8;
+                byte[] iv = new byte[ivLength];
+                byte[] cipherText = new byte[encryptedData.Length - ivLength];
+
+                Buffer.BlockCopy(encryptedData, 0, iv, 0, ivLength);
+                Buffer.BlockCopy(encryptedData, ivLength, cipherText, 0, cipherText.Length);
+
+                aes.IV = iv;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
+
+                using var decryptor = aes.CreateDecryptor();
+                return decryptor.TransformFinalBlock(cipherText, 0, cipherText.Length);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Lỗi khi decrypt (byte[])", ex);
+            }
+        }
+
+
     }
 }
