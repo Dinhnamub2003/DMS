@@ -72,6 +72,25 @@ namespace Project.Service.Service.DepartmentManager
             }
         }
 
+        public async Task<Result<List<Department>>> GetDepartmentsByOrganizationIdAsync(int organizationId)
+        {
+            try
+            {
+                var department = await unitOfWork.DepartmentRepository.GetQuery()
+                    .Where(d => d.OrganizationId == organizationId)
+                    .ToListAsync();
+                if (department == null)
+                {
+                    return Result<List<Department>>.Failure($"Department not found with Organization ID: {organizationId}");
+                }
+               return Result<List<Department>>.Success(department);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<Department>>.Failure($"Error fetching department: {ex.Message}");
+            }
+        }
+
         public async Task<Result<List<Department>>> GetDepartmentsByUserId(int userId, string? keyword = null)
         {
             try

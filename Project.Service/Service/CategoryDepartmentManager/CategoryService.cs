@@ -12,6 +12,25 @@ namespace Project.Service.Service.CategoryManager
 {
     public class CategoryService(IUnitOfWork unitOfWork) : ICategoryService
     {
+        public async Task<Result<List<Category>>> GetCategoriesByListId(List<int> categoryId)
+        {
+            try
+            {
+                if (categoryId == null || !categoryId.Any())
+                    return Result<List<Category>>.Failure("Category null");
+
+                var categories = await unitOfWork.CategoryRepository
+                    .GetQuery()
+                    .Where(c => categoryId.Contains(c.Id))
+                    .ToListAsync();
+
+                return Result<List<Category>>.Success(categories);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<Category>>.Failure($"Error when fetching category: {ex.Message}");
+            }
+        }
 
 
         public async Task<Result<List<Category>>> GetCategoriesByUserId(int userId, string? keyword = null)

@@ -29,5 +29,18 @@ namespace Project.WebAPI.Controllers.Category
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách danh mục thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
+
+        [HttpGet("get-category-by-id")]
+        public async Task<IActionResult> GetCategoryById([FromQuery] List<int> id)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await categoryService.GetCategoriesByListId(id);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh mục thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
     }
 }
