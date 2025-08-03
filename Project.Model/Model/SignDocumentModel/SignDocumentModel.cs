@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace Project.Model.Model.SignDocumentModel
 {
@@ -12,24 +13,23 @@ namespace Project.Model.Model.SignDocumentModel
         public int SingNowDocumentId { get; set; }
     }
 
- 
-
-    public class SignDocumentCallbackModel
-    {
-        public int SignDocumentId { get; set; }
-        public string Status { get; set; }
-        public string CallbackData { get; set; }
-        public DateTime CallbackTime { get; set; }
-    }
-
     public class SignNowEmbeddedLinkModel
     {
         public string Url { get; set; }
         public int ExpireInMinutes { get; set; }
     }
-    public class SignNowEmbeddedLinkResponse
+
+    public class SingNowConnectiveModel
     {
-        public string url { get; set; }
+
+   
+        [Required]
+        public string UserName { get; set; }
+        [Required]
+        public string Password { get; set; }
+        [Required]
+        public string AuthorizationCode { get; set; }
     }
+   
 
 }

@@ -257,6 +257,7 @@ builder.Services.AddScoped<IDocumentShareService, DocumentShareService>();
 builder.Services.AddScoped<IDocumentProcessService, DocumentProcessService>();
 builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
 builder.Services.AddScoped<IEncryptService, EncryptionService>();
+builder.Services.AddScoped<EncryptionService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<OcrService>();
 builder.Services.AddScoped<GeminiMetadataService>();

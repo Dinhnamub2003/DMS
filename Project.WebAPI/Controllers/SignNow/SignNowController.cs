@@ -1,13 +1,17 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Project.Data.Entity;
+using Project.Model.Model.SignDocumentModel;
+using Project.Service.Service.Permissons;
 using Project.Service.Service.SignNowManager;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace Project.WebAPI.Controllers.SignNow
 {
     [ApiController]
     [Route("/api[controller]")]
-    public class SignNowController(ISignNowService signNowService) : ControllerBase
+    public class SignNowController(ISignNowService signNowService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId
         {
@@ -25,7 +29,16 @@ namespace Project.WebAPI.Controllers.SignNow
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var token = await signNowService.GetAccessToken();
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SIGN_FINAL_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to do this"
+                });
+            }
+            var token = await signNowService.GetAccessToken(UserId);
             return token.IsSuccess ? Ok(new { success = true, data = token.Data, message = "Get access token success" })
                   : BadRequest(new { success = false, message = token.Error });
         }
@@ -37,21 +50,92 @@ namespace Project.WebAPI.Controllers.SignNow
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SIGN_FINAL_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to do this"
+                });
+            }
             var result = await signNowService.UploadFileToSignNowAsync(fileId, documentId, UserId);
             return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Upload document file success" })
                   : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpPost("create-sign-link/{documentId}")]
+        [HttpPost("create-sign-link/{documentSignNowId}")]
         [Authorize(Roles = "Org_leader")]
-        public async Task<IActionResult> CreateSignLink(int documentId)
+        public async Task<IActionResult> CreateSignLink(string documentSignNowId)
         {
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await signNowService.GetEmbeddedLinkAsync(documentId, UserId);
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SIGN_FINAL_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to do this"
+                });
+            }
+            var result = await signNowService.GetEmbeddedLinkAsync(documentSignNowId, UserId);
+
             return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Create sign link success" })
                   : BadRequest(new { success = false, message = result.Error });
         }
+        [HttpPost("check-signature-and-download/{documentSignNowId}")]
+        [AllowAnonymous]
+        [Authorize(Roles = "Org_leader")]
+        public async Task<IActionResult> CheckSignatureAndDownload(string documentSignNowId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SIGN_FINAL_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to do this"
+                });
+            }
+            var result = await signNowService.CheckSignatureAndDownloadAsync(documentSignNowId, UserId);
+            return result.IsSuccess
+                ? Ok(new { success = true, message = result.Data })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+        [HttpPost("conenctive_signnow")]
+        [Authorize(Roles = "Org_leader")]
+        public async Task<IActionResult> ConnectiveToSignNow([FromForm] SingNowConnectiveModel signNowAccount)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SIGN_FINAL_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to do this"
+                });
+            }
+            if (signNowAccount == null)
+            {
+                return BadRequest(new { success = false, message = "Invalid SignNow account data" });
+            }
+            var result = await signNowService.ConnectiveToSignNow(signNowAccount,UserId);
+            return result.IsSuccess
+                ? Ok(new { success = true, message = "Connected to SignNow successfully" })
+                : BadRequest(new { success = false, message = result.Error });
+
+        }
+
+    
     }
 }

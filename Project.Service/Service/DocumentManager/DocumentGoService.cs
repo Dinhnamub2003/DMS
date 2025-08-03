@@ -74,7 +74,7 @@ namespace Project.Service.Service.DocumentManager
                 {
                     foreach (var file in model.Files)
                     {
-                        await HandleFileUpload(document, file, isRelated: false);
+                        await HandleFileUpload(document, file, isRelated: false,userId);
                     }
                 }
 
@@ -82,7 +82,7 @@ namespace Project.Service.Service.DocumentManager
                 {
                     foreach (var file in model.RelatedFiles)
                     {
-                        await HandleFileUpload(document, file, isRelated: true);
+                        await HandleFileUpload(document, file, isRelated: true,userId);
                     }
                 }
 
@@ -97,7 +97,7 @@ namespace Project.Service.Service.DocumentManager
             }
         }
 
-        public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated)
+        public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId)
         {
             // Sinh key và chuyển sang string
             var key = encryptService.GenerateKey();
@@ -130,7 +130,8 @@ namespace Project.Service.Service.DocumentManager
                 EncryptedFileName = encryptedFileName,
                 IsRelatedDoc = isRelated,
                 CreatedDate = DateTime.Now,
-                ModifiedDate = DateTime.Now
+                ModifiedDate = DateTime.Now,
+                CreatedBy = userId
             };
             
 
@@ -246,14 +247,42 @@ namespace Project.Service.Service.DocumentManager
                 var fileUploadViewModels = new List<FileUploadViewModel>();
                 foreach (var file in document.FileUploads)
                 {
-                    
-                        var key = encryptService.StringToKey(file.EncryptedKey);
-                        var fileName = Encoding.UTF8.GetString(encryptService.DecryptFromBase64(file.EncryptedFileName, key));
+                    try
+                    {
+                        // Sử dụng FileService để download và giải mã file từ Azure Blob
+                        var (decryptedContent, contentType, fileName) = await fileService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
+                        
+                        // Chuyển nội dung đã giải mã thành base64
+                        var base64Content = Convert.ToBase64String(decryptedContent);
 
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
-                            FileName = fileName
+                            FileName = fileName,
+                            Base64Content = base64Content,
+                            CreatedDate = file.CreatedDate,
+                            FileSize = file.FileSize,
+                            ModifiedDate = file.ModifiedDate,
+                            IsRelated = file.IsRelatedDoc,
+                            Version = file.Version,
                         });
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log error và bỏ qua file lỗi, hoặc có thể thêm file với thông báo lỗi
+                        Console.WriteLine($"Lỗi khi xử lý file {file.Id}: {ex.Message}");
+                        
+                        // Thêm file với thông tin cơ bản và thông báo lỗi
+                        fileUploadViewModels.Add(new FileUploadViewModel
+                        {
+                            FileName = "Lỗi giải mã file",
+                            Base64Content = "",
+                            CreatedDate = file.CreatedDate,
+                            FileSize = file.FileSize,
+                            ModifiedDate = file.ModifiedDate,
+                            IsRelated = file.IsRelatedDoc,
+                            Version = file.Version,
+                        });
+                    }
                 }
 
                 var documentViewModel = mapper.Map<DocumentGoViewModel>(document);
@@ -270,10 +299,74 @@ namespace Project.Service.Service.DocumentManager
         }
 
 
-        public Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId)
+        public async Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId)
         {
-            throw new NotImplementedException();
+            try
+            {
+                // 1. Validate
+                var validationResult = await documentModelValidator.ValidateAsync(document);
+                if (!validationResult.IsValid)
+                {
+                    var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
+                    return Result<bool>.Failure(errors);
+                }
+                // 2. Lấy document hiện tại
+                var existingDocument = await unitOfWork.DocumentRepository.GetQuery()
+                    .Include(d => d.FileUploads)
+                    .FirstOrDefaultAsync(d => d.Id == document.Id && !d.IsDeleted && d.CreatedBy == userId);
+                if (existingDocument == null)
+                {
+                    return Result<bool>.Failure("Không tìm thấy công văn.");
+                }
+                // 3. Cập nhật thông tin
+                existingDocument.Summary = document.Summary;
+                existingDocument.ProcessingContent = document.ProcessingContent;
+                existingDocument.Urgency = document.Urgency;
+                existingDocument.ProcessingEndDate = document.ProcessingEndDate;
+                existingDocument.CategoryId = document.CategoryId;
+                existingDocument.DeptId = document.DeptId;
+                existingDocument.OrganizationId = document.OrganizationId;
+                existingDocument.ModifiedDate = DateTime.Now;
+                unitOfWork.DocumentRepository.Update(existingDocument);
+                // 4. Xử lý file đính kèm mới
+                if (document.Files != null)
+                {
+                    foreach (var file in document.Files)
+                    {
+                        if (int.TryParse(file.Name, out int existingFileId)) // file.Name là ID file cũ -> cập nhật phiên bản
+                        {
+                            await fileService.AddNewFileVersionAsync(existingFileId, file);
+                        }
+                        else
+                        {
+                            await HandleFileUpload(existingDocument, file, isRelated: false, userId);
+                        }
+                    }
+                }
+                // 5. Xử lý file liên quan mới
+                if (document.RelatedFiles != null)
+                {
+                    foreach (var file in document.RelatedFiles)
+                    {
+                        if (int.TryParse(file.Name, out int existingRelatedFileId))
+                        {
+                            await fileService.AddNewFileVersionAsync(existingRelatedFileId, file);
+                        }
+                        else
+                        {
+                            await HandleFileUpload(existingDocument, file, isRelated: true, userId);
+                        }
+                    }
+                }
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Lỗi khi cập nhật công văn: {ex.Message}");
+            }
         }
+
 
         public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize)
         {

@@ -24,7 +24,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
         }
 
         [HttpPost("send-request-feedback")]
-        public async Task<IActionResult> SendRequestFeedBack([FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> SendRequestFeedBack([FromBody] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -154,7 +154,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("submit-document")]
-        public async Task<IActionResult> CreateOrShare([FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> CreateOrShare([FromBody] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -175,7 +175,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("submit-sign-document")]
-        public async Task<IActionResult> SubmitForSignDocument([FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> SubmitForSignDocument([FromBody] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -196,7 +196,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("publish-document")]
-        public async Task<IActionResult> PublishDocument([FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> PublishDocument([FromBody] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -217,7 +217,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("forward-document")]
-        public async Task<IActionResult> ForwardDocument([FromForm] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> ForwardDocument([FromBody] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {
@@ -238,7 +238,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("send-back-document")]
-        public async Task<IActionResult> SendBackDocument([FromForm] DocumentShareAddModel model)
+        public async Task<IActionResult> SendBackDocument([FromBody] DocumentShareAddModel model)
         {
             if (UserId <= 0)
             {

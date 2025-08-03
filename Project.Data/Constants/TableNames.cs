@@ -33,6 +33,7 @@ namespace Project.Data.Constants
         internal const string OrganizationInvitations = "organization_invitations";
         internal const string OrganizationLinks = "organization_links";
         internal const string SignDocuments = "sign_documents";
+        internal const string SignNowAccounts = "sign_now_accounts";
 
         // Permission Tables
         internal const string Permissions = "permission";

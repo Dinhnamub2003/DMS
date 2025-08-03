@@ -8,13 +8,21 @@ using System.Threading.Tasks;
 using Project.Data.Entity;
 using Project.Common.Helper;
 using Project.Model.Model.FileUploadModel;
+using Project.Model.Model.SignDocumentModel;
 namespace Project.Common.AutoMapper
 {
     public class DocumentMapping : Profile
     {
         public DocumentMapping()
         {
-            CreateMap<FileUpload, FileUploadViewModel>();
+
+
+            CreateMap<FileUpload, FileUploadViewModel>()
+            .ForMember(dest => dest.CreatedDate,
+             opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+            .ForMember(dest => dest.ModifiedDate,
+             opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+
             CreateMap<DocumentGoAddModel, Document>()
              .ForMember(dest => dest.FileUploads, opt => opt.Ignore())
              .ForMember(dest => dest.DocumentProcesses, opt => opt.Ignore())
@@ -71,6 +79,11 @@ namespace Project.Common.AutoMapper
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")))
             .ForMember(dest => dest.ProcessingEndDate,
                opt => opt.MapFrom(src => src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
+
+            CreateMap<DocumentGoUpdateModel, Document>();
+
+
+
 
 
         }

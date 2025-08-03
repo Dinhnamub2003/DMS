@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure.Storage.Blobs;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Configuration;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
@@ -14,6 +16,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using static System.Net.WebRequestMethods;
 
 namespace Project.Service.Service.SignNowManager
 {
@@ -24,11 +27,10 @@ namespace Project.Service.Service.SignNowManager
         private readonly IFileService _fileService;
         private readonly IEncryptService _encryptService;
 
+
         private readonly string _baseUrl;
-        private readonly string _username;
-        private readonly string _password;
-        private readonly string _basicAuthToken;
         private readonly string redirect_uri;
+        private readonly string webhook_url;
 
         private DateTime _accessTokenExpiration;
         private string _accessToken;
@@ -47,30 +49,33 @@ namespace Project.Service.Service.SignNowManager
 
             var signNowConfig = configuration.GetSection("SignNow");
             _baseUrl = signNowConfig["BaseUrl"];
-            _username = signNowConfig["Username"];
-            _password = signNowConfig["Password"];
-            _basicAuthToken = signNowConfig["BasicAuthToken"];
             redirect_uri = signNowConfig["RedirectUri"];
+            webhook_url = signNowConfig["WebhookUrl"];
 
-            if (string.IsNullOrEmpty(_baseUrl) || string.IsNullOrEmpty(_username) ||
-                string.IsNullOrEmpty(_password) || string.IsNullOrEmpty(_basicAuthToken))
-            {
-                throw new ArgumentException("SignNow configuration is not properly set in appsettings.json");
-            }
+            
         }
 
-        public async Task<Result<string>> GetAccessToken()
+        public async Task<Result<string>> GetAccessToken(int created)
         {
-            if (!string.IsNullOrEmpty(_accessToken) && DateTime.UtcNow < _accessTokenExpiration)
-                return Result<string>.Success(_accessToken);
 
             try
             {
+                var user = await _unitOfWork.SignNowAccountRepository
+                    .GetQuery()
+                    .FirstOrDefaultAsync(u => u.CreatedBy == created);
+                if (user == null)
+                {
+                    return Result<string>.Failure("SignNow account not found for the specified user. ");
+                }
+                // Check if token is still valid
+                string username = user.UserName;
+                string password = user.Password;
+                string basicAuthToken = user.AuthorizationCode;
                 var tokenUrl = $"{_baseUrl}/oauth2/token";
                 var formData = new List<KeyValuePair<string, string>>
                 {
-                    new("username", _username),
-                    new("password", _password),
+                    new("username", username),
+                    new("password", password),
                     new("grant_type", "password"),
                     new("scope", "*")
                 };
@@ -80,7 +85,7 @@ namespace Project.Service.Service.SignNowManager
                     Content = new FormUrlEncodedContent(formData)
                 };
 
-                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", _basicAuthToken);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basicAuthToken);
 
                 var response = await _httpClient.SendAsync(request);
                 if (!response.IsSuccessStatusCode)
@@ -109,7 +114,7 @@ namespace Project.Service.Service.SignNowManager
         {
             try
             {
-                var tokenResult = await GetAccessToken();
+                var tokenResult = await GetAccessToken(createdBy);
                 if (!tokenResult.IsSuccess)
                     return Result<string>.Failure(tokenResult.Errors);
 
@@ -132,6 +137,28 @@ namespace Project.Service.Service.SignNowManager
                 request.Content = content;
 
                 var response = await _httpClient.SendAsync(request);
+                // Save file to azure
+                //var key = _encryptService.GenerateKey();
+                //var encryptedBytes = _encryptService.Encrypt(fileBytes, key);
+                //var filePath = await _fileService.SaveEncryptedFileToDiskAsync(encryptedBytes, fileName);
+                //if(filePath == null)
+                //{
+                //    return Result<string>.Failure("Error when save encrypted file to disk");
+                //}
+                //// Save file to database
+                //var fileUpload = new FileUpload
+                //{
+                //    DocumentId = documentId,
+                //    Version = "1.0",
+                //    Path = filePath,
+                //    FileSize = file.Length,
+                //    IsEncryptedFile = true,
+                //    EncryptedKey = keyString,
+                //    EncryptedFileName = encryptedFileName,
+                //    IsRelatedDoc = false,
+                //    CreatedDate = DateTime.Now,
+                //    ModifiedDate = DateTime.Now
+                //};
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -147,7 +174,8 @@ namespace Project.Service.Service.SignNowManager
                     CreatedBy = createdBy,
                     CreatedDate = DateTime.UtcNow,
                     Status = "Chưa ký",
-                    isCompleted = false
+                    isCompleted = false,
+                    FileId = fileId
                 };
 
                 _unitOfWork.SignDocumentRepository.Add(signNowDocument);
@@ -161,42 +189,63 @@ namespace Project.Service.Service.SignNowManager
             }
         }
 
-        public async Task<Result<SignDocument>> GetDocumentSignNow(int documentId)
+        public async Task<Result<JsonElement>> GetSignatureDocumentSignNow(string documentSignId, int createdBy)
         {
             try
             {
-                var documentSign = await _unitOfWork.SignDocumentRepository
-                    .GetQuery()
-                    .FirstOrDefaultAsync(d => d.DocumentId == documentId);
+                var tokenResult = await GetAccessToken(createdBy);
+                if (!tokenResult.IsSuccess)
+                    return Result<JsonElement>.Failure(tokenResult.Errors);
 
-                return documentSign == null
-                    ? Result<SignDocument>.Failure("Document sign not found")
-                    : Result<SignDocument>.Success(documentSign);
+                var accessToken = tokenResult.Data;
+                var request = new HttpRequestMessage(HttpMethod.Get, $"{_baseUrl}/document/{documentSignId}");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+                var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    return Result<JsonElement>.Failure($"Failed to get document from SignNow. Status: {response.StatusCode}, Content: {errorContent}");
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                using var jsonDoc = JsonDocument.Parse(content);
+                var root = jsonDoc.RootElement;
+
+                if (!root.TryGetProperty("signatures", out var signaturesElement))
+                {
+                    return Result<JsonElement>.Failure("No 'signatures' property found.");
+                }
+
+                return Result<JsonElement>.Success(signaturesElement.Clone()); // ✅ clone để giữ data
             }
             catch (Exception ex)
             {
-                return Result<SignDocument>.Failure($"Error: {ex.Message}");
+                return Result<JsonElement>.Failure($"Error: {ex.Message}");
             }
         }
 
-        public async Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(int documentId, int userId)
+
+
+
+        public async Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(string documentSignNowId, int createdBy)
         {
             try
             {
-                var tokenResult = await GetAccessToken();
+                var tokenResult = await GetAccessToken(createdBy);
                 if (!tokenResult.IsSuccess)
                     return Result<SignNowEmbeddedLinkModel>.Failure($"Error when get access token: {tokenResult.Errors}");
 
                 var accessToken = tokenResult.Data;
 
-                var documentSign = await _unitOfWork.SignDocumentRepository.GetQuery()
-                    .Where(d => d.DocumentId == documentId)
-                    .FirstOrDefaultAsync();
+                //var documentSign = await _unitOfWork.SignDocumentRepository.GetQuery()
+                //    .Where(d => d.DocumentId == documentId)
+                //    .FirstOrDefaultAsync();
 
-                if (documentSign == null)
-                    return Result<SignNowEmbeddedLinkModel>.Failure("Document sign not found");
+                //if (documentSign == null)
+                //    return Result<SignNowEmbeddedLinkModel>.Failure("Document sign not found");
 
-                var signNowDocId = documentSign.SingNowDocumentId;
+                //var signNowDocId = documentSign.SingNowDocumentId;
 
                 var requestBody = new
                 {
@@ -205,7 +254,7 @@ namespace Project.Service.Service.SignNowManager
                 };
 
                 var requestMessage = new HttpRequestMessage(HttpMethod.Post,
-                    $"{_baseUrl}/v2/documents/{signNowDocId}/embedded-editor");
+                    $"{_baseUrl}/v2/documents/{documentSignNowId}/embedded-editor");
                 requestMessage.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 requestMessage.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
 
@@ -223,7 +272,8 @@ namespace Project.Service.Service.SignNowManager
                     .GetProperty("data")
                     .GetProperty("url")
                     .GetString();
-
+                
+            
                 return Result<SignNowEmbeddedLinkModel>.Success(new SignNowEmbeddedLinkModel
                 {
                     Url = url,
@@ -236,5 +286,246 @@ namespace Project.Service.Service.SignNowManager
             }
         }
 
+        public async Task<Result<string>> DownloadDocumentFromSignNow(string signNowDocumentID, int fileId, int createdBy)
+        {
+            try
+            {
+                //Get access token
+                var tokenResult = await GetAccessToken(createdBy);
+                if (!tokenResult.IsSuccess)
+                    return Result<string>.Failure($"Error when get access token: {tokenResult.Errors}");
+
+                var accessToken = tokenResult.Data;
+                // Get DocumentSignNow Id in database
+                var documentSignNow = await _unitOfWork.SignDocumentRepository.GetQuery(d => d.SingNowDocumentId == signNowDocumentID && d.FileId == fileId)
+                    .FirstOrDefaultAsync();
+                if(documentSignNow == null)
+                {
+                    return Result<string>.Failure($"Document in SignNow not found:");
+                }
+                var signNowDocId = documentSignNow.SingNowDocumentId;
+                var requestUrl = $"{_baseUrl}/document/{signNowDocumentID}/download?type=collapsed";
+                var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+                var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    return Result<string>.Failure($"Failed to download document from SignNow. Status: {response.StatusCode}, Content: {errorContent}");
+                }
+                // Get response
+                var fileBytes = await response.Content.ReadAsByteArrayAsync();
+
+                //Get existing file 
+                var existingFile = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
+                if (existingFile == null)
+                    return Result<string>.Failure("File not found.");
+
+                if (string.IsNullOrEmpty(existingFile.EncryptedKey))
+                    return Result<string>.Failure("File encryption key not found.");
+
+                // Dùng lại key CŨ từ database để giữ đồng bộ
+                var keyBytes = _encryptService.StringToKey(existingFile.EncryptedKey);
+                var encryptedBase64 = _encryptService.EncryptToBase64(fileBytes, keyBytes);
+                var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
+
+               
+                // Check exist signature
+                var existSignature = await GetSignatureDocumentSignNow(signNowDocumentID, createdBy);
+                if (existSignature.IsSuccess)
+                {
+                    //Try update
+                    var updateFile = await _fileService.UpdateEncryptedBlobFileByIdAsync(fileId, encryptedBytes);
+                    if (updateFile.IsSuccess == false)
+                    {
+                        return Result<string>.Failure($"Error when update file: {updateFile.Error}");
+                    }
+                    var documentStore = await _unitOfWork.SignDocumentRepository.GetQuery(d => d.SingNowDocumentId == signNowDocumentID).FirstOrDefaultAsync();
+                    if(documentStore == null)
+                    {
+                        return Result<string>.Failure($"Document not found in database:");
+                    }
+                    documentStore.Status = "Đã ký";
+                    documentStore.ModifiedDate = DateTime.Now;
+                    _unitOfWork.SignDocumentRepository.Update(documentStore);
+                    existingFile.ModifiedDate = DateTime.UtcNow;
+                    _unitOfWork.FileUploadRepository.Update(existingFile);
+                    
+                    await _unitOfWork.SaveChangesAsync();
+                }
+                
+                return Result<string>.Success($"Upload file successful:");
+            }
+            catch(Exception ex)
+            {
+                return Result<string>.Failure($"Error when download document: {ex.Message}");
+            }
+        }
+        public async Task<Result<bool>> CheckExistSignature(string signNowDocumentId, int createdBy)
+        {
+            try
+            {
+                var signatureResult = await GetSignatureDocumentSignNow(signNowDocumentId, createdBy);
+                if (!signatureResult.IsSuccess)
+                    return Result<bool>.Failure(signatureResult.Errors);
+
+                var signatures = signatureResult.Data;
+
+                bool hasSignature =
+                    signatures.ValueKind == JsonValueKind.Array &&
+                    signatures.GetArrayLength() > 0;
+
+                return Result<bool>.Success(hasSignature);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Error when checking signature existence: {ex.Message}");
+            }
+        }
+       
+        public async Task<Result<SignDocument>> GetSignDocumentInDatabase(string documentSignNowId)
+        {
+            try
+            {
+                var document = await _unitOfWork.SignDocumentRepository.GetQuery(d => d.SingNowDocumentId == documentSignNowId).FirstOrDefaultAsync();
+                if(document == null)
+                {
+                   return Result<SignDocument>.Failure("Document not found in database");
+                }
+                return Result<SignDocument>.Success(document);
+            }
+            catch(Exception ex)
+            {
+                return Result<SignDocument>.Failure($"Error when get sign document in database: {ex.Message}");
+            }
+        }
+        public async Task<Result<string>> CheckSignatureAndDownloadAsync(string signNowDocumentId,int createdBy)
+        {
+            try
+            {
+                // Kiểm tra tồn tại trong DB
+                var docResult = await GetSignDocumentInDatabase(signNowDocumentId);
+                if (!docResult.IsSuccess)
+                    return Result<string>.Failure(docResult.Error);
+
+                var document = docResult.Data;
+                if (document.FileId == null)
+                    return Result<string>.Failure("Document does not have fileId");
+
+                // Kiểm tra chữ ký
+                var signatureCheck = await CheckExistSignature(signNowDocumentId,createdBy);
+                if (!signatureCheck.IsSuccess)
+                    return Result<string>.Failure(signatureCheck.Error);
+
+                if (!signatureCheck.Data)
+                    return Result<string>.Failure("Document has not been signed yet");
+
+                // Đã ký → tải về và cập nhật file
+                var downloadResult = await DownloadDocumentFromSignNow(signNowDocumentId, document.FileId.Value, createdBy);
+                if (!downloadResult.IsSuccess)
+                {
+                    return Result<string>.Failure($"Update failed: {downloadResult.Error}");
+                }
+                return Result<string>.Success("Update success");
+            }
+            catch (Exception ex)
+            {
+                return Result<string>.Failure($"Error in check and download: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<(byte[] encryptedContent, string fileName)>> DownloadEncryptedDocumentFromSignNow(string signNowDocumentID, int fileId, int createdBy)
+        {
+            try
+            {
+                // Get access token
+                var tokenResult = await GetAccessToken(createdBy);
+                if (!tokenResult.IsSuccess)
+                    return Result<(byte[], string)>.Failure($"Error when get access token: {tokenResult.Errors}");
+
+                var accessToken = tokenResult.Data;
+                
+                // Get existing file for metadata
+                var existingFile = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
+                if (existingFile == null)
+                    return Result<(byte[], string)>.Failure("File not found.");
+
+                // Download from SignNow
+                var requestUrl = $"{_baseUrl}/document/{signNowDocumentID}/download?type=collapsed";
+                var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+                var response = await _httpClient.SendAsync(request);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    return Result<(byte[], string)>.Failure($"Failed to download document from SignNow. Status: {response.StatusCode}, Content: {errorContent}");
+                }
+
+                // Get response
+                var fileBytes = await response.Content.ReadAsByteArrayAsync();
+
+                // Encrypt file to base64 (để nhất quán với cách lưu ban đầu)
+                var key = _encryptService.GenerateKey();
+                var encryptedBase64 = _encryptService.EncryptToBase64(fileBytes, key);
+                var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
+
+                // Giải mã tên file gốc để có metadata
+                string fileName = "signed-document.pdf.enc";
+                if (!string.IsNullOrEmpty(existingFile.EncryptedFileName))
+                {
+                    try
+                    {
+                        var originalKey = _encryptService.StringToKey(existingFile.EncryptedKey);
+                        var fileNameBytes = _encryptService.DecryptFromBase64(existingFile.EncryptedFileName, originalKey);
+                        var originalFileName = Encoding.UTF8.GetString(fileNameBytes);
+                        fileName = $"signed_{originalFileName}.enc";
+                    }
+                    catch
+                    {
+                        fileName = "signed-document.enc";
+                    }
+                }
+
+                return Result<(byte[], string)>.Success((encryptedBytes, fileName));
+            }
+            catch (Exception ex)
+            {
+                return Result<(byte[], string)>.Failure($"Error when download encrypted document: {ex.Message}");
+            }
+        }
+
+   
+
+      
+
+        public Task<Result<bool>> ConnectiveToSignNow(SingNowConnectiveModel signNowAccount, int createdBy)
+        {
+            try
+            {
+                var user = _unitOfWork.AppUserRepository.GetQuery(u => u.Id == createdBy).Include(u => u.Organization).FirstOrDefaultAsync();
+                var organization = user.Result.Organization.Id;
+
+                var account = new SignNowAccount
+                {
+
+                    UserName = signNowAccount.UserName,
+                    Password = signNowAccount.Password,
+                    OrganizationId = organization,
+                    AuthorizationCode = signNowAccount.AuthorizationCode,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = createdBy,
+
+                };
+                _unitOfWork.SignNowAccountRepository.Add(account);
+                _unitOfWork.SaveChangesAsync();
+                return Task.FromResult(Result<bool>.Success(true));
+            }
+            catch (Exception ex)
+            {
+                return Task.FromResult(Result<bool>.Failure($"Error when connect to SignNow: {ex.Message}"));
+            }
+        }
     }
 }

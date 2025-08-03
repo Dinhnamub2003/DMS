@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.OrcManager;
 
@@ -7,6 +8,7 @@ namespace Project.WebAPI.Controllers.Document
 
     [ApiController]
     [Route("api/[controller]")]
+
     public class OcrController(IWebHostEnvironment env, OcrService ocrService, GeminiMetadataService ai) : ControllerBase
     {
         private readonly IWebHostEnvironment _env = env;
