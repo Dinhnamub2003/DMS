@@ -53,9 +53,10 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ProcessingEndDate)
                 .IsRequired(false);
 
-          
+            builder.Property(x => x.WorkflowId)
+                  .IsRequired();
 
-           
+
 
             // Foreign Keys
             builder.Property(x => x.CategoryId)

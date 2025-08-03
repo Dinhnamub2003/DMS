@@ -15,7 +15,5 @@ namespace Project.Common.Helper
             var displayAttr = member?.GetCustomAttributes(typeof(DisplayAttribute), false).FirstOrDefault() as DisplayAttribute;
             return displayAttr?.Name ?? enumValue.ToString();
         }
-
-
     }
 }
