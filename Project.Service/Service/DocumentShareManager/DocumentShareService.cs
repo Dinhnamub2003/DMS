@@ -36,19 +36,15 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                if (model.UserIds == null || !model.UserIds.Any())
-                {
-                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
-                }
 
-                var sharedList = model.UserIds.Select(receiverId => new DocumentShared
+                var sharedList = model.Model.Select(resusult => new DocumentShared
                 {
-                    DocumentId = (int)model.DocumentId,
+                    DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = receiverId,
-                    IsViewable = model.IsViewable,
-                    IsEditable = model.IsEditable,
-                    IsDeletable = model.IsDeletable,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
@@ -293,21 +289,18 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                if (model.UserIds == null || !model.UserIds.Any())
-                {
-                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
-                }
 
-                var sharedList = model.UserIds.Select(receiverId => new DocumentShared
+
+                var sharedList = model.Model.Select(resusult => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = receiverId,
-                    IsViewable = model.IsViewable,
-                    IsEditable = model.IsEditable,
-                    IsDeletable = model.IsDeletable,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.RequestFeedback,
+                    Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
                     Status = "Chưa xử lý"
                 }).ToList();
@@ -328,21 +321,16 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                if (model.UserIds == null || !model.UserIds.Any())
-                {
-                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
-                }
-
-                var sharedList = model.UserIds.Select(receiverId => new DocumentShared
+                var sharedList = model.Model.Select(resusult => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = receiverId,
-                    IsViewable = model.IsViewable,
-                    IsEditable = model.IsEditable,
-                    IsDeletable = model.IsDeletable,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.SubmitForSign,
+                    Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
                     Status = "Chưa xử lý"
                 }).ToList();
@@ -363,21 +351,16 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                if (model.UserIds == null || !model.UserIds.Any())
-                {
-                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
-                }
-
-                var sharedList = model.UserIds.Select(receiverId => new DocumentShared
+                var sharedList = model.Model.Select(resusult => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = receiverId,
-                    IsViewable = model.IsViewable,
-                    IsEditable = model.IsEditable,
-                    IsDeletable = model.IsDeletable,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.Publish,
+                    Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
                     Status = "Chưa xử lý"
                 }).ToList();
@@ -398,21 +381,16 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                if (model.UserIds == null || !model.UserIds.Any())
-                {
-                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
-                }
-
-                var sharedList = model.UserIds.Select(receiverId => new DocumentShared
+                var sharedList = model.Model.Select(resusult => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = receiverId,
-                    IsViewable = true,
-                    IsEditable = true,
-                    IsDeletable = true,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.Forward,
+                    Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
                     Status = "Chưa xử lý"
                 }).ToList();
@@ -432,21 +410,16 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                if (model.UserIds == null || !model.UserIds.Any())
-                {
-                    return Result<bool>.Failure("Danh sách người dùng không được để trống.");
-                }
-
-                var sharedList = model.UserIds.Select(receiverId => new DocumentShared
+                var sharedList = model.Model.Select(resusult => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = receiverId,
-                    IsViewable = true,
-                    IsEditable = true,
-                    IsDeletable = true,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.SendBack,
+                    Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
                     Status = "Chưa xử lý"
                 }).ToList();

@@ -11,13 +11,7 @@ namespace Project.Model.Model.DocumentModel
     {
         public int? DocumentId { get; set; }
 
-        public bool IsViewable { get; set; } = true;
-
-        public bool IsEditable { get; set; } = false;
-
-        public bool IsDeletable { get; set; } = false;
-
-        public List<int> UserIds { get; set; } = new List<int>();
+        public List<ResultAddShareModel> Model { get; set; } = new List<ResultAddShareModel>();
         public string? Request { get; set; }
 
         //public int WorkFlowId { get; set; }
