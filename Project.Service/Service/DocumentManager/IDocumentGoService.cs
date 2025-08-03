@@ -20,7 +20,7 @@ namespace Project.Service.Service.DocumentManager
         Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId);
         Task<Result<bool>> DeleteDocument(int documentId);
         Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);
-        Task HandleFileUpload(Document document, IFormFile file, bool isRelated);
+        Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId);
        
         Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created);
 

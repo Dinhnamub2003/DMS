@@ -60,24 +60,9 @@ namespace Project.Service.Service.UserManager
         {
             try
             {
-                // Định nghĩa cache key
-                string cacheKey = $"User:{userId}";
 
-                // Thử lấy dữ liệu từ cache
-                string cachedData = await _cache.GetStringAsync(cacheKey);
 
-                if (!string.IsNullOrEmpty(cachedData))
-                {
-                    _logger.LogInformation("Cache hit for user ID: {UserId}", userId);
-                    var cachedUser = JsonSerializer.Deserialize<UserViewModel>(cachedData);
-                    return new Result<UserViewModel>
-                    {
-                        IsSuccess = true,
-                        Data = cachedUser
-                    };
-                }
-
-                _logger.LogInformation("Cache miss for user ID: {UserId}", userId);
+  
 
                 // Nếu không có trong cache, truy vấn từ database
                 var user = await _unitOfWork.AppUserRepository.GetQuery()
@@ -97,15 +82,10 @@ namespace Project.Service.Service.UserManager
 
                 var userViewModel = _mapper.Map<UserViewModel>(user);
 
-                // Lưu vào cache với thời gian hết hạn
-                var cacheOptions = new DistributedCacheEntryOptions
-                {
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30), // Cache 30 phút
-                    SlidingExpiration = TimeSpan.FromMinutes(10) // Gia hạn nếu được truy cập trong 10 phút
-                };
+
 
                 string serializedData = JsonSerializer.Serialize(userViewModel);
-                await _cache.SetStringAsync(cacheKey, serializedData, cacheOptions);
+
 
                 return new Result<UserViewModel>
                 {

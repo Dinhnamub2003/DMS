@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Project.Data.Entity;
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -145,6 +146,24 @@ namespace Project.Service.Service.EncryptManager
                 throw new Exception("Lỗi khi decrypt (byte[])", ex);
             }
         }
+        public async Task<string> DecryptFileContentAsync(FileUpload file)
+        {
+            try
+            {
+                var encryptedBytes = await File.ReadAllBytesAsync(file.Path);
+                var encryptedBase64 = Encoding.UTF8.GetString(encryptedBytes);
+
+                var key = StringToKey(file.EncryptedKey); // đã có method trong service
+                var decryptedBytes = DecryptFromBase64(encryptedBase64, key);
+
+                return Encoding.UTF8.GetString(decryptedBytes);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
 
 
     }

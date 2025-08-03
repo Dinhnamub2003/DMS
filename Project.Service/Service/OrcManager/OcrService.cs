@@ -14,7 +14,7 @@ namespace Project.Service.Service.OrcManager
 {
     public class OcrService
     {
-        private readonly string _tessdataPath = Path.Combine(AppContext.BaseDirectory, "tessdata");
+        private readonly string _tessdataPath = Path.Combine(AppContext.BaseDirectory, "Tools", "Tesseract", "tessdata");
 
         private static readonly HashSet<string> SupportedImageExtensions = new()
         {

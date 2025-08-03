@@ -326,7 +326,21 @@ namespace Project.Business.Infrastructure
             }
         }
 
-               private IBaseRepository<InvitationToken>? _invitationTokensRepository;
+        // NEW: SignNowAccount Repository
+        private IBaseRepository<SignNowAccount>? _signNowAccountRepository;
+        public IBaseRepository<SignNowAccount> SignNowAccountRepository
+        {
+            get
+            {
+                if (_signNowAccountRepository == null)
+                {
+                    _signNowAccountRepository = new SignNowAccountRepository(_appDbContext);
+                }
+                return _signNowAccountRepository;
+            }
+        }
+
+        private IBaseRepository<InvitationToken>? _invitationTokensRepository;
         public IBaseRepository<InvitationToken> InvitationTokenRepository
         {
             get

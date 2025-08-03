@@ -12,16 +12,17 @@ namespace Project.Service.Service.SignNowManager
 {
     public interface ISignNowService
     {
-        Task<Result<string>> GetAccessToken();
+       
+        Task<Result<bool>> ConnectiveToSignNow(SingNowConnectiveModel signNowAccount, int createdBy);
+        Task<Result<string>> GetAccessToken(int created);
         Task<Result<string>> UploadFileToSignNowAsync(int fileId, int documentId, int createdBy);
-        Task<Result<JsonElement>> GetSignatureDocumentSignNow(string documentSignId);
-        Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(string documentSignNowId, int userId);
-        Task<Result<string>> DownloadDocumentFromSignNow(string signNowDocumentID, int fileId);
-        Task<Result<bool>> CheckExistSignature(string signNowDocumentId);
-        Task<Result<bool>> CreateWebhookAsync(string signNowDocumentId);
+        Task<Result<JsonElement>> GetSignatureDocumentSignNow(string documentSignId, int createdBy);
+        Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(string documentSignNowId, int createdBy);
+        Task<Result<string>> DownloadDocumentFromSignNow(string signNowDocumentID, int fileId, int createdBy);
+        Task<Result<bool>> CheckExistSignature(string signNowDocumentId, int createdBy);
         Task<Result<SignDocument>> GetSignDocumentInDatabase(string documentSignNowId);
-        Task<Result<string>> CheckSignatureAndDownloadAsync(string signNowDocumentId);
-        Task<Result<(byte[] encryptedContent, string fileName)>> DownloadEncryptedDocumentFromSignNow(string signNowDocumentID, int fileId);
+        Task<Result<string>> CheckSignatureAndDownloadAsync(string signNowDocumentId , int createdBy);
+        Task<Result<(byte[] encryptedContent, string fileName)>> DownloadEncryptedDocumentFromSignNow(string signNowDocumentID, int fileId, int created);
 
     }
 }
