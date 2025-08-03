@@ -38,6 +38,7 @@ namespace Project.Business.Infrastructure
 
         IBaseRepository<InvitationToken> InvitationTokenRepository { get; }
         IBaseRepository<SignDocument> SignDocumentRepository { get; }
+        IBaseRepository<DocumentTransfer> DocumentTransferRepository { get; }
         IBaseRepository<SignNowAccount> SignNowAccountRepository { get; }
         IEmailRequestQueueRepository EmailRequestQueueRepository { get; }
         IEmailTemplateRepository EmailTemplateRepository { get; }

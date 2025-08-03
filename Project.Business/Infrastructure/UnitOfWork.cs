@@ -339,7 +339,18 @@ namespace Project.Business.Infrastructure
                 return _signNowAccountRepository;
             }
         }
-
+        private IBaseRepository<DocumentTransfer>? _documentTransferRepository;
+        public IBaseRepository<DocumentTransfer> DocumentTransferRepository
+        {
+            get
+            {
+                if (_documentTransferRepository == null)
+                {
+                    _documentTransferRepository = new DocumentTransferRepository(_appDbContext);
+                }
+                return _documentTransferRepository;
+            }
+        }
         private IBaseRepository<InvitationToken>? _invitationTokensRepository;
         public IBaseRepository<InvitationToken> InvitationTokenRepository
         {
