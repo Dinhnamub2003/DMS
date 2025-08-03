@@ -21,7 +21,8 @@ namespace Project.Model.Model.DocumentModel
 
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
-
+        
+        public int WorkflowId { get; set; }
         public int OrganizationId { get; set; }
 
         public List<IFormFile>? Files { get; set; }

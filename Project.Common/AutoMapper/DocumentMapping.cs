@@ -35,15 +35,15 @@ namespace Project.Common.AutoMapper
 
             CreateMap<Document, DocumentGoViewModel>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
+
+            .ForMember(dest => dest.Category, opt => opt.MapFrom(src => src.Category.Id))
+   
+            .ForMember(dest => dest.DepartmentId, opt => opt.MapFrom(src => src.Department.Id))
             .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))
+            .ForMember(dest => dest.OrganizationId, opt => opt.MapFrom(src => src.Organization.Id))
             .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.Organization.Name))
-            .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName))
-             .ForMember(dest => dest.FileUploads, opt => opt.MapFrom(src => src.FileUploads))
-            .ForMember(dest => dest.Security, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Security)))
-            .ForMember(dest => dest.Urgency, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Urgency)))
-            .ForMember(dest => dest.Type, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Type)))
-            .ForMember(dest => dest.Location, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Location)))
+            .ForMember(dest => dest.FileUploads, opt => opt.MapFrom(src => src.FileUploads))
+
             .ForMember(dest => dest.CreatedDate,
                opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
              .ForMember(dest => dest.ModifiedDate,
@@ -56,7 +56,7 @@ namespace Project.Common.AutoMapper
             CreateMap<DocumentShared, DocumentShareViewModel>()
            .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
            .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
-            .ForMember(dest => dest.ModifiedDate,
+           .ForMember(dest => dest.ModifiedDate,
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 
             CreateMap<DocumentFeedback, DocumentFeedbackViewModel>()

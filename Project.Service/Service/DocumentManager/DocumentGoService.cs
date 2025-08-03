@@ -63,7 +63,8 @@ namespace Project.Service.Service.DocumentManager
                         DeptId = model.DeptId,
                         OrganizationId = model.OrganizationId,
                         CreatedDate = DateTime.Now,
-                        ModifiedDate = DateTime.Now
+                        ModifiedDate = DateTime.Now,
+                        WorkflowId = model.WorkflowId,
                     };
 
                     unitOfWork.DocumentRepository.Add(document);

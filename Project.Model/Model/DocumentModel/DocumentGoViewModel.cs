@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.Identity.Client;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.FileUploadModel;
@@ -17,24 +18,18 @@ namespace Project.Model.Model.DocumentModel
         public int Id { get; set; }
         public string Summary { get; set; }
         public string ProcessingContent { get; set; }
-        public string Urgency { get; set; }
-        public string Security { get; set; }
-        public string Type { get; set; }
-
+        public string Category { get; set; }
+        public UrgencyLevel Urgency { get; set; }
+        public SecurityLevel Security { get; set; }
+        public DocumentType Type { get; set; }
         public string ProcessingEndDate { get; set; }
-        public string UserName { get; set; }
-
-        public string Location { get; set; }
- 
-        public string CategoryName { get; set; }
-
-
+        public string DepartmentId { get; set; }
         public string DepartmentName { get; set; }
-
-
+        public string OrganizationId { get; set; }
         public string OrganizationName { get; set; }
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }
+        public int WorkflowId { get; set; }
         public List<FileUploadViewModel> FileUploads { get; set; }
 
     }

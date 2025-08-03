@@ -20,6 +20,7 @@ namespace Project.Data.Entity
 
         public DateTime? ProcessingEndDate { get; set; }
         public string? ProcessingContent {  get; set; }  
+        public int WorkflowId {  get; set; }    
 
 
         public LocationType Location  { get; set; }
