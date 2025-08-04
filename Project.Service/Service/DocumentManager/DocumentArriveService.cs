@@ -49,7 +49,7 @@ namespace Project.Service.Service.DocumentManager
                     SymbolNumber = model.SymbolNumber,
                     Security = model.Security,
                     Location = LocationType.Arrive,
-                    Type = DocumentType.NewDocument,
+                    Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = model.ProcessingEndDate,
                     CategoryId = model.CategoryId,
                     DeptId = model.DeptId,

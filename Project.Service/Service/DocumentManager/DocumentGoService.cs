@@ -57,7 +57,7 @@ namespace Project.Service.Service.DocumentManager
                         SymbolNumber = "",
                         Security = SecurityLevel.Normal,
                         Location = LocationType.Go,
-                        Type = DocumentType.NewDocument,
+                        Type = DocumentType.OutgoingDocument,
                         ProcessingEndDate = model.ProcessingEndDate,
                         CategoryId = model.CategoryId,
                         DeptId = model.DeptId,
