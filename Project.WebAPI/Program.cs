@@ -41,7 +41,8 @@ using Project.Service.Service.Email.QueueService;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.SignNowManager;
 using Project.Service.Service.DocumentTransferManager;
-
+using Project.Service.Service.WorkflowManager;
+using Refit;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -278,6 +279,7 @@ builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
 builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
+builder.Services.AddScoped<IWorkflowService, WorkflowService>();
 
 // Add HttpClient for SignNow API
 builder.Services.AddHttpClient<SignNowService>(client =>
@@ -291,6 +293,15 @@ builder.Services.AddHttpClient<IAuthApiService, AuthApiService>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.Add("User-Agent", "ExternalAPI/1.0");
 });
+
+// Add Refit for Java Workflow API
+builder.Services.AddRefitClient<IJavaWorkflowApi>()
+    .ConfigureHttpClient(client =>
+    {
+        client.BaseAddress = new Uri(builder.Configuration["JavaApi:BaseUrl"] ?? "http://localhost:8080");
+        client.Timeout = TimeSpan.FromSeconds(30);
+        client.DefaultRequestHeaders.Add("User-Agent", "WorkflowAPI/1.0");
+    });
 
 // Validators
 builder.Services.AddScoped<UserProfileUpdateModelValidator>();

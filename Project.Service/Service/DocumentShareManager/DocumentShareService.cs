@@ -11,6 +11,7 @@ using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FilterModel;
+using Project.Model.Model.WorkflowModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
@@ -18,6 +19,7 @@ using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Paginiated;
 using Project.Service.Service.Permissons;
 using Project.Service.Service.UserManager;
+using Project.Service.Service.WorkflowManager;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -28,7 +30,7 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentShareManager
 {
     public class DocumentShareService(IUnitOfWork unitOfWork,
-       IMapper mapper, IFileService fileUploadService, IDocumentProcessService documentProcessService, IPermissionService permissionService) : IDocumentShareService
+       IMapper mapper, IFileService fileUploadService, IDocumentProcessService documentProcessService, IPermissionService permissionService, IWorkflowService workflowService) : IDocumentShareService
     {
 
 
@@ -36,15 +38,33 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
+                // Find user with IsViewable and IsEditable permissions
+                var processUser = model.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? created;
+                
+                var startWorkflowRequest = new StartWorkflowRequest
+                {
+                    WorkflowId = (long) model.WorkflowId,
+                    DocumentId = (long) model.DocumentId,
+                    Condition = model.Condition,
+                    StartUser = created,
+                    ProcessUser = processUser
+                };
 
-                var sharedList = model.Model.Select(resusult => new DocumentShared
+                var workflowResult = await workflowService.StartProcess(startWorkflowRequest);
+                if (!workflowResult.IsSuccess)
+                {
+                    return Result<bool>.Failure($"Lỗi khi khởi tạo luồng xử lý: {workflowResult.Error}");
+                }
+
+
+                var sharedList = model.Model.Select(result => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
+                    UserId = result.UserId,
+                    IsViewable = result.IsViewable,
+                    IsEditable = result.IsEditable,
+                    IsDeletable = result.IsDeletable,
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
