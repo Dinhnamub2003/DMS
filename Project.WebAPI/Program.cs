@@ -36,6 +36,7 @@ using Project.WebAPI.Filters;
 using Project.Service.Service.Email.QueueService;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.SignNowManager;
+using Project.Service.Service.DocumentTransferManager;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -266,7 +267,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
-
+builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
 

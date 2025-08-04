@@ -760,7 +760,7 @@ namespace Project.Data.Data
                     Summary = "Document A",
                     Urgency = UrgencyLevel.Normal,
                     Security = SecurityLevel.Normal,
-                    Type = DocumentType.NewDocument,
+                    Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = DateTime.Now.AddDays(7),
                     ProcessingContent = "ProcessingContent Demo 1",
 
@@ -777,7 +777,7 @@ namespace Project.Data.Data
                     Summary = "Document B",
                     Urgency = UrgencyLevel.Fast,
                     Security = SecurityLevel.Confidential,
-                    Type = DocumentType.ArriveDocument,
+                    Type = DocumentType.OutgoingDocument,
                     ProcessingContent = "ProcessingContent Demo 2",
 
                     ProcessingEndDate = DateTime.Now.AddDays(3),

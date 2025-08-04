@@ -1,0 +1,17 @@
+﻿using Project.Data.Abstractions.Entities;
+using Project.Data.Enum;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Project.Data.Entity
+{
+    public class DocumentTransfer : EntityAuditBase<int>
+    {
+        public int OrganizationId { get; set; }
+        public int DocumentId { get; set; }
+        public DocumentTransferStatus Status { get; set; }
+    }
+}
