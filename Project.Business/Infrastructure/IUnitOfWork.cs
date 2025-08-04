@@ -42,6 +42,12 @@ namespace Project.Business.Infrastructure
         IBaseRepository<SignNowAccount> SignNowAccountRepository { get; }
         IEmailRequestQueueRepository EmailRequestQueueRepository { get; }
         IEmailTemplateRepository EmailTemplateRepository { get; }
+        IBaseRepository<Administrator> AdministratorRepository { get; }
+        IBaseRepository<Follower> FollowerRepository { get; }
+        IBaseRepository<TrackingBook> TrackingBookRepository { get; }
+        IBaseRepository<ComponentReferenceTemplate> ComponentReferenceTemplateRepository { get; }
+        IBaseRepository<ReferenceTemplate> ReferenceTemplateRepository { get; }
+        IBaseRepository<TrackingBookCategory> TrackingBookCategoryRepository { get; }
 
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;

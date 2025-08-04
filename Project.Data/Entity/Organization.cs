@@ -28,5 +28,6 @@ List<OrganizationInvitation>(); // Các lời mời đã nhận
 List<OrganizationLink>();
         public virtual ICollection<OrganizationLink> LinksAsOrganization2 { get; set; } = new
 List<OrganizationLink>();
+        public virtual ICollection<TrackingBook> TrackingBooks { get; set; } = new List<TrackingBook>();
     }
 }

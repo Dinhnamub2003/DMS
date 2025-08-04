@@ -35,6 +35,12 @@ namespace Project.Data.Constants
         internal const string SignDocuments = "sign_documents";
         internal const string SignNowAccounts = "sign_now_accounts";
         internal const string DocumentTransfers = "document_transfers";
+        internal const string TrackingBooks = "tracking_books";
+        internal const string ReferenceTemplates = "reference_templates";
+        internal const string ComponentReferenceTemplate = "component_reference_template";
+        internal const string TrackingBookCategories = "tracking_book_categories";
+        internal const string Administrators = "administrators";
+        internal const string Followers = "followers";
 
         // Permission Tables
         internal const string Permissions = "permission";

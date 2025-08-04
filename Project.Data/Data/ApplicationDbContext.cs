@@ -48,6 +48,12 @@ namespace Project.Data.Data
         public DbSet<OrganizationInvitation> OrganizationInvitations { get; set; }
         public DbSet<OrganizationLink> OrganizationLinks { get; set; }
 
+        public DbSet<TrackingBook> TrackingBooks { get; set; }
+        public DbSet<TrackingBookCategory> TrackingBookCategories { get; set; }
+        public DbSet<Administrator> Administrators { get; set; }
+        public DbSet<Follower> Followers { get; set; }
+        public DbSet<ReferenceTemplate> ReferenceTemplates { get; set; }
+        public DbSet<ComponentReferenceTemplate> ComponentReferenceTemplates { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

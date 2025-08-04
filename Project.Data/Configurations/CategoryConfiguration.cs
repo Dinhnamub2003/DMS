@@ -21,6 +21,9 @@ namespace Project.Data.Configurations
             builder.Property(x => x.Description)
                 .HasMaxLength(500);
 
+            builder.Property(x => x.Acronym)
+                .HasMaxLength(25);
+
             builder.Property(x => x.Status)
                 .HasDefaultValue(1);
 
@@ -73,6 +76,11 @@ namespace Project.Data.Configurations
                 .WithOne(x => x.Category)
                 .HasForeignKey(x => x.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(x => x.TrackingBookCategories)
+                .WithOne(x => x.Category)
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

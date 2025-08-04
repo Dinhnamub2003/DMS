@@ -163,7 +163,54 @@ namespace Project.Data.Data
 
         private static void SeedCategories(ModelBuilder modelBuilder)
         {
+            // Sử dụng một thời điểm cố định cho các trường audit
+            var now = DateTimeOffset.UtcNow;
+            var systemUserId = 1; // ID của người dùng hệ thống hoặc admin
+
             modelBuilder.Entity<Category>().HasData(
+                new Category
+                {
+                    Id = 1,
+                    Name = "Category A",
+                    Description = "Danh mục A",
+                    Acronym = "CA", // <<-- THÊM GIÁ TRỊ CHO ACRONYM
+                    Status = 1,
+                    DeptId = 1,
+                    CreatedDate = now, // <<-- THÊM GIÁ TRỊ CHO CÁC TRƯỜNG AUDIT
+                    ModifiedDate = now,
+                    CreatedBy = systemUserId,
+                    ModifiedBy = systemUserId,
+                    IsDeleted = false
+                },
+                new Category
+                {
+                    Id = 2,
+                    Name = "Category B",
+                    Description = "Danh mục B",
+                    Acronym = "CB", // <<-- THÊM GIÁ TRỊ CHO ACRONYM
+                    Status = 1,
+                    DeptId = 1,
+                    ParentCategoryId = 1,
+                    CreatedDate = now, // <<-- THÊM GIÁ TRỊ CHO CÁC TRƯỜNG AUDIT
+                    ModifiedDate = now,
+                    CreatedBy = systemUserId,
+                    ModifiedBy = systemUserId,
+                    IsDeleted = false
+                },
+                new Category
+                {
+                    Id = 3,
+                    Name = "Category C",
+                    Description = "Danh mục C",
+                    Acronym = "CC", // <<-- THÊM GIÁ TRỊ CHO ACRONYM
+                    Status = 1,
+                    DeptId = 2,
+                    CreatedDate = now, // <<-- THÊM GIÁ TRỊ CHO CÁC TRƯỜNG AUDIT
+                    ModifiedDate = now,
+                    CreatedBy = systemUserId,
+                    ModifiedBy = systemUserId,
+                    IsDeleted = false
+                }
                 new Category { Id = 1, Name = "Category A", Description = "Danh mục A", Status = 1, DeptId = 1 },
                 new Category { Id = 2, Name = "Category B", Description = "Danh mục B", Status = 1, DeptId = 1 },
                 new Category { Id = 3, Name = "Category C", Description = "Danh mục C", Status = 1, DeptId = 2 }
@@ -794,7 +841,15 @@ namespace Project.Data.Data
        
 
 
-
+        private static void SeedComponentReferenceTemplate(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ComponentReferenceTemplate>().HasData(
+                new ComponentReferenceTemplate { Id = 1, Element = "Số thứ tự", Acronym = "[stt]" },
+                new ComponentReferenceTemplate { Id = 2, Element = "Hình thức văn bản", Acronym = "[hinhthucvanban]" },
+                new ComponentReferenceTemplate { Id = 3, Element = "Đơn vị", Acronym = "[donvi]" },
+                new ComponentReferenceTemplate { Id = 4, Element = "Năm", Acronym = "[nam]" }
+            );
+        }
 
 
 
