@@ -1,22 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Project.Service.Service.AdministratorManager;
-using Project.Model.Model.AdministratorModel;
+using Project.Service.Service.FollowerManager;
+using Project.Model.Model.FollowerModel;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.TrackingBook
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AdministratorController : ControllerBase
+    public class FollowerController : ControllerBase
     {
-        private readonly IAdministratorService _administratorService;
+        private readonly IFollowerService _followerService;
 
-        public AdministratorController(IAdministratorService administratorService)
+        public FollowerController(IFollowerService followerService)
         {
-            _administratorService = administratorService;
+            _followerService = followerService;
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddAdministrator([FromBody] AdministratorAddModel administratorAdd)
+        public async Task<IActionResult> AddFollower([FromBody] FollowerAddModel followerAdd)
         {
             if (!ModelState.IsValid)
             {
@@ -28,14 +28,14 @@ namespace Project.WebAPI.Controllers
                 });
             }
 
-            var result = await _administratorService.AddAdministratorAsync(administratorAdd);
+            var result = await _followerService.AddFollowerAsync(followerAdd);
 
             if (result.IsSuccess)
             {
                 return Ok(new
                 {
                     success = true,
-                    message = "Thêm người kiểm duyệt thành công",
+                    message = "Thêm người theo dõi thành công",
                     data = result.Data
                 });
             }
@@ -47,17 +47,17 @@ namespace Project.WebAPI.Controllers
             });
         }
 
-        [HttpPost("{administratorId}/tracking-book/{trackingBookId}")]
-        public async Task<IActionResult> DeleteAdministrator(
-            [FromRoute] int administratorId,
+        [HttpPost("{followerId}/tracking-book/{trackingBookId}")]
+        public async Task<IActionResult> DeleteFollower(
+            [FromRoute] int followerId,
             [FromRoute] int trackingBookId)
         {
-            if (administratorId <= 0)
+            if (followerId <= 0)
             {
                 return BadRequest(new
                 {
                     success = false,
-                    message = "ID người kiểm duyệt không hợp lệ"
+                    message = "ID người theo dõi không hợp lệ"
                 });
             }
 
@@ -70,14 +70,14 @@ namespace Project.WebAPI.Controllers
                 });
             }
 
-            var result = await _administratorService.DeleteAdministratorAsync(administratorId, trackingBookId);
+            var result = await _followerService.DeleteFollowerAsync(followerId, trackingBookId);
 
             if (result.IsSuccess)
             {
                 return Ok(new
                 {
                     success = true,
-                    message = "Xóa người kiểm duyệt thành công"
+                    message = "Xóa người theo dõi thành công"
                 });
             }
 
@@ -88,19 +88,19 @@ namespace Project.WebAPI.Controllers
             });
         }
 
-        [HttpGet("{administratorId}/tracking-books")]
-        public async Task<IActionResult> GetAllTrackingBookByAdministratorId([FromRoute] int administratorId)
+        [HttpGet("{followerId}/tracking-books")]
+        public async Task<IActionResult> GetAllTrackingBookByFollowerId([FromRoute] int followerId)
         {
-            if (administratorId <= 0)
+            if (followerId <= 0)
             {
                 return BadRequest(new
                 {
                     success = false,
-                    message = "ID người kiểm duyệt không hợp lệ"
+                    message = "ID người theo dõi không hợp lệ"
                 });
             }
 
-            var result = await _administratorService.GetAllTrackingBookByAdministratorIdAsync(administratorId);
+            var result = await _followerService.GetAllTrackingBookByFollowerIdAsync(followerId);
 
             if (result.IsSuccess)
             {

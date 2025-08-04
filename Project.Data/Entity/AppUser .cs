@@ -51,14 +51,12 @@ List<DocumentFeedback>();
 List<DocumentShared>();
 
         // Custom relationships
-        public virtual ICollection<UserPermission> UserPermissions { get; set; } = new List<UserPermission>();
-        public virtual ICollection<DocumentStatus> DocumentStatuses { get; set; } = new List<DocumentStatus>();
+
+
         public virtual ICollection<FileUpload> FileUploads { get; set; } = new List<FileUpload>();
         public virtual ICollection<UserPermission> ProvidedPermissions { get; set; } = new List<UserPermission>();
         public virtual ICollection<Administrator> Administrators { get; set; } = new List<Administrator>();
         public virtual ICollection<Follower> Followers { get; set; } = new List<Follower>();
-        public virtual ICollection<UserPermission> ProvidedPermissions { get; set; } = new
-List<UserPermission>();
         public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
         // NEW: Navigation properties for OrganizationInvitation
 

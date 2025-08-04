@@ -2,7 +2,7 @@
 using Project.Service.Service.ReferenceTemplateManager;
 using Project.Model.Model.ReferenceTemplateModel;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.TrackingBook
 {
     [ApiController]
     [Route("api/[controller]")]

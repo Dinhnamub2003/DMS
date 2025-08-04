@@ -190,7 +190,6 @@ namespace Project.Data.Data
                     Acronym = "CB", // <<-- THÊM GIÁ TRỊ CHO ACRONYM
                     Status = 1,
                     DeptId = 1,
-                    ParentCategoryId = 1,
                     CreatedDate = now, // <<-- THÊM GIÁ TRỊ CHO CÁC TRƯỜNG AUDIT
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -211,9 +210,6 @@ namespace Project.Data.Data
                     ModifiedBy = systemUserId,
                     IsDeleted = false
                 }
-                new Category { Id = 1, Name = "Category A", Description = "Danh mục A", Status = 1, DeptId = 1 },
-                new Category { Id = 2, Name = "Category B", Description = "Danh mục B", Status = 1, DeptId = 1 },
-                new Category { Id = 3, Name = "Category C", Description = "Danh mục C", Status = 1, DeptId = 2 }
             );
         }
 

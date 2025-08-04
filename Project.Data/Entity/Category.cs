@@ -21,16 +21,11 @@ namespace Project.Data.Entity
 
         // Foreign Keys
         public int DeptId { get; set; }
-        public int? ParentCategoryId { get; set; }
 
         // Navigation Properties
         [ForeignKey("DeptId")]
         public virtual Department Department { get; set; }
 
-        [ForeignKey("ParentCategoryId")]
-        public virtual Category ParentCategory { get; set; }
-
-        public virtual ICollection<Category> SubCategories { get; set; } = new List<Category>();
         public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
         public virtual ICollection<TrackingBookCategory> TrackingBookCategories { get; set; } = new List<TrackingBookCategory>();
     }

@@ -30,8 +30,6 @@ namespace Project.Data.Configurations
             builder.Property(x => x.DeptId)
                 .IsRequired();
 
-            builder.Property(x => x.ParentCategoryId)
-                .IsRequired(false);
 
 
             // Audit Properties
@@ -62,15 +60,6 @@ namespace Project.Data.Configurations
                 .HasForeignKey(x => x.DeptId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.ParentCategory)
-                .WithMany(x => x.SubCategories)
-                .HasForeignKey(x => x.ParentCategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(x => x.SubCategories)
-                .WithOne(x => x.ParentCategory)
-                .HasForeignKey(x => x.ParentCategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(x => x.Documents)
                 .WithOne(x => x.Category)

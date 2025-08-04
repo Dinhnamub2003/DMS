@@ -4,7 +4,7 @@ using Project.Model.Model.TrackingBookModel;
 using Project.Data.Enum;
 using System.ComponentModel.DataAnnotations;
 
-namespace Project.WebAPI.Controllers
+namespace Project.WebAPI.Controllers.TrackingBook
 {
     [ApiController]
     [Route("api/[controller]")]
