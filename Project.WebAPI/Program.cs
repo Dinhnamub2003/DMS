@@ -43,6 +43,8 @@ using Project.Service.Service.SignNowManager;
 using Project.Service.Service.DocumentTransferManager;
 using Project.Service.Service.WorkflowManager;
 using Refit;
+using Project.Service.Service.CurrentNumberManager;
+using Project.Service.Service.ComponentReferenceTemplate;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -204,7 +206,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-
+builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
 builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();

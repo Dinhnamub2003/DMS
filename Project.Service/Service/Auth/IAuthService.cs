@@ -14,7 +14,7 @@ namespace Project.Service.Service.Auth
         Task<Result<AuthResponseModel>> LoginAsync(string username, string password);
         Task<Result<bool>> RegisterAsync(AppUser user, string password);
 
-         Task<Result<AuthResponseModel>> LoginWithSeededRoleAsync(string roleName);
+        Task<Result<AuthResponseModel>> LoginWithSeededRoleAsync(string roleName);
         Task<Result<bool>> ConfirmAccountAsync(string email, string code);
         Task<Result<bool>> ForgotPasswordAsync(string email);
         Task<Result<bool>> ResetPasswordAsync(string token, string newPassword);
