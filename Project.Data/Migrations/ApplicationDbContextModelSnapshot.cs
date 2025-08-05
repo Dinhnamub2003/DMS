@@ -110,6 +110,51 @@ namespace Project.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.Administrator", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "TrackingBookId");
+
+                    b.ToTable("administrators", (string)null);
+                });
+
             modelBuilder.Entity("Project.Data.Entity.AppRefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -490,9 +535,9 @@ namespace Project.Data.Migrations
                             Id = 1,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/1.jpg",
-                            ConcurrencyStamp = "e1d5415e-5613-44b1-aa67-6302dc716c60",
+                            ConcurrencyStamp = "619a024e-4936-46c6-968a-d9bbc9023a3c",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truongkunnn1@gmail.com",
@@ -503,15 +548,15 @@ namespace Project.Data.Migrations
                             LastName = "Minh",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TRUONGKUNNN1@GMAIL.COM",
                             NormalizedUserName = "TRUONG.DONVI",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234567",
                             PhoneNumberConfirmed = true,
                             RoleId = 1,
-                            SecurityStamp = "06e461b5-d6a7-4607-8d00-6df794bc036e",
+                            SecurityStamp = "7d22f934-a878-4883-80d2-f5f42d201445",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.donvi"
@@ -521,9 +566,9 @@ namespace Project.Data.Migrations
                             Id = 17,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/1.jpg",
-                            ConcurrencyStamp = "765df70d-d440-420a-88d6-4b8fedcd61a7",
+                            ConcurrencyStamp = "43dc88b7-3e53-4953-a66b-31b604502dac",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1977, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "kibyhunter99@gmail.com",
@@ -534,15 +579,15 @@ namespace Project.Data.Migrations
                             LastName = "Trường",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "KIBYHUNTER99@GMAIL.COM",
                             NormalizedUserName = "TRUONG.DONVI2",
                             OrganizationId = 2,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234554",
                             PhoneNumberConfirmed = true,
                             RoleId = 1,
-                            SecurityStamp = "c09c13ee-aa4f-408e-b958-64c8a4af350f",
+                            SecurityStamp = "565c457e-92e0-4e36-9ef3-2cbde1a6b205",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.donvi2"
@@ -552,9 +597,9 @@ namespace Project.Data.Migrations
                             Id = 18,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/2.jpg",
-                            ConcurrencyStamp = "0fbeb594-2dcd-49e6-95c7-85c6034b7c8b",
+                            ConcurrencyStamp = "ae2610e4-dcbf-46d5-b61d-92dded6c79da",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truongvx2003nb@gmail.com",
@@ -565,15 +610,15 @@ namespace Project.Data.Migrations
                             LastName = "Trường",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TRUONGVX2003NB@GMAIL.COM",
                             NormalizedUserName = "PHO.TRUONG2.DONVI",
                             OrganizationId = 2,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0988291471",
                             PhoneNumberConfirmed = true,
                             RoleId = 2,
-                            SecurityStamp = "1a5eb489-683f-455b-9a40-d8dfc752026e",
+                            SecurityStamp = "4a19f3da-e266-482b-a462-c0c56297acb5",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.truong2.donvi"
@@ -583,9 +628,9 @@ namespace Project.Data.Migrations
                             Id = 2,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/2.jpg",
-                            ConcurrencyStamp = "3d3ef182-0761-49db-8277-b21589908092",
+                            ConcurrencyStamp = "2a56738b-446d-4285-a916-3e290f6ffea7",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "pho.truong.donvi@company.vn",
@@ -596,15 +641,15 @@ namespace Project.Data.Migrations
                             LastName = "Hoa",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "PHO.TRUONG.DONVI@COMPANY.VN",
                             NormalizedUserName = "PHO.TRUONG.DONVI",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234568",
                             PhoneNumberConfirmed = true,
                             RoleId = 2,
-                            SecurityStamp = "b76f3631-6304-479e-8551-d9da99d31d4c",
+                            SecurityStamp = "0973f0a7-5c50-4954-ad23-229aebb51573",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.truong.donvi"
@@ -614,9 +659,9 @@ namespace Project.Data.Migrations
                             Id = 3,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/3.jpg",
-                            ConcurrencyStamp = "eae8e5cf-d4ab-48bb-825d-a9bcb8cfed61",
+                            ConcurrencyStamp = "9d5e4116-4cf4-4acb-a975-9abd251e8688",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1978, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truong.phongban.a@company.vn",
@@ -627,15 +672,15 @@ namespace Project.Data.Migrations
                             LastName = "Đức",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TRUONG.PHONGBAN.A@COMPANY.VN",
                             NormalizedUserName = "TRUONG.PHONGBAN.A",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234569",
                             PhoneNumberConfirmed = true,
                             RoleId = 3,
-                            SecurityStamp = "4fc22257-baa3-4d4d-8c2f-7c6b44966694",
+                            SecurityStamp = "ac192575-a7ab-4a87-8d6f-3ae87b423287",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.phongban.a"
@@ -645,9 +690,9 @@ namespace Project.Data.Migrations
                             Id = 4,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/4.jpg",
-                            ConcurrencyStamp = "96ac8fea-1df5-46a2-a421-41d9aa39ecaf",
+                            ConcurrencyStamp = "80196c13-8897-4166-a6be-6ff61d077c3e",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1982, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "truong.phongban.b@company.vn",
@@ -658,15 +703,15 @@ namespace Project.Data.Migrations
                             LastName = "Lan",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TRUONG.PHONGBAN.B@COMPANY.VN",
                             NormalizedUserName = "TRUONG.PHONGBAN.B",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234570",
                             PhoneNumberConfirmed = true,
                             RoleId = 3,
-                            SecurityStamp = "cd775db3-0ad8-483d-bf2f-7c8eaca3c7ae",
+                            SecurityStamp = "2be978b6-bac1-4f10-9006-e619b85ce976",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "truong.phongban.b"
@@ -676,9 +721,9 @@ namespace Project.Data.Migrations
                             Id = 5,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/5.jpg",
-                            ConcurrencyStamp = "22c7c417-4a32-408a-813a-cd77090e7cb7",
+                            ConcurrencyStamp = "1a2fca74-b1ee-415b-af90-9c39a5b9821f",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1985, 9, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "pho.phongban.a@company.vn",
@@ -689,15 +734,15 @@ namespace Project.Data.Migrations
                             LastName = "Tùng",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "PHO.PHONGBAN.A@COMPANY.VN",
                             NormalizedUserName = "PHO.PHONGBAN.A",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234571",
                             PhoneNumberConfirmed = true,
                             RoleId = 4,
-                            SecurityStamp = "bf96a1ae-ad10-473e-9f6d-245abf5f63e5",
+                            SecurityStamp = "bccbc1c2-cd4c-48f6-ad20-e470881269b8",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.phongban.a"
@@ -707,9 +752,9 @@ namespace Project.Data.Migrations
                             Id = 6,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/6.jpg",
-                            ConcurrencyStamp = "b51bc713-b706-400c-bdae-34283925cfac",
+                            ConcurrencyStamp = "0b4f057f-0976-4385-8f7f-a5f458ddd55f",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1987, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "pho.phongban.b@company.vn",
@@ -720,15 +765,15 @@ namespace Project.Data.Migrations
                             LastName = "Mai",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "PHO.PHONGBAN.B@COMPANY.VN",
                             NormalizedUserName = "PHO.PHONGBAN.B",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234572",
                             PhoneNumberConfirmed = true,
                             RoleId = 4,
-                            SecurityStamp = "bdf40f53-1634-46fa-b313-bd501d8c7a5e",
+                            SecurityStamp = "1e7df77b-0d77-4c4b-b8b5-7e1063c3291c",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "pho.phongban.b"
@@ -738,9 +783,9 @@ namespace Project.Data.Migrations
                             Id = 7,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/7.jpg",
-                            ConcurrencyStamp = "2c9ac54a-7a50-4126-896e-29dfbd32b8d5",
+                            ConcurrencyStamp = "44091115-46a5-4f8f-b73d-b4408ed2d89e",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1988, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "to.truong.a1@company.vn",
@@ -751,15 +796,15 @@ namespace Project.Data.Migrations
                             LastName = "Hải",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TO.TRUONG.A1@COMPANY.VN",
                             NormalizedUserName = "TO.TRUONG.A1",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234573",
                             PhoneNumberConfirmed = true,
                             RoleId = 5,
-                            SecurityStamp = "9fe72f2d-7ae8-405d-b7a3-815796cd6888",
+                            SecurityStamp = "94360d5f-b8fd-4330-923e-759e8ab5b62b",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "to.truong.a1"
@@ -769,9 +814,9 @@ namespace Project.Data.Migrations
                             Id = 8,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/8.jpg",
-                            ConcurrencyStamp = "078e3910-9838-48b6-a7d8-55aa53b0a000",
+                            ConcurrencyStamp = "7cc44063-426e-4da4-a323-5d8f220ffef2",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1990, 2, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "to.truong.b1@company.vn",
@@ -782,15 +827,15 @@ namespace Project.Data.Migrations
                             LastName = "Nga",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "TO.TRUONG.B1@COMPANY.VN",
                             NormalizedUserName = "TO.TRUONG.B1",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234574",
                             PhoneNumberConfirmed = true,
                             RoleId = 5,
-                            SecurityStamp = "46526692-6b1e-4ea2-9bfd-2ea9a7ab9c8c",
+                            SecurityStamp = "6dcb6f71-a3e6-4581-a168-b7cf12e26bf4",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "to.truong.b1"
@@ -800,9 +845,9 @@ namespace Project.Data.Migrations
                             Id = 9,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/9.jpg",
-                            ConcurrencyStamp = "b6b1b0ae-68a6-4e01-8b87-eac6cab97bc3",
+                            ConcurrencyStamp = "5fc306bb-b103-4630-ae45-17a00ed38a00",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1992, 8, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.a1@company.vn",
@@ -813,15 +858,15 @@ namespace Project.Data.Migrations
                             LastName = "Thành",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "CHUYENVIEN.A1@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.A1",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234575",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
-                            SecurityStamp = "c3e80e3a-b995-4fd6-8e36-f7d9a047e857",
+                            SecurityStamp = "49f82a7d-3697-42d4-967a-42396a68ab3e",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.a1"
@@ -831,9 +876,9 @@ namespace Project.Data.Migrations
                             Id = 10,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/10.jpg",
-                            ConcurrencyStamp = "499f6812-9072-4d3f-94c4-f933425f7fd5",
+                            ConcurrencyStamp = "d6ef9c5b-30c8-4255-b08a-56b4f7be4b0f",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1993, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.a2@company.vn",
@@ -844,15 +889,15 @@ namespace Project.Data.Migrations
                             LastName = "Linh",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "CHUYENVIEN.A2@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.A2",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234576",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
-                            SecurityStamp = "f01e08ac-612f-4a85-8f91-2a23ed2226a9",
+                            SecurityStamp = "9dd81772-1c7f-4274-a75d-ab52c1b0bce3",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.a2"
@@ -862,9 +907,9 @@ namespace Project.Data.Migrations
                             Id = 11,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/11.jpg",
-                            ConcurrencyStamp = "cd50139e-ad1b-4ffe-8f14-3dbded2865ad",
+                            ConcurrencyStamp = "1424616a-0f5d-48e6-8029-4ac16a1fa946",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1991, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.b1@company.vn",
@@ -875,15 +920,15 @@ namespace Project.Data.Migrations
                             LastName = "Quang",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "CHUYENVIEN.B1@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.B1",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234577",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
-                            SecurityStamp = "aa64503a-e546-4eb3-a0a3-139a6112625c",
+                            SecurityStamp = "a17bfc39-61f1-4386-8469-6419e95aefed",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.b1"
@@ -893,9 +938,9 @@ namespace Project.Data.Migrations
                             Id = 12,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/12.jpg",
-                            ConcurrencyStamp = "f7d94767-948c-4b46-9d90-8c94d5a77ecd",
+                            ConcurrencyStamp = "07e64d27-6dec-4772-8e32-3c68b2dbb3cc",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Dob = new DateTime(1994, 1, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "chuyenvien.b2@company.vn",
@@ -906,15 +951,15 @@ namespace Project.Data.Migrations
                             LastName = "Hương",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "CHUYENVIEN.B2@COMPANY.VN",
                             NormalizedUserName = "CHUYENVIEN.B2",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234578",
                             PhoneNumberConfirmed = true,
                             RoleId = 6,
-                            SecurityStamp = "908b1a10-41e3-43de-a9ab-86771930eefd",
+                            SecurityStamp = "187acbed-e51e-4fc8-b9a2-4fad9848f652",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "chuyenvien.b2"
@@ -924,9 +969,9 @@ namespace Project.Data.Migrations
                             Id = 13,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/13.jpg",
-                            ConcurrencyStamp = "444637a7-47ab-4899-b6e8-d3ac72b11187",
+                            ConcurrencyStamp = "a6e6ec67-88f6-4e3f-b9ec-f772c0d77ca9",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1989, 7, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "vanthu.org1@company.vn",
@@ -937,15 +982,15 @@ namespace Project.Data.Migrations
                             LastName = "Bình",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "VANTHU.ORG1@COMPANY.VN",
                             NormalizedUserName = "VANTHU.ORG1",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234579",
                             PhoneNumberConfirmed = true,
                             RoleId = 7,
-                            SecurityStamp = "26a5831b-f9f5-4082-b615-a816c6b7786f",
+                            SecurityStamp = "2352086c-ac14-451c-a875-c34917e9616c",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "vanthu.org1"
@@ -955,9 +1000,9 @@ namespace Project.Data.Migrations
                             Id = 14,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/14.jpg",
-                            ConcurrencyStamp = "55807193-5f2a-4a98-a35d-510259fe997f",
+                            ConcurrencyStamp = "1090cfe2-b254-4c2e-9f76-9a7904c57c70",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 3,
                             Dob = new DateTime(1986, 3, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "vanthu.org2@company.vn",
@@ -968,15 +1013,15 @@ namespace Project.Data.Migrations
                             LastName = "Thu",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "VANTHU.ORG2@COMPANY.VN",
                             NormalizedUserName = "VANTHU.ORG2",
                             OrganizationId = 2,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234580",
                             PhoneNumberConfirmed = true,
                             RoleId = 7,
-                            SecurityStamp = "4931c4af-45e2-4016-a050-186661ceba2d",
+                            SecurityStamp = "d6945d5e-0b43-460e-ae41-43329eb6039f",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "vanthu.org2"
@@ -986,9 +1031,9 @@ namespace Project.Data.Migrations
                             Id = 15,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/15.jpg",
-                            ConcurrencyStamp = "9031a9d1-2c43-48aa-8cf2-030ad2e3b7f0",
+                            ConcurrencyStamp = "eb4069dd-f79c-4cac-ab4d-8e310b51f98d",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Dob = new DateTime(1983, 12, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin.org1@company.vn",
@@ -999,15 +1044,15 @@ namespace Project.Data.Migrations
                             LastName = "Org1",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "ADMIN.ORG1@COMPANY.VN",
                             NormalizedUserName = "ADMIN.ORG1",
                             OrganizationId = 1,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234581",
                             PhoneNumberConfirmed = true,
                             RoleId = 8,
-                            SecurityStamp = "d131d48f-7817-45b1-a8d6-4a30ed3e32d6",
+                            SecurityStamp = "5017e7f3-d36f-4293-abd8-4c92f1e298f6",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "admin.org1"
@@ -1017,9 +1062,9 @@ namespace Project.Data.Migrations
                             Id = 16,
                             AccessFailedCount = 0,
                             Avatar = "https://via.placeholder.com/150/16.jpg",
-                            ConcurrencyStamp = "082501f9-8062-4e50-9426-a5a8894d3f87",
+                            ConcurrencyStamp = "25781c08-e878-4a7d-937f-2bb349c090eb",
                             CreatedBy = 1,
-                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 3,
                             Dob = new DateTime(1981, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin.org2@company.vn",
@@ -1030,15 +1075,15 @@ namespace Project.Data.Migrations
                             LastName = "Org2",
                             LockoutEnabled = false,
                             ModifiedBy = 1,
-                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)),
                             NormalizedEmail = "ADMIN.ORG2@COMPANY.VN",
                             NormalizedUserName = "ADMIN.ORG2",
                             OrganizationId = 2,
-                            PasswordHash = "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==",
                             PhoneNumber = "0901234582",
                             PhoneNumberConfirmed = true,
                             RoleId = 8,
-                            SecurityStamp = "906f0cfd-07eb-45ba-9112-6b5993f6c23a",
+                            SecurityStamp = "f5171bf9-0cdb-4fe3-a7c6-2cd9f64c5340",
                             Status = 1,
                             TwoFactorEnabled = false,
                             UserName = "admin.org2"
@@ -1052,6 +1097,11 @@ namespace Project.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Acronym")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
@@ -1086,9 +1136,6 @@ namespace Project.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("ParentCategoryId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -1102,49 +1149,139 @@ namespace Project.Data.Migrations
 
                     b.HasIndex("Name");
 
-                    b.HasIndex("ParentCategoryId");
-
                     b.ToTable("categories", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Acronym = "CA",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Description = "Danh mục A",
                             IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category A",
                             Status = 1
                         },
                         new
                         {
                             Id = 2,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Acronym = "CB",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 1,
                             Description = "Danh mục B",
                             IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category B",
                             Status = 1
                         },
                         new
                         {
                             Id = 3,
-                            CreatedBy = 0,
-                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Acronym = "CC",
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)),
                             DeptId = 2,
                             Description = "Danh mục C",
                             IsDeleted = false,
-                            ModifiedBy = 0,
-                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Category C",
                             Status = 1
+                        });
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.ComponentReferenceTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Acronym")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Element")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("component_reference_template", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Acronym = "[stt]",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Element = "Số thứ tự",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Acronym = "[hinhthucvanban]",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Element = "Hình thức văn bản",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Acronym = "[donvi]",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Element = "Đơn vị",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Acronym = "[nam]",
+                            CreatedBy = 0,
+                            CreatedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Element = "Năm",
+                            IsDeleted = false,
+                            ModifiedBy = 0,
+                            ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -1303,10 +1440,16 @@ namespace Project.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("TrackingBookId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.Property<int>("Urgency")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WorkflowId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -1320,6 +1463,8 @@ namespace Project.Data.Migrations
                     b.HasIndex("OrganizationId");
 
                     b.HasIndex("ProcessingEndDate");
+
+                    b.HasIndex("TrackingBookId");
 
                     b.HasIndex("CategoryId", "Type");
 
@@ -1339,12 +1484,13 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 1",
-                            ProcessingEndDate = new DateTime(2025, 8, 10, 18, 33, 34, 753, DateTimeKind.Local).AddTicks(3827),
+                            ProcessingEndDate = new DateTime(2025, 8, 12, 15, 9, 5, 87, DateTimeKind.Local).AddTicks(2643),
                             Security = 1,
                             Summary = "Document A",
                             SymbolNumber = "DOC-001",
                             Type = 1,
-                            Urgency = 1
+                            Urgency = 1,
+                            WorkflowId = 0
                         },
                         new
                         {
@@ -1359,12 +1505,13 @@ namespace Project.Data.Migrations
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             OrganizationId = 1,
                             ProcessingContent = "ProcessingContent Demo 2",
-                            ProcessingEndDate = new DateTime(2025, 8, 6, 18, 33, 34, 753, DateTimeKind.Local).AddTicks(3869),
+                            ProcessingEndDate = new DateTime(2025, 8, 8, 15, 9, 5, 87, DateTimeKind.Local).AddTicks(2676),
                             Security = 2,
                             Summary = "Document B",
                             SymbolNumber = "DOC-002",
                             Type = 2,
-                            Urgency = 2
+                            Urgency = 2,
+                            WorkflowId = 0
                         });
                 });
 
@@ -1589,6 +1736,52 @@ namespace Project.Data.Migrations
                     b.ToTable("documents_shared", (string)null);
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.DocumentTransfer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.ToTable("document_transfers", (string)null);
+                });
+
             modelBuilder.Entity("Project.Data.Entity.EmailRequestQueue", b =>
                 {
                     b.Property<int>("Id")
@@ -1753,6 +1946,9 @@ namespace Project.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AppUserId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
 
@@ -1808,6 +2004,8 @@ namespace Project.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AppUserId");
+
                     b.HasIndex("CreatedDate");
 
                     b.HasIndex("DocumentId");
@@ -1815,6 +2013,51 @@ namespace Project.Data.Migrations
                     b.HasIndex("Version");
 
                     b.ToTable("file_uploads", (string)null);
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.Follower", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "TrackingBookId");
+
+                    b.ToTable("followers", (string)null);
                 });
 
             modelBuilder.Entity("Project.Data.Entity.InvitationToken", b =>
@@ -2488,6 +2731,61 @@ namespace Project.Data.Migrations
                             ModifiedBy = 0,
                             ModifiedDate = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.ReferenceTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("NumberingType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TemplateReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ValueReferenceNumber")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumberingType");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("TrackingBookId", "NumberingType");
+
+                    b.ToTable("reference_templates", (string)null);
                 });
 
             modelBuilder.Entity("Project.Data.Entity.RolePermission", b =>
@@ -3218,6 +3516,151 @@ namespace Project.Data.Migrations
                     b.ToTable("sign_now_accounts", (string)null);
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.TrackingBook", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DisplayOrderNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ResetBook")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StartNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasMaxLength(255)
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("DisplayOrderNumber");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("StartDate");
+
+                    b.HasIndex("StartNumber");
+
+                    b.HasIndex("Type");
+
+                    b.HasIndex("OrganizationId", "Type");
+
+                    b.ToTable("tracking_books", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedBy = 1,
+                            CreatedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2779), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayOrderNumber = 1,
+                            EndDate = new DateTime(2025, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
+                            ModifiedBy = 1,
+                            ModifiedDate = new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2789), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Sổ công văn đến năm 2025",
+                            OrganizationId = 1,
+                            ResetBook = false,
+                            StartDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartNumber = 1,
+                            Status = 2,
+                            Type = 1
+                        });
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBookCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CurrentNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("DeleteAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ModifiedDate")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TrackingBookId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("TrackingBookId");
+
+                    b.HasIndex("CategoryId", "TrackingBookId");
+
+                    b.ToTable("tracking_book_categories", (string)null);
+                });
+
             modelBuilder.Entity("Project.Data.Entity.UserPermission", b =>
                 {
                     b.Property<int>("Id")
@@ -3326,6 +3769,25 @@ namespace Project.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.Administrator", b =>
+                {
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("Administrators")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("Administrators")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TrackingBook");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Project.Data.Entity.AppRefreshToken", b =>
                 {
                     b.HasOne("Project.Data.Entity.AppUser", "User")
@@ -3369,14 +3831,7 @@ namespace Project.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Project.Data.Entity.Category", "ParentCategory")
-                        .WithMany("SubCategories")
-                        .HasForeignKey("ParentCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("Department");
-
-                    b.Navigation("ParentCategory");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Department", b =>
@@ -3416,11 +3871,18 @@ namespace Project.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("Documents")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Category");
 
                     b.Navigation("Department");
 
                     b.Navigation("Organization");
+
+                    b.Navigation("TrackingBook");
 
                     b.Navigation("User");
                 });
@@ -3497,6 +3959,10 @@ namespace Project.Data.Migrations
 
             modelBuilder.Entity("Project.Data.Entity.FileUpload", b =>
                 {
+                    b.HasOne("Project.Data.Entity.AppUser", null)
+                        .WithMany("FileUploads")
+                        .HasForeignKey("AppUserId");
+
                     b.HasOne("Project.Data.Entity.Document", "Document")
                         .WithMany("FileUploads")
                         .HasForeignKey("DocumentId")
@@ -3504,6 +3970,25 @@ namespace Project.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Document");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.Follower", b =>
+                {
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("Followers")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.AppUser", "User")
+                        .WithMany("Followers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TrackingBook");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.InvitationToken", b =>
@@ -3596,6 +4081,17 @@ namespace Project.Data.Migrations
                     b.Navigation("Organization2");
                 });
 
+            modelBuilder.Entity("Project.Data.Entity.ReferenceTemplate", b =>
+                {
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("ReferenceTemplates")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TrackingBook");
+                });
+
             modelBuilder.Entity("Project.Data.Entity.RolePermission", b =>
                 {
                     b.HasOne("Project.Data.Entity.Permission", "Permission")
@@ -3632,6 +4128,36 @@ namespace Project.Data.Migrations
                     b.Navigation("Document");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBook", b =>
+                {
+                    b.HasOne("Project.Data.Entity.Organization", "Organization")
+                        .WithMany("TrackingBooks")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBookCategory", b =>
+                {
+                    b.HasOne("Project.Data.Entity.Category", "Category")
+                        .WithMany("TrackingBookCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Project.Data.Entity.TrackingBook", "TrackingBook")
+                        .WithMany("TrackingBookCategories")
+                        .HasForeignKey("TrackingBookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("TrackingBook");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.UserPermission", b =>
@@ -3672,6 +4198,8 @@ namespace Project.Data.Migrations
 
             modelBuilder.Entity("Project.Data.Entity.AppUser", b =>
                 {
+                    b.Navigation("Administrators");
+
                     b.Navigation("Claims");
 
                     b.Navigation("DocumentFeedbacks");
@@ -3681,6 +4209,10 @@ namespace Project.Data.Migrations
                     b.Navigation("DocumentShared");
 
                     b.Navigation("Documents");
+
+                    b.Navigation("FileUploads");
+
+                    b.Navigation("Followers");
 
                     b.Navigation("HandledInvitations");
 
@@ -3703,7 +4235,7 @@ namespace Project.Data.Migrations
                 {
                     b.Navigation("Documents");
 
-                    b.Navigation("SubCategories");
+                    b.Navigation("TrackingBookCategories");
                 });
 
             modelBuilder.Entity("Project.Data.Entity.Department", b =>
@@ -3747,6 +4279,8 @@ namespace Project.Data.Migrations
 
                     b.Navigation("SentInvitations");
 
+                    b.Navigation("TrackingBooks");
+
                     b.Navigation("Users");
                 });
 
@@ -3760,6 +4294,19 @@ namespace Project.Data.Migrations
                     b.Navigation("RolePermissions");
 
                     b.Navigation("UserPermissions");
+                });
+
+            modelBuilder.Entity("Project.Data.Entity.TrackingBook", b =>
+                {
+                    b.Navigation("Administrators");
+
+                    b.Navigation("Documents");
+
+                    b.Navigation("Followers");
+
+                    b.Navigation("ReferenceTemplates");
+
+                    b.Navigation("TrackingBookCategories");
                 });
 #pragma warning restore 612, 618
         }
