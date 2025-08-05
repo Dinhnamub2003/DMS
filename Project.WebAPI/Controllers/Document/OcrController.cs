@@ -60,7 +60,45 @@ namespace Project.WebAPI.Controllers.Document
             }
         }
 
+        [HttpPost("summary-text")]
+        public async Task<IActionResult> SummaryText(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("Vui lòng chọn tệp cần xử lý.");
 
+            var ext = Path.GetExtension(file.FileName);
+            if (!_ocrService.IsSupportedFileExtension(ext))
+                return BadRequest("Chỉ hỗ trợ file PDF và hình ảnh (png, jpg, jpeg, bmp, tiff)");
+
+            var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ext);
+            await using (var stream = new FileStream(tempPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            try
+            {
+                // Chỉ OCR phần đầu văn bản
+                var fullText = await _ocrService.ScanFullTextAsync(tempPath);
+
+                // Nhận diện có phải công văn không
+                if (!await _ai.IsLikelyOfficialDocument(fullText))
+                    return BadRequest("Tệp tải lên không phải là công văn hành chính.");
+
+                // Trích xuất metadata bằng Gemini hoặc fallback thủ công
+                SummaryResultModel metadata;
+                 metadata = await _ai.SummaryDocument(fullText);
+                if (metadata == null || string.IsNullOrWhiteSpace(metadata.SummaryDocument))
+                {
+                    Console.WriteLine("Fallback ParseMetadata do lỗi Gemini");
+                }
+                return Ok(metadata.SummaryDocument);
+            }
+            finally
+            {
+                System.IO.File.Delete(tempPath);
+            }
+        }
 
     }
 

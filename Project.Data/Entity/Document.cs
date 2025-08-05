@@ -31,6 +31,7 @@ namespace Project.Data.Entity
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
         public int OrganizationId { get; set; }
+        public int? TrackingBookId { get; set; }
 
         // Navigation Properties
         [ForeignKey("CategoryId")]
@@ -44,6 +45,8 @@ namespace Project.Data.Entity
 
         [ForeignKey("CreatedBy")]
         public virtual AppUser User { get; set; }
+        [ForeignKey("TrackingBookId")]
+        public virtual TrackingBook? TrackingBook { get; set; }
 
         public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new List<DocumentProcess>();
         public virtual ICollection<DocumentFeedback> DocumentFeedbacks { get; set; } = new List<DocumentFeedback>();
