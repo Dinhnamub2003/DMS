@@ -244,6 +244,29 @@ namespace Project.WebAPI.Controllers.TrackingBook
                 message = result.Error
             });
         }
+        [HttpPut("store-document-to-trackingbook")]
+        public async Task<IActionResult> StoreDocumentToTrackingBook([FromQuery] int documentId, [FromQuery] int trackingBookId)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var result = await _trackingBookService.StoreDocumentToTrackingBook(documentId,trackingBookId);
+            if (result.IsSuccess)
+            {
+                return Ok(new
+                {
+                    success = true,
+                    message = "Lưu tài liệu vào sổ theo dõi thành công",
+                    data = result.Data
+                });
+            }
+            return BadRequest(new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
     }
     public class ChangeStatusRequest
     {

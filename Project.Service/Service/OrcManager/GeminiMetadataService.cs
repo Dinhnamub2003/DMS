@@ -39,7 +39,7 @@ namespace Project.Service.Service.OrcManager
             "\n\"\"\"";
 
 
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={_apiKey}";
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={_apiKey}";
 
             var requestBody = new
             {
@@ -134,7 +134,58 @@ namespace Project.Service.Service.OrcManager
 
             return reply?.Trim().StartsWith("Có", StringComparison.OrdinalIgnoreCase) == true;
         }
+        public async Task<SummaryResultModel> SummaryDocument(string ocrText)
+        {
+            // Corrected raw string literal for 'prompt'
+            // We use {ocrText} to directly embed the content of the ocrText variable.
+            string prompt =
+            $"Bạn là hệ thống AI. Hãy phân tích dữ liệu OCR tiếng Việt sau và chỉ trả về nội dung tóm tắt của công văn, không giải thích, không thêm mô tả, không ghi 'Dưới đây là kết quả' hay bất kỳ chữ nào khác." +
+            "{\n" +
+            "Dữ liệu OCR:\n\"\"\"\n" +
+            ocrText +
+            "\n\"\"\"";
 
+
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={_apiKey}";
+
+            var requestBody = new
+            {
+                contents = new[]
+                {
+            new
+            {
+                parts = new[]
+                {
+                    new { text = prompt }
+                }
+            }
+        }
+            };
+
+            var requestContent = new StringContent(
+                JsonSerializer.Serialize(requestBody),
+                Encoding.UTF8,
+                "application/json"
+            );
+
+
+
+            var response = await _httpClient.PostAsync(url, requestContent);
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+            var reply = json
+                .GetProperty("candidates")[0]
+                .GetProperty("content")
+                .GetProperty("parts")[0]
+                .GetProperty("text")
+                .GetString();
+
+            return new SummaryResultModel
+            {
+                SummaryDocument = reply?.Trim() ?? "Không trích xuất được dữ liệu"
+            };
+        }
 
     }
 }

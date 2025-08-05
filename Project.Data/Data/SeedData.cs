@@ -29,7 +29,8 @@ namespace Project.Data.Data
     
 
             SeedDocuments(modelBuilder);
-
+            SeedComponentReferenceTemplate(modelBuilder);
+            SeedTrackingBooks(modelBuilder);
         }
 
 
@@ -806,7 +807,6 @@ namespace Project.Data.Data
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = DateTime.Now.AddDays(7),
                     ProcessingContent = "ProcessingContent Demo 1",
-
                     Location = LocationType.Go,
                     SymbolNumber = "DOC-001",
                     CategoryId = 1,
@@ -822,7 +822,6 @@ namespace Project.Data.Data
                     Security = SecurityLevel.Confidential,
                     Type = DocumentType.OutgoingDocument,
                     ProcessingContent = "ProcessingContent Demo 2",
-
                     ProcessingEndDate = DateTime.Now.AddDays(3),
                     Location = LocationType.Arrive,
                     SymbolNumber = "DOC-002",
@@ -847,11 +846,28 @@ namespace Project.Data.Data
             );
         }
 
-
-
-
-
-
-
+        private static void SeedTrackingBooks(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<TrackingBook>().HasData(
+                new TrackingBook
+                {
+                    Id = 1,
+                    Name = "Sổ công văn đến năm 2025",
+                    Status = TrackingBookStatus.Active,        // Enum → sẽ được convert sang int
+                    Type = TrackingBookType.IncomingTrackingBook,          // Enum → sẽ được convert sang int
+                    StartNumber = 1,
+                    DisplayOrderNumber = 1,
+                    ResetBook = false,
+                    StartDate = new DateTime(2025, 1, 1),
+                    EndDate = new DateTime(2025, 12, 31),
+                    OrganizationId = 1,                        // 🟡 Đảm bảo Org ID = 1 tồn tại trong seed
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = 1,
+                    ModifiedBy = 1,
+                    IsDeleted = false
+                }
+            );
+        }
     }
 }

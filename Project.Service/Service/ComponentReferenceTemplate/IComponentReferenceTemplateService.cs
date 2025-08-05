@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.ComponentReferenceTemplate
 {
-    internal class IComponentReferenceTemplateService
+    public interface IComponentReferenceTemplateService
     {
     }
 }

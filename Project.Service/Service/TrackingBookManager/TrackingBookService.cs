@@ -250,7 +250,7 @@ namespace Project.Service.Service.TrackingBookManager
                         {
                             if (trackingBookAdd.ReferenceTemplate?.NumberingType == NumberingType.NumberingByRegister)
                             {
-                                var noMaxTrackingBook = await _unitOfWork.TrackingBookRepository.GetQuery().Where( t => t.Type == TrackingBookType.OutcomingTrackingBook && t.OrganizationId == trackingBook.OrganizationId && !t.IsDeleted && t.EndDate >= DateTime.UtcNow)
+                                var noMaxTrackingBook = await _unitOfWork.TrackingBookRepository.GetQuery().Where(t => t.Type == TrackingBookType.OutcomingTrackingBook && t.OrganizationId == trackingBook.OrganizationId && !t.IsDeleted && t.EndDate >= DateTime.UtcNow)
                                     .OrderByDescending(t => t.DisplayOrderNumber)
                                     .Select(t => t.DisplayOrderNumber)
                                     .FirstOrDefaultAsync();
@@ -761,6 +761,39 @@ namespace Project.Service.Service.TrackingBookManager
             catch (Exception ex)
             {
                 return Result<bool>.Failure($"Có lỗi xảy ra khi cập nhật sổ theo dõi: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> StoreDocumentToTrackingBook(int trackingBookId, int documentID)
+        {
+            try
+            {
+                var trackingBook = _unitOfWork.TrackingBookRepository.GetQuery()
+                    .Where(tb => tb.Id == trackingBookId && !tb.IsDeleted)
+                    .FirstOrDefault();
+                if (trackingBook == null)
+                {
+                    return Result<bool>.Failure("Không tìm thấy sổ theo dõi hoặc đã bị xóa.");
+                }
+                var document =  await _unitOfWork.DocumentRepository.GetByIdAsync(documentID);
+                if (document == null)
+                {
+                    return Result<bool>.Failure("Không tìm thấy tài liệu.");
+                }
+                document.TrackingBookId = trackingBookId;
+                _unitOfWork.DocumentRepository.Update(document);
+
+                var saveResult = _unitOfWork.SaveChangesAsync();
+
+                if (saveResult.Result == 0)
+                {
+                    return Result<bool>.Failure("Không thể lưu tài liệu vào sổ theo dõi.");
+                }
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Có lỗi xảy ra khi lưu tài liệu vào sổ theo dõi: {ex.Message}");
             }
         }
     }

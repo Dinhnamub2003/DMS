@@ -14,6 +14,47 @@ namespace Project.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "component_reference_template",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Element = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    Acronym = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_component_reference_template", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "document_transfers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    OrganizationId = table.Column<int>(type: "int", nullable: false),
+                    DocumentId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_document_transfers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "EmailRequestQueue",
                 columns: table => new
                 {
@@ -216,6 +257,39 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "tracking_books",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Status = table.Column<int>(type: "int", maxLength: 255, nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    StartNumber = table.Column<int>(type: "int", nullable: false),
+                    DisplayOrderNumber = table.Column<int>(type: "int", nullable: false),
+                    ResetBook = table.Column<bool>(type: "bit", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    OrganizationId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_tracking_books", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_tracking_books_organizations_OrganizationId",
+                        column: x => x.OrganizationId,
+                        principalTable: "organizations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "role_claims",
                 columns: table => new
                 {
@@ -278,9 +352,9 @@ namespace Project.Data.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Acronym = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
                     DeptId = table.Column<int>(type: "int", nullable: false),
-                    ParentCategoryId = table.Column<int>(type: "int", nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -291,12 +365,6 @@ namespace Project.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_categories", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_categories_categories_ParentCategoryId",
-                        column: x => x.ParentCategoryId,
-                        principalTable: "categories",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_categories_departments_DeptId",
                         column: x => x.DeptId,
@@ -365,6 +433,99 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "reference_templates",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TemplateReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    NumberingType = table.Column<int>(type: "int", nullable: false),
+                    ValueReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_reference_templates", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_reference_templates_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "tracking_book_categories",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CategoryId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CurrentNumber = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_tracking_book_categories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_tracking_book_categories_categories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "categories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_tracking_book_categories_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "administrators",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_administrators", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_administrators_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_administrators_user_UserId",
+                        column: x => x.UserId,
+                        principalTable: "user",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "documents",
                 columns: table => new
                 {
@@ -376,11 +537,13 @@ namespace Project.Data.Migrations
                     Type = table.Column<int>(type: "int", nullable: false),
                     ProcessingEndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ProcessingContent = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    WorkflowId = table.Column<int>(type: "int", nullable: false),
                     Location = table.Column<int>(type: "int", nullable: false),
                     SymbolNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CategoryId = table.Column<int>(type: "int", nullable: false),
                     DeptId = table.Column<int>(type: "int", nullable: false),
                     OrganizationId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -410,11 +573,49 @@ namespace Project.Data.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
+                        name: "FK_documents_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
                         name: "FK_documents_user_CreatedBy",
                         column: x => x.CreatedBy,
                         principalTable: "user",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "followers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_followers", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_followers_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_followers_user_UserId",
+                        column: x => x.UserId,
+                        principalTable: "user",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -750,6 +951,7 @@ namespace Project.Data.Migrations
                     IsRelatedDoc = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     IsEncryptedFile = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     EncryptedKey = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AppUserId = table.Column<int>(type: "int", nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -766,6 +968,11 @@ namespace Project.Data.Migrations
                         principalTable: "documents",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_file_uploads_user_AppUserId",
+                        column: x => x.AppUserId,
+                        principalTable: "user",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -878,6 +1085,17 @@ namespace Project.Data.Migrations
                         principalTable: "user",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.InsertData(
+                table: "component_reference_template",
+                columns: new[] { "Id", "Acronym", "CreatedBy", "CreatedDate", "DeleteAt", "Element", "ModifiedBy", "ModifiedDate" },
+                values: new object[,]
+                {
+                    { 1, "[stt]", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Số thứ tự", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 2, "[hinhthucvanban]", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Hình thức văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 3, "[donvi]", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Đơn vị", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 4, "[nam]", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Năm", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) }
                 });
 
             migrationBuilder.InsertData(
@@ -994,113 +1212,133 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.InsertData(
+                table: "tracking_books",
+                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DisplayOrderNumber", "EndDate", "ModifiedBy", "ModifiedDate", "Name", "OrganizationId", "ResetBook", "StartDate", "StartNumber", "Status", "Type" },
+                values: new object[] { 1, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2779), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(2025, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2789), new TimeSpan(0, 0, 0, 0, 0)), "Sổ công văn đến năm 2025", 1, false, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 2, 1 });
+
+            migrationBuilder.InsertData(
                 table: "categories",
-                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "ParentCategoryId", "Status" },
+                columns: new[] { "Id", "Acronym", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "Status" },
                 values: new object[,]
                 {
-                    { 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục A", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Category A", null, 1 },
-                    { 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục B", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Category B", null, 1 },
-                    { 3, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "Danh mục C", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Category C", null, 1 }
+                    { 1, "CA", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục A", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)), "Category A", 1 },
+                    { 2, "CB", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục B", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)), "Category B", 1 },
+                    { 3, "CC", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "Danh mục C", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 87, DateTimeKind.Unspecified).AddTicks(2523), new TimeSpan(0, 0, 0, 0, 0)), "Category C", 1 }
                 });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 1, 0, "https://via.placeholder.com/150/1.jpg", "e1d5415e-5613-44b1-aa67-6302dc716c60", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "truongkunnn1@gmail.com", true, "Nguyễn Văn", true, "Minh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "TRUONGKUNNN1@GMAIL.COM", "TRUONG.DONVI", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234567", true, 1, "06e461b5-d6a7-4607-8d00-6df794bc036e", 1, false, "truong.donvi" });
+                values: new object[] { 1, 0, "https://via.placeholder.com/150/1.jpg", "619a024e-4936-46c6-968a-d9bbc9023a3c", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "truongkunnn1@gmail.com", true, "Nguyễn Văn", true, "Minh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "TRUONGKUNNN1@GMAIL.COM", "TRUONG.DONVI", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234567", true, 1, "7d22f934-a878-4883-80d2-f5f42d201445", 1, false, "truong.donvi" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 2, 0, "https://via.placeholder.com/150/2.jpg", "3d3ef182-0761-49db-8277-b21589908092", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), "pho.truong.donvi@company.vn", true, "Trần Thị", "Hoa", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "PHO.TRUONG.DONVI@COMPANY.VN", "PHO.TRUONG.DONVI", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234568", true, 2, "b76f3631-6304-479e-8551-d9da99d31d4c", 1, false, "pho.truong.donvi" });
+                values: new object[] { 2, 0, "https://via.placeholder.com/150/2.jpg", "2a56738b-446d-4285-a916-3e290f6ffea7", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), "pho.truong.donvi@company.vn", true, "Trần Thị", "Hoa", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "PHO.TRUONG.DONVI@COMPANY.VN", "PHO.TRUONG.DONVI", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234568", true, 2, "0973f0a7-5c50-4954-ad23-229aebb51573", 1, false, "pho.truong.donvi" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 3, 0, "https://via.placeholder.com/150/3.jpg", "eae8e5cf-d4ab-48bb-825d-a9bcb8cfed61", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1978, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.a@company.vn", true, "Lê Văn", true, "Đức", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.A@COMPANY.VN", "TRUONG.PHONGBAN.A", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234569", true, 3, "4fc22257-baa3-4d4d-8c2f-7c6b44966694", 1, false, "truong.phongban.a" });
+                values: new object[] { 3, 0, "https://via.placeholder.com/150/3.jpg", "9d5e4116-4cf4-4acb-a975-9abd251e8688", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1978, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.a@company.vn", true, "Lê Văn", true, "Đức", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.A@COMPANY.VN", "TRUONG.PHONGBAN.A", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234569", true, 3, "ac192575-a7ab-4a87-8d6f-3ae87b423287", 1, false, "truong.phongban.a" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 4, 0, "https://via.placeholder.com/150/4.jpg", "96ac8fea-1df5-46a2-a421-41d9aa39ecaf", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1982, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.b@company.vn", true, "Phạm Thị", "Lan", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.B@COMPANY.VN", "TRUONG.PHONGBAN.B", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234570", true, 3, "cd775db3-0ad8-483d-bf2f-7c8eaca3c7ae", 1, false, "truong.phongban.b" });
+                values: new object[] { 4, 0, "https://via.placeholder.com/150/4.jpg", "80196c13-8897-4166-a6be-6ff61d077c3e", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1982, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.b@company.vn", true, "Phạm Thị", "Lan", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.B@COMPANY.VN", "TRUONG.PHONGBAN.B", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234570", true, 3, "2be978b6-bac1-4f10-9006-e619b85ce976", 1, false, "truong.phongban.b" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 5, 0, "https://via.placeholder.com/150/5.jpg", "22c7c417-4a32-408a-813a-cd77090e7cb7", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1985, 9, 18, 0, 0, 0, 0, DateTimeKind.Unspecified), "pho.phongban.a@company.vn", true, "Hoàng Văn", true, "Tùng", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "PHO.PHONGBAN.A@COMPANY.VN", "PHO.PHONGBAN.A", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234571", true, 4, "bf96a1ae-ad10-473e-9f6d-245abf5f63e5", 1, false, "pho.phongban.a" });
+                values: new object[] { 5, 0, "https://via.placeholder.com/150/5.jpg", "1a2fca74-b1ee-415b-af90-9c39a5b9821f", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1985, 9, 18, 0, 0, 0, 0, DateTimeKind.Unspecified), "pho.phongban.a@company.vn", true, "Hoàng Văn", true, "Tùng", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "PHO.PHONGBAN.A@COMPANY.VN", "PHO.PHONGBAN.A", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234571", true, 4, "bccbc1c2-cd4c-48f6-ad20-e470881269b8", 1, false, "pho.phongban.a" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 6, 0, "https://via.placeholder.com/150/6.jpg", "b51bc713-b706-400c-bdae-34283925cfac", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1987, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "pho.phongban.b@company.vn", true, "Vũ Thị", "Mai", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "PHO.PHONGBAN.B@COMPANY.VN", "PHO.PHONGBAN.B", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234572", true, 4, "bdf40f53-1634-46fa-b313-bd501d8c7a5e", 1, false, "pho.phongban.b" });
+                values: new object[] { 6, 0, "https://via.placeholder.com/150/6.jpg", "0b4f057f-0976-4385-8f7f-a5f458ddd55f", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1987, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "pho.phongban.b@company.vn", true, "Vũ Thị", "Mai", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "PHO.PHONGBAN.B@COMPANY.VN", "PHO.PHONGBAN.B", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234572", true, 4, "1e7df77b-0d77-4c4b-b8b5-7e1063c3291c", 1, false, "pho.phongban.b" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 7, 0, "https://via.placeholder.com/150/7.jpg", "2c9ac54a-7a50-4126-896e-29dfbd32b8d5", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1988, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), "to.truong.a1@company.vn", true, "Đặng Văn", true, "Hải", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "TO.TRUONG.A1@COMPANY.VN", "TO.TRUONG.A1", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234573", true, 5, "9fe72f2d-7ae8-405d-b7a3-815796cd6888", 1, false, "to.truong.a1" });
+                values: new object[] { 7, 0, "https://via.placeholder.com/150/7.jpg", "44091115-46a5-4f8f-b73d-b4408ed2d89e", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1988, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), "to.truong.a1@company.vn", true, "Đặng Văn", true, "Hải", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "TO.TRUONG.A1@COMPANY.VN", "TO.TRUONG.A1", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234573", true, 5, "94360d5f-b8fd-4330-923e-759e8ab5b62b", 1, false, "to.truong.a1" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 8, 0, "https://via.placeholder.com/150/8.jpg", "078e3910-9838-48b6-a7d8-55aa53b0a000", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1990, 2, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), "to.truong.b1@company.vn", true, "Bùi Thị", "Nga", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "TO.TRUONG.B1@COMPANY.VN", "TO.TRUONG.B1", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234574", true, 5, "46526692-6b1e-4ea2-9bfd-2ea9a7ab9c8c", 1, false, "to.truong.b1" });
+                values: new object[] { 8, 0, "https://via.placeholder.com/150/8.jpg", "7cc44063-426e-4da4-a323-5d8f220ffef2", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1990, 2, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), "to.truong.b1@company.vn", true, "Bùi Thị", "Nga", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "TO.TRUONG.B1@COMPANY.VN", "TO.TRUONG.B1", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234574", true, 5, "6dcb6f71-a3e6-4581-a168-b7cf12e26bf4", 1, false, "to.truong.b1" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 9, 0, "https://via.placeholder.com/150/9.jpg", "b6b1b0ae-68a6-4e01-8b87-eac6cab97bc3", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1992, 8, 7, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a1@company.vn", true, "Ngô Văn", true, "Thành", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A1@COMPANY.VN", "CHUYENVIEN.A1", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234575", true, 6, "c3e80e3a-b995-4fd6-8e36-f7d9a047e857", 1, false, "chuyenvien.a1" });
+                values: new object[] { 9, 0, "https://via.placeholder.com/150/9.jpg", "5fc306bb-b103-4630-ae45-17a00ed38a00", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1992, 8, 7, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a1@company.vn", true, "Ngô Văn", true, "Thành", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A1@COMPANY.VN", "CHUYENVIEN.A1", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234575", true, 6, "49f82a7d-3697-42d4-967a-42396a68ab3e", 1, false, "chuyenvien.a1" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 10, 0, "https://via.placeholder.com/150/10.jpg", "499f6812-9072-4d3f-94c4-f933425f7fd5", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1993, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a2@company.vn", true, "Đinh Thị", "Linh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A2@COMPANY.VN", "CHUYENVIEN.A2", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234576", true, 6, "f01e08ac-612f-4a85-8f91-2a23ed2226a9", 1, false, "chuyenvien.a2" });
+                values: new object[] { 10, 0, "https://via.placeholder.com/150/10.jpg", "d6ef9c5b-30c8-4255-b08a-56b4f7be4b0f", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1993, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a2@company.vn", true, "Đinh Thị", "Linh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A2@COMPANY.VN", "CHUYENVIEN.A2", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234576", true, 6, "9dd81772-1c7f-4274-a75d-ab52c1b0bce3", 1, false, "chuyenvien.a2" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 11, 0, "https://via.placeholder.com/150/11.jpg", "cd50139e-ad1b-4ffe-8f14-3dbded2865ad", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1991, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b1@company.vn", true, "Lý Văn", true, "Quang", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B1@COMPANY.VN", "CHUYENVIEN.B1", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234577", true, 6, "aa64503a-e546-4eb3-a0a3-139a6112625c", 1, false, "chuyenvien.b1" });
+                values: new object[] { 11, 0, "https://via.placeholder.com/150/11.jpg", "1424616a-0f5d-48e6-8029-4ac16a1fa946", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1991, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b1@company.vn", true, "Lý Văn", true, "Quang", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B1@COMPANY.VN", "CHUYENVIEN.B1", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234577", true, 6, "a17bfc39-61f1-4386-8469-6419e95aefed", 1, false, "chuyenvien.b1" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 12, 0, "https://via.placeholder.com/150/12.jpg", "f7d94767-948c-4b46-9d90-8c94d5a77ecd", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1994, 1, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b2@company.vn", true, "Cao Thị", "Hương", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B2@COMPANY.VN", "CHUYENVIEN.B2", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234578", true, 6, "908b1a10-41e3-43de-a9ab-86771930eefd", 1, false, "chuyenvien.b2" });
+                values: new object[] { 12, 0, "https://via.placeholder.com/150/12.jpg", "07e64d27-6dec-4772-8e32-3c68b2dbb3cc", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1994, 1, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b2@company.vn", true, "Cao Thị", "Hương", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B2@COMPANY.VN", "CHUYENVIEN.B2", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234578", true, 6, "187acbed-e51e-4fc8-b9a2-4fad9848f652", 1, false, "chuyenvien.b2" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 13, 0, "https://via.placeholder.com/150/13.jpg", "444637a7-47ab-4899-b6e8-d3ac72b11187", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1989, 7, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org1@company.vn", true, "Tô Văn", true, "Bình", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG1@COMPANY.VN", "VANTHU.ORG1", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234579", true, 7, "26a5831b-f9f5-4082-b615-a816c6b7786f", 1, false, "vanthu.org1" });
+                values: new object[] { 13, 0, "https://via.placeholder.com/150/13.jpg", "a6e6ec67-88f6-4e3f-b9ec-f772c0d77ca9", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1989, 7, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org1@company.vn", true, "Tô Văn", true, "Bình", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG1@COMPANY.VN", "VANTHU.ORG1", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234579", true, 7, "2352086c-ac14-451c-a875-c34917e9616c", 1, false, "vanthu.org1" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 14, 0, "https://via.placeholder.com/150/14.jpg", "55807193-5f2a-4a98-a35d-510259fe997f", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1986, 3, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org2@company.vn", true, "Dương Thị", "Thu", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG2@COMPANY.VN", "VANTHU.ORG2", 2, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234580", true, 7, "4931c4af-45e2-4016-a050-186661ceba2d", 1, false, "vanthu.org2" });
+                values: new object[] { 14, 0, "https://via.placeholder.com/150/14.jpg", "1090cfe2-b254-4c2e-9f76-9a7904c57c70", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1986, 3, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org2@company.vn", true, "Dương Thị", "Thu", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG2@COMPANY.VN", "VANTHU.ORG2", 2, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234580", true, 7, "d6945d5e-0b43-460e-ae41-43329eb6039f", 1, false, "vanthu.org2" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 15, 0, "https://via.placeholder.com/150/15.jpg", "9031a9d1-2c43-48aa-8cf2-030ad2e3b7f0", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1983, 12, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "admin.org1@company.vn", true, "Admin", true, "Org1", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN.ORG1@COMPANY.VN", "ADMIN.ORG1", 1, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234581", true, 8, "d131d48f-7817-45b1-a8d6-4a30ed3e32d6", 1, false, "admin.org1" });
+                values: new object[] { 15, 0, "https://via.placeholder.com/150/15.jpg", "eb4069dd-f79c-4cac-ab4d-8e310b51f98d", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1983, 12, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "admin.org1@company.vn", true, "Admin", true, "Org1", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN.ORG1@COMPANY.VN", "ADMIN.ORG1", 1, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234581", true, 8, "5017e7f3-d36f-4293-abd8-4c92f1e298f6", 1, false, "admin.org1" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 16, 0, "https://via.placeholder.com/150/16.jpg", "082501f9-8062-4e50-9426-a5a8894d3f87", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1981, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "admin.org2@company.vn", true, "Admin", "Org2", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN.ORG2@COMPANY.VN", "ADMIN.ORG2", 2, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234582", true, 8, "906f0cfd-07eb-45ba-9112-6b5993f6c23a", 1, false, "admin.org2" });
+                values: new object[] { 16, 0, "https://via.placeholder.com/150/16.jpg", "25781c08-e878-4a7d-937f-2bb349c090eb", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1981, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "admin.org2@company.vn", true, "Admin", "Org2", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN.ORG2@COMPANY.VN", "ADMIN.ORG2", 2, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234582", true, 8, "f5171bf9-0cdb-4fe3-a7c6-2cd9f64c5340", 1, false, "admin.org2" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 17, 0, "https://via.placeholder.com/150/1.jpg", "765df70d-d440-420a-88d6-4b8fedcd61a7", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1977, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "kibyhunter99@gmail.com", true, "Nguyễn Văn", true, "Trường", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "KIBYHUNTER99@GMAIL.COM", "TRUONG.DONVI2", 2, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0901234554", true, 1, "c09c13ee-aa4f-408e-b958-64c8a4af350f", 1, false, "truong.donvi2" });
+                values: new object[] { 17, 0, "https://via.placeholder.com/150/1.jpg", "43dc88b7-3e53-4953-a66b-31b604502dac", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1977, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "kibyhunter99@gmail.com", true, "Nguyễn Văn", true, "Trường", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "KIBYHUNTER99@GMAIL.COM", "TRUONG.DONVI2", 2, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0901234554", true, 1, "565c457e-92e0-4e36-9ef3-2cbde1a6b205", 1, false, "truong.donvi2" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 18, 0, "https://via.placeholder.com/150/2.jpg", "0fbeb594-2dcd-49e6-95c7-85c6034b7c8b", 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), "truongvx2003nb@gmail.com", true, "Vũ Xuân", "Trường", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 3, 11, 33, 34, 696, DateTimeKind.Unspecified).AddTicks(5531), new TimeSpan(0, 0, 0, 0, 0)), "TRUONGVX2003NB@GMAIL.COM", "PHO.TRUONG2.DONVI", 2, "AQAAAAIAAYagAAAAELpeErmHUYdU0sKOQfcku/jiy7qMiQUYD7JFjnrkW1bRozxYCHB9tdu/XHnQE3JdMA==", "0988291471", true, 2, "1a5eb489-683f-455b-9a40-d8dfc752026e", 1, false, "pho.truong2.donvi" });
+                values: new object[] { 18, 0, "https://via.placeholder.com/150/2.jpg", "ae2610e4-dcbf-46d5-b61d-92dded6c79da", 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1980, 7, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), "truongvx2003nb@gmail.com", true, "Vũ Xuân", "Trường", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 5, 8, 9, 5, 30, DateTimeKind.Unspecified).AddTicks(2905), new TimeSpan(0, 0, 0, 0, 0)), "TRUONGVX2003NB@GMAIL.COM", "PHO.TRUONG2.DONVI", 2, "AQAAAAIAAYagAAAAELhJHSGHTlFcgOi+TBo5ZO8ZDXFCMPkGM9cwnRxpl4TVFhV350uakux32HwHf1PBnQ==", "0988291471", true, 2, "4a19f3da-e266-482b-a462-c0c56297acb5", 1, false, "pho.truong2.donvi" });
 
             migrationBuilder.InsertData(
                 table: "documents",
-                columns: new[] { "Id", "CategoryId", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Location", "ModifiedBy", "ModifiedDate", "OrganizationId", "ProcessingContent", "ProcessingEndDate", "Security", "Summary", "SymbolNumber", "Type", "Urgency" },
+                columns: new[] { "Id", "CategoryId", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Location", "ModifiedBy", "ModifiedDate", "OrganizationId", "ProcessingContent", "ProcessingEndDate", "Security", "Summary", "SymbolNumber", "TrackingBookId", "Type", "Urgency", "WorkflowId" },
                 values: new object[,]
                 {
-                    { 1, 1, 1, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 1", new DateTime(2025, 8, 10, 18, 33, 34, 753, DateTimeKind.Local).AddTicks(3827), 1, "Document A", "DOC-001", 1, 1 },
-                    { 2, 2, 1, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 2", new DateTime(2025, 8, 6, 18, 33, 34, 753, DateTimeKind.Local).AddTicks(3869), 2, "Document B", "DOC-002", 2, 2 }
+                    { 1, 1, 1, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 1", new DateTime(2025, 8, 12, 15, 9, 5, 87, DateTimeKind.Local).AddTicks(2643), 1, "Document A", "DOC-001", null, 1, 1, 0 },
+                    { 2, 2, 1, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 2", new DateTime(2025, 8, 8, 15, 9, 5, 87, DateTimeKind.Local).AddTicks(2676), 2, "Document B", "DOC-002", null, 2, 2, 0 }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_administrators_TrackingBookId",
+                table: "administrators",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_administrators_UserId",
+                table: "administrators",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_administrators_UserId_TrackingBookId",
+                table: "administrators",
+                columns: new[] { "UserId", "TrackingBookId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_categories_CreatedDate",
@@ -1118,11 +1356,6 @@ namespace Project.Data.Migrations
                 column: "Name");
 
             migrationBuilder.CreateIndex(
-                name: "IX_categories_ParentCategoryId",
-                table: "categories",
-                column: "ParentCategoryId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_departments_CreatedDate",
                 table: "departments",
                 column: "CreatedDate");
@@ -1136,6 +1369,11 @@ namespace Project.Data.Migrations
                 name: "IX_departments_OrganizationId",
                 table: "departments",
                 column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_transfers_CreatedDate",
+                table: "document_transfers",
+                column: "CreatedDate");
 
             migrationBuilder.CreateIndex(
                 name: "IX_documents_CategoryId_Type",
@@ -1166,6 +1404,11 @@ namespace Project.Data.Migrations
                 name: "IX_documents_ProcessingEndDate",
                 table: "documents",
                 column: "ProcessingEndDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_documents_TrackingBookId",
+                table: "documents",
+                column: "TrackingBookId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_documents_feedback_CreatedDate",
@@ -1239,6 +1482,11 @@ namespace Project.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_file_uploads_AppUserId",
+                table: "file_uploads",
+                column: "AppUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_file_uploads_CreatedDate",
                 table: "file_uploads",
                 column: "CreatedDate");
@@ -1252,6 +1500,21 @@ namespace Project.Data.Migrations
                 name: "IX_file_uploads_Version",
                 table: "file_uploads",
                 column: "Version");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_followers_TrackingBookId",
+                table: "followers",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_followers_UserId",
+                table: "followers",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_followers_UserId_TrackingBookId",
+                table: "followers",
+                columns: new[] { "UserId", "TrackingBookId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_invitation_tokens_ExpiresAt",
@@ -1381,6 +1644,21 @@ namespace Project.Data.Migrations
                 column: "DisplayName");
 
             migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_NumberingType",
+                table: "reference_templates",
+                column: "NumberingType");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_TrackingBookId",
+                table: "reference_templates",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_TrackingBookId_NumberingType",
+                table: "reference_templates",
+                columns: new[] { "TrackingBookId", "NumberingType" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_refresh_tokens_IsDeleted",
                 table: "refresh_tokens",
                 column: "IsDeleted");
@@ -1449,6 +1727,56 @@ namespace Project.Data.Migrations
                 name: "IX_sign_documents_DocumentId",
                 table: "sign_documents",
                 column: "DocumentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_categories_CategoryId",
+                table: "tracking_book_categories",
+                column: "CategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_categories_CategoryId_TrackingBookId",
+                table: "tracking_book_categories",
+                columns: new[] { "CategoryId", "TrackingBookId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_categories_TrackingBookId",
+                table: "tracking_book_categories",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_CreatedDate",
+                table: "tracking_books",
+                column: "CreatedDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_DisplayOrderNumber",
+                table: "tracking_books",
+                column: "DisplayOrderNumber");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_OrganizationId",
+                table: "tracking_books",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_OrganizationId_Type",
+                table: "tracking_books",
+                columns: new[] { "OrganizationId", "Type" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_StartDate",
+                table: "tracking_books",
+                column: "StartDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_StartNumber",
+                table: "tracking_books",
+                column: "StartNumber");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_books_Type",
+                table: "tracking_books",
+                column: "Type");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
@@ -1545,6 +1873,15 @@ namespace Project.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "administrators");
+
+            migrationBuilder.DropTable(
+                name: "component_reference_template");
+
+            migrationBuilder.DropTable(
+                name: "document_transfers");
+
+            migrationBuilder.DropTable(
                 name: "documents_feedback");
 
             migrationBuilder.DropTable(
@@ -1563,6 +1900,9 @@ namespace Project.Data.Migrations
                 name: "file_uploads");
 
             migrationBuilder.DropTable(
+                name: "followers");
+
+            migrationBuilder.DropTable(
                 name: "invitation_tokens");
 
             migrationBuilder.DropTable(
@@ -1570,6 +1910,9 @@ namespace Project.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "organization_links");
+
+            migrationBuilder.DropTable(
+                name: "reference_templates");
 
             migrationBuilder.DropTable(
                 name: "refresh_tokens");
@@ -1585,6 +1928,9 @@ namespace Project.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "sign_now_accounts");
+
+            migrationBuilder.DropTable(
+                name: "tracking_book_categories");
 
             migrationBuilder.DropTable(
                 name: "user_claims");
@@ -1612,6 +1958,9 @@ namespace Project.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "categories");
+
+            migrationBuilder.DropTable(
+                name: "tracking_books");
 
             migrationBuilder.DropTable(
                 name: "user");

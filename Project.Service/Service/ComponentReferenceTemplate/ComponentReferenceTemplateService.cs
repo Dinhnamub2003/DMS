@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.CurrentNumberManager
 {
-    internal class ComponentReferenceTemplateService
+    public class ComponentReferenceTemplateService
     {
     }
 }

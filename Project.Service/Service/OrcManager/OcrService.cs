@@ -59,6 +59,40 @@ namespace Project.Service.Service.OrcManager
 
             return sb.ToString();
         }
+        public async Task<string> ScanFullTextAsync(string filePath)
+        {
+            var ext = Path.GetExtension(filePath).ToLowerInvariant();
+            var sb = new StringBuilder();
+
+            if (ext == ".pdf")
+            {
+                var images = ConvertPdfToImages(filePath); // Convert tất cả các trang PDF
+                foreach (var imgPath in images)
+                {
+                    var text = ExtractText(imgPath);
+                    sb.AppendLine(text);
+                    File.Delete(imgPath); // cleanup ảnh tạm
+
+                    // Ngắt sớm nếu đủ giới hạn
+                    if (sb.Length > 3000)
+                        break;
+                }
+            }
+            else if (SupportedImageExtensions.Contains(ext))
+            {
+                var text = ExtractText(filePath);
+                sb.AppendLine(text);
+            }
+            else
+            {
+                throw new InvalidOperationException("Unsupported file type for OCR.");
+            }
+
+            // Giới hạn nội dung trả về
+            var fullText = sb.ToString();
+            return fullText.Length <= 7000 ? fullText : fullText.Substring(0, 7000);
+        }
+
 
         public string ExtractText(string imagePath)
         {
