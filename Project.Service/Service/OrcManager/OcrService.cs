@@ -27,7 +27,7 @@ namespace Project.Service.Service.OrcManager
             return ext == ".pdf" || SupportedImageExtensions.Contains(ext);
         }
 
-        public async Task<string> ExtractHeaderTextAsync(string filePath, int maxPages = 1, int maxLines = 50)
+        public async Task<string> ExtractHeaderTextAsync(string filePath, int maxPages = 1, int maxLines = 30)
         {
             var ext = Path.GetExtension(filePath).ToLowerInvariant();
             var sb = new StringBuilder();
