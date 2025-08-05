@@ -32,6 +32,22 @@ namespace Project.Business.Infrastructure
                 return _appRoleRepository;
             }
         }
+        
+
+
+
+              private IBaseRepository<OrganizationRole>? _organizationRoleRepository;
+        public IBaseRepository<OrganizationRole> OrganizationRoleRepository
+        {
+            get
+            {
+                if (_organizationRoleRepository == null)
+                {
+                    _organizationRoleRepository = new OrganizationRoleRepository(_appDbContext);
+                }
+                return _organizationRoleRepository;
+            }
+        }
 
         // AppUser Repository
         private IBaseRepository<AppUser>? _appUserRepository;

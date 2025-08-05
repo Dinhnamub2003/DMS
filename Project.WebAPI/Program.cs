@@ -22,7 +22,6 @@ using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.OrcManager;
-using Project.Service.Service.OrganizationManager;
 using Project.Service.Service.Permissons;
 using Project.Service.Service.UserManager;
 using Project.Service.Service.TrackingBookManager;
@@ -34,7 +33,6 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 using System.Text;
-using Project.Service.Service.OrganizationAndLink;
 
 using Project.WebAPI.Filters;
 using Project.Service.Service.Email.QueueService;
@@ -43,6 +41,10 @@ using Project.Service.Service.SignNowManager;
 using Project.Service.Service.DocumentTransferManager;
 using Project.Service.Service.WorkflowManager;
 using Refit;
+using Project.Realtime.NotificationRealtime;
+using Project.Service.Service.OrganizationManager.Organizations;
+using Project.Service.Service.OrganizationManager.OrganizationAndLink;
+using Project.Service.Service.OrganizationRoles;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -204,6 +206,9 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IOrganizationRoleService, OrganizationRoleService>();
+builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
+
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
@@ -327,6 +332,8 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.UseCors("AllowWebApp");
+app.MapHub<NotificationHub>("/notificationHub");
+
 app.UseSession();
 app.UseRouting();
 app.UseAuthentication();

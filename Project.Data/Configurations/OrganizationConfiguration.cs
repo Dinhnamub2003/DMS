@@ -82,6 +82,12 @@ namespace Project.Data.Configurations
                 .WithOne(ol => ol.Organization2)
                 .HasForeignKey(ol => ol.Organization2Id)
                 .OnDelete(DeleteBehavior.Restrict); // Không xóa tổ chức nếu là Org2 trong liên kết
+
+            // THÊM VÀO ĐÂY: Cấu hình cho OrganizationRoles
+            builder.HasMany(o => o.OrganizationRoles)
+                .WithOne(or => or.Organization)
+                .HasForeignKey(or => or.OrganizationId)
+                .OnDelete(DeleteBehavior.Cascade); // Khi một Organization bị xóa, các OrganizationRole liên quan cũng sẽ bị xóa.
         }
     }
 }

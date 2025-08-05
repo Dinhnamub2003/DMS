@@ -3,10 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.OrganizationLink;
 using Project.Model.Model.OrganizationModel.OrganizationInvitationModel;
 using Project.Model.Model.OrganizationModel.OrganizationModel;
-using Project.Service.Service.OrganizationAndLink;
+using Project.Service.Service.OrganizationManager.OrganizationAndLink;
 using System.Security.Claims;
 
-namespace Project.API.Controllers
+namespace Project.WebAPI.Controllers.Organization
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -79,12 +79,12 @@ namespace Project.API.Controllers
 
                 return Ok(new
                 {
-                    IsValid = tokenModel.IsValid,
-                    InvitationId = tokenModel.InvitationId,
-                    ExpiresAt = tokenModel.ExpiresAt,
-                    HoursUntilExpiry = tokenModel.HoursUntilExpiry,
-                    OrganizationName = tokenModel.OrganizationName,
-                    SenderName = tokenModel.SenderName
+                    tokenModel.IsValid,
+                    tokenModel.InvitationId,
+                    tokenModel.ExpiresAt,
+                    tokenModel.HoursUntilExpiry,
+                    tokenModel.OrganizationName,
+                    tokenModel.SenderName
                 });
             }
             catch (Exception ex)
@@ -145,7 +145,7 @@ namespace Project.API.Controllers
         }
 
 
-       
+
         /// <summary>
         /// Hủy lời mời đã gửi
         /// </summary>

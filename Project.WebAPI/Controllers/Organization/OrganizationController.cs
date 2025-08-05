@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project.Data.Entity;
 using Project.Service.Service.DepartmentManager;
-using Project.Service.Service.OrganizationManager;
+using Project.Service.Service.OrganizationManager.Organizations;
 using System.Security.Claims;
 namespace Project.WebAPI.Controllers.Organization
 {
