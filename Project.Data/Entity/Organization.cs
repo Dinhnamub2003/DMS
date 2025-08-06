@@ -29,5 +29,8 @@ List<OrganizationLink>();
         public virtual ICollection<OrganizationLink> LinksAsOrganization2 { get; set; } = new
 List<OrganizationLink>();
         public virtual ICollection<TrackingBook> TrackingBooks { get; set; } = new List<TrackingBook>();
+
+        // THÊM VÀO ĐÂY: Collection cho OrganizationRole
+        public virtual ICollection<OrganizationRole> OrganizationRoles { get; set; } = new List<OrganizationRole>();
     }
 }

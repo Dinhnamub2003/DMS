@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Service.Service.OrganizationManager;
+using Project.Service.Service.OrganizationManager.Organizations;
 using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using System;

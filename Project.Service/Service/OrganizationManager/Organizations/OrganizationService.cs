@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Project.Service.Service.OrganizationManager
+namespace Project.Service.Service.OrganizationManager.Organizations
 {
     public class OrganizationService(IUnitOfWork unitOfWork) : IOrganizationService
     {
@@ -25,7 +25,7 @@ namespace Project.Service.Service.OrganizationManager
                     return Result<List<Organization>>.Failure("Organization not found.");
                 }
                 if (!string.IsNullOrWhiteSpace(keyword))
-                {   
+                {
                     organization = [.. organization.Where(o => o.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase))];
                 }
                 return Result<List<Organization>>.Success(organization);
@@ -43,12 +43,12 @@ namespace Project.Service.Service.OrganizationManager
                     .Where(u => u.Id == userId)
                     .Select(u => u.OrganizationId)
                     .FirstOrDefaultAsync();
-                
+
                 if (organizationId <= 0)
                 {
                     return Result<int>.Failure("Organization not found");
                 }
-                
+
                 return Result<int>.Success((int)organizationId);
             }
             catch (Exception ex)

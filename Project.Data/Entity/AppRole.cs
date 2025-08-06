@@ -19,6 +19,9 @@ namespace Project.Data.Entity
         [StringLength(500)]
         public string Description { get; set; }
 
+        public bool IsCustom { get; set; } = false; // Mặc định là role hệ thống
+
+
         // Identity relationships (minimal, no UserRole)
         public virtual ICollection<IdentityRoleClaim<int>> Claims { get; set; }
 

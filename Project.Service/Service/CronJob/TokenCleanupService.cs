@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Project.Service.Service.OrganizationAndLink;
+using Project.Service.Service.OrganizationManager.OrganizationAndLink;
 
 namespace Project.Service.Service.CronJob
 {

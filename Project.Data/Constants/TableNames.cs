@@ -41,6 +41,7 @@ namespace Project.Data.Constants
         internal const string TrackingBookCategories = "tracking_book_categories";
         internal const string Administrators = "administrators";
         internal const string Followers = "followers";
+        internal const string OrganizationRole = "organization_roles";
 
         // Permission Tables
         internal const string Permissions = "permission";

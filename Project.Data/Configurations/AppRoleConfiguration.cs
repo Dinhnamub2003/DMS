@@ -36,6 +36,9 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ModifiedDate)
                 .IsRequired();
 
+            builder.Property(x => x.IsCustom)
+    .HasDefaultValue(false); // Mặc định là role hệ thống
+
             builder.Property(x => x.CreatedBy)
                 .IsRequired();
 

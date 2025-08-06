@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Project.Service.Service.OrganizationManager
+namespace Project.Service.Service.OrganizationManager.Organizations
 {
     public interface IOrganizationService
     {

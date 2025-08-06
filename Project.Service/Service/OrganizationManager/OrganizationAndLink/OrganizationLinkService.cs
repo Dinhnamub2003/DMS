@@ -21,7 +21,7 @@ using System.Text;
 using Azure;
 using CloudinaryDotNet.Core;
 
-namespace Project.Service.Service.OrganizationAndLink
+namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 {
     public class OrganizationLinkService : IOrganizationLinkService
     {
@@ -330,7 +330,7 @@ namespace Project.Service.Service.OrganizationAndLink
 
                 if (invitation.Status != InvitationStatus.Pending)
                 {
-                    return ResponseModel.Error("Chỉ có thể hủy lời mời đang chờ phản hồi.Lời mời đã "+ invitation.Status );
+                    return ResponseModel.Error("Chỉ có thể hủy lời mời đang chờ phản hồi.Lời mời đã " + invitation.Status);
                 }
 
                 invitation.Status = InvitationStatus.Cancelled;
@@ -589,7 +589,7 @@ namespace Project.Service.Service.OrganizationAndLink
 
                 if (link.Status != LinkStatus.Active)
                 {
-                    return ResponseModel.Error("Chỉ có thể chấm dứt liên kết đang hoạt động. Link này hiện tại đang "+ link.Status);
+                    return ResponseModel.Error("Chỉ có thể chấm dứt liên kết đang hoạt động. Link này hiện tại đang " + link.Status);
                 }
 
                 // Kiểm tra quyền
@@ -644,7 +644,7 @@ namespace Project.Service.Service.OrganizationAndLink
 
                 if (link.Status != LinkStatus.Inactive && link.Status != LinkStatus.Terminated)
                 {
-                    return ResponseModel.Error("Chỉ có thể kích hoạt lại liên kết đã bị chấm dứt hoặc không hoạt động.Link hiện tại đang ở trạng thái "+ link.Status);
+                    return ResponseModel.Error("Chỉ có thể kích hoạt lại liên kết đã bị chấm dứt hoặc không hoạt động.Link hiện tại đang ở trạng thái " + link.Status);
                 }
 
                 // Kiểm tra quyền
@@ -758,8 +758,8 @@ namespace Project.Service.Service.OrganizationAndLink
             try
             {
                 return await _unitOfWork.OrganizationLinkRepository.GetQuery()
-                    .AnyAsync(ol => ((ol.Organization1Id == organizationId1 && ol.Organization2Id == organizationId2) ||
-                                    (ol.Organization1Id == organizationId2 && ol.Organization2Id == organizationId1)) &&
+                    .AnyAsync(ol => (ol.Organization1Id == organizationId1 && ol.Organization2Id == organizationId2 ||
+                                    ol.Organization1Id == organizationId2 && ol.Organization2Id == organizationId1) &&
                                    ol.Status == LinkStatus.Active &&
                                    !ol.IsDeleted);
             }
@@ -983,8 +983,8 @@ namespace Project.Service.Service.OrganizationAndLink
             }
         }
 
-    
-        public async Task<bool> SendInvitationEmailAsync(OrganizationInvitationViewModel invitation, string token )
+
+        public async Task<bool> SendInvitationEmailAsync(OrganizationInvitationViewModel invitation, string token)
         {
             try
             {
@@ -1149,9 +1149,9 @@ namespace Project.Service.Service.OrganizationAndLink
             };
         }
 
-    
-     
-      
+
+
+
 
         #endregion
     }

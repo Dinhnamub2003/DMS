@@ -7,7 +7,7 @@ using Project.Model.Model.OrganizationLink;
 using Project.Model.Model.OrganizationModel.OrganizationInvitationModel;
 using Project.Model.Model.OrganizationModel.OrganizationModel;
 
-namespace Project.Service.Service.OrganizationAndLink
+namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 {
     public interface IOrganizationLinkService
     {
