@@ -12,6 +12,25 @@ namespace Project.Service.Service.CategoryManager
 {
     public class CategoryService(IUnitOfWork unitOfWork) : ICategoryService
     {
+        public async Task<Result<List<Category>>> GetAllCategoriesByOrganizationAsync(int organizationId)
+        {
+            try
+            {
+                var categories = await unitOfWork.CategoryRepository.GetQuery()
+                    .Where(c => c.Department.OrganizationId == organizationId)
+                    .ToListAsync();
+                if (categories == null || !categories.Any())
+                {
+                    return Result<List<Category>>.Failure("No categories found for this organization.");
+                }
+                return Result<List<Category>>.Success(categories);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<Category>>.Failure($"Error fetching categories: {ex.Message}");
+            }
+        }
+
         public async Task<Result<List<Category>>> GetCategoriesByListId(List<int> categoryId)
         {
             try

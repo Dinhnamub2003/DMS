@@ -20,11 +20,11 @@ namespace Project.WebAPI.Controllers.Category
         [HttpGet("get-categories")]
         public async Task<IActionResult> GetCategoriesByUserId(string? keyword)
         {
-            if(UserId <= 0)
+            if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await categoryService.GetCategoriesByUserId(UserId,keyword);
+            var result = await categoryService.GetCategoriesByUserId(UserId, keyword);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách danh mục thành công" })
                 : BadRequest(new { success = false, message = result.Error });
@@ -40,6 +40,18 @@ namespace Project.WebAPI.Controllers.Category
             var result = await categoryService.GetCategoriesByListId(id);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh mục thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+        [HttpGet("get-list-category-by-organization")]
+        public async Task<IActionResult> GetListCategoryByOrganization([FromQuery] int organizationId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await categoryService.GetAllCategoriesByOrganizationAsync(organizationId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách danh mục theo đơn vị thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
     }
