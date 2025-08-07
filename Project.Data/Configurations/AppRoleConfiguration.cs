@@ -71,6 +71,13 @@ namespace Project.Data.Configurations
                 .WithOne(rp => rp.Role)
                 .HasForeignKey(rp => rp.RoleId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // NEW: Cấu hình mối quan hệ với Organization
+            builder.HasOne(x => x.Organization)
+                .WithMany(o => o.Roles) // Giả định có một collection 'Roles' trong Organization
+                .HasForeignKey(x => x.OrganizationId)
+                .IsRequired(false) // Cho phép OrganizationId là null
+                .OnDelete(DeleteBehavior.SetNull); // Khi Organization bị xóa, OrganizationId trong AppRole sẽ được đặt thành null
         }
     }
 }

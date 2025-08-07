@@ -8,7 +8,7 @@ namespace Project.Realtime.NotificationRealtime
 
 {
     // Yêu cầu xác thực để kết nối đến Hub
-    //[Authorize]
+    [Authorize]
     public class NotificationHub : Hub
     {
         // Phương thức này có thể được gọi từ client để tham gia nhóm (nếu bạn muốn nhóm theo Org/Dept)

@@ -17,6 +17,7 @@ namespace Project.Service.Service.OrganizationRoles
         Task<Result<CustomRoleViewModel>> GetCustomRoleByIdAsync(int roleId);
         Task<Result<List<CustomRoleViewModel>>> GetRolesByOrganizationAsync(int organizationId);
         Task<Result<List<CustomRoleViewModel>>> GetCustomRolesByOrganizationAsync(int organizationId);
+        Task<Result<List<CustomRoleViewModel>>> GetSystemRolesAsync();
 
         // Role Permission Management
         Task<Result<bool>> AddPermissionsToRoleAsync(int adminUserId, int roleId, List<int> permissionIds);

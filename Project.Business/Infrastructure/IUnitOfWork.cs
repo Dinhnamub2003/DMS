@@ -27,7 +27,6 @@ namespace Project.Business.Infrastructure
         IBaseRepository<DocumentShared> DocumentShareRepository { get; }
         IBaseRepository<DocumentHistory> DocumentHistoryRepository { get; }
         IBaseRepository<Notification> NotificationRepository { get; }
-        IBaseRepository<OrganizationRole> OrganizationRoleRepository { get; }
 
         
 

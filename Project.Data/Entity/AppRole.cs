@@ -21,6 +21,9 @@ namespace Project.Data.Entity
 
         public bool IsCustom { get; set; } = false; // Mặc định là role hệ thống
 
+        // NEW: Thêm OrganizationId và thuộc tính điều hướng
+        public int? OrganizationId { get; set; }
+        public virtual Organization Organization { get; set; }
 
         // Identity relationships (minimal, no UserRole)
         public virtual ICollection<IdentityRoleClaim<int>> Claims { get; set; }
