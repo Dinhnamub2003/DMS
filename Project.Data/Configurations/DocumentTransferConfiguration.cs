@@ -25,6 +25,9 @@ namespace Project.Data.Configurations
                .IsRequired();
             builder.Property(x => x.DocumentId)
              .IsRequired();
+            builder.Property(x => x.UserIds)
+             .HasConversion<string>()
+             .IsRequired();
             builder.Property(x => x.OrganizationId)
                 .IsRequired();
 
