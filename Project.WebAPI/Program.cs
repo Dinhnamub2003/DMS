@@ -216,7 +216,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
-builder.Services.AddScoped<IOrganizationRoleService, OrganizationRoleService>();
+
 builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
 
 
