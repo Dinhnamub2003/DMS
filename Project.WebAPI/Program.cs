@@ -44,7 +44,7 @@ using Refit;
 using Project.Realtime.NotificationRealtime;
 using Project.Service.Service.OrganizationManager.Organizations;
 using Project.Service.Service.OrganizationManager.OrganizationAndLink;
-using Project.Service.Service.OrganizationRoles;
+
 using Project.Service.Service.CurrentNumberManager;
 using Project.Service.Service.ComponentReferenceTemplate;
 
@@ -186,6 +186,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddAutoMapper(typeof(UserMappingProfile));
 builder.Services.AddAutoMapper(typeof(PermissionMappingProfile));
+builder.Services.AddAutoMapper(typeof(DocumentMapping));
+builder.Services.AddAutoMapper(typeof(OrganizationMappingProfile));
+
+
+
+
+
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

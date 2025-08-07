@@ -30,7 +30,10 @@ List<OrganizationLink>();
 List<OrganizationLink>();
         public virtual ICollection<TrackingBook> TrackingBooks { get; set; } = new List<TrackingBook>();
 
-        // THÊM VÀO ĐÂY: Collection cho OrganizationRole
-        public virtual ICollection<OrganizationRole> OrganizationRoles { get; set; } = new List<OrganizationRole>();
+        // NEW: Thêm Collection cho AppRole
+        public virtual ICollection<AppRole> Roles { get; set; } = new List<AppRole>();
+
+        //// THÊM VÀO ĐÂY: Collection cho OrganizationRole
+        //public virtual ICollection<OrganizationRole> OrganizationRoles { get; set; } = new List<OrganizationRole>();
     }
 }
