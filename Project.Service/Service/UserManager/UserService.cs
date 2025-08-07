@@ -24,7 +24,7 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.UserManager
 {
-   
+
     public class UserService : IUserService
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -687,6 +687,33 @@ namespace Project.Service.Service.UserManager
             catch
             {
                 return Result<PaginatedList<UserViewModel>>.Failure("Error retrieving users for feedback.");
+            }
+        }
+
+        public async Task<Result<List<UserViewModel>>> GetUserByListUserId(List<int> userId, int organizationId)
+        {
+            try
+            {
+                if (userId == null || !userId.Any())
+                {
+                    return Result<List<UserViewModel>>.Failure("User ID list cannot be null or empty.");
+                }
+                var users = await _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Organization)
+                    .Include(u => u.Department)
+                    .Include(u => u.Role)
+                    .Where(u => userId.Contains(u.Id) && !u.IsDeleted && u.OrganizationId == organizationId)
+                    .ToListAsync();
+                if (users == null || !users.Any())
+                {
+                    return Result<List<UserViewModel>>.Failure("No users found for the provided IDs.");
+                }
+                var userViewModels = _mapper.Map<List<UserViewModel>>(users);
+                return Result<List<UserViewModel>>.Success(userViewModels);
+            }
+            catch (Exception)
+            {
+                return Result<List<UserViewModel>>.Failure("Error retrieving user by list of user IDs.");
             }
         }
     }

@@ -9,5 +9,7 @@ namespace Project.Model.Model.DocumentModel
     public class DocumentTransferAddModel
     {
         public int DocumentId { get; set; }
+        public int OrganizationId { get; set; }
+        public string UserIds { get; set; }
     }
 }

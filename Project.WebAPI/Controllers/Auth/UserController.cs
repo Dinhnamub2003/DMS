@@ -679,5 +679,41 @@ namespace Project.WebAPI.Controllers.Auth
                 });
             }
         }
+
+        [HttpGet("get-list-user-by-list-userId")]
+        public async Task<IActionResult> GetUserByListUserId([FromQuery] List<int> userId, int organizationId)
+        {
+            try
+            {
+                _logger.LogInformation("Request received to get users by list of user IDs: {UserIds}", string.Join(", ", userId)); // Log request
+                var result = await _userService.GetUserByListUserId(userId, organizationId);
+                if (result.IsSuccess)
+                {
+                    _logger.LogInformation("Successfully retrieved {Count} users for provided user IDs.", result.Data?.Count ?? 0); // Log thành công
+                    return Ok(new
+                    {
+                        success = true,
+                        data = result.Data,
+                        count = result.Data?.Count ?? 0,
+                        message = "Lấy danh sách users theo ID thành công"
+                    });
+                }
+                _logger.LogWarning("Failed to retrieve users for provided user IDs. Error: {Error}", result.Error); // Log cảnh báo
+                return BadRequest(new
+                {
+                    success = false,
+                    message = result.Error
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting users by list of user IDs: {UserIds}", string.Join(", ", userId)); // Log lỗi exception
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = $"Lỗi server: {ex.Message}"
+                });
+            }
+        }
     }
 }

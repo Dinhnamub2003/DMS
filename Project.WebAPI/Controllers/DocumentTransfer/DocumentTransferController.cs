@@ -103,5 +103,26 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 ? Ok(new { success = true, message = "Tạo công văn chuyển giao thành công", data = result.Data.Id })
                 : BadRequest(new { success = false, message = result.Error });
         }
+        [HttpGet("get-document-by-transfer-id")]
+        public async Task<IActionResult> GetDocumentByTransferId([FromQuery] int id)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
+            var result = await documentTransferService.GetDocumentByDocumentTransferId(id);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy công văn chuyển giao thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
     }
 }

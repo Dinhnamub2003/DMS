@@ -3,6 +3,7 @@ using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Service.Service.UserManager;
 using Project.Shared.Common;
 using System;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DocumentTransferManager
 {
-    public class DocumentTransferService(IUnitOfWork unitOfWork) : IDocumentTransferService
+    public class DocumentTransferService(IUnitOfWork unitOfWork, IUserService userService) : IDocumentTransferService
     {
         public async Task<Result<DocumentTransfer>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
         {
@@ -32,9 +33,10 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     CreatedBy = createdBy,
                     CreatedDate = DateTime.Now,
-                    OrganizationId = user.Organization.Id,
+                    OrganizationId = documentTransfer.OrganizationId,
                     DocumentId = documentTransfer.DocumentId,
                     Status = DocumentTransferStatus.Pending,
+                    UserIds = documentTransfer.UserIds
                 };
                 unitOfWork.DocumentTransferRepository.Add(document);
                 await unitOfWork.SaveChangesAsync();
@@ -47,22 +49,7 @@ namespace Project.Service.Service.DocumentTransferManager
             }
         }
 
-        public async Task<Result<DocumentTransfer>> GetDocumentTransferByIdAsync(int id)
-        {
-            try
-            {
-                var document = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.DocumentId == id).FirstOrDefaultAsync();
-                if (document == null)
-                {
-                    return Result<DocumentTransfer>.Failure($"Document transfer not found");
-                }
-                return Result<DocumentTransfer>.Success(document);
-            }
-            catch (Exception ex)
-            {
-                return Result<DocumentTransfer>.Failure($"Error when get document transfer: {ex.Message}");
-            }
-        }
+      
 
         public async Task<Result<List<DocumentTransfer>>> GetDocumentTransfersCreatedAsync(int created, int pageSize, int pageIndex)
         {
@@ -106,7 +93,7 @@ namespace Project.Service.Service.DocumentTransferManager
             }
         }
 
-        public async Task<Result<Document>> GetDocumentByDocumentTransferId(int id)
+        public async Task<Result<DocumentTransferViewModel>> GetDocumentByDocumentTransferId(int id)
         {
             try
             {
@@ -114,19 +101,45 @@ namespace Project.Service.Service.DocumentTransferManager
                     .FirstOrDefaultAsync();
                 if (documentTransfer == null)
                 {
-                    return Result<Document>.Failure("Document transfer not found");
+                    return Result<DocumentTransferViewModel>.Failure("Document transfer not found");
                 }
                 var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == documentTransfer.DocumentId)
                     .FirstOrDefaultAsync();
                 if (document == null)
                 {
-                    return Result<Document>.Failure("Document not found for the given document transfer ID");
+                    return Result<DocumentTransferViewModel>.Failure("Document not found for the given document transfer ID");
                 }
-                return Result<Document>.Success(document);
+                List<int> UserIds = documentTransfer.UserIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(id => int.Parse(id.Trim()))
+                    .ToList();
+                // Map Document to DocumentTransferViewModel
+                var documentTransferViewModel = new DocumentTransferViewModel
+                {
+                    DoucmentId = documentTransfer.DocumentId,
+                    CreatedBy = documentTransfer.CreatedBy,
+                    CreatedDate = documentTransfer.CreatedDate,
+                    OrganizationId = documentTransfer.OrganizationId,
+                    Status = documentTransfer.Status,
+                    UserIds = UserIds,
+                    Document = new Document
+                    {
+                        Id = document.Id,
+                        CategoryId = document.CategoryId,
+                        Summary = document.Summary,
+                        Urgency = document.Urgency,
+                        Security = document.Security,
+                        Type = document.Type,
+                        SymbolNumber = document.SymbolNumber,
+                        Location = document.Location,
+                        ProcessingContent = document.ProcessingContent,
+                        ProcessingEndDate = document.ProcessingEndDate
+                    }
+                };
+                return Result<DocumentTransferViewModel>.Success(documentTransferViewModel);
             }
             catch (Exception ex)
             {
-                return Result<Document>.Failure($"Error when get document by document transfer id: {ex.Message}");
+                return Result<DocumentTransferViewModel>.Failure($"Error when get document by document transfer id: {ex.Message}");
             }
         }
 
@@ -135,12 +148,18 @@ namespace Project.Service.Service.DocumentTransferManager
             try
             {
                 // Check if the document transfer exists
-                var document = await GetDocumentByDocumentTransferId(documentTransferId);
-                if (!document.IsSuccess)
+                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.Id == documentTransferId).FirstOrDefaultAsync();
+                if (documentTransfer == null)
                 {
-                    return Result<bool>.Failure(document.Error);
+                    return Result<bool>.Failure("Document transfer not found");
                 }
-                // Check if the document is null
+                // Check if the document is exists
+                var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == documentTransfer.DocumentId).FirstOrDefaultAsync();
+                if (document == null)
+                {
+                    return Result<bool>.Failure("Document not found for the given document transfer ID");
+                }
+                // Get the user who is accepting the document transfer
                 var user = await unitOfWork.AppUserRepository.GetQuery(u => u.Id == created)
                     .Include(u => u.Department)
                     .Include(u => u.Organization)
@@ -158,25 +177,21 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     CreatedBy = created,
                     CreatedDate = DateTime.Now,
-                    CategoryId = document.Data.CategoryId,
+                    CategoryId = document.CategoryId,
                     DeptId = departmentId,
                     OrganizationId = organizationId,
-                    Summary = document.Data.Summary,
-                    Urgency = document.Data.Urgency,
-                    Security = document.Data.Security,
+                    Summary = document.Summary,
+                    Urgency = document.Urgency,
+                    Security = document.Security,
                     Type = DocumentType.IncommingDocument,
-                    SymbolNumber = document.Data.SymbolNumber,
+                    SymbolNumber = document.SymbolNumber,
                     Location = LocationType.Arrive,
-                    ProcessingContent = document.Data.ProcessingContent,
-                    ProcessingEndDate = document.Data.ProcessingEndDate
+                    ProcessingContent = document.ProcessingContent,
+                    ProcessingEndDate = document.ProcessingEndDate
                 };
-                unitOfWork.DocumentRepository.Add(documentArrive);
+                unitOfWork.DocumentRepository.Add(documentArrive);  
                 await unitOfWork.SaveChangesAsync();
-                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetByIdAsync(documentTransferId);
-                if (documentTransfer == null)
-                {
-                    return Result<bool>.Failure("Document transfer not found");
-                }
+        
                 // Update the status of the document transfer to Accepted
                 documentTransfer.Status = DocumentTransferStatus.Accepted;
                 unitOfWork.DocumentTransferRepository.Update(documentTransfer);

@@ -18,14 +18,15 @@ namespace Project.Model.Model.DocumentModel
         public int Id { get; set; }
         public string Summary { get; set; }
         public string ProcessingContent { get; set; }
-        public string Category { get; set; }
+        public int CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public UrgencyLevel Urgency { get; set; }
         public SecurityLevel Security { get; set; }
         public DocumentType Type { get; set; }
         public string ProcessingEndDate { get; set; }
-        public string DepartmentId { get; set; }
+        public int DepartmentId { get; set; }
         public string DepartmentName { get; set; }
-        public string OrganizationId { get; set; }
+        public int OrganizationId { get; set; }
         public string OrganizationName { get; set; }
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }

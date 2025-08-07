@@ -13,5 +13,6 @@ namespace Project.Data.Entity
         public int OrganizationId { get; set; }
         public int DocumentId { get; set; }
         public DocumentTransferStatus Status { get; set; }
+        public string UserIds { get; set; } 
     }
 }

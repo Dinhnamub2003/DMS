@@ -33,11 +33,15 @@ namespace Project.Common.AutoMapper
 
 
 
+
+
+
             CreateMap<Document, DocumentGoViewModel>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
 
-            .ForMember(dest => dest.Category, opt => opt.MapFrom(src => src.Category.Id))
-   
+            .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.Category.Id))
+            .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
+
             .ForMember(dest => dest.DepartmentId, opt => opt.MapFrom(src => src.Department.Id))
             .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))
             .ForMember(dest => dest.OrganizationId, opt => opt.MapFrom(src => src.Organization.Id))
@@ -56,6 +60,7 @@ namespace Project.Common.AutoMapper
             CreateMap<DocumentShared, DocumentShareViewModel>()
            .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
            .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+           .ForMember(dest => dest.DocumentDetail, opt => opt.MapFrom(src => src.Document))
            .ForMember(dest => dest.ModifiedDate,
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 

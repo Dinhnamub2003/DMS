@@ -10,6 +10,7 @@ using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.FilterModel;
 using Project.Model.Model.WorkflowModel;
 using Project.Service.Service.DocumentManager;
@@ -30,7 +31,11 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentShareManager
 {
     public class DocumentShareService(IUnitOfWork unitOfWork,
-       IMapper mapper, IFileService fileUploadService, IDocumentProcessService documentProcessService, IPermissionService permissionService, IWorkflowService workflowService) : IDocumentShareService
+       IMapper mapper, IFileService fileUploadService, 
+       IDocumentProcessService documentProcessService, 
+       IPermissionService permissionService, 
+       IWorkflowService workflowService,
+       IEncryptService encryptService) : IDocumentShareService
     {
 
 
@@ -163,7 +168,10 @@ namespace Project.Service.Service.DocumentShareManager
                 var documentShared = await unitOfWork.DocumentShareRepository.GetQuery()
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
+                    .Include(d => d.Document)
+                        .ThenInclude(d => d.Category)
                     .Include(d => d.User)
+                    .OrderByDescending(d => d.CreatedDate)
                     .FirstOrDefaultAsync(d => d.DocumentId == documentId && d.UserId == userId);
 
                 if (documentShared == null)
@@ -181,21 +189,31 @@ namespace Project.Service.Service.DocumentShareManager
                     await unitOfWork.SaveChangesAsync();
                 }
 
+                var fileUploadViewModels = new List<FileUploadViewModel>();
+                foreach (var file in documentShared.Document.FileUploads)
+                {
+                    
+                        // Sử dụng FileService để download và giải mã file từ Azure Blob
+                        var (decryptedContent, contentType, fileName) = await fileUploadService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
 
+                        // Chuyển nội dung đã giải mã thành base64
+                        var base64Content = Convert.ToBase64String(decryptedContent);
+
+                        fileUploadViewModels.Add(new FileUploadViewModel
+                        {
+                            FileName = fileName,
+                            //Base64Content = base64Content,
+                            CreatedDate = file.CreatedDate,
+                            FileSize = file.FileSize,
+                            ModifiedDate = file.ModifiedDate,
+                            IsRelated = file.IsRelatedDoc,
+                            Version = file.Version,
+                        });
+                    }
+ 
 
                 var documentViewModel = mapper.Map<DocumentShareViewModel>(documentShared);
-
-
-                // Lấy file
-                var mainFilesResult = await fileUploadService.GetLatestFilesByDocumentAsync(documentId, false);
-                var relatedFilesResult = await fileUploadService.GetLatestFilesByDocumentAsync(documentId, true);
-
-                documentViewModel.MainFiles = mainFilesResult.IsSuccess ? mainFilesResult.Data : [];
-                documentViewModel.RelatedFiles = relatedFilesResult.IsSuccess ? relatedFilesResult.Data : [];
-
-    
-
-
+                documentViewModel.DocumentDetail.FileUploads = fileUploadViewModels;
                 return Result<DocumentShareViewModel>.Success(documentViewModel);
             }
             catch (Exception ex)

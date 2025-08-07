@@ -31,6 +31,7 @@ namespace Project.Service.Service.UserManager
         Task<Result<bool>> AssignDepartmentAsync(int userId, int departmentId);
         Task<Result<PaginatedList<UserViewModel>>> FilterUserSendFeedback(UserFeedbackFilterModel userFilterModel);
         Task<Result<PaginatedList<UserViewModel>>> GetAllUsersForSendFeedbackAsync(int pageIndex, int pageSize);
+        Task<Result<List<UserViewModel>>> GetUserByListUserId(List<int> userId, int organizationId);
 
 
     }

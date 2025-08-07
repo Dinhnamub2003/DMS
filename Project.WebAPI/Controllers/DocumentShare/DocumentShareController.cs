@@ -154,7 +154,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("submit-document")]
-        public async Task<IActionResult> CreateOrShare([FromBody] DocumentShareAddModel shareModel)
+        public async Task<IActionResult> SubmitDocument([FromBody] DocumentShareAddModel shareModel)
         {
             if (UserId <= 0)
             {

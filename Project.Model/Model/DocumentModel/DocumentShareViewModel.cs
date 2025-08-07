@@ -22,13 +22,15 @@ namespace Project.Model.Model.DocumentModel
         public bool IsViewable { get; set; } 
 
         public bool IsEditable { get; set; } 
+       
 
         public bool IsDeletable { get; set; } 
         public string Request { get; set; }
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }
-        public List<FileUploadViewModel> MainFiles { get; set; } // File chính
-        public List<FileUploadViewModel> RelatedFiles { get; set; } // File đính kèm
+        public DocumentGoViewModel DocumentDetail { get; set; }
+        //public List<FileUploadViewModel> MainFiles { get; set; } // File chính
+        //public List<FileUploadViewModel> RelatedFiles { get; set; } // File đính kèm
         public List<string> SharedToUserNames { get; set; } = new(); // Danh sách người được chia sẻ
 
     }
