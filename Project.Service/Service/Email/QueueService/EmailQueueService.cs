@@ -8,7 +8,9 @@ using Microsoft.Extensions.Logging;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Data.Enum;
-using Project.Model.Model.OrganizationModel.OrganizationInvitationModel; // Import ResponseModel
+using System.Text.Json;
+using Project.Model.Model.OrganizationModel.OrganizationInvitationModel;
+using Project.Model.Model.EmailModel; // Import ResponseModel
 
 namespace Project.Service.Service.Email.QueueService
 {
@@ -122,10 +124,28 @@ namespace Project.Service.Service.Email.QueueService
                 return;
             }
 
-            // Send to each recipient
+            List<AttachmentInfo> attachments = null;
+            if (!string.IsNullOrEmpty(email.AttachmentsJson))
+            {
+                try
+                {
+                    // Deserialize chuỗi JSON thành danh sách AttachmentInfo
+                    attachments = JsonSerializer.Deserialize<List<AttachmentInfo>>(email.AttachmentsJson);
+                }
+                catch (JsonException ex)
+                {
+                    _logger.LogError(ex, "Failed to deserialize attachments for email {Id}. Sending without attachments.", email.Id);
+                    // Nếu có lỗi deserialize, bạn có thể chọn gửi email mà không có tệp đính kèm
+                    // hoặc đánh dấu email là thất bại tùy thuộc vào logic nghiệp vụ.
+                    attachments = null;
+                }
+            }
+
+            // Gửi email cho từng người nhận, truyền kèm danh sách tệp đính kèm
             foreach (var toEmail in toEmails)
             {
-                await _emailSender.SendEmailAsync(toEmail, email.Subject, email.MsgBody);
+                // Đảm bảo phương thức SendEmailAsync của IEmailSender có tham số attachments
+                await _emailSender.SendEmailAsync(toEmail, email.Subject, email.MsgBody, attachments);
             }
 
             // Handle CC and BCC if needed

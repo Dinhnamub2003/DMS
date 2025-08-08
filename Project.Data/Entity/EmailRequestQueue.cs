@@ -5,7 +5,7 @@ using Project.Data.Enum;
 
 namespace Project.Data.Entity
 {
-    [Table("EmailRequestQueue")]
+ 
     public class EmailRequestQueue
     {
         [Key]
@@ -39,7 +39,11 @@ namespace Project.Data.Entity
 
         public EmailRequestStatus Status { get; set; }
 
-        public DateTime? ExpectedSendTime { get; set; } 
+        public DateTime? ExpectedSendTime { get; set; }
+
+
+        public string? AttachmentsJson { get; set; }
+
 
         public EmailRequestQueue()
         {

@@ -48,6 +48,9 @@ namespace Project.Data.Configurations
 
             builder.Property(x => x.ExpectedSendTime);
 
+            builder.Property(x => x.AttachmentsJson);
+            
+
             // Indexes (optional, but good for performance)
             builder.HasIndex(x => x.Status);
             builder.HasIndex(x => x.RequestTime);

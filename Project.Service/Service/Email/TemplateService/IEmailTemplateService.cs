@@ -18,6 +18,8 @@ namespace Project.Service.Service.Email.TemplateService
         Task<ResponseModel<EmailTemplateDto>> GetTemplateByKeywordAsync(string keyword); // Changed from Task<EmailTemplateDto>
         Task<ResponseModel<List<EmailTemplateDto>>> GetAllTemplatesAsync(bool includeInactive = false); // Changed from Task<List<EmailTemplateDto>>
 
+
+
         // Email Operations
         Task<ResponseModel<int>> SendEmailAsync(EmailRequestDto request); // Changed from Task<int>
         Task<ResponseModel<List<int>>> SendBulkEmailAsync(List<EmailRequestDto> requests); // Changed from Task<List<int>>

@@ -31,6 +31,9 @@ namespace Project.Model.Model.OrganizationModel.OrganizationInvitationModel
         public bool CanAccept => Status == InvitationStatus.Pending && !IsExpired;
         public bool CanReject => Status == InvitationStatus.Pending && !IsExpired;
         public bool CanCancel => Status == InvitationStatus.Pending && !IsExpired;
+
+        // Bổ sung thuộc tính này
+        public string ExpiryDurationValue { get; set; }
     }
 
 }

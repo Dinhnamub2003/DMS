@@ -14,5 +14,8 @@ namespace Project.Model.Model.EmailModel
         public string OverrideCcList { get; set; }
         public string OverrideBccList { get; set; }
         public DateTime? ScheduledTime { get; set; }
+
+        // Bổ sung thuộc tính này
+        public List<AttachmentInfo> Attachments { get; set; }
     }
 }

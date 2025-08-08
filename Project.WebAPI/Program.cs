@@ -293,7 +293,7 @@ builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
 builder.Services.AddScoped<IWorkflowService, WorkflowService>();
-
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
 // Add HttpClient for SignNow API
 builder.Services.AddHttpClient<SignNowService>(client =>
 {
