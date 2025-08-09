@@ -62,7 +62,8 @@ namespace Project.Service.Service.DocumentManager
                     DeptId = model.DeptId,
                     OrganizationId = model.OrganizationId,
                     CreatedDate = DateTime.Now,
-                    ModifiedDate = DateTime.Now
+                    ModifiedDate = DateTime.Now,
+                    Status = DocumentStatus.Create
 
                 };
 

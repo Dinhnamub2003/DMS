@@ -40,7 +40,8 @@ namespace Project.Service.Service.DocumentShareManager
        IEncryptService encryptService,
        ILogger<DocumentShareService> logger,
        INotificationService notificationService,
-       IFileService fileService) : IDocumentShareService
+       IFileService fileService,
+       IDocumentStatusManager documentStatusManager) : IDocumentShareService
     {
 
 
@@ -79,12 +80,14 @@ namespace Project.Service.Service.DocumentShareManager
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
-                    Status = "Chưa xử lý"
+                    Status = DocumentShareStatus.Pending,
                 }).ToList();
 
                 unitOfWork.DocumentShareRepository.AddRange(sharedList);
                 await unitOfWork.SaveChangesAsync();
-
+                // Update status of document
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                // Create notification
                 await notificationService.CreateNotificationAsync(
                     processUser,
                     NotificationType.DocumentSubmit,
@@ -165,7 +168,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 }
 
-                document.Status = "Đã xử lý";
+                document.Status = DocumentShareStatus.Pending;
                 document.ModifiedDate = DateTime.Now;
 
                 unitOfWork.DocumentShareRepository.Update(document);
@@ -206,9 +209,9 @@ namespace Project.Service.Service.DocumentShareManager
                     .Where(u => u.Id == documentShared.CreatedBy)
                     .Select(u => u.FullName)
                     .FirstOrDefaultAsync();
-                if (documentShared.Status == "Chưa xử lý")
+                if (documentShared.Status == DocumentShareStatus.Pending)
                 {
-                    documentShared.Status = "Đang xử lý";
+                    documentShared.Status = DocumentShareStatus.Processing;
                     unitOfWork.DocumentShareRepository.Update(documentShared);
                     await unitOfWork.SaveChangesAsync();
                 }
@@ -267,7 +270,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 // Lấy danh sách chia sẻ chưa xử lý
                 var sharedDocuments = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .Where(d => d.DocumentId == documentId && d.Status == "Chưa xử lý")
+                    .Where(d => d.DocumentId == documentId && d.Status == DocumentShareStatus.Pending)
                     .ToListAsync();
 
                 if (!sharedDocuments.Any())
@@ -285,6 +288,7 @@ namespace Project.Service.Service.DocumentShareManager
                     documentId,
                     "Document"
                 );
+                await documentStatusManager.UpdateStatusDocument(documentId, DocumentStatus.Processing);
                 logger.LogInformation("Successfully recalled {Count} document shares for document {DocumentId}", sharedDocuments.Count, documentId);
                 return Result<bool>.Success(true);
             }
@@ -424,7 +428,7 @@ namespace Project.Service.Service.DocumentShareManager
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
-                    Status = "Chưa xử lý"
+                    Status = DocumentShareStatus.Pending
                 }).ToList();
 
                 unitOfWork.DocumentShareRepository.AddRange(sharedList);
@@ -437,6 +441,7 @@ namespace Project.Service.Service.DocumentShareManager
                     model.DocumentId,
                     "Document"
                 );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -463,7 +468,7 @@ namespace Project.Service.Service.DocumentShareManager
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
-                    Status = "Chưa xử lý"
+                    Status = DocumentShareStatus.Pending
                 }).ToList();
 
                 unitOfWork.DocumentShareRepository.AddRange(sharedList);
@@ -476,6 +481,7 @@ namespace Project.Service.Service.DocumentShareManager
                     model.DocumentId,
                     "Document"
                 );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -500,7 +506,7 @@ namespace Project.Service.Service.DocumentShareManager
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
-                    Status = "Chưa xử lý"
+                    Status = DocumentShareStatus.Pending
                 }).ToList();
 
                 unitOfWork.DocumentShareRepository.AddRange(sharedList);
@@ -513,6 +519,7 @@ namespace Project.Service.Service.DocumentShareManager
                     model.DocumentId,
                     "Document"
                 );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 return Result<bool>.Success(true);
             
             } catch (Exception ex)
@@ -536,7 +543,7 @@ namespace Project.Service.Service.DocumentShareManager
                     Request = model.Request,
                     Purpose = SharePurpose.Submit,
                     CreatedDate = DateTime.Now,
-                    Status = "Chưa xử lý"
+                    Status = DocumentShareStatus.Pending
                 }).ToList();
 
                 unitOfWork.DocumentShareRepository.AddRange(sharedList);
@@ -549,6 +556,7 @@ namespace Project.Service.Service.DocumentShareManager
                     model.DocumentId,
                     "Document"
                 );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -565,86 +573,6 @@ namespace Project.Service.Service.DocumentShareManager
                 var sharedList = await unitOfWork.DocumentShareRepository
                     .GetQuery()
                     .Where(ds => ds.CreatedBy == created && ds.Status.Equals("Đang xử lý"))
-                    .ToListAsync();
-
-
-
-                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-
-
-
-                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
-                       sharedList.AsQueryable(),
-                       pageIndex,
-                       pageSize
-                   );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
-                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-
-                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
-            }
-        }
-
-        public async Task<Result<List<DocumentShareViewModel>>> GetListDocumentFinishedAsync(int created, int pageSize, int pageIndex)
-        {
-            try
-            {
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Where(ds => ds.CreatedBy == created && ds.Status.Equals("Đã xử lý"))
-                    .ToListAsync();
-
-
-
-                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-
-
-
-                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
-                       sharedList.AsQueryable(),
-                       pageIndex,
-                       pageSize
-                   );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
-                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-
-                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
-            }
-        }
-
-        public  async Task<Result<List<DocumentShareViewModel>>> GetListDocumentPendingAsync(int created, int pageSize, int pageIndex)
-        {
-            try
-            {
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Where(ds => ds.CreatedBy == created && ds.Status.Equals("Chưa xử lý"))
                     .ToListAsync();
 
 
@@ -734,9 +662,9 @@ namespace Project.Service.Service.DocumentShareManager
                     .Where(ds => !ds.IsDeleted && ds.CreatedBy == created );
 
                 var filterSummary = filter.Summary?.Trim();
-                if (!string.IsNullOrEmpty(filter.Status))
+                if (filter.Status != null)
                 {
-                    query = query.Where(ds => ds.Status.Equals(filter.Status, StringComparison.OrdinalIgnoreCase));
+                    query = query.Where(ds => ds.Status == (DocumentShareStatus)filter.Status);
                 }
                 if (!string.IsNullOrWhiteSpace(filterSummary))
                     query = query.Where(x => x.Document.Summary.Contains(filterSummary));
@@ -761,6 +689,44 @@ namespace Project.Service.Service.DocumentShareManager
             catch (Exception ex)
             {
                 return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi tìm kiếm công văn: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<List<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, int pageSize, int pageIndex, DocumentShareStatus status)
+        {
+            try
+            {
+                var sharedList = await unitOfWork.DocumentShareRepository
+                    .GetQuery()
+                    .Where(ds => ds.CreatedBy == created && ds.Status == status)
+                    .ToListAsync();
+
+                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
+
+
+
+                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
+                       sharedList.AsQueryable(),
+                       pageIndex,
+                       pageSize
+                   );
+                // Chuyển đổi sang ViewModel
+                if (pageEntities == null || !pageEntities.Any())
+                {
+                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
+                }
+                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
+                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
+                    pageEntities.TotalPages,
+                    pageEntities.PageIndex,
+                    pageSize
+                );
+
+                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
             }
         }
     }

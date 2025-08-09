@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Http;
 using Project.Data.Entity;
+using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FilterModel;
 using Project.Service.Service.Paginiated;
@@ -24,6 +25,7 @@ namespace Project.Service.Service.DocumentManager
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId);
         Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId);
         Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created);
+
 
     }
 }

@@ -25,8 +25,10 @@ using Project.Shared.Common.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using Document = Project.Data.Entity.Document;
 
 namespace Project.Service.Service.DocumentManager
 {
@@ -72,6 +74,7 @@ namespace Project.Service.Service.DocumentManager
                         CreatedDate = DateTime.Now,
                         ModifiedDate = DateTime.Now,
                         WorkflowId = model.WorkflowId,
+                        Status = DocumentStatus.Create
                     };
 
                     unitOfWork.DocumentRepository.Add(document);
@@ -528,6 +531,7 @@ namespace Project.Service.Service.DocumentManager
             
         }
 
+      
     }
 }
 

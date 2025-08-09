@@ -25,9 +25,8 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int createdBy);
-        Task<Result<List<DocumentShareViewModel>>> GetListDocumentProcessingAsync(int created, int pageSize, int pageIndex);
-        Task<Result<List<DocumentShareViewModel>>> GetListDocumentFinishedAsync(int created, int pageSize, int pageIndex);
-        Task<Result<List<DocumentShareViewModel>>> GetListDocumentPendingAsync(int created, int pageSize, int pageIndex);
+
+        Task<Result<List<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, int pageSize, int pageIndex, DocumentShareStatus status);
 
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
         Task<Result<PaginatedList<DocumentShareViewModel>>> SearchDocuments(DocumentShareFilterModel filter, int created);

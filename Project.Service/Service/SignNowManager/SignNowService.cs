@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Configuration;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
+using Project.Data.Enum;
 using Project.Model.Model.SignDocumentModel;
+using Project.Service.Service.DocumentManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Shared.Common;
@@ -26,7 +28,7 @@ namespace Project.Service.Service.SignNowManager
         private readonly HttpClient _httpClient;
         private readonly IFileService _fileService;
         private readonly IEncryptService _encryptService;
-
+        private readonly IDocumentStatusManager _documentStatusManager;
 
         private readonly string _baseUrl;
         private readonly string redirect_uri;
@@ -40,13 +42,14 @@ namespace Project.Service.Service.SignNowManager
             IUnitOfWork unitOfWork,
             HttpClient httpClient,
             IFileService fileService,
-            IEncryptService encryptService)
+            IEncryptService encryptService,
+            IDocumentStatusManager documentStatusManager)
         {
             _unitOfWork = unitOfWork;
             _httpClient = httpClient;
             _fileService = fileService;
             _encryptService = encryptService;
-
+            _documentStatusManager = documentStatusManager;
             var signNowConfig = configuration.GetSection("SignNow");
             _baseUrl = signNowConfig["BaseUrl"];
             redirect_uri = signNowConfig["RedirectUri"];
@@ -339,7 +342,8 @@ namespace Project.Service.Service.SignNowManager
                     _unitOfWork.SignDocumentRepository.Update(documentStore);
                     existingFile.ModifiedDate = DateTime.UtcNow;
                     _unitOfWork.FileUploadRepository.Update(existingFile);
-                    
+                    // Update status document
+                    await _documentStatusManager.UpdateStatusDocument(documentSignNow.DocumentId, DocumentStatus.Published);
                     await _unitOfWork.SaveChangesAsync();
                 }
                 

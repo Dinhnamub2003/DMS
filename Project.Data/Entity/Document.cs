@@ -22,6 +22,8 @@ namespace Project.Data.Entity
         public string? ProcessingContent {  get; set; }  
         public int WorkflowId {  get; set; }    
 
+        public DocumentStatus Status { get; set; }
+
 
         public LocationType Location  { get; set; }
 

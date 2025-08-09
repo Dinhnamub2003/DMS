@@ -35,7 +35,7 @@ namespace Project.Service.Service.DocumentProcessManager
                 {
                     return Result<bool>.Failure("Not found document");
                 }
-                if(documentShare.Status != "Đang xử lý")
+                if(documentShare.Status != Data.Enum.DocumentShareStatus.Processing)
                 {
                     return Result<bool>.Failure("Document is not in processing status");    
                 }
@@ -116,7 +116,7 @@ namespace Project.Service.Service.DocumentProcessManager
                 {
                     return Result<bool>.Failure("Not found document");
                 }
-                if (documentShare.Status != "Đang xử lý")
+                if (documentShare.Status != Data.Enum.DocumentShareStatus.Processing)
                 {
                     return Result<bool>.Failure("Document is not in processing status");
                 }

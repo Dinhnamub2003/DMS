@@ -255,6 +255,7 @@ builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
 builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
+builder.Services.AddScoped<IDocumentStatusManager, DocumentStatusManager>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
 builder.Services.AddScoped<IWorkflowService, WorkflowService>();

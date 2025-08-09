@@ -255,8 +255,9 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, message = "Trả lại công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpGet("list-document-processing")]
-        public async Task<IActionResult> GetListDocumentProcessing(int pageSize = 10, int pageIndex = 1)
+     
+        [HttpGet("list-document-by-status")]
+        public async Task<IActionResult> GetListDocumentPending(DocumentShareStatus status, int pageSize = 10, int pageIndex = 1)
         {
             if (UserId <= 0)
             {
@@ -271,49 +272,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetListDocumentProcessingAsync(UserId, pageSize, pageIndex);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang xử lý thành công." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
-        [HttpGet("list-document-finished")]
-        public async Task<IActionResult> GetListDocumentFinished(int pageSize = 10, int pageIndex = 1)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            var result = await documentShareService.GetListDocumentFinishedAsync(UserId, pageSize, pageIndex);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã xử lý thành công." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
-        [HttpGet("list-document-pending")]
-        public async Task<IActionResult> GetListDocumentPending(int pageSize = 10, int pageIndex = 1)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            var result = await documentShareService.GetListDocumentPendingAsync(UserId, pageSize, pageIndex);
+            var result = await documentShareService.GetListDocumentByStatusAsync(UserId, pageSize, pageIndex, status);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });
