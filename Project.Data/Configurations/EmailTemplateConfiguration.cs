@@ -66,8 +66,8 @@ namespace Project.Data.Configurations
                    .HasDefaultValue(true); // Mặc định là true như trong constructor
 
             // Cấu hình AvailablePlaceholders
-            builder.Property(x => x.AvailablePlaceholders)
-                   .HasMaxLength(1000);
+            builder.Property(x => x.AvailablePlaceholders);
+                   
 
             // Cấu hình CreatedDate (non-nullable, không cần HasDefaultValueSql nếu để ứng dụng tự gán)
             builder.Property(x => x.CreatedDate)

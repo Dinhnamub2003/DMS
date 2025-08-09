@@ -20,6 +20,9 @@ using System.Security.Cryptography;
 using System.Text;
 using Azure;
 using CloudinaryDotNet.Core;
+using Project.Service.Service.Email.TemplateService;
+using Project.Model.Model.EmailModel;
+using Project.Common.Helper;
 
 namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 {
@@ -32,6 +35,8 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         private readonly INotificationService _notificationService;
         private readonly IPermissionService _permissionService;
         private readonly IConfiguration _configuration;
+        private readonly IEmailTemplateService _emailTemplateService;
+
 
         // Permission IDs theo yêu cầu
         private const int INVITE_ORGANIZATION_PERMISSION_ID = 21;
@@ -46,7 +51,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
             IEmailSender emailSender,
             INotificationService notificationService,
             IPermissionService permissionService,
-            IConfiguration configuration)
+            IConfiguration configuration, IEmailTemplateService emailTemplateService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -55,6 +60,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
             _notificationService = notificationService;
             _permissionService = permissionService;
             _configuration = configuration;
+            _emailTemplateService = emailTemplateService;
         }
 
 
@@ -86,7 +92,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 {
                     _logger.LogWarning("Sender user {UserId} not found or not belong to any organization", senderUserId);
                     return ResponseModel.Error("Không tìm thấy thông tin người gửi hoặc bạn chưa thuộc tổ chức nào.");
-                }
+                } 
 
                 // 3. Kiểm tra tổ chức đích tới
                 var receiverOrganization = await _unitOfWork.OrganizationRepository.GetByIdAsync(model.ReceiverOrganizationId);
@@ -191,6 +197,8 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
             }
         }
 
+
+
         public async Task<ResponseModel> RespondToInvitationAsync(OrganizationInvitationResponseModel model, int userId)
         {
             try
@@ -226,6 +234,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 }
 
                 // 3. Kiểm tra user thuộc tổ chức đích và có quyền ACCEPT_INVITE
+                // Giả định GetUserWithOrganizationAsync là một phương thức có sẵn
                 var user = await GetUserWithOrganizationAsync(userId);
                 if (user == null || user.OrganizationId != invitation.ReceiverOrganizationId)
                 {
@@ -280,15 +289,16 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 
                 await _notificationService.CreateNotificationAsync(
                     invitation.SenderUserId,
-                    $"OrganizationInvitation{model.Action}",
+                    $"OrganizationInvitation{model.Action}", // Ví dụ: OrganizationInvitationAccepted, OrganizationInvitationRejected
                     message,
-                    userId,
+                    userId, // Người thực hiện hành động
                     invitation.Id,
                     "OrganizationInvitation",
                     $"{_configuration["App:BaseUrl"]}/organization-links"
                 );
 
                 // 7. Gửi email phản hồi
+                // Giả định MapToInvitationViewModelAsync là một phương thức có sẵn
                 var invitationViewModel = await MapToInvitationViewModelAsync(invitation);
                 await SendInvitationResponseEmailAsync(invitationViewModel, model.Action);
 
@@ -304,6 +314,8 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 return ResponseModel.Error($"Lỗi khi phản hồi lời mời: {ex.Message}");
             }
         }
+
+
 
         public async Task<ResponseModel> CancelInvitationAsync(int invitationId, int userId)
         {
@@ -984,36 +996,69 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         }
 
 
+
+
+
+
         public async Task<bool> SendInvitationEmailAsync(OrganizationInvitationViewModel invitation, string token)
         {
             try
             {
-                //var token = await GenerateInvitationTokenAsync(invitation.Id, invitation.SenderUserId);
                 var invitationUrl = $"{_configuration["App:BaseUrl"]}/organization-invitations/{invitation.Id}?token={token}";
 
-                var subject = $"Lời mời liên kết từ tổ chức {invitation.SenderOrganizationName}";
-                var body = $@"
-                    <h2>Lời mời liên kết tổ chức</h2>
-                    <p>Tổ chức <strong>{invitation.SenderOrganizationName}</strong> đã gửi lời mời liên kết đến tổ chức <strong>{invitation.ReceiverOrganizationName}</strong>.</p>
-                    <p><strong>Người gửi:</strong> {invitation.SenderUserName} ({invitation.SenderUserEmail})</p>
-                    <p><strong>Thời gian gửi:</strong> {invitation.InvitationDate:dd/MM/yyyy HH:mm}</p>
-                    <p><strong>Hết hạn:</strong> {invitation.ExpiryDate:dd/MM/yyyy HH:mm}</p>
-                    {(!string.IsNullOrEmpty(invitation.Message) ? $"<p><strong>Lời nhắn:</strong> {invitation.Message}</p>" : "")}
-                    <p>Vui lòng click vào link dưới đây để xem chi tiết và phản hồi:</p>
-                    <p><a href='{invitationUrl}' style='background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Xem lời mời</a></p>
-                    <p><em>Lưu ý: Link này chỉ có hiệu lực trong 1 ngày và chỉ được sử dụng một lần.</em></p>
-                ";
+                // Chuẩn bị phần lời nhắn có điều kiện
+                var messageSection = !string.IsNullOrEmpty(invitation.Message) ?
+                    $"<p><strong>Lời nhắn:</strong> {invitation.Message}</p>" : "";
 
-                // Gửi email cho tất cả người có quyền ACCEPT_INVITE trong tổ chức đích
+                // **Sử dụng trực tiếp GetTemplateByKeywordAsync để lấy thông tin template chi tiết**
+                var templateDetailsResponse = await _emailTemplateService.GetTemplateByKeywordAsync("ORG_INVITATION_EMAIL");
+                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
+                {
+                    _logger.LogError("Failed to retrieve email template 'ORG_INVITATION_EMAIL'. Error: {Error}", templateDetailsResponse.Message);
+                    return false;
+                }
+                var templateDetails = templateDetailsResponse.Data; // Đây là một EmailTemplateDto đã chứa AvailablePlaceholders
+
+                // Lấy danh sách người có quyền ACCEPT_INVITE trong tổ chức đích
                 var recipientUsers = await GetUsersWithPermissionInOrganizationAsync(
                     invitation.ReceiverOrganizationId, ACCEPT_INVITE_CODE);
 
                 foreach (var user in recipientUsers)
                 {
-                    await _emailSender.SendEmailAsync(user.Email, subject, body);
+                    // Các tham số bổ sung không có trong ViewModel hoặc là giá trị tính toán
+                    var additionalParams = new Dictionary<string, object>
+            {
+                { "MessageSection", messageSection },
+                { "InvitationUrl", invitationUrl },
+                { "RecipientEmail", user.Email } // Email của người nhận cụ thể trong vòng lặp
+            };
+
+                    // **Sử dụng EmailTemplateParameterBuilder để tạo Parameters một cách linh hoạt**
+                    var parameters = EmailTemplateParameterBuilder.BuildParameters(
+                        invitation,
+                        templateDetails.AvailablePlaceholders, // Truyền List<PlaceholderInfo> từ DTO
+                        additionalParams
+                    );
+
+                    var emailRequest = new EmailRequestDto
+                    {
+                        TemplateKeyword = "ORG_INVITATION_EMAIL",
+                        Parameters = parameters,
+                        OverrideToList = user.Email // Ghi đè địa chỉ người nhận chính xác
+                    };
+
+                    var response = await _emailTemplateService.SendEmailAsync(emailRequest);
+
+                    if (!response.IsSuccess)
+                    {
+                        _logger.LogError("Failed to queue invitation email for user {UserEmail}. Error: {Error}",
+                            user.Email, response.Message);
+                        // Bạn có thể chọn trả về false ở đây hoặc tiếp tục gửi cho các người dùng khác
+                        // và chỉ ghi log lỗi. Tùy thuộc vào yêu cầu nghiệp vụ.
+                    }
                 }
 
-                _logger.LogInformation("Invitation email sent for invitation {InvitationId} to {Count} recipients",
+                _logger.LogInformation("Invitation email requests queued for invitation {InvitationId} to {Count} recipients",
                     invitation.Id, recipientUsers.Count);
 
                 return true;
@@ -1025,25 +1070,72 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
             }
         }
 
+
+
+
         public async Task<bool> SendInvitationResponseEmailAsync(OrganizationInvitationViewModel invitation, InvitationAction action)
         {
             try
             {
+                // 1. Chuẩn bị các giá trị động cho template
                 var actionText = action == InvitationAction.Accept ? "chấp nhận" : "từ chối";
-                var subject = $"Phản hồi lời mời liên kết từ {invitation.ReceiverOrganizationName}";
-                var body = $@"
-                    <h2>Phản hồi lời mời liên kết</h2>
-                    <p>Tổ chức <strong>{invitation.ReceiverOrganizationName}</strong> đã <strong>{actionText}</strong> lời mời liên kết của bạn.</p>
-                    <p><strong>Người phản hồi:</strong> {invitation.ReceiverUserName} ({invitation.ReceiverUserEmail})</p>
-                    <p><strong>Thời gian phản hồi:</strong> {invitation.AcceptanceDate:dd/MM/yyyy HH:mm}</p>
-                    {(action == InvitationAction.Accept ?
-                        "<p style='color: green;'>🎉 Chúc mừng! Hai tổ chức đã được liên kết thành công.</p>" :
-                        "<p style='color: red;'>Rất tiếc, lời mời liên kết đã bị từ chối.</p>")}
-                ";
+                var statusMessage = action == InvitationAction.Accept ?
+                    "<p style='color: green;'>🎉 Chúc mừng! Hai tổ chức đã được liên kết thành công.</p>" :
+                    "<p style='color: red;'>Rất tiếc, lời mời liên kết đã bị từ chối.</p>";
 
-                await _emailSender.SendEmailAsync(invitation.SenderUserEmail, subject, body);
+                // 2. Lấy thông tin template từ EmailTemplateService
+                const string templateKeyword = "ORG_INVITATION_RESPONSE_EMAIL"; // Sử dụng keyword của template đã tạo
+                var templateDetailsResponse = await _emailTemplateService.GetTemplateByKeywordAsync(templateKeyword);
 
-                _logger.LogInformation("Response email sent for invitation {InvitationId} with action {Action}",
+                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
+                {
+                    _logger.LogError("Failed to retrieve email template '{TemplateKeyword}'. Error: {Error}",
+                        templateKeyword, templateDetailsResponse.Message);
+                    return false; // Không thể gửi email nếu không có template
+                }
+                var templateDetails = templateDetailsResponse.Data; // Đây là EmailTemplateDto đã chứa AvailablePlaceholders
+
+                // 3. Chuẩn bị các tham số bổ sung không có trực tiếp trong ViewModel
+                // hoặc các giá trị cần được tính toán/định dạng đặc biệt.
+                var additionalParameters = new Dictionary<string, object>
+                {
+                    { "ActionText", actionText },
+                    { "ResponseDate", invitation.AcceptanceDate?.ToString("dd/MM/yyyy HH:mm") ?? DateTimeOffset.UtcNow.ToString("dd/MM/yyyy HH:mm") },
+                    { "StatusMessage", statusMessage },
+                    // "SenderEmail" không cần thêm vào đây vì nó sẽ được lấy từ ViewModel nếu là thuộc tính,
+                    // hoặc chỉ dùng để OverrideToList.
+                    // Nếu ReceiverUserName và ReceiverUserEmail không phải là thuộc tính của ViewModel
+                    // thì bạn cần thêm chúng vào đây. Giả định chúng có trong ViewModel hoặc được truyền vào.
+                    { "ResponderUserName", invitation.ReceiverUserName },
+                    { "ResponderUserEmail", invitation.ReceiverUserEmail }
+                };
+
+                // 4. Sử dụng EmailTemplateParameterBuilder để xây dựng dictionary các tham số
+                var parameters = EmailTemplateParameterBuilder.BuildParameters(
+                    invitation, // ViewModel chứa thông tin lời mời
+                    templateDetails.AvailablePlaceholders, // Danh sách placeholders từ template
+                    additionalParameters // Các tham số bổ sung
+                );
+
+                // 5. Tạo yêu cầu email
+                var emailRequest = new EmailRequestDto
+                {
+                    TemplateKeyword = templateKeyword,
+                    Parameters = parameters,
+                    OverrideToList = invitation.SenderUserEmail // Ghi đè địa chỉ người nhận chính xác (người gửi lời mời ban đầu)
+                };
+
+                // 6. Gửi yêu cầu email vào hàng đợi
+                var response = await _emailTemplateService.SendEmailAsync(emailRequest);
+
+                if (!response.IsSuccess)
+                {
+                    _logger.LogError("Failed to queue invitation response email for invitation {InvitationId}. Error: {Error}",
+                        invitation.Id, response.Message);
+                    return false;
+                }
+
+                _logger.LogInformation("Response email request queued for invitation {InvitationId} with action {Action}",
                     invitation.Id, action);
 
                 return true;
@@ -1055,9 +1147,11 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
             }
         }
 
+
+
         #endregion
 
-        #region Private Helper Methods
+            #region Private Helper Methods
 
         private async Task<AppUser> GetUserWithOrganizationAsync(int userId)
         {
@@ -1109,6 +1203,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 ExpiryDate = invitation.ExpiryDate,
                 Status = invitation.Status,
                 StatusText = GetInvitationStatusText(invitation.Status),
+                ExpiryDurationValue = $"{(int)(invitation.ExpiryDate - invitation.InvitationDate).TotalDays} ngày",
                 AcceptanceDate = invitation.AcceptanceDate,
                 Message = invitation.Message,
                 IsCheck = invitation.ReceiverUserId.HasValue

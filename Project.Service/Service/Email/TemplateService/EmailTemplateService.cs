@@ -15,6 +15,10 @@ using Project.Model.Model.OrganizationModel.OrganizationInvitationModel; // Đ�
 
 namespace Project.Service.Service.Email.TemplateService
 {
+
+
+
+
     public class EmailTemplateService : IEmailTemplateService
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -31,6 +35,15 @@ namespace Project.Service.Service.Email.TemplateService
             _logger = logger;
             _currentUser = httpContextAccessor.HttpContext?.User?.Identity?.Name ?? "System";
         }
+
+
+
+
+
+
+
+
+
 
         #region Template Management
 
@@ -216,6 +229,18 @@ namespace Project.Service.Service.Email.TemplateService
 
         #endregion
 
+
+
+
+
+
+
+
+
+
+
+
+
         #region Email Operations
 
         public async Task<ResponseModel<int>> SendEmailAsync(EmailRequestDto request)
@@ -244,7 +269,10 @@ namespace Project.Service.Service.Email.TemplateService
                     ExpectedSendTime = request.ScheduledTime,
                     IsHtml = template.IsHtml,
                     Retry = template.Retry,
-                    Status = EmailRequestStatus.PENDING
+                    Status = EmailRequestStatus.PENDING,
+                    AttachmentsJson = request.Attachments != null && request.Attachments.Any()
+                                      ? JsonSerializer.Serialize(request.Attachments)
+                                      : null
                 };
 
                 _unitOfWork.EmailRequestQueueRepository.Add(emailRequest);
@@ -262,6 +290,11 @@ namespace Project.Service.Service.Email.TemplateService
             }
         }
 
+
+
+
+
+
         public async Task<ResponseModel<List<int>>> SendBulkEmailAsync(List<EmailRequestDto> requests)
         {
             var emailIds = new List<int>();
@@ -271,7 +304,9 @@ namespace Project.Service.Service.Email.TemplateService
             {
                 try
                 {
+
                     var result = await SendEmailAsync(request);
+
                     if (result.IsSuccess)
                     {
                         emailIds.Add(result.Data);
@@ -297,6 +332,9 @@ namespace Project.Service.Service.Email.TemplateService
 
             return ResponseModel<List<int>>.Success(emailIds, "Đã gửi tất cả email thành công.");
         }
+
+
+
 
         public async Task<ResponseModel<EmailPreviewResult>> PreviewEmailAsync(PreviewEmailDto preview)
         {
@@ -328,6 +366,14 @@ namespace Project.Service.Service.Email.TemplateService
         }
 
         #endregion
+
+
+
+
+
+
+
+
 
         #region Placeholder Operations
 
@@ -455,6 +501,11 @@ namespace Project.Service.Service.Email.TemplateService
             return result;
         }
 
+
+
+
+
+
         private string ProcessEmailList(string emailList, Dictionary<string, object> parameters, List<string> missingParameters)
         {
             if (string.IsNullOrEmpty(emailList))
@@ -480,6 +531,11 @@ namespace Project.Service.Service.Email.TemplateService
             return emailList;
         }
 
+
+
+
+
+
         private List<string> ExtractPlaceholders(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -488,6 +544,10 @@ namespace Project.Service.Service.Email.TemplateService
             var matches = PlaceholderRegex.Matches(text);
             return matches.Select(m => m.Groups[1].Value.Trim()).Distinct().ToList();
         }
+
+
+
+
 
         private EmailTemplateDto MapToDto(EmailTemplate template)
         {
@@ -531,6 +591,10 @@ namespace Project.Service.Service.Email.TemplateService
 
         #endregion
 
+
+
+
+
         private class ProcessedEmail
         {
             public string Subject { get; set; }
@@ -540,5 +604,8 @@ namespace Project.Service.Service.Email.TemplateService
             public string BccList { get; set; }
             public List<string> MissingParameters { get; set; }
         }
+
+
+
     }
 }
