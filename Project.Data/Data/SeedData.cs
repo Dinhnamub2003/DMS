@@ -31,6 +31,7 @@ namespace Project.Data.Data
             SeedDocuments(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
             SeedTrackingBooks(modelBuilder);
+            SeedEmailTemplates(modelBuilder);
         }
 
 
@@ -869,5 +870,149 @@ namespace Project.Data.Data
                 }
             );
         }
+    
+     public static void SeedEmailTemplates(ModelBuilder modelBuilder)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var systemUserId = 1; // Giả định ID của người dùng hệ thống hoặc admin
+
+            // JSON cho template lời mời liên kết tổ chức
+            var orgInvitationEmailJson = @"
+            {
+              ""keyword"": ""ORG_INVITATION_EMAIL"",
+              ""name"": ""Email Lời mời Liên kết Tổ chức"",
+              ""description"": ""Template email gửi khi một tổ chức gửi lời mời liên kết đến tổ chức khác, với branding của DMS."",
+              ""subject"": ""Lời mời liên kết từ tổ chức {{SenderOrganizationName}} - DMS"",
+              ""toList"": ""{{RecipientEmail}}"",
+              ""ccList"": """",
+              ""bccList"": """",
+              ""msgBody"": ""<div style=\""font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f4; padding: 20px;\"">\n  <div style=\""max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.05); overflow: hidden;\"">\n    <!-- Header -->\n    <div style=\""background-color: #007bff; color: #ffffff; padding: 25px 20px; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;\"">\n      <h1 style=\""margin: 0; font-size: 32px; font-weight: bold;\"">DMS</h1>\n      <p style=\""margin: 5px 0 0; font-size: 15px; opacity: 0.9;\"">Giải pháp quản lý doanh nghiệp toàn diện</p>\n    </div>\n\n    <!-- Body Content -->\n    <div style=\""padding: 30px;\"">\n      <h2 style=\""color: #007bff; margin-top: 0; font-size: 24px;\"">Lời mời liên kết tổ chức</h2>\n      <p style=\""font-size: 16px;\"">Kính gửi Quý đối tác,</p>\n      <p style=\""font-size: 16px;\"">Tổ chức <strong>{{SenderOrganizationName}}</strong> đã gửi lời mời liên kết đến tổ chức <strong>{{ReceiverOrganizationName}}</strong> thông qua hệ thống của DMS.</p>\n      \n      <div style=\""background-color: #f9f9f9; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0; border-radius: 4px;\"">\n        <p style=\""margin: 0 0 10px; font-size: 15px;\""><strong>Thông tin chi tiết lời mời:</strong></p>\n        <ul style=\""list-style: none; padding: 0; margin: 0; font-size: 15px;\"">\n          <li style=\""margin-bottom: 8px;\""><strong>Người gửi:</strong> {{SenderUserName}} ({{SenderUserEmail}})</li>\n          <li style=\""margin-bottom: 8px;\""><strong>Thời gian gửi:</strong> {{InvitationDate}}</li>\n          <li><strong>Hết hạn:</strong> {{ExpiryDate}}</li>\n        </ul>\n      </div>\n\n      {{MessageSection}}\n\n      <p style=\""margin-top: 25px; font-size: 16px;\"">Để xem chi tiết và phản hồi lời mời, vui lòng click vào nút dưới đây:</p>\n      <p style=\""text-align: center; margin-top: 35px; margin-bottom: 35px;\"">\n        <a href='{{\'\'}}InvitationUrl{{\'\'}}' style=\""background-color: #007bff; color: white; padding: 18px 35px; text-decoration: none; border-radius: 6px; font-size: 19px; font-weight: bold; display: inline-block; box-shadow: 0 4px 8px rgba(0,123,255,0.2); transition: background-color 0.3s ease;\"">Xem lời mời</a>\n      </p>\n\n      <p style=\""font-size: 13px; color: #666666; text-align: center;\"">\n        <em>Lưu ý: Liên kết này chỉ có hiệu lực trong <strong>{{ExpiryDurationValue}}</strong> và chỉ có thể được sử dụng một lần.</em>\n      </p>\n    </div>\n\n    <!-- Footer -->\n    <div style=\""background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top: 1px solid #e0e0e0;\"">\n      <p style=\""margin: 0;\"">&copy; 2025 DMS. All rights reserved.</p>\n      <p style=\""margin: 5px 0 0;\"">Giải pháp Quản lý Doanh nghiệp Toàn diện</p>\n      <p style=\""margin: 0;\"">Liên hệ hỗ trợ: <a href=\""mailto:[email_ho_tro_DMS]\"" style=\""color: #007bff; text-decoration: none;\"">[email_ho_tro_DMS]</a></p>\n    </div>\n  </div>\n</div>"",
+              ""isHtml"": true,
+              ""retry"": true,
+              ""availablePlaceholders"": [
+                {
+                  ""key"": ""SenderOrganizationName"",
+                  ""description"": ""Tên tổ chức gửi lời mời"",
+                  ""sampleValue"": ""Tổ chức A"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ReceiverOrganizationName"",
+                  ""description"": ""Tên tổ chức nhận lời mời"",
+                  ""sampleValue"": ""Tổ chức B"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""SenderUserName"",
+                  ""description"": ""Tên người dùng gửi lời mời"",
+                  ""sampleValue"": ""Nguyễn Văn A"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""SenderUserEmail"",
+                  ""description"": ""Email người dùng gửi lời mời"",
+                  ""sampleValue"": ""nguyenvana@example.com"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""InvitationDate"",
+                  ""description"": ""Ngày gửi lời mời (định dạng dd/MM/yyyy HH:mm)"",
+                  ""sampleValue"": ""01/01/2025 10:00"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ExpiryDate"",
+                  ""description"": ""Ngày hết hạn của lời mời (định dạng dd/MM/yyyy HH:mm)"",
+                  ""sampleValue"": ""02/01/2025 10:00"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""MessageSection"",
+                  ""description"": ""Phần HTML chứa lời nhắn (có thể rỗng nếu không có lời nhắn)"",
+                  ""sampleValue"": ""<p style=\""font-size: 16px;\""><strong>Lời nhắn từ người gửi:</strong> Đây là lời nhắn cá nhân từ tổ chức gửi lời mời.</p>"",
+                  ""isRequired"": false
+                },
+                {
+                  ""key"": ""InvitationUrl"",
+                  ""description"": ""Đường dẫn URL để xem và phản hồi lời mời"",
+                  ""sampleValue"": ""https://your-app.com/invitations/123?token=xyz"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""RecipientEmail"",
+                  ""description"": ""Email của người nhận (dùng trong ToList của template, sẽ bị ghi đè bởi OverrideToList)"",
+                  ""sampleValue"": ""recipient@example.com"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ExpiryDurationValue"",
+                  ""description"": ""Thời gian hiệu lực của liên kết (ví dụ: '1 ngày', '24 giờ', '72 giờ')"",
+                  ""sampleValue"": ""1 ngày"",
+                  ""isRequired"": true
+                }
+              ]
+            }";
+
+            // JSON cho template phản hồi lời mời liên kết
+            var orgInvitationResponseEmailJson = @"
+            {
+              ""keyword"": ""ORG_INVITATION_RESPONSE_EMAIL"",
+              ""name"": ""Email Phản hồi Lời mời Liên kết"",
+              ""description"": ""Template email gửi khi một tổ chức phản hồi (chấp nhận/từ chối) lời mời liên kết, với branding của DMS."",
+              ""subject"": ""Phản hồi lời mời liên kết từ {{ReceiverOrganizationName}} - DMS"",
+              ""toList"": ""{{SenderEmail}}"",
+              ""ccList"": """",
+              ""bccList"": """",
+              ""msgBody"": ""<div style=\""font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f4; padding: 20px;\"">\n  <div style=\""max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.05); overflow: hidden;\"">\n    <!-- Header -->\n    <div style=\""background-color: #007bff; color: #ffffff; padding: 25px 20px; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;\"">\n      <h1 style=\""margin: 0; font-size: 32px; font-weight: bold;\"">DMS</h1>\n      <p style=\""margin: 5px 0 0; font-size: 15px; opacity: 0.9;\"">Giải pháp quản lý doanh nghiệp toàn diện</p>\n    </div>\n\n    <!-- Body Content -->\n    <div style=\""padding: 30px;\"">\n      <h2 style=\""color: #007bff; margin-top: 0; font-size: 24px;\"">Thông báo phản hồi lời mời liên kết</h2>\n      <p style=\""font-size: 16px;\"">Kính gửi Quý đối tác,</p>\n      <p style=\""font-size: 16px;\"">Chúng tôi xin thông báo rằng tổ chức <strong>{{ReceiverOrganizationName}}</strong> đã <strong>{{ActionText}}</strong> lời mời liên kết của bạn trên hệ thống DMS.</p>\n      \n      <div style=\""background-color: #f9f9f9; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0; border-radius: 4px;\"">\n        <p style=\""margin: 0 0 10px; font-size: 15px;\""><strong>Chi tiết phản hồi:</strong></p>\n        <ul style=\""list-style: none; padding: 0; margin: 0; font-size: 15px;\"">\n          <li style=\""margin-bottom: 8px;\""><strong>Người phản hồi:</strong> {{ResponderUserName}} ({{ResponderUserEmail}})</li>\n          <li><strong>Thời gian phản hồi:</strong> {{ResponseDate}}</li>\n        </ul>\n      </div>\n\n      <div style=\""margin-top: 25px; padding: 15px; border-radius: 6px; background-color: #e6f7ff; border: 1px solid #91d5ff;\"">\n        {{StatusMessage}}\n      </div>\n\n      <p style=\""margin-top: 25px; font-size: 16px;\"">Để xem lại trạng thái liên kết hoặc quản lý các lời mời, vui lòng truy cập hệ thống DMS của bạn.</p>\n      <p style=\""text-align: center; margin-top: 35px; margin-bottom: 35px;\"">\n        <a href='[LINK_TO_DMS_DASHBOARD]' style=\""background-color: #007bff; color: white; padding: 18px 35px; text-decoration: none; border-radius: 6px; font-size: 19px; font-weight: bold; display: inline-block; box-shadow: 0 4px 8px rgba(0,123,255,0.2); transition: background-color 0.3s ease;\"">Truy cập DMS</a>\n      </p>\n    </div>\n\n    <!-- Footer -->\n    <div style=\""background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top: 1px solid #e0e0e0;\"">\n      <p style=\""margin: 0;\"">&copy; 2025 DMS. All rights reserved.</p>\n      <p style=\""margin: 5px 0 0;\"">Giải pháp Quản lý Doanh nghiệp Toàn diện</p>\n      <p style=\""margin: 0;\"">Liên hệ hỗ trợ: <a href=\""mailto:[email_ho_tro_DMS]\"" style=\""color: #007bff; text-decoration: none;\"">[email_ho_tro_DMS]</a></p>\n    </div>\n  </div>\n</div>"",
+              ""isHtml"": true,
+              ""retry"": true,
+              ""availablePlaceholders"": [
+                {
+                  ""key"": ""ReceiverOrganizationName"",
+                  ""description"": ""Tên tổ chức đã phản hồi lời mời"",
+                  ""sampleValue"": ""Tổ chức B"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ActionText"",
+                  ""description"": ""Hành động phản hồi (chấp nhận/từ chối)"",
+                  ""sampleValue"": ""chấp nhận"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ResponderUserName"",
+                  ""description"": ""Tên người dùng đã phản hồi lời mời"",
+                  ""sampleValue"": ""Trần Thị C"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ResponderUserEmail"",
+                  ""description"": ""Email người dùng đã phản hồi lời mời"",
+                  ""sampleValue"": ""tranthic@example.com"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""ResponseDate"",
+                  ""description"": ""Thời gian phản hồi (định dạng dd/MM/yyyy HH:mm)"",
+                  ""sampleValue"": ""02/01/2025 11:30"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""StatusMessage"",
+                  ""description"": ""Phần HTML thông báo trạng thái (chấp nhận/từ chối), ví dụ: '<p style=\""color: green;\"">🎉 Chúc mừng! Hai tổ chức đã được liên kết thành công.</p>' hoặc '<p style=\""color: red;\"">💔 Tiếc rằng lời mời của bạn đã bị từ chối.</p>'"",
+                  ""sampleValue"": ""<p style='color: green; font-weight: bold; font-size: 17px;'>🎉 Chúc mừng! Hai tổ chức đã được liên kết thành công.</p>"",
+                  ""isRequired"": true
+                },
+                {
+                  ""key"": ""SenderEmail"",
+                  ""description"": ""Email của người gửi lời mời ban đầu (dùng trong ToList của template, sẽ bị ghi đè bởi OverrideToList)"",
+                  ""sampleValue"": ""sender@example.com"",
+                  ""isRequired"": true
+                }
+              ]
+            }";
+        }
+
     }
+
 }

@@ -14,7 +14,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
     [Route("api/[controller]")]
     public class DocumentShareController(IDocumentShareService documentShareService, 
         IPermissionService permissionService, 
-        IWorkflowService workflowService) : ControllerBase
+        IWorkflowService workflowService, ILogger<DocumentShareController> logger) : ControllerBase
     {
         private int UserId
         {

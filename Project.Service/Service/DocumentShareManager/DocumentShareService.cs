@@ -8,12 +8,14 @@ using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.FilterModel;
+using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.Paginiated;
 using Project.Service.Service.Permissons;
+using Project.Service.Service.WorkflowManager;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
 using System;
@@ -32,10 +34,9 @@ namespace Project.Service.Service.DocumentShareManager
        ILogger<DocumentShareService> logger,
        INotificationService notificationService,
        IFileService fileService,
-       IDocumentStatusManager documentStatusManager) : IDocumentShareService
-       IDocumentProcessService documentProcessService, 
-       IPermissionService permissionService,
-       IEncryptService encryptService) : IDocumentShareService
+       IDocumentStatusManager documentStatusManager,
+       IDocumentProcessService documentProcessService) : IDocumentShareService
+ 
     {
 
         public async Task<Result<bool>> SubmitDocument(DocumentShareAddModel model, int created)
@@ -63,7 +64,7 @@ namespace Project.Service.Service.DocumentShareManager
                 await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 // Create notification
                 await notificationService.CreateNotificationAsync(
-                    processUser,
+                    created,
                     NotificationType.DocumentSubmit,
                     $"Công văn {model.DocumentId} đã được chia sẻ với bạn.",
                     created,

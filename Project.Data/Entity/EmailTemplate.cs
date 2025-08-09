@@ -45,7 +45,6 @@ namespace Project.Data.Entity
 
         public bool IsActive { get; set; } // Cho phép tắt/bật template
 
-        [StringLength(1000)]
         public string AvailablePlaceholders { get; set; } // JSON lưu danh sách placeholders có sẵn
 
         public DateTime CreatedDate { get; set; }

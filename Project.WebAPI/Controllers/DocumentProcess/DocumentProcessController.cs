@@ -16,7 +16,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
     public class DocumentProcessController(IDocumentProcessService documentProcessService, 
         IPermissionService permissionService,
         IWorkflowService workflowService,
-        IDocumentShareService documentShareService) : ControllerBase
+        IDocumentShareService documentShareService, ILogger<DocumentProcessController> logger) : ControllerBase
     {
         private int UserId
         {
@@ -27,32 +27,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             }
         }
 
-        //[HttpPost("accept-document")]
-        //public async Task<IActionResult> AcceptDocument(
-        //    [FromForm] int documentId)
-        //{
-        //    if (UserId <= 0)
-        //    {
-        //        return Unauthorized(new { success = false, message = "Unauthorized access" });
-        //    }
-        //    var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
-        //    if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-        //    {
-        //        return StatusCode(StatusCodes.Status403Forbidden, new
-        //        {
-        //            success = false,
-        //            message = "Bạn không có quyền thực hiện chức năng này"
-        //        });
-        //    }
-        //    var result = await documentProcessService.AcceptDocument(documentId, UserId);
-        //    if (result.IsSuccess)
-        //    {
-        //        await documentShareService.FinishDocument(documentId);
-        //    }
-        //    return result.IsSuccess
-        //        ? Ok(new { success = true, message = "Duyệt công văn thành công." })
-        //        : BadRequest(new { success = false, message = result.Error });
-        //}
+
         [HttpPost("accept-document")]
         public async Task<IActionResult> AcceptDocument([FromBody] DocumentShareAddModel shareModel)
         {
@@ -114,32 +89,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
                 return BadRequest(new { success = false, message = result.Error });
             }
         }
-        //[HttpPost("reject-document")]
-        //public async Task<IActionResult> RejectDocument(
-        //  [FromForm] int documentId)
-        //{
-        //    if (UserId <= 0)
-        //    {
-        //        return Unauthorized(new { success = false, message = "Unauthorized access" });
-        //    }
-        //    var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
-        //    if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-        //    {
-        //        return StatusCode(StatusCodes.Status403Forbidden, new
-        //        {
-        //            success = false,
-        //            message = "Bạn không có quyền thực hiện chức năng này"
-        //        });
-        //    }
-        //    var result = await documentProcessService.RejectDocument(documentId, UserId);
-        //    if(result.IsSuccess)
-        //    {
-        //        await documentShareService.FinishDocument(documentId);
-        //    }
-        //    return result.IsSuccess
-        //        ? Ok(new { success = true, message = "Từ chối công văn thành công." })
-        //        : BadRequest(new { success = false, message = result.Error });
-        //}
+
         [HttpPost("reject-document")]
         public async Task<IActionResult> RejectDocument([FromBody] DocumentShareAddModel shareModel)
         {
