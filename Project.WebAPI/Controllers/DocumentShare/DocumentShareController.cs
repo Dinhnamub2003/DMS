@@ -1,19 +1,20 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
-using Project.Service.Service.DocumentManager;
+using Project.Model.Model.WorkflowModel;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Permissons;
+using Project.Service.Service.WorkflowManager;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.DocumentShare
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentShareController(IDocumentShareService documentShareService, IPermissionService permissionService, IDocumentGoService documentGoService, ILogger<DocumentShareController> logger) : ControllerBase
+    public class DocumentShareController(IDocumentShareService documentShareService, 
+        IPermissionService permissionService, 
+        IWorkflowService workflowService) : ControllerBase
     {
         private int UserId
         {
@@ -179,6 +180,24 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
+            // Find user with IsViewable and IsEditable permissions
+            var processUser = shareModel.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? -1;
+
+            var startWorkflowRequest = new StartWorkflowRequest
+            {
+                WorkflowId = (long) shareModel.WorkflowId,
+                DocumentId = (long) shareModel.DocumentId,
+                Condition = shareModel.Condition,
+                StartUser = UserId,
+                ProcessUser = processUser
+            };
+
+            var workflowResult = await workflowService.StartProcess(startWorkflowRequest);
+            if (!workflowResult.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = workflowResult.Error });
+            }
+
             var result = await documentShareService.SubmitDocument(shareModel, UserId);
             if (result.IsSuccess)
             {

@@ -1,28 +1,19 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
-using Azure.Core;
-using DocumentFormat.OpenXml.Office2010.Word;
-using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Project.Business.Infrastructure;
-using Project.Common.Helper;
-using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.FilterModel;
-using Project.Model.Model.WorkflowModel;
-using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.Paginiated;
 using Project.Service.Service.Permissons;
-using Project.Service.Service.UserManager;
-using Project.Service.Service.WorkflowManager;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
 using System;
@@ -42,33 +33,16 @@ namespace Project.Service.Service.DocumentShareManager
        INotificationService notificationService,
        IFileService fileService,
        IDocumentStatusManager documentStatusManager) : IDocumentShareService
+       IDocumentProcessService documentProcessService, 
+       IPermissionService permissionService,
+       IEncryptService encryptService) : IDocumentShareService
     {
-
 
         public async Task<Result<bool>> SubmitDocument(DocumentShareAddModel model, int created)
         {
             logger.LogInformation("Starting to submit document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
             try
             {
-                // Find user with IsViewable and IsEditable permissions
-                var processUser = model.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? created;
-                
-                var startWorkflowRequest = new StartWorkflowRequest
-                {
-                    WorkflowId = (long) model.WorkflowId,
-                    DocumentId = (long) model.DocumentId,
-                    Condition = model.Condition,
-                    StartUser = created,
-                    ProcessUser = processUser
-                };
-
-                var workflowResult = await workflowService.StartProcess(startWorkflowRequest);
-                if (!workflowResult.IsSuccess)
-                {
-                    return Result<bool>.Failure($"Lỗi khi khởi tạo luồng xử lý: {workflowResult.Error}");
-                }
-
-
                 var sharedList = model.Model.Select(result => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
@@ -106,8 +80,6 @@ namespace Project.Service.Service.DocumentShareManager
             }
             
         }
-
-
 
         public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId, int pageSize, int pageIndex)
         {
@@ -575,11 +547,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .Where(ds => ds.CreatedBy == created && ds.Status.Equals("Đang xử lý"))
                     .ToListAsync();
 
-
-
                 var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-
-
 
                 var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
                        sharedList.AsQueryable(),

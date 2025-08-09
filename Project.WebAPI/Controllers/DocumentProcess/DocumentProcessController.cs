@@ -1,11 +1,11 @@
-﻿using DocumentFormat.OpenXml.Office2010.Word;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.WorkflowModel;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Permissons;
-using Project.Shared.Common;
+using Project.Service.Service.WorkflowManager;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.DocumentProcess
@@ -13,7 +13,10 @@ namespace Project.WebAPI.Controllers.DocumentProcess
 
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentProcessController(IDocumentProcessService documentProcessService, IPermissionService permissionService, IDocumentShareService documentShareService, ILogger<DocumentProcessController> logger) : ControllerBase
+    public class DocumentProcessController(IDocumentProcessService documentProcessService, 
+        IPermissionService permissionService,
+        IWorkflowService workflowService,
+        IDocumentShareService documentShareService) : ControllerBase
     {
         private int UserId
         {
@@ -67,6 +70,22 @@ namespace Project.WebAPI.Controllers.DocumentProcess
                     message = "You don't have this permisison to do this action"
                 });
             }
+
+            var documentId = (long) shareModel.DocumentId;
+            var processUser = shareModel.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? -1;
+
+            var processTaskRequest = new ProcessTaskRequest
+            {
+                Condition = shareModel.Condition,
+                ProcessUser = processUser
+            };
+
+            var processResult = await workflowService.ProcessTask(documentId, processTaskRequest);
+            if (!processResult.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = processResult.Error });
+            }
+
             var result = await documentShareService.SubmitDocument(shareModel, UserId);
             if(result.IsSuccess)
             {
@@ -138,6 +157,36 @@ namespace Project.WebAPI.Controllers.DocumentProcess
                     message = "You don't have this permisison to do this action"
                 });
             }
+
+            var documentId = (long)shareModel.DocumentId;
+            var processUser = shareModel.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? -1;
+
+            var processTaskRequest = new ProcessTaskRequest
+            {
+                Condition = shareModel.Condition,
+            };
+
+            var processResult = await workflowService.ProcessTask(documentId, processTaskRequest);
+            if (!processResult.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = processResult.Error });
+            }
+            var resultData = processResult.Data;
+            if (resultData.taskKey == null) 
+            {
+                return BadRequest(new { success = false, message = "This role didn’t participate in the process" });
+            }
+
+            var model = new ResultAddShareModel 
+            { 
+                UserId = (int) (processResult?.Data?.ProcessUser), 
+                IsViewable = true, 
+                IsEditable = true, 
+                IsDeletable = true 
+            };
+
+            shareModel.Model = new List<ResultAddShareModel> { model };
+
             var result = await documentShareService.SendBackDocument(shareModel, UserId);
             if (result.IsSuccess)
             {
