@@ -15,7 +15,7 @@ namespace Project.Service.Service.DocumentProcessManager
 
         Task<Result<bool>> AcceptDocument(int documentId, int created);
         Task<Result<bool>> RejectDocument(int documentId, int created);
-        Task<Result<bool>> SendBackDocument(int documentId, int created);
+       
 
 
     }

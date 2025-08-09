@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.DocumentTransferManager;
@@ -9,7 +10,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentTransferController(IDocumentTransferService documentTransferService, IPermissionService permissionService) : ControllerBase
+    public class DocumentTransferController(IDocumentTransferService documentTransferService, IPermissionService permissionService, ILogger<DocumentTransferController> logger) : ControllerBase
     {
         private int UserId
         {
@@ -22,6 +23,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
         [HttpGet("get-list-document-transfer")]
         public async Task<IActionResult> GetDocumentTransferShared(int pageIndex = 1, int pageSize = 10)
         {
+            logger.LogInformation("Getting document transfers for user {UserId}, page {PageIndex}, size {PageSize}", UserId, pageIndex, pageSize);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -36,9 +38,16 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 });
             }
             var result = await documentTransferService.GetDocumentTransfersByUserAsync(UserId, pageSize, pageIndex);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Lấy danh sách công văn chuyển giao thành công" })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully retrieved {Count} document transfers for user {UserId}", result.Data?.Count ?? 0, UserId);
+                return Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Lấy danh sách công văn chuyển giao thành công" });
+            }
+            else
+            {
+                logger.LogWarning("Failed to get document transfers for user {UserId}: {Error}", UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
         [HttpGet("get-list-document-transfer_created")]
         public async Task<IActionResult> GetDocumentTransferCreated(int pageIndex = 1, int pageSize = 10)
@@ -64,6 +73,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
         [HttpPost("accept-document-transfer")]
         public async Task<IActionResult> AcceptDocumentTransfer([FromQuery] int documentTransferId)
         {
+            logger.LogInformation("Accepting document transfer {TransferId} by user {UserId}", documentTransferId, UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -78,13 +88,21 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 });
             }
             var result = await documentTransferService.AcceptDocumentTransfer(documentTransferId, UserId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Chấp nhận công văn chuyển giao thành công", data = result.Data })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully accepted document transfer {TransferId} by user {UserId}", documentTransferId, UserId);
+                return Ok(new { success = true, message = "Chấp nhận công văn chuyển giao thành công", data = result.Data });
+            }
+            else
+            {
+                logger.LogWarning("Failed to accept document transfer {TransferId} by user {UserId}: {Error}", documentTransferId, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
         [HttpPost("create-document-transfer")]
         public async Task<IActionResult> CreateDocumentTransfer([FromBody] DocumentTransferAddModel model)
         {
+            logger.LogInformation("Creating document transfer for document {DocumentId} by user {UserId}", model.DocumentId, UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -99,13 +117,21 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 });
             }
             var result = await documentTransferService.CreateDocumentTransferAsync(model, UserId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Tạo công văn chuyển giao thành công", data = result.Data.Id })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully created document transfer {TransferId} for document {DocumentId} by user {UserId}", result.Data.Id, model.DocumentId, UserId);
+                return Ok(new { success = true, message = "Tạo công văn chuyển giao thành công", data = result.Data.Id });
+            }
+            else
+            {
+                logger.LogWarning("Failed to create document transfer for document {DocumentId} by user {UserId}: {Error}", model.DocumentId, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
         [HttpGet("get-document-by-transfer-id")]
         public async Task<IActionResult> GetDocumentByTransferId([FromQuery] int id)
         {
+            logger.LogInformation("Getting document by transfer ID {TransferId} for user {UserId}", id, UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -120,9 +146,16 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 });
             }
             var result = await documentTransferService.GetDocumentByDocumentTransferId(id);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Lấy công văn chuyển giao thành công" })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully retrieved document by transfer ID {TransferId} for user {UserId}", id, UserId);
+                return Ok(new { success = true, data = result.Data, message = "Lấy công văn chuyển giao thành công" });
+            }
+            else
+            {
+                logger.LogWarning("Failed to get document by transfer ID {TransferId} for user {UserId}: {Error}", id, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
     }
 }

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.OrcManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Document
 {
@@ -14,10 +15,23 @@ namespace Project.WebAPI.Controllers.Document
         private readonly IWebHostEnvironment _env = env;
         private readonly OcrService _ocrService = ocrService;
         private readonly GeminiMetadataService _ai = ai;
+        private int UserId
+        {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
 
         [HttpPost("extract-text")]
         public async Task<IActionResult> ExtractText(IFormFile file)
         {
+            if (UserId <= 0)
+            {
+
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
             if (file == null || file.Length == 0)
                 return BadRequest("Vui lòng chọn tệp cần xử lý.");
 
@@ -63,6 +77,11 @@ namespace Project.WebAPI.Controllers.Document
         [HttpPost("summary-text")]
         public async Task<IActionResult> SummaryText(IFormFile file)
         {
+            if (UserId <= 0)
+            {
+
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
             if (file == null || file.Length == 0)
                 return BadRequest("Vui lòng chọn tệp cần xử lý.");
 

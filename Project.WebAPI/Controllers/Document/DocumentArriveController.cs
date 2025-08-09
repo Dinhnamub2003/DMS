@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.Permissons;
@@ -8,7 +9,7 @@ namespace Project.WebAPI.Controllers.Document
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentArriveController(IDocumentArriveService documentArriveService, IPermissionService permissionService) : ControllerBase
+    public class DocumentArriveController(IDocumentArriveService documentArriveService, IPermissionService permissionService, ILogger<DocumentArriveController> logger) : ControllerBase
     {
         private int UserId
         {
@@ -21,6 +22,7 @@ namespace Project.WebAPI.Controllers.Document
         [HttpPost("store-document")]
         public async Task<IActionResult> StoreDocumentArrive([FromForm] DocumentArriveAddModel model)
         {
+            logger.LogInformation("Storing document arrive for user {UserId}", UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -35,13 +37,21 @@ namespace Project.WebAPI.Controllers.Document
                 });
             }
             var result = await documentArriveService.StoreDocumentArrive(model, UserId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Thêm công văn đến thành công" })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully stored document arrive for user {UserId}", UserId);
+                return Ok(new { success = true, message = "Thêm công văn đến thành công" });
+            }
+            else
+            {
+                logger.LogWarning("Failed to store document arrive for user {UserId}: {Error}", UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
         [HttpGet("list-document-arrive")]
         public async Task<IActionResult> GetAllDocumentArrive( int pageIndex = 1, int pageSize = 10)
         {
+            logger.LogInformation("Getting all document arrives for user {UserId}, page {PageIndex}, size {PageSize}", UserId, pageIndex, pageSize);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -56,13 +66,21 @@ namespace Project.WebAPI.Controllers.Document
                 });
             }
             var result = await documentArriveService.GetAllDocumentByUser(UserId, pageIndex,pageSize);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully retrieved {Count} document arrives for user {UserId}", result.Data?.Count ?? 0, UserId);
+                return Ok(new { success = true, data = result.Data });
+            }
+            else
+            {
+                logger.LogWarning("Failed to get document arrives for user {UserId}: {Error}", UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
         [HttpGet("get-document-arrive/{id}")]
         public async Task<IActionResult> GetDocumentArriveById(int id)
         {
+            logger.LogInformation("Getting document arrive {DocumentId} for user {UserId}", id, UserId);
             var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
@@ -72,10 +90,17 @@ namespace Project.WebAPI.Controllers.Document
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentArriveService.GetDocumentById(id);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data })
-                : BadRequest(new { success = false, message = result.Error });
+            var result = await documentArriveService.GetDocumentById(id,UserId);
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully retrieved document arrive {DocumentId} for user {UserId}", id, UserId);
+                return Ok(new { success = true, data = result.Data });
+            }
+            else
+            {
+                logger.LogWarning("Failed to get document arrive {DocumentId} for user {UserId}: {Error}", id, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
     }
 }

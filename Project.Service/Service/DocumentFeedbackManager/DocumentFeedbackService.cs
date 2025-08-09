@@ -2,13 +2,16 @@
 using DocumentFormat.OpenXml.Office2010.Word;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Project.Business.Infrastructure;
 using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
+using Project.Service.Service.Notifications;
 using Project.Shared.Common;
+using Project.Shared.Common.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,10 +22,13 @@ namespace Project.Service.Service.DocumentFeedbackManager
 {
     public class DocumentFeedbackService(
        IUnitOfWork unitOfWork,
-       IMapper mapper) : IDocumentFeedbackService
+       IMapper mapper,
+       ILogger<DocumentFeedbackService> logger,
+       INotificationService notificationService) : IDocumentFeedbackService
     {
         public async Task<Result<bool>> AddDocumentFeedback(DocumentFeedbackAddModel documentFeedback, int userID)
         {
+            logger.LogInformation("Starting to add document feedback for document {DocumentId} by user {UserId}", documentFeedback.DocumentId, userID);
             try
             {
                 var feedback = new DocumentFeedback
@@ -34,17 +40,28 @@ namespace Project.Service.Service.DocumentFeedbackManager
                 };
                 unitOfWork.DocumentFeedbackRepository.Add(feedback);
                 await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    userID,
+                    NotificationType.DocumentCreateFeedback,
+                    $"Bạn đã gửi phản hồi cho công văn {documentFeedback.DocumentId}",
+                    userID,
+                    feedback.Id,
+                    "DocumentFeedback"
+                );
 
+                logger.LogInformation("Successfully added document feedback {FeedbackId} for document {DocumentId} by user {UserId}", feedback.Id, documentFeedback.DocumentId, userID);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error adding document feedback for document {DocumentId} by user {UserId}", documentFeedback.DocumentId, userID);
                 return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
         public async Task<Result<bool>> DeleteDocumentFeedback(int documentId)
         {
+            logger.LogInformation("Starting to delete document feedback {FeedbackId}", documentId);
             try
             {
                 var feedback = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -60,17 +77,27 @@ namespace Project.Service.Service.DocumentFeedbackManager
                 feedback.IsDeleted = true;
                 unitOfWork.DocumentFeedbackRepository.Update(feedback);
                 await unitOfWork.SaveChangesAsync();
-
+                await notificationService.CreateNotificationAsync(
+                    feedback.UserId,
+                    NotificationType.DocumentDeleteFeedback,
+                    $"Bạn đã xóa phản hồi cho công văn {feedback.DocumentId}",
+                    feedback.UserId,
+                    feedback.Id,
+                    "DocumentFeedback"
+                );
+                logger.LogInformation("Successfully deleted document feedback {FeedbackId}", documentId);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error deleting document feedback {FeedbackId}", documentId);
                 return Result<bool>.Failure($"Lỗi: {ex.Message}");
             }
         }
 
         public async Task<Result<DocumentFeedbackViewModel>> GetFeedbackById(int documentFeedbackId)
         {
+            logger.LogInformation("Getting document feedback by ID {FeedbackId}", documentFeedbackId);
             try
             {
                 var feedback = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -83,10 +110,12 @@ namespace Project.Service.Service.DocumentFeedbackManager
                     return Result<DocumentFeedbackViewModel>.Failure($"Không tìm thấy feedback");
                 }
                 var feedbackViewModel = mapper.Map<DocumentFeedbackViewModel>(feedback);
+                logger.LogInformation("Successfully retrieved document feedback {FeedbackId}", documentFeedbackId);
                 return Result<DocumentFeedbackViewModel>.Success(feedbackViewModel);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error getting document feedback {FeedbackId}", documentFeedbackId);
                 return Result<DocumentFeedbackViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
@@ -94,6 +123,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
 
         public async Task<Result<bool>> UpdateDocumentFeedback(DocumentFeedbackUpdateModel documentFeedbackUpdateModel, int documentId)
         {
+            logger.LogInformation("Starting to update document feedback {FeedbackId}", documentId);
             try
             {
                 var feedback = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -111,17 +141,27 @@ namespace Project.Service.Service.DocumentFeedbackManager
 
                 unitOfWork.DocumentFeedbackRepository.Update(feedbackUpdate);
                 await unitOfWork.SaveChangesAsync();
-
+                await notificationService.CreateNotificationAsync(
+                    feedback.UserId,
+                    NotificationType.DocumentUpdateFeedback,
+                    $"Bạn đã cập nhật phản hồi cho công văn {feedback.DocumentId}",
+                    feedback.UserId,
+                    feedback.Id,
+                    "DocumentFeedback"
+                );
+                logger.LogInformation("Successfully updated document feedback {FeedbackId}", documentId);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error updating document feedback {FeedbackId}", documentId);
                 return Result<bool>.Failure($"Error retrieving feedback: {ex.Message}");
             }
         }
 
         public async Task<Result<List<DocumentFeedbackViewModel>>> GetFeedbacksByDocumentId(int documentId)
         {
+            logger.LogInformation("Getting feedbacks for document {DocumentId}", documentId);
             try
             {
                 var feedbacks = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -133,10 +173,12 @@ namespace Project.Service.Service.DocumentFeedbackManager
 
                 var viewModels = mapper.Map<List<DocumentFeedbackViewModel>>(feedbacks);
 
+                logger.LogInformation("Successfully retrieved {Count} feedbacks for document {DocumentId}", viewModels.Count, documentId);
                 return Result<List<DocumentFeedbackViewModel>>.Success(viewModels);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error getting feedbacks for document {DocumentId}", documentId);
                 return Result<List<DocumentFeedbackViewModel>>.Failure($"Error retrieving feedback list: {ex.Message}");
             }
         }

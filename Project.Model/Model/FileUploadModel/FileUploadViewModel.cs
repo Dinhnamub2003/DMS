@@ -12,9 +12,9 @@ namespace Project.Model.Model.FileUploadModel
         public long FileSize { get; set; }
         public string Version { get; set; }
         public bool IsRelated { get; set; }
-        public string? Base64Content { get; set; } // Chỉ phục vụ cho trả về API
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset ModifiedDate { get; set; }
+        public string ViewUrl { get; set; }
     }
 
 }

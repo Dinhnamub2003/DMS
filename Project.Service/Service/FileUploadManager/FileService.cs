@@ -1,4 +1,5 @@
 ﻿using Azure.Storage.Blobs;
+using Azure.Storage.Sas;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -25,8 +26,8 @@ namespace Project.Service.Service.FileUploadManager
         {
             try
             {
-                string connectionString = configuration["AzureBlob:ConnectionString"];
-                string containerName = configuration["AzureBlob:Container"];
+                string connectionString = configuration["AzureBlob:ConnectionString"] ?? throw new InvalidOperationException("AzureBlob:ConnectionString not configured");
+                string containerName = configuration["AzureBlob:Container"] ?? throw new InvalidOperationException("AzureBlob:Container not configured");
                 _containerClient = new BlobContainerClient(connectionString, containerName);
                 _containerClient.CreateIfNotExists();
                 _unitOfWork = unitOfWork;
@@ -60,6 +61,24 @@ namespace Project.Service.Service.FileUploadManager
             }
         }
 
+        public async Task<string> SaveUnEncryptedFileToDiskAsync(byte[] content, string originalFileName)
+        {
+            try
+            {
+                var safeFileName = originalFileName.Trim();
+                var blobClient = _containerClient.GetBlobClient(safeFileName);
+
+                using var stream = new MemoryStream(content);
+                await blobClient.UploadAsync(stream, overwrite: true);
+
+                return safeFileName;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Lỗi lưu  encrypted file to blob storage", ex);
+            }
+        }
+
         public async Task<byte[]> DownloadEncryptedFileAsync(string blobName)
         {
             try
@@ -83,17 +102,21 @@ namespace Project.Service.Service.FileUploadManager
         {
             try
             {
-                if (file == null || string.IsNullOrEmpty(file.Path) || string.IsNullOrEmpty(file.EncryptedKey))
+                if (file == null || string.IsNullOrEmpty(file.Path))
                     throw new ArgumentException("Invalid file metadata for decryption");
 
                 var encryptedBytes = await DownloadEncryptedFileAsync(file.Path);
-                var encryptedBase64 = Encoding.UTF8.GetString(encryptedBytes);
-                var keyBytes = encryptionService.StringToKey(file.EncryptedKey);
-                var originalBytes = encryptionService.DecryptFromBase64(encryptedBase64, keyBytes);
-
-                string fileName = "unknown.file";
-                if (!string.IsNullOrEmpty(file.EncryptedFileName))
+                byte[] originalBytes;
+                string fileName;
+                if (file.IsEncryptedFile)
                 {
+                    var keyBytes = encryptionService.StringToKey(file.EncryptedKey);
+
+                    // Giải mã nội dung
+                    var encryptedBase64 = Encoding.UTF8.GetString(encryptedBytes);
+                    originalBytes = encryptionService.DecryptFromBase64(encryptedBase64, keyBytes);
+
+                    // Giải mã tên file
                     try
                     {
                         var fileNameBytes = encryptionService.DecryptFromBase64(file.EncryptedFileName, keyBytes);
@@ -104,8 +127,13 @@ namespace Project.Service.Service.FileUploadManager
                         fileName = "error-decoding-name.file";
                     }
                 }
+                else
+                {
+                    originalBytes = encryptedBytes;
+                    fileName = file.EncryptedFileName ;
+                }
 
-                var contentType = GetContentType(fileName);
+                string contentType = GetContentType(fileName);
                 return (originalBytes, contentType, fileName);
             }
             catch (Exception ex)
@@ -114,43 +142,7 @@ namespace Project.Service.Service.FileUploadManager
             }
         }
 
-        public async Task<(byte[] encryptedContent, string contentType, string fileName)> DownloadEncryptedFileWithMetadataAsync(FileUpload file, EncryptionService encryptionService)
-        {
-            try
-            {
-                if (file == null || string.IsNullOrEmpty(file.Path) || string.IsNullOrEmpty(file.EncryptedKey))
-                    throw new ArgumentException("Invalid file metadata");
 
-                // Tải file encrypted từ Azure (không giải mã content)
-                var encryptedBytes = await DownloadEncryptedFileAsync(file.Path);
-                
-                // Giải mã tên file để có tên file gốc và content type
-                var keyBytes = encryptionService.StringToKey(file.EncryptedKey);
-                string fileName = "encrypted-file.enc";
-                
-                if (!string.IsNullOrEmpty(file.EncryptedFileName))
-                {
-                    try
-                    {
-                        var fileNameBytes = encryptionService.DecryptFromBase64(file.EncryptedFileName, keyBytes);
-                        fileName = Encoding.UTF8.GetString(fileNameBytes);
-                        // Thêm .enc extension để chỉ rõ đây là file encrypted
-                        fileName = $"{fileName}.enc";
-                    }
-                    catch
-                    {
-                        fileName = "error-decoding-name.enc";
-                    }
-                }
-
-                var contentType = "application/octet-stream"; // Encrypted file nên dùng binary content type
-                return (encryptedBytes, contentType, fileName);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Lỗi downloading encrypted file with metadata", ex);
-            }
-        }
 
         private string GetContentType(string filePath)
         {
@@ -177,16 +169,17 @@ namespace Project.Service.Service.FileUploadManager
                 ".zip" => "application/zip",
                 ".rar" => "application/x-rar-compressed",
                 ".7z" => "application/x-7z-compressed",
-                _ => "application/pdf" // Default to PDF for SignNow compatibility
+                _ => "application/octet-stream" // Generic binary content instead of PDF
             };
         }
 
-        public async Task<Result<bool>> AddNewFileVersionAsync(int fileId, IFormFile newFile)
+
+        public async Task<Result<bool>> AddNewFileVersionAsync(int fileId, IFormFile newFile, int userID, bool isEncrypt)
         {
             try
             {
-                var existingFile = await _unitOfWork.FileUploadRepository
-                    .GetByIdAsync(fileId);
+                var existingFile = await _unitOfWork.FileUploadRepository.GetQuery().FirstOrDefaultAsync(f => f.Id == fileId && !f.IsDeleted && f.CreatedBy == userID);
+
 
                 if (existingFile == null)
                     return Result<bool>.Failure("File không tồn tại.");
@@ -208,22 +201,33 @@ namespace Project.Service.Service.FileUploadManager
                         .OrderByDescending(v => Version.Parse(v))
                         .FirstOrDefault();
 
-                    newVersion = GetNextVersion(latest);
+                    newVersion = GetNextVersion(latest ?? "1.0");
                 }
 
-                // Mã hóa
-                var key = _encryptService.GenerateKey();
-                var keyString = _encryptService.KeyToString(key);
+                string filePath;
+                string encryptedFileName = "";
+                string encryptedKey = "";
+         
 
                 using var ms = new MemoryStream();
                 await newFile.CopyToAsync(ms);
                 var contentBytes = ms.ToArray();
 
-                var encryptedBase64 = _encryptService.EncryptToBase64(contentBytes, key);
-                var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
-                var encryptedFileName = _encryptService.EncryptToBase64(Encoding.UTF8.GetBytes(newFile.FileName), key);
+                if (isEncrypt)
+                {
+                    var key = _encryptService.GenerateKey();
+                    encryptedKey = _encryptService.KeyToString(key);
 
-                var filePath = await SaveEncryptedFileToDiskAsync(encryptedBytes, newFile.FileName);
+                    var encryptedBase64 = _encryptService.EncryptToBase64(contentBytes, key);
+                    var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
+                    encryptedFileName = _encryptService.EncryptToBase64(Encoding.UTF8.GetBytes(newFile.FileName), key);
+
+                    filePath = await SaveEncryptedFileToDiskAsync(encryptedBytes, newFile.FileName);
+                }
+                else
+                {
+                    filePath = await SaveUnEncryptedFileToDiskAsync(contentBytes, newFile.FileName);
+                }
 
                 var newFileVersion = new FileUpload
                 {
@@ -231,9 +235,9 @@ namespace Project.Service.Service.FileUploadManager
                     Version = newVersion,
                     Path = filePath,
                     FileSize = newFile.Length,
-                    IsEncryptedFile = true,
-                    EncryptedKey = keyString,
-                    EncryptedFileName = encryptedFileName,
+                    IsEncryptedFile = isEncrypt,
+                    EncryptedKey = encryptedKey,
+                    EncryptedFileName = newFile.FileName,
                     IsRelatedDoc = isRelatedDoc,
                     CreatedDate = DateTime.UtcNow
                 };
@@ -260,21 +264,27 @@ namespace Project.Service.Service.FileUploadManager
             }
             return "1.0";
         }
-        public async Task<Result<List<FileUploadViewModel>>> GetFileVersionsByDocumentAndType(int documentId, bool isRelated)
+        public async Task<Result<List<FileUploadViewModel>>> GetFileVersionsByDocumentAndType(int documentId, bool isRelated, int userId)
         {
             try
             {
                 var files = await _unitOfWork.FileUploadRepository
                     .GetQuery()
-                    .Where(f => f.DocumentId == documentId && f.IsRelatedDoc == isRelated)
+                    .Where(f => f.DocumentId == documentId && f.IsRelatedDoc == isRelated && f.CreatedBy == userId)
+                    .OrderByDescending(f => f.CreatedDate)
                     .ToListAsync();
 
                 var result = new List<FileUploadViewModel>();
 
                 foreach (var file in files)
                 {
-                    var key = _encryptService.StringToKey(file.EncryptedKey);
-                    var fileName = Encoding.UTF8.GetString(_encryptService.DecryptFromBase64(file.EncryptedFileName, key));
+                    var fileName = file.EncryptedFileName;
+                    if (file.IsEncryptedFile)
+                    {
+                        var key = _encryptService.StringToKey(file.EncryptedKey);
+                        fileName = Encoding.UTF8.GetString(_encryptService.DecryptFromBase64(file.EncryptedFileName, key));
+                    }
+
 
                     result.Add(new FileUploadViewModel
                     {
@@ -297,13 +307,13 @@ namespace Project.Service.Service.FileUploadManager
         }
 
 
-        public async Task<Result<List<FileUploadViewModel>>> GetLatestFilesByDocumentAsync(int documentId, bool isRelated)
+        public async Task<Result<List<FileUploadViewModel>>> GetLatestFilesByDocumentAsync(int documentId, bool isRelated, int userId)
         {
             try
             {
                 var files = await _unitOfWork.FileUploadRepository
                     .GetQuery()
-                    .Where(f => f.DocumentId == documentId && f.IsRelatedDoc == isRelated)
+                    .Where(f => f.DocumentId == documentId && f.IsRelatedDoc == isRelated && f.CreatedBy == userId)
                     .ToListAsync();
 
                 var fileInfos = new List<(FileUpload file, string originalFileName)>();
@@ -312,9 +322,19 @@ namespace Project.Service.Service.FileUploadManager
                 {
                     try
                     {
-                        var key = _encryptService.StringToKey(file.EncryptedKey);
-                        var decryptedFileNameBytes = _encryptService.DecryptFromBase64(file.EncryptedFileName, key);
-                        var fileName = Encoding.UTF8.GetString(decryptedFileNameBytes);
+                        string fileName;
+
+                        if (file.IsEncryptedFile)
+                        {
+                            var key = _encryptService.StringToKey(file.EncryptedKey);
+                            var decryptedFileNameBytes = _encryptService.DecryptFromBase64(file.EncryptedFileName ?? "", key);
+                            fileName = Encoding.UTF8.GetString(decryptedFileNameBytes);
+                        }
+                        else
+                        {
+                            // Nếu file không mã hóa, lấy tên từ đường dẫn
+                            fileName = Path.GetFileName(file.EncryptedFileName);
+                        }
 
                         fileInfos.Add((file, fileName));
                     }
@@ -351,7 +371,7 @@ namespace Project.Service.Service.FileUploadManager
 
 
 
-        public async Task<Result<bool>> DeleteFileFromBlobAsync(string blobName)
+        public async Task<Result<bool>> DeleteFileFromBlobAsync(string blobName, int userIf)
         {
             if (string.IsNullOrWhiteSpace(blobName))
                 return Result<bool>.Failure("Blob name error.");
@@ -365,7 +385,7 @@ namespace Project.Service.Service.FileUploadManager
                 // Xóa trong DB nếu tồn tại
                 var fileEntity = await _unitOfWork.FileUploadRepository
                     .GetQuery()
-                    .FirstOrDefaultAsync(f => f.Path == blobName);
+                    .FirstOrDefaultAsync(f => f.Path == blobName && f.CreatedBy == userIf);
 
                 if (fileEntity != null)
                 {
@@ -383,7 +403,7 @@ namespace Project.Service.Service.FileUploadManager
             }
         }
 
-        public async Task<Result<bool>> DeleteMultipleFilesFromBlobAsync(List<string> blobNames)
+        public async Task<Result<bool>> DeleteMultipleFilesFromBlobAsync(List<string> blobNames, int userId)
         {
             if (blobNames == null || !blobNames.Any())
                 return Result<bool>.Failure("Don't have file to delete.");
@@ -398,7 +418,7 @@ namespace Project.Service.Service.FileUploadManager
                     var blobClient = _containerClient.GetBlobClient(blobName);
                     await blobClient.DeleteIfExistsAsync();
 
-                    var fileEntity = await _unitOfWork.FileUploadRepository.GetQuery().FirstOrDefaultAsync(f => f.Path == blobName);
+                    var fileEntity = await _unitOfWork.FileUploadRepository.GetQuery().FirstOrDefaultAsync(f => f.Path == blobName && f.CreatedBy == userId);
 
                     if (fileEntity != null)
                     {
@@ -444,6 +464,95 @@ namespace Project.Service.Service.FileUploadManager
             catch (Exception ex)
             {
                 return Result<bool>.Failure($"Error updating encrypted file: {ex.Message}");
+            }
+        }
+
+      
+     
+
+        public async Task<Result<string>> GenerateFilePreviewUrlAsync(int fileId)
+        {
+            try
+            {
+                // Lấy thông tin file từ database
+                var file = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
+                if (file == null)
+                    return Result<string>.Failure("File not found.");
+
+                //if (file.IsEncryptedFile)
+                //    return Result<string>.Failure("Cannot preview encrypted files directly. Please decrypt first.");
+
+                // Tạo SAS URL với thời gian hết hạn 1 giờ
+                var sasUrlResult = await GenerateBlobSasUrlAsync(file.Path, TimeSpan.FromHours(1));
+                if (!sasUrlResult.IsSuccess)
+                    return Result<string>.Failure(sasUrlResult.Errors);
+
+                var blobUrl = sasUrlResult.Data;
+
+                var extension = Path.GetExtension(file.Path)?.ToLower();
+                string previewUrl;
+
+                if (extension == ".pdf")
+                {
+                    // Google Drive Viewer cho PDF
+                    previewUrl = $"https://drive.google.com/viewerng/viewer?embedded=true&url={Uri.EscapeDataString(blobUrl)}";
+                }
+                else if (extension == ".doc" || extension == ".docx")
+                {
+                    // Google Docs Viewer cho DOC/DOCX
+                    previewUrl = $"https://docs.google.com/viewer?url={Uri.EscapeDataString(blobUrl)}&embedded=true";
+                }
+                else
+                {
+                    return Result<string>.Failure("Unsupported file type for preview.");
+                }
+
+
+                return Result<string>.Success(previewUrl);
+            }
+            catch (Exception ex)
+            {
+                return Result<string>.Failure($"Error generating preview URL: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<string>> GenerateBlobSasUrlAsync(string blobName, TimeSpan expiry)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(blobName))
+                    return Result<string>.Failure("Blob name is required.");
+
+                var blobClient = _containerClient.GetBlobClient(blobName);
+
+                // Kiểm tra file có tồn tại không
+                if (!await blobClient.ExistsAsync())
+                    return Result<string>.Failure("File not found in blob storage.");
+
+                // Kiểm tra xem container có quyền tạo SAS không
+                if (!_containerClient.CanGenerateSasUri)
+                    return Result<string>.Failure("Cannot generate SAS URL. Please check Azure Blob Storage configuration.");
+
+                // Tạo SAS token với quyền đọc
+                var sasBuilder = new BlobSasBuilder
+                {
+                    BlobContainerName = _containerClient.Name,
+                    BlobName = blobName,
+                    Resource = "b", // blob
+                    ExpiresOn = DateTimeOffset.UtcNow.Add(expiry)
+                };
+
+                // Cấp quyền đọc
+                sasBuilder.SetPermissions(BlobSasPermissions.Read);
+
+                // Tạo SAS URL
+                var sasUrl = blobClient.GenerateSasUri(sasBuilder).ToString();
+
+                return Result<string>.Success(sasUrl);
+            }
+            catch (Exception ex)
+            {
+                return Result<string>.Failure($"Error generating SAS URL: {ex.Message}");
             }
         }
 

@@ -1,5 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Word;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
@@ -12,7 +13,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
 
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentProcessController(IDocumentProcessService documentProcessService, IPermissionService permissionService, IDocumentShareService documentShareService) : ControllerBase
+    public class DocumentProcessController(IDocumentProcessService documentProcessService, IPermissionService permissionService, IDocumentShareService documentShareService, ILogger<DocumentProcessController> logger) : ControllerBase
     {
         private int UserId
         {
@@ -52,6 +53,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
         [HttpPost("accept-document")]
         public async Task<IActionResult> AcceptDocument([FromBody] DocumentShareAddModel shareModel)
         {
+            logger.LogInformation("Accepting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -82,9 +84,16 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             {
                 return BadRequest(new { success = false, message = result.Error });
             }
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Accpet document successful!" })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully accepted document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
+                return Ok(new { success = true, message = "Accpet document successful!" });
+            }
+            else
+            {
+                logger.LogWarning("Failed to accept document {DocumentId} by user {UserId}: {Error}", shareModel.DocumentId, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
         //[HttpPost("reject-document")]
         //public async Task<IActionResult> RejectDocument(
@@ -115,6 +124,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
         [HttpPost("reject-document")]
         public async Task<IActionResult> RejectDocument([FromBody] DocumentShareAddModel shareModel)
         {
+            logger.LogInformation("Rejecting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -145,9 +155,16 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             {
                 return BadRequest(new { success = false, message = result.Error });
             }
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Reject document successful!" })
-                : BadRequest(new { success = false, message = result.Error });
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully rejected document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
+                return Ok(new { success = true, message = "Reject document successful!" });
+            }
+            else
+            {
+                logger.LogWarning("Failed to reject document {DocumentId} by user {UserId}: {Error}", shareModel.DocumentId, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
         }
     }
 }

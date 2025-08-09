@@ -197,43 +197,6 @@ builder.Services.AddAutoMapper(typeof(OrganizationMappingProfile));
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 🔥 Đăng ký Middleware
-builder.Services.AddScoped<ExceptionHandlingMiddleware>();
-
-builder.Services.AddSignalR();
-
-// 🔥 Đăng ký Validators
-builder.Services.AddScoped<UserProfileUpdateModelValidator>();
-builder.Services.AddScoped<DocumentModelValidator>();
-builder.Services.AddScoped<DocumentArriveModelValidator>();
-
-// Other services
-builder.Services.AddScoped<IAuthApiService, AuthApiService>();
-builder.Services.AddSingleton<CloudinaryService>();
-builder.Services.AddScoped<IEmailSender, EmailSender>();
-builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IPermissionService, PermissionService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
-
-builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
-
-
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
-builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();
-
-
-builder.Services.Configure<PermissionNotificationOptions>(
-builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
-
-builder.Services.AddHostedService<CronJobService>();
-builder.Services.AddHostedService<TokenCleanupService>();
-builder.Services.AddHostedService<EmailQueueBackgroundService>();
-
-
-
 
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration) // Đọc cấu hình từ appsettings.json
@@ -295,6 +258,37 @@ builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
 builder.Services.AddScoped<IWorkflowService, WorkflowService>();
+builder.Services.AddScoped<IAuthApiService, AuthApiService>();
+builder.Services.AddSingleton<CloudinaryService>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IPermissionService, PermissionService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
+builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
+builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();
+builder.Services.Configure<PermissionNotificationOptions>(
+builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
+builder.Services.AddHostedService<CronJobService>();
+builder.Services.AddHostedService<TokenCleanupService>();
+builder.Services.AddHostedService<EmailQueueBackgroundService>();
+// 🔥 Đăng ký Middleware
+builder.Services.AddScoped<ExceptionHandlingMiddleware>();
+
+builder.Services.AddSignalR();
+
+// 🔥 Đăng ký Validators
+builder.Services.AddScoped<UserProfileUpdateModelValidator>();
+builder.Services.AddScoped<DocumentModelValidator>();
+builder.Services.AddScoped<DocumentArriveModelValidator>();
+builder.Services.AddScoped<DocumentUpdateModelValidator>();
+
+
+
+
 
 // Add HttpClient for SignNow API
 builder.Services.AddHttpClient<SignNowService>(client =>

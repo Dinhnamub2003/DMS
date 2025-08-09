@@ -23,7 +23,6 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<bool>> RecallDocumentShared(int documentId);
         Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created);
         Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int createdBy);
-        Task<Result<bool>> SubmitForSign(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int createdBy);
         Task<Result<List<DocumentShareViewModel>>> GetListDocumentProcessingAsync(int created, int pageSize, int pageIndex);

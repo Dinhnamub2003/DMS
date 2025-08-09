@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.FileUploadManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.File
 {
@@ -7,13 +8,25 @@ namespace Project.WebAPI.Controllers.File
     [Route("api/[controller]")]
     public class FileController(IFileService fileService) : ControllerBase
     {
-        [HttpPost("files/{fileId}/upload-version")]
-        public async Task<IActionResult> UploadFileVersion(int fileId, IFormFile file)
+        private int UserId
         {
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
+        }
+        [HttpPost("files/{fileId}/upload-version")]
+        public async Task<IActionResult> UploadFileVersion(int fileId, IFormFile file , bool isEncrypt)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
             if (file == null || file.Length == 0)
                 return BadRequest(new { success = false, message = "File không hợp lệ." });
 
-            var result = await fileService.AddNewFileVersionAsync(fileId, file);
+            var result = await fileService.AddNewFileVersionAsync(fileId, file,UserId, isEncrypt);
 
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Tạo phiên bản mới thành công." })
@@ -24,27 +37,35 @@ namespace Project.WebAPI.Controllers.File
         [HttpGet("documents/{documentId}/latest-files")]
         public async Task<IActionResult> GetLatestFiles(int documentId, [FromQuery] bool isRelated)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
             try
             {
-                var result = await fileService.GetLatestFilesByDocumentAsync(documentId, isRelated);
+                var result = await fileService.GetLatestFilesByDocumentAsync(documentId, isRelated,UserId);
 
                 return result.IsSuccess
                          ? Ok(new { success = true, data = result.Data })
                          : BadRequest(new { success = false, message = result.Error });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, message = $"Lỗi server: {ex.Message}" });
             }
-         
+
         }
 
         [HttpGet("documents/{documentId}/files/versions")]
         public async Task<IActionResult> GetFileVersions([FromRoute] int documentId, [FromQuery] bool isRelated)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
             try
             {
-                var result = await fileService.GetFileVersionsByDocumentAndType(documentId, isRelated);
+                var result = await fileService.GetFileVersionsByDocumentAndType(documentId, isRelated, UserId);
                 return result.IsSuccess
                     ? Ok(new { success = true, data = result.Data })
                     : BadRequest(new { success = false, message = result.Error });
@@ -58,10 +79,44 @@ namespace Project.WebAPI.Controllers.File
         [HttpDelete("delete-blob")]
         public async Task<IActionResult> DeleteFileFromBlob([FromQuery] string blobName)
         {
-            var result = await fileService.DeleteFileFromBlobAsync(blobName);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await fileService.DeleteFileFromBlobAsync(blobName, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Xóa file khỏi blob thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
+
+
+        [HttpGet("files/{fileId}/preview")]
+        public async Task<IActionResult> GetFilePreviewUrl(int fileId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            try
+            {
+                var result = await fileService.GenerateFilePreviewUrlAsync(fileId);
+                
+                return result.IsSuccess
+                    ? Ok(new { 
+                        success = true, 
+                        data = new { 
+                            previewUrl = result.Data,
+                            message = "Preview URL generated successfully"
+                        }
+                    })
+                    : BadRequest(new { success = false, message = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = $"Server error: {ex.Message}" });
+            }
+        }
+
+       
     }
 }

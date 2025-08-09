@@ -61,6 +61,7 @@ namespace Project.Common.AutoMapper
            .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
            .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
            .ForMember(dest => dest.DocumentDetail, opt => opt.MapFrom(src => src.Document))
+           .ForMember(dest => dest.FileUploads, opt => opt.MapFrom(src => src.Document.FileUploads))
            .ForMember(dest => dest.ModifiedDate,
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 
@@ -78,6 +79,7 @@ namespace Project.Common.AutoMapper
             .ForMember(dest => dest.Urgency, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Urgency)))
             .ForMember(dest => dest.Type, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Type)))
             .ForMember(dest => dest.Location, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Location)))
+            .ForMember(dest => dest.FileUploads, opt => opt.MapFrom(src => src.FileUploads))
             .ForMember(dest => dest.CreatedDate,
                opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
              .ForMember(dest => dest.ModifiedDate,
