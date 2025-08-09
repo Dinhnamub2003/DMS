@@ -39,6 +39,11 @@ namespace Project.Data.Configurations
                 .HasConversion<int>()
                 .IsRequired();
 
+
+            builder.Property(x => x.Status)
+                .HasConversion<int>()
+                .IsRequired();
+
             builder.Property(x => x.Location)
               .HasConversion<int>()
               .IsRequired();

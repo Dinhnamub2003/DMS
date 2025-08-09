@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Http;
 using Project.Data.Entity;
+using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FilterModel;
 using Project.Service.Service.Paginiated;
@@ -18,11 +20,12 @@ namespace Project.Service.Service.DocumentManager
         Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
         Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize);
         Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId);
-        Task<Result<bool>> DeleteDocument(int documentId);
+        Task<Result<bool>> DeleteDocument(int documentId,int userId);
         Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId);
-       
+        Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId);
         Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created);
+
 
     }
 }

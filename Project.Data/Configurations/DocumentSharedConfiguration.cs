@@ -19,11 +19,11 @@ namespace Project.Data.Configurations
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Status)
-                .HasMaxLength(50)
+                .HasConversion<int>()
                 .IsRequired();
 
             builder.Property(x => x.Purpose)
-                .HasConversion<string>()
+                .HasConversion<int>()
                 .IsRequired();
 
             builder.Property(x => x.IsViewable)

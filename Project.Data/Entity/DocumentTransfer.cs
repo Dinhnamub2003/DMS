@@ -11,8 +11,9 @@ namespace Project.Data.Entity
     public class DocumentTransfer : EntityAuditBase<int>
     {
         public int OrganizationId { get; set; }
+        public string? DepartmentIds { get; set; }
         public int DocumentId { get; set; }
         public DocumentTransferStatus Status { get; set; }
-        public string UserIds { get; set; } 
+        public string? UserIds { get; set; } 
     }
 }

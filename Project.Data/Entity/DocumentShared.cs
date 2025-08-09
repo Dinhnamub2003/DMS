@@ -15,7 +15,7 @@ namespace Project.Data.Entity
 
         public int UserId { get; set; }
 
-        public string? Status { get; set; } 
+        public DocumentShareStatus Status { get; set; } 
 
         public SharePurpose Purpose { get; set; }
 

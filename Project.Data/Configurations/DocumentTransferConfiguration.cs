@@ -20,14 +20,18 @@ namespace Project.Data.Configurations
 
             // Properties
             builder.Property(x => x.Status)
-               .HasConversion<string>()
-               .HasMaxLength(50)
+               .HasConversion<int>()
                .IsRequired();
+
             builder.Property(x => x.DocumentId)
              .IsRequired();
+
             builder.Property(x => x.UserIds)
-             .HasConversion<string>()
-             .IsRequired();
+             .HasConversion<string>();
+
+            builder.Property(x => x.DepartmentIds)
+            .HasConversion<string>();
+
             builder.Property(x => x.OrganizationId)
                 .IsRequired();
 

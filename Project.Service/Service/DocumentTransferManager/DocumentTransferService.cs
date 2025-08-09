@@ -1,10 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DocumentFormat.OpenXml.Office2010.Word;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Service.Service.DocumentManager;
+using Project.Service.Service.Notifications;
 using Project.Service.Service.UserManager;
 using Project.Shared.Common;
+using Project.Shared.Common.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,39 +18,70 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DocumentTransferManager
 {
-    public class DocumentTransferService(IUnitOfWork unitOfWork, IUserService userService) : IDocumentTransferService
+    public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager) : IDocumentTransferService
     {
-        public async Task<Result<DocumentTransfer>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
+        public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
         {
+            logger.LogInformation("Starting to create document transfer for document {DocumentId} by user {CreatedBy}", documentTransfer.DocumentId, createdBy);
             try
             {
                 var user = await unitOfWork.AppUserRepository.GetQuery(u => u.Id == createdBy).Include(u => u.Organization).FirstOrDefaultAsync();
                 if (user == null)
                 {
-                    return Result<DocumentTransfer>.Failure("User not found");
+                    return Result<List<DocumentTransfer>>.Failure("User not found");
                 }
                 // Check if the organization ID is valid
                 if (user.Organization == null || user.Organization.Id <= 0)
                 {
-                    return Result<DocumentTransfer>.Failure("User does not belong to any organization");
+                    return Result<List<DocumentTransfer>>.Failure("User does not belong to any organization");
                 }
-                var document = new DocumentTransfer
+                if (documentTransfer.OrganizationIds == null || !documentTransfer.OrganizationIds.Any())
                 {
-                    CreatedBy = createdBy,
-                    CreatedDate = DateTime.Now,
-                    OrganizationId = documentTransfer.OrganizationId,
-                    DocumentId = documentTransfer.DocumentId,
-                    Status = DocumentTransferStatus.Pending,
-                    UserIds = documentTransfer.UserIds
-                };
-                unitOfWork.DocumentTransferRepository.Add(document);
+                    return Result<List<DocumentTransfer>>.Failure("No organization IDs provided");
+                }
+                var documentTransfers = new List<DocumentTransfer>();
+                foreach (var orgId in documentTransfer.OrganizationIds)
+                {
+        
+                    var departmentIds = documentTransfer.Departments?
+                        .Where(d => d.OrganizationId == orgId)
+                        .Select(d => d.DepartmentId.ToString()) ?? Enumerable.Empty<string>();
+                    var userIds = documentTransfer.Users?
+                        .Where(u => u.OrganizationId == orgId)
+                        .Select(u => u.UserId.ToString()) ?? Enumerable.Empty<string>();
+
+                    var document = new DocumentTransfer
+                    {
+                        CreatedBy = createdBy,
+                        CreatedDate = DateTime.Now,
+                        OrganizationId = orgId,
+                        DocumentId = documentTransfer.DocumentId,
+                        Status = DocumentTransferStatus.Pending,
+                        UserIds = userIds.Any() ? string.Join(",", userIds) : null,
+                        DepartmentIds = departmentIds.Any() ? string.Join(",", departmentIds) : null,
+                    };
+                    unitOfWork.DocumentTransferRepository.Add(document);
+                    documentTransfers.Add(document);
+
+                    logger.LogInformation("Successfully created document transfer {TransferId} for document {DocumentId} by user {CreatedBy}", document.Id, documentTransfer.DocumentId, createdBy);
+                    //Update status
+                    await documentStatusManager.UpdateStatusDocument(documentTransfer.DocumentId, DocumentStatus.Published);
+                    // Create notification
+                    await notificationService.CreateNotificationAsync(
+                        document.CreatedBy,
+                        NotificationType.DocumentTransferCreate,
+                        $"Đã tạo công văn chuyển giao với ID {document.Id}",
+                        document.CreatedBy
+                    );
+                }
                 await unitOfWork.SaveChangesAsync();
-                return Result<DocumentTransfer>.Success(document);
+                return Result<List<DocumentTransfer>>.Success(documentTransfers);
 
             }
             catch (Exception ex)
             {
-                return Result<DocumentTransfer>.Failure($"Error when create document transfer: {ex.Message}");
+                logger.LogError(ex, "Error creating document transfer for document {DocumentId} by user {CreatedBy}", documentTransfer.DocumentId, createdBy);
+                return Result<List<DocumentTransfer>>.Failure($"Error when create document transfer: {ex.Message}");
             }
         }
 
@@ -53,6 +89,7 @@ namespace Project.Service.Service.DocumentTransferManager
 
         public async Task<Result<List<DocumentTransfer>>> GetDocumentTransfersCreatedAsync(int created, int pageSize, int pageIndex)
         {
+            logger.LogInformation("Getting document transfers created by user {CreatedBy}, page {PageIndex}, size {PageSize}", created, pageIndex, pageSize);
             try
             {
                 var documentList = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.CreatedBy == created).ToListAsync();
@@ -60,15 +97,18 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<List<DocumentTransfer>>.Failure($"Document transfer not found");
                 }
+                logger.LogInformation("Successfully retrieved {Count} document transfers created by user {CreatedBy}", documentList.Count, created);
                 return Result<List<DocumentTransfer>>.Success(documentList);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error getting document transfers created by user {CreatedBy}", created);
                 return Result<List<DocumentTransfer>>.Failure($"Error when get list document transfer: {ex.Message}");
             }
         }
         public async Task<Result<List<DocumentTransfer>>> GetDocumentTransfersByUserAsync(int userId, int pageSize, int pageIndex)
         {
+            logger.LogInformation("Getting document transfers for user {UserId}, page {PageIndex}, size {PageSize}", userId, pageIndex, pageSize);
             try
             {
                 //Get user's organization
@@ -85,16 +125,19 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<List<DocumentTransfer>>.Failure($"Document transfer not found");
                 }
+                logger.LogInformation("Successfully retrieved {Count} document transfers for user {UserId}", documentList.Count, userId);
                 return Result<List<DocumentTransfer>>.Success(documentList);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error getting document transfers for user {UserId}", userId);
                 return Result<List<DocumentTransfer>>.Failure($"Error when get list document transfer: {ex.Message}");
             }
         }
 
         public async Task<Result<DocumentTransferViewModel>> GetDocumentByDocumentTransferId(int id)
         {
+            logger.LogInformation("Getting document by document transfer ID {TransferId}", id);
             try
             {
                 var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.Id == id)
@@ -135,16 +178,19 @@ namespace Project.Service.Service.DocumentTransferManager
                         ProcessingEndDate = document.ProcessingEndDate
                     }
                 };
+                logger.LogInformation("Successfully retrieved document transfer view model for transfer ID {TransferId}", id);
                 return Result<DocumentTransferViewModel>.Success(documentTransferViewModel);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error getting document by document transfer ID {TransferId}", id);
                 return Result<DocumentTransferViewModel>.Failure($"Error when get document by document transfer id: {ex.Message}");
             }
         }
 
         public async Task<Result<bool>> AcceptDocumentTransfer(int documentTransferId, int created)
         {
+            logger.LogInformation("Starting to accept document transfer {TransferId} by user {CreatedBy}", documentTransferId, created);
             try
             {
                 // Check if the document transfer exists
@@ -196,10 +242,18 @@ namespace Project.Service.Service.DocumentTransferManager
                 documentTransfer.Status = DocumentTransferStatus.Accepted;
                 unitOfWork.DocumentTransferRepository.Update(documentTransfer);
                 await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    created,
+                    NotificationType.DocumentTransferAccepted,
+                    $"Bạn đã chấp nhận công văn chuyển giao với ID {documentTransferId}",
+                    created
+                );
+                logger.LogInformation("Successfully accepted document transfer {TransferId} by user {CreatedBy}, created document {DocumentId}", documentTransferId, created, documentArrive.Id);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "Error accepting document transfer {TransferId} by user {CreatedBy}", documentTransferId, created);
                 return Result<bool>.Failure($"Error when accepting document transfer: {ex.Message}");
             }
         }

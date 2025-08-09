@@ -9,7 +9,19 @@ namespace Project.Model.Model.DocumentModel
     public class DocumentTransferAddModel
     {
         public int DocumentId { get; set; }
+        public List<int> OrganizationIds { get; set; }
+        public List<DepartmentModel> Departments { get; set; }
+        public List<UserModel> Users { get; set; }
+    }
+
+    public class DepartmentModel
+    {
+        public int DepartmentId { get; set; }   
         public int OrganizationId { get; set; }
-        public string UserIds { get; set; }
+    }
+    public class UserModel
+    {
+        public int UserId { get; set; }
+        public int OrganizationId { get; set; }
     }
 }

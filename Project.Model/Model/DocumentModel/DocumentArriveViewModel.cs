@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Project.Model.Model.FileUploadModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -31,5 +32,6 @@ namespace Project.Model.Model.DocumentModel
         public string OrganizationName { get; set; }
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }
+        public List<FileUploadViewModel> FileUploads { get; set; }
     }
 }

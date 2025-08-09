@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Configuration;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
+using Project.Data.Enum;
 using Project.Model.Model.SignDocumentModel;
+using Project.Service.Service.DocumentManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Shared.Common;
@@ -26,7 +28,7 @@ namespace Project.Service.Service.SignNowManager
         private readonly HttpClient _httpClient;
         private readonly IFileService _fileService;
         private readonly IEncryptService _encryptService;
-
+        private readonly IDocumentStatusManager _documentStatusManager;
 
         private readonly string _baseUrl;
         private readonly string redirect_uri;
@@ -40,13 +42,14 @@ namespace Project.Service.Service.SignNowManager
             IUnitOfWork unitOfWork,
             HttpClient httpClient,
             IFileService fileService,
-            IEncryptService encryptService)
+            IEncryptService encryptService,
+            IDocumentStatusManager documentStatusManager)
         {
             _unitOfWork = unitOfWork;
             _httpClient = httpClient;
             _fileService = fileService;
             _encryptService = encryptService;
-
+            _documentStatusManager = documentStatusManager;
             var signNowConfig = configuration.GetSection("SignNow");
             _baseUrl = signNowConfig["BaseUrl"];
             redirect_uri = signNowConfig["RedirectUri"];
@@ -129,40 +132,23 @@ namespace Project.Service.Service.SignNowManager
 
                 using var content = new MultipartFormDataContent();
                 var fileContent = new ByteArrayContent(fileBytes);
-                fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-                content.Add(fileContent, "file", fileName);
+                var encodeFileName = Uri.EscapeDataString(fileName);
+                //fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+                content.Add(fileContent, "file", encodeFileName);
 
                 var request = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/document");
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 request.Content = content;
 
                 var response = await _httpClient.SendAsync(request);
-                // Save file to azure
-                //var key = _encryptService.GenerateKey();
-                //var encryptedBytes = _encryptService.Encrypt(fileBytes, key);
-                //var filePath = await _fileService.SaveEncryptedFileToDiskAsync(encryptedBytes, fileName);
-                //if(filePath == null)
-                //{
-                //    return Result<string>.Failure("Error when save encrypted file to disk");
-                //}
-                //// Save file to database
-                //var fileUpload = new FileUpload
-                //{
-                //    DocumentId = documentId,
-                //    Version = "1.0",
-                //    Path = filePath,
-                //    FileSize = file.Length,
-                //    IsEncryptedFile = true,
-                //    EncryptedKey = keyString,
-                //    EncryptedFileName = encryptedFileName,
-                //    IsRelatedDoc = false,
-                //    CreatedDate = DateTime.Now,
-                //    ModifiedDate = DateTime.Now
-                //};
                 var responseBody = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine(await response.Content.ReadAsStringAsync());
                     return Result<string>.Failure($"Upload failed: {response.StatusCode} - {responseBody}");
+                }
+
 
                 var json = JsonDocument.Parse(responseBody);
                 var signNowDocId = json.RootElement.GetProperty("id").GetString();
@@ -238,14 +224,6 @@ namespace Project.Service.Service.SignNowManager
 
                 var accessToken = tokenResult.Data;
 
-                //var documentSign = await _unitOfWork.SignDocumentRepository.GetQuery()
-                //    .Where(d => d.DocumentId == documentId)
-                //    .FirstOrDefaultAsync();
-
-                //if (documentSign == null)
-                //    return Result<SignNowEmbeddedLinkModel>.Failure("Document sign not found");
-
-                //var signNowDocId = documentSign.SingNowDocumentId;
 
                 var requestBody = new
                 {
@@ -322,21 +300,34 @@ namespace Project.Service.Service.SignNowManager
                 if (existingFile == null)
                     return Result<string>.Failure("File not found.");
 
-                if (string.IsNullOrEmpty(existingFile.EncryptedKey))
-                    return Result<string>.Failure("File encryption key not found.");
+
 
                 // Dùng lại key CŨ từ database để giữ đồng bộ
-                var keyBytes = _encryptService.StringToKey(existingFile.EncryptedKey);
-                var encryptedBase64 = _encryptService.EncryptToBase64(fileBytes, keyBytes);
-                var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
+                byte[] contentToSave;
 
-               
+                if (existingFile.IsEncryptedFile)
+                {
+                    if (string.IsNullOrEmpty(existingFile.EncryptedKey))
+                        return Result<string>.Failure("File encryption key not found.");
+
+                    // Encrypt file
+                    var keyBytes = _encryptService.StringToKey(existingFile.EncryptedKey);
+                    var encryptedBase64 = _encryptService.EncryptToBase64(fileBytes, keyBytes);
+                    contentToSave = Encoding.UTF8.GetBytes(encryptedBase64);
+                }
+                else
+                {
+                    // Không mã hóa
+                    contentToSave = fileBytes;
+                }
+
+
                 // Check exist signature
                 var existSignature = await GetSignatureDocumentSignNow(signNowDocumentID, createdBy);
                 if (existSignature.IsSuccess)
                 {
                     //Try update
-                    var updateFile = await _fileService.UpdateEncryptedBlobFileByIdAsync(fileId, encryptedBytes);
+                    var updateFile = await _fileService.UpdateEncryptedBlobFileByIdAsync(fileId, contentToSave);
                     if (updateFile.IsSuccess == false)
                     {
                         return Result<string>.Failure($"Error when update file: {updateFile.Error}");
@@ -351,7 +342,8 @@ namespace Project.Service.Service.SignNowManager
                     _unitOfWork.SignDocumentRepository.Update(documentStore);
                     existingFile.ModifiedDate = DateTime.UtcNow;
                     _unitOfWork.FileUploadRepository.Update(existingFile);
-                    
+                    // Update status document
+                    await _documentStatusManager.UpdateStatusDocument(documentSignNow.DocumentId, DocumentStatus.Published);
                     await _unitOfWork.SaveChangesAsync();
                 }
                 
