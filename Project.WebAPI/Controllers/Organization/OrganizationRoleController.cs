@@ -89,20 +89,6 @@ namespace Project.WebAPI.Controllers.Organization
         }
 
         /// <summary>
-        /// Lấy tất cả role của tổ chức (bao gồm system role và custom role)
-        /// </summary>
-        [HttpGet("GetAllRoleOrganization/{organizationId}")]
-        public async Task<IActionResult> GetRolesByOrganization(int organizationId)
-        {
-            var result = await _organizationRoleService.GetRolesByOrganizationAsync(organizationId);
-
-            if (result.IsSuccess)
-                return Ok(new { success = true, data = result.Data });
-
-            return BadRequest(new { success = false, message = result.Error });
-        }
-
-        /// <summary>
         /// Lấy chỉ các role tùy chỉnh của tổ chức
         /// </summary>
         [HttpGet("organization/{organizationId}/custom-roles")]

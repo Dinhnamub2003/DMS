@@ -11,18 +11,15 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentGoAddModel
     {
- 
+        public int WorkflowId { get; set; }
+
+        public UrgencyLevel Urgency { get; set; }
         public string? Summary { get; set; }
         public string? ProcessingContent { get; set; }
-    
-        public UrgencyLevel Urgency { get; set; }
-
         public DateTime ProcessingEndDate { get; set; }
-
+    
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
-        
-        public int WorkflowId { get; set; }
         public int OrganizationId { get; set; }
 
         public List<IFormFile>? Files { get; set; }

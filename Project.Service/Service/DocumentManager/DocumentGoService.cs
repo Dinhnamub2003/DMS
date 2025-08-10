@@ -331,6 +331,7 @@ namespace Project.Service.Service.DocumentManager
                         
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
+                            Id = file.Id,
                             FileName = fileName,
                             CreatedDate = file.CreatedDate,
                             FileSize = file.FileSize,
