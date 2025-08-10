@@ -29,13 +29,11 @@ namespace Project.Service.Service.DocumentShareManager
     public class DocumentShareService(IUnitOfWork unitOfWork,
        IMapper mapper, IFileService fileUploadService, 
        IPermissionService permissionService, 
-       IWorkflowService workflowService,
        IEncryptService encryptService,
        ILogger<DocumentShareService> logger,
        INotificationService notificationService,
        IFileService fileService,
-       IDocumentStatusManager documentStatusManager,
-       IDocumentProcessService documentProcessService) : IDocumentShareService
+       IDocumentStatusManager documentStatusManager) : IDocumentShareService
  
     {
 
@@ -165,68 +163,69 @@ namespace Project.Service.Service.DocumentShareManager
             logger.LogInformation("Getting shared document {DocumentId} for user {UserId}", documentId, userId);
             try
             {
-                var documentShared = await unitOfWork.DocumentShareRepository.GetQuery()
+                // Lấy danh sách chia sẻ do người dùng tạo
+                var sharedList = await unitOfWork.DocumentShareRepository
+                    .GetQuery()
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
-                    .Include(d => d.Document)
-                        .ThenInclude(d => d.Category)
-                    .Include(d => d.User)
-                    .OrderByDescending(d => d.CreatedDate)
-                    .FirstOrDefaultAsync(d => d.DocumentId == documentId && d.UserId == userId);
+                    .Where(ds => ds.User.Id == userId && ds.Document.Id == documentId)
+                    .ToListAsync();
 
-                if (documentShared == null)
-                    return Result<DocumentShareViewModel>.Failure("Không tìm thấy công văn nào chia sẻ với bạn");
+                if (sharedList.Count == 0)
+                    return Result<DocumentShareViewModel>.Failure("Không tìm thấy công văn nào");
 
-                // Lấy người chia sẻ
-                var sender = await unitOfWork.AppUserRepository.GetQuery()
-                    .Where(u => u.Id == documentShared.CreatedBy)
+                var firstShared = sharedList.First();
+
+                // Lấy danh sách UserId được chia sẻ đến
+                var sharedToUserIds = sharedList.Select(x => x.UserId).Distinct().ToList();
+
+                // Truy vấn tên người dùng
+                var userNames = await unitOfWork.AppUserRepository
+                    .GetQuery()
+                    .Where(u => sharedToUserIds.Contains(u.Id))
                     .Select(u => u.FullName)
-                    .FirstOrDefaultAsync();
-                if (documentShared.Status == DocumentShareStatus.Pending)
-                {
-                    documentShared.Status = DocumentShareStatus.Processing;
-                    unitOfWork.DocumentShareRepository.Update(documentShared);
-                    await unitOfWork.SaveChangesAsync();
-                }
+                    .ToListAsync();
 
+                // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
-                foreach (var file in documentShared.Document.FileUploads)
+
+                foreach (var file in firstShared.Document.FileUploads)
                 {
                     try
                     {
-                        string fileName = null;
-                        byte[] decryptedContent = null;
-                        string contentType = null;
+                        // Map cơ bản từ entity sang view model
+                        var fileVm = mapper.Map<FileUploadViewModel>(file);
+
+                        // Kiểm tra mã hóa
                         if (file.IsEncryptedFile)
                         {
-                            (decryptedContent, contentType, fileName) = await fileUploadService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
+                            (_, _, fileVm.FileName) = await fileUploadService
+                                .DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
                         }
                         else
                         {
-                            fileName = file.EncryptedFileName;
+                            fileVm.FileName = file.EncryptedFileName;
                         }
+
+                        // Thêm ViewUrl
                         var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
-                        fileUploadViewModels.Add(new FileUploadViewModel
-                        {
-                            FileName = fileName,
-                            CreatedDate = file.CreatedDate,
-                            FileSize = file.FileSize,
-                            ModifiedDate = file.ModifiedDate,
-                            IsRelated = file.IsRelatedDoc,
-                            Version = file.Version,
-                            ViewUrl = fileUrlView.Data.ToString()
-                        });
+                        fileVm.ViewUrl = fileUrlView.Data?.ToString();
+
+                        fileUploadViewModels.Add(fileVm);
                     }
                     catch (Exception ex)
                     {
                         return Result<DocumentShareViewModel>.Failure($"Error when view file upload: {ex.Message}");
                     }
                 }
-                var documentViewModel = mapper.Map<DocumentShareViewModel>(documentShared);
-                documentViewModel.DocumentDetail.FileUploads = fileUploadViewModels;
-              
-                logger.LogInformation("Successfully retrieved shared document {DocumentId} for user {UserId}", documentId, userId);
-                return Result<DocumentShareViewModel>.Success(documentViewModel);
+
+                // Map document share
+                var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
+                viewModel.DocumentDetail.FileUploads = fileUploadViewModels;
+                viewModel.SharedToUserNames = userNames;
+
+                return Result<DocumentShareViewModel>.Success(viewModel);
+            
             }
             catch (Exception ex)
             {
@@ -306,7 +305,6 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<List<DocumentShareViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
             }
         }
-
         public async Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId)
         {
             try
@@ -320,12 +318,9 @@ namespace Project.Service.Service.DocumentShareManager
                     .ToListAsync();
 
                 if (sharedList.Count == 0)
-                    return Result<DocumentShareViewModel>.Failure($"Không tìm thấy công văn nào ");
+                    return Result<DocumentShareViewModel>.Failure("Không tìm thấy công văn nào");
 
-                // Dùng bản ghi đầu tiên để lấy các thông tin chung (DocumentId, Status,...)
                 var firstShared = sharedList.First();
-
-          
 
                 // Lấy danh sách UserId được chia sẻ đến
                 var sharedToUserIds = sharedList.Select(x => x.UserId).Distinct().ToList();
@@ -337,43 +332,44 @@ namespace Project.Service.Service.DocumentShareManager
                     .Select(u => u.FullName)
                     .ToListAsync();
 
-          
+                // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
+
                 foreach (var file in firstShared.Document.FileUploads)
                 {
                     try
                     {
-                        string fileName = null;
-                        byte[] decryptedContent = null;
-                        string contentType = null;
+                        // Map cơ bản từ entity sang view model
+                        var fileVm = mapper.Map<FileUploadViewModel>(file);
+
+                        // Kiểm tra mã hóa
                         if (file.IsEncryptedFile)
                         {
-                            (decryptedContent, contentType, fileName) = await fileUploadService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
+                            (_, _, fileVm.FileName) = await fileUploadService
+                                .DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
                         }
                         else
                         {
-                            fileName = file.EncryptedFileName;
+                            fileVm.FileName = file.EncryptedFileName;
                         }
+
+                        // Thêm ViewUrl
                         var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
-                        fileUploadViewModels.Add(new FileUploadViewModel
-                        {
-                            FileName = fileName,
-                            CreatedDate = file.CreatedDate,
-                            FileSize = file.FileSize,
-                            ModifiedDate = file.ModifiedDate,
-                            IsRelated = file.IsRelatedDoc,
-                            Version = file.Version,
-                            ViewUrl = fileUrlView.Data.ToString()
-                        });
+                        fileVm.ViewUrl = fileUrlView.Data?.ToString();
+
+                        fileUploadViewModels.Add(fileVm);
                     }
                     catch (Exception ex)
                     {
                         return Result<DocumentShareViewModel>.Failure($"Error when view file upload: {ex.Message}");
                     }
                 }
+
+                // Map document share
                 var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
-                viewModel.FileUploads = fileUploadViewModels;
+                viewModel.DocumentDetail.FileUploads = fileUploadViewModels;
                 viewModel.SharedToUserNames = userNames;
+
                 return Result<DocumentShareViewModel>.Success(viewModel);
             }
             catch (Exception ex)
@@ -621,19 +617,22 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
-        public  async Task<Result<PaginatedList<DocumentShareViewModel>>> SearchDocuments(DocumentShareFilterModel filter, int created)
+       
+
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, DocumentShareFilterModel filter)
         {
             try
             {
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
                     .Include(ds => ds.Document)
+                    .ThenInclude(d => d.FileUploads)
                     .Include(ds => ds.User)
-                    .Where(ds => !ds.IsDeleted && ds.CreatedBy == created );
+                    .Where(ds => !ds.IsDeleted && ds.CreatedBy == created);
 
                 var filterSummary = filter.Summary?.Trim();
-                if (filter.Status != null)
+                if (filter.Status != 0)
                 {
-                    query = query.Where(ds => ds.Status == (DocumentShareStatus)filter.Status);
+                    query = query.Where(ds => ds.Status == filter.Status);
                 }
                 if (!string.IsNullOrWhiteSpace(filterSummary))
                     query = query.Where(x => x.Document.Summary.Contains(filterSummary));
@@ -657,45 +656,7 @@ namespace Project.Service.Service.DocumentShareManager
             }
             catch (Exception ex)
             {
-                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi tìm kiếm công văn: {ex.Message}");
-            }
-        }
-
-        public async Task<Result<List<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, int pageSize, int pageIndex, DocumentShareStatus status)
-        {
-            try
-            {
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Where(ds => ds.CreatedBy == created && ds.Status == status)
-                    .ToListAsync();
-
-                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-
-
-
-                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
-                       sharedList.AsQueryable(),
-                       pageIndex,
-                       pageSize
-                   );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
-                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-
-                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
+                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
             }
         }
     }

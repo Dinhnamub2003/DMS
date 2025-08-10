@@ -25,5 +25,7 @@ namespace Project.Model.Model.DocumentModel
 
         public List<IFormFile>? Files { get; set; }
         public List<IFormFile>? RelatedFiles { get; set; }
+
+        public List<int>? FileUploadUpdate { get; set; } 
     }
 }

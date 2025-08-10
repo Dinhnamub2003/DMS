@@ -291,7 +291,6 @@ namespace Project.Service.Service.FileUploadManager
                         FileName = fileName,
                         Version = file.Version,
                         FileSize = file.FileSize,
-                        CreatedDate = file.CreatedDate,
                         IsRelated = file.IsRelatedDoc
                     });
                 }
@@ -355,7 +354,6 @@ namespace Project.Service.Service.FileUploadManager
                     FileName = f.originalFileName,
                     Version = f.file.Version,
                     FileSize = f.file.FileSize,
-                    CreatedDate = f.file.CreatedDate,
                     IsRelated = f.file.IsRelatedDoc
                 }).ToList();
 
@@ -371,37 +369,47 @@ namespace Project.Service.Service.FileUploadManager
 
 
 
-        public async Task<Result<bool>> DeleteFileFromBlobAsync(string blobName, int userIf)
+        public async Task<Result<bool>> DeleteFileFromBlobAsync(string blobName, int userId)
         {
             if (string.IsNullOrWhiteSpace(blobName))
                 return Result<bool>.Failure("Blob name error.");
 
             try
             {
-                // Xóa trên Azure Blob
+                // 1. Kiểm tra file trong DB trước
+                var fileEntity = await _unitOfWork.FileUploadRepository
+                    .GetQuery()
+                    .FirstOrDefaultAsync(f => f.Path == blobName && f.CreatedBy == userId);
+
+                if (fileEntity == null)
+                    return Result<bool>.Failure("File not found or you don't have permission to delete it.");
+
+                // 2. Xóa trên Azure Blob
                 var blobClient = _containerClient.GetBlobClient(blobName);
                 bool blobDeleted = await blobClient.DeleteIfExistsAsync();
 
-                // Xóa trong DB nếu tồn tại
-                var fileEntity = await _unitOfWork.FileUploadRepository
-                    .GetQuery()
-                    .FirstOrDefaultAsync(f => f.Path == blobName && f.CreatedBy == userIf);
+                // 3. Xóa hoặc soft-delete trong DB
+                // Hard delete
+                _unitOfWork.FileUploadRepository.Delete(fileEntity);
 
-                if (fileEntity != null)
-                {
-                    _unitOfWork.FileUploadRepository.Delete(fileEntity);
-                    await _unitOfWork.SaveChangesAsync();
-                }
+                // Hoặc soft delete:
+                // fileEntity.IsDeleted = true;
+                // fileEntity.DeletedDate = DateTime.Now;
+                // _unitOfWork.FileUploadRepository.Update(fileEntity);
 
+                await _unitOfWork.SaveChangesAsync();
+
+                // 4. Kết quả
                 return blobDeleted
                     ? Result<bool>.Success(true)
-                    : Result<bool>.Failure("Blob not exist.");
+                    : Result<bool>.Failure("Blob not exist on storage, but removed from DB.");
             }
             catch (Exception ex)
             {
                 return Result<bool>.Failure($"Error when delete blob: {ex.Message}");
             }
         }
+
 
         public async Task<Result<bool>> DeleteMultipleFilesFromBlobAsync(List<string> blobNames, int userId)
         {

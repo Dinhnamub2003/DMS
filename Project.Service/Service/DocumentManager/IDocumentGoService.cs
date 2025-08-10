@@ -17,14 +17,13 @@ namespace Project.Service.Service.DocumentManager
     public interface IDocumentGoService
     {
         Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId);
-        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
-        Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize);
+        Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filterModel, int created);
         Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId);
         Task<Result<bool>> DeleteDocument(int documentId,int userId);
         Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId);
         Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId);
-        Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created);
+
 
 
     }

@@ -231,9 +231,7 @@ namespace Project.Service.Service.DocumentManager
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
                             FileName = fileName,
-                            CreatedDate = file.CreatedDate,
                             FileSize = file.FileSize,
-                            ModifiedDate = file.ModifiedDate,
                             IsRelated = file.IsRelatedDoc,
                             Version = file.Version,
                             ViewUrl = fileUrlView.Data?.ToString()
@@ -259,85 +257,49 @@ namespace Project.Service.Service.DocumentManager
         }
 
 
-        public async Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize)
+        public async Task<Result<PaginatedList<DocumentArriveViewModel>>> GetAllDocumentArriveByCreated(DocumentFilterModel filterModel, int created)
         {
-            logger.LogInformation("Getting all document arrives for user {UserId}, page {PageIndex}, size {PageSize}", userId, pageIndex, pageSize);
+            logger.LogInformation("Getting all document arrives for user {UserId}, page {PageIndex}, size {PageSize}", created, filterModel.PageIndex, filterModel.PageSize);
             try
             {
-                var documents = unitOfWork.DocumentRepository.GetQuery()
-                    .Where(d => d.CreatedBy == userId && d.Location == LocationType.Arrive)
-                    .ToList();
-                if (documents == null || !documents.Any())
-                {
-                    return Result<List<DocumentArriveViewModel>>.Failure("Không tìm thấy công văn");
-                }
-                
-                var pageEntities = await PaginatedList<Document>.CreateAsync(
-                   documents.AsQueryable(),
-                   pageIndex,
-                   pageSize
-               );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentArriveViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentArriveViewModel>(
-                    mapper.Map<List<DocumentArriveViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-                var viewModels = mapper.Map<List<DocumentArriveViewModel>>(documents);
-                logger.LogInformation("Successfully retrieved {Count} document arrives for user {UserId}", viewModels.Count, userId);
-                return Result<List<DocumentArriveViewModel>>.Success(viewModels);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error getting document arrives for user {UserId}", userId);
-                return Result<List<DocumentArriveViewModel>>.Failure($"Lỗi: {ex.Message}");
-            }
-        }
+                var query = unitOfWork.DocumentRepository.GetQuery(d => d.CreatedBy == created && d.Type == DocumentType.IncommingDocument);
 
-        public async Task<Result<PaginatedList<DocumentArriveViewModel>>> SearchDocuments(DocumentArriveFilterModel filter, int created)
-        {
-            logger.LogInformation("Searching document arrives for user {CreatedBy} with filter: Summary={Summary}, Category={Category}, Urgency={Urgency}", created, filter.Summary, filter.Category, filter.Urgency);
-            try
-            {
-                var query = unitOfWork.DocumentRepository.GetQuery(d => d.CreatedBy == created);
-
-                var filterSummary = filter.Summary?.Trim();
+                var filterSummary = filterModel.Summary?.Trim();
 
                 if (!string.IsNullOrWhiteSpace(filterSummary))
                     query = query.Where(x => x.Summary.Contains(filterSummary));
 
-                if (filter.FromDate.HasValue)
-                    query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
+                if (filterModel.FromDate.HasValue)
+                    query = query.Where(x => x.CreatedDate >= filterModel.FromDate.Value);
 
-                if (filter.ToDate.HasValue)
-                    query = query.Where(x => x.ModifiedDate <= filter.ToDate.Value);
+                if (filterModel.ToDate.HasValue)
+                    query = query.Where(x => x.ModifiedDate <= filterModel.ToDate.Value);
 
-                if (filter.Category.HasValue)
-                    query = query.Where(x => x.CategoryId == filter.Category);
+                if (filterModel.Category.HasValue)
+                    query = query.Where(x => x.CategoryId == filterModel.Category);
 
-                if (filter.Urgency.HasValue)
-                    query = query.Where(x => x.Urgency == filter.Urgency);
+                if (filterModel.Urgency.HasValue)
+                    query = query.Where(x => x.Urgency == filterModel.Urgency);
+                if(filterModel.Status.HasValue)
+                    query = query.Where(x => x.Status == filterModel.Status);
 
                 // Project to ViewModel BEFORE paging
                 var projectedQuery = query
                      .OrderByDescending(x => x.CreatedDate)
                      .ProjectTo<DocumentArriveViewModel>(mapper.ConfigurationProvider);
 
-                var paginatedResult = await PaginatedList<DocumentArriveViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+                var paginatedResult = await PaginatedList<DocumentArriveViewModel>.CreateAsync(projectedQuery, filterModel.PageIndex, filterModel.PageSize);
 
                 logger.LogInformation("Successfully searched document arrives for user {CreatedBy}, found {Count} results", created, paginatedResult.Count);
                 return Result<PaginatedList<DocumentArriveViewModel>>.Success(paginatedResult);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error searching document arrives for user {CreatedBy}", created);
-                return Result<PaginatedList<DocumentArriveViewModel>>.Failure($"Lỗi khi tìm kiếm công văn: {ex.Message}");
+                logger.LogError(ex, "Error getting document arrives for user {UserId}", created);
+                return Result<PaginatedList<DocumentArriveViewModel>>.Failure($"Lỗi: {ex.Message}");
             }
         }
+
+      
     }
 }

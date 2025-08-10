@@ -12,8 +12,8 @@ namespace Project.Model.Model.FileUploadModel
         public long FileSize { get; set; }
         public string Version { get; set; }
         public bool IsRelated { get; set; }
-        public DateTimeOffset CreatedDate { get; set; }
-        public DateTimeOffset ModifiedDate { get; set; }
+        public string CreatedDate { get; set; }
+        public string ModifiedDate { get; set; }
         public string ViewUrl { get; set; }
     }
 

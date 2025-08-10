@@ -19,7 +19,7 @@ namespace Project.Service.Service.DocumentManager
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId);
         Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId);
         Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId, int userId);
-        Task<Result<List<DocumentArriveViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize);
-        Task<Result<PaginatedList<DocumentArriveViewModel>>> SearchDocuments(DocumentArriveFilterModel filter, int created);
+        Task<Result<PaginatedList<DocumentArriveViewModel>>> GetAllDocumentArriveByCreated(DocumentFilterModel filter, int userId);
+
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.Permissons;
 using Project.WebAPI.Middleware;
@@ -22,39 +23,6 @@ namespace Project.WebAPI.Controllers.Document
             {
                 var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 return int.TryParse(claim, out int id) ? id : 0;
-            }
-        }
-
-
-        [HttpGet("list-document-go")]
-        public async Task<IActionResult> GetAllDocument(int pageIndex = 1, int pageSize = 10)
-        {
-            logger.LogInformation("Getting all documents for user {UserId}, page {PageIndex}, size {PageSize}", UserId, pageIndex, pageSize);
-            if (UserId <= 0)
-            {
-
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-
-            var result = await documentService.GetAllDocumentByUser(UserId, pageIndex, pageSize);
-            if (result.IsSuccess)
-            {
-                logger.LogInformation("Successfully retrieved {Count} documents for user {UserId}", result.Data?.Count ?? 0, UserId);
-                return Ok(new { success = true, data = result.Data, count = result.Data?.Count ?? 0, message = "Lấy danh sách thành công" });
-            }
-            else
-            {
-                logger.LogWarning("Failed to get documents for user {UserId}: {Error}", UserId, result.Error);
-                return BadRequest(new { success = false, message = result.Error });
             }
         }
 
@@ -141,9 +109,9 @@ namespace Project.WebAPI.Controllers.Document
             }
         }
         [HttpGet("get-document-created")]
-        public async Task<IActionResult> GetDocumentCreated(int pageIndex = 1, int pageSize = 10)
+        public async Task<IActionResult> GetDocumentCreated([FromQuery] DocumentFilterModel filterModel)
         {
-            logger.LogInformation("Getting documents created by user {UserId}, page {PageIndex}, size {PageSize}", UserId, pageIndex, pageSize);
+            logger.LogInformation("Getting documents created by user {UserId}, page {PageIndex}, size {PageSize}", UserId, filterModel.PageIndex, filterModel.PageSize);
             var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
@@ -157,7 +125,7 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await documentService.GetAllDocumentCreated(UserId, pageIndex, pageSize);
+            var result = await documentService.GetAllDocumentGoCreated(filterModel,UserId);
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully retrieved {Count} created documents for user {UserId}", result.Data?.Count ?? 0, UserId);

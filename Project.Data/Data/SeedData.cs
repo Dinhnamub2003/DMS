@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Project.Data.Entity;
 using Project.Data.Enum;
@@ -26,28 +27,31 @@ namespace Project.Data.Data
             SeedAppUsers(modelBuilder);
 
             SeedCategories(modelBuilder);
-    
+
 
             SeedDocuments(modelBuilder);
-            SeedComponentReferenceTemplate(modelBuilder);
             SeedTrackingBooks(modelBuilder);
+
             SeedEmailTemplates(modelBuilder);
+            SeedComponentReferenceTemplate(modelBuilder);
+
         }
 
 
         public static void SeedRoles(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<AppRole>().HasData(
-                new AppRole { Id = 1, Name = "Org_leader", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị" },
-                new AppRole { Id = 2, Name = "Sub_org_leader", DisplayName = "Phó trưởng đơn vị", Description = "Phó trưởng đơn vị" },
-                new AppRole { Id = 3, Name = "Dept_leader", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban" },
-                new AppRole { Id = 4, Name = "Sub_dept_leader", DisplayName = "Phó phòng ban", Description = "Phó phòng ban" },
-                new AppRole { Id = 5, Name = "Team_leader", DisplayName = "Tổ trưởng", Description = "Tổ trưởng" },
-                new AppRole { Id = 6, Name = "Doc_handler", DisplayName = "Chuyên viên", Description = "Chuyên viên" },
-                new AppRole { Id = 7, Name = "Doc_officer", DisplayName = "Văn thư", Description = "Văn thư" },
-                new AppRole { Id = 8, Name = "Admin_org", DisplayName = "Admin đơn vị", Description = "Admin đơn vị" }
+                new AppRole { Id = 1, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị" },
+                //new AppRole { Id = 2, Name = "SUB_ORG_LEADER", DisplayName = "Phó trưởng đơn vị", Description = "Phó trưởng đơn vị" },
+                new AppRole { Id = 3, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban" },
+                //new AppRole { Id = 4, Name = "SUB_DEPT_LEADER", DisplayName = "Phó phòng ban", Description = "Phó phòng ban" },
+                //new AppRole { Id = 5, Name = "TEAM_LEADER", DisplayName = "Tổ trưởng", Description = "Tổ trưởng" },
+                new AppRole { Id = 6, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên" },
+                new AppRole { Id = 7, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư" },
+                new AppRole { Id = 8, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị" }
             );
         }
+
 
 
         public static void SeedPermissions(ModelBuilder modelBuilder)
@@ -84,61 +88,39 @@ namespace Project.Data.Data
         {
             modelBuilder.Entity<RolePermission>().HasData(
                 // Org_leader
-                new RolePermission { Id = 1, RoleId = 1, RoleName = "Org_leader", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = 2, RoleId = 1, RoleName = "Org_leader", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = 3, RoleId = 1, RoleName = "Org_leader", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = 4, RoleId = 1, RoleName = "Org_leader", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = 5, RoleId = 1, RoleName = "Org_leader", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = 6, RoleId = 1, RoleName = "Org_leader", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = 7, RoleId = 1, RoleName = "Org_leader", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
-                new RolePermission { Id = 8, RoleId = 1, RoleName = "Org_leader", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
-                new RolePermission { Id = 9, RoleId = 1, RoleName = "Org_leader", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
-                new RolePermission { Id = 10, RoleId = 1, RoleName = "Org_leader", PermissionId = 22, PermissionName = "ACCEPT_INVITE" },
-
-                // Sub_org_leader
-                new RolePermission { Id = 11, RoleId = 2, RoleName = "Sub_org_leader", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = 12, RoleId = 2, RoleName = "Sub_org_leader", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = 13, RoleId = 2, RoleName = "Sub_org_leader", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = 14, RoleId = 2, RoleName = "Sub_org_leader", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = 15, RoleId = 2, RoleName = "Sub_org_leader", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = 16, RoleId = 2, RoleName = "Sub_org_leader", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
+                new RolePermission { Id = 1, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
+                new RolePermission { Id = 2, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
+                new RolePermission { Id = 3, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = 4, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
+                new RolePermission { Id = 5, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = 6, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
+                new RolePermission { Id = 7, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
+                new RolePermission { Id = 8, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
+                new RolePermission { Id = 9, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
+                new RolePermission { Id = 10, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 22, PermissionName = "ACCEPT_INVITE" },
 
                 // Dept_leader
-                new RolePermission { Id = 17, RoleId = 3, RoleName = "Dept_leader", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = 18, RoleId = 3, RoleName = "Dept_leader", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = 19, RoleId = 3, RoleName = "Dept_leader", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = 20, RoleId = 3, RoleName = "Dept_leader", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = 21, RoleId = 3, RoleName = "Dept_leader", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = 22, RoleId = 3, RoleName = "Dept_leader", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = 23, RoleId = 3, RoleName = "Dept_leader", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" },
-
-                // Sub_dept_leader
-                new RolePermission { Id = 24, RoleId = 4, RoleName = "Sub_dept_leader", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = 25, RoleId = 4, RoleName = "Sub_dept_leader", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = 26, RoleId = 4, RoleName = "Sub_dept_leader", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = 27, RoleId = 4, RoleName = "Sub_dept_leader", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = 28, RoleId = 4, RoleName = "Sub_dept_leader", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-
-                // Team_leader
-                new RolePermission { Id = 29, RoleId = 5, RoleName = "Team_leader", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = 30, RoleId = 5, RoleName = "Team_leader", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = 31, RoleId = 5, RoleName = "Team_leader", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = 32, RoleId = 5, RoleName = "Team_leader", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = 33, RoleId = 5, RoleName = "Team_leader", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = 17, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
+                new RolePermission { Id = 18, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
+                new RolePermission { Id = 19, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = 20, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
+                new RolePermission { Id = 21, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = 22, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
+                new RolePermission { Id = 23, RoleId = 3, RoleName = "DEPT_LEADER", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" },
 
                 // Doc_handler
-                new RolePermission { Id = 34, RoleId = 6, RoleName = "Doc_handler", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = 35, RoleId = 6, RoleName = "Doc_handler", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = 36, RoleId = 6, RoleName = "Doc_handler", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = 37, RoleId = 6, RoleName = "Doc_handler", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = 38, RoleId = 6, RoleName = "Doc_handler", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = 34, RoleId = 6, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
+                new RolePermission { Id = 35, RoleId = 6, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
+                new RolePermission { Id = 36, RoleId = 6, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = 37, RoleId = 6, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
+                new RolePermission { Id = 38, RoleId = 6, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
 
                 // Doc_officer
-                new RolePermission { Id = 39, RoleId = 7, RoleName = "Doc_officer", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
-                new RolePermission { Id = 40, RoleId = 7, RoleName = "Doc_officer", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
-                new RolePermission { Id = 41, RoleId = 7, RoleName = "Doc_officer", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
-                new RolePermission { Id = 42, RoleId = 7, RoleName = "Doc_officer", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
-                new RolePermission { Id = 43, RoleId = 7, RoleName = "Doc_officer", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
+                new RolePermission { Id = 39, RoleId = 7, RoleName = "DOC_OFFICER", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
+                new RolePermission { Id = 40, RoleId = 7, RoleName = "DOC_OFFICER", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
+                new RolePermission { Id = 41, RoleId = 7, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
+                new RolePermission { Id = 42, RoleId = 7, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
+                new RolePermission { Id = 43, RoleId = 7, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
             );
         }
 
@@ -215,7 +197,7 @@ namespace Project.Data.Data
             );
         }
 
-       
+
 
 
 
@@ -224,12 +206,12 @@ namespace Project.Data.Data
             var createdDate = DateTimeOffset.UtcNow;
 
             // Sử dụng ASP.NET Core Identity PasswordHasher
-            var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<AppUser>();
+            var passwordHasher = new PasswordHasher<AppUser>();
             var dummyUser = new AppUser(); // Tạo user tạm để hash password
             var hashedPassword = passwordHasher.HashPassword(dummyUser, "Password123!");
 
             modelBuilder.Entity<AppUser>().HasData(
-                // Org_leader (Role ID: 1)
+                // Org_leader (Role ID: 1) - Organization 1
                 new AppUser
                 {
                     Id = 1,
@@ -246,7 +228,7 @@ namespace Project.Data.Data
                     Gender = true,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 1,
+                    DeptId = 1, // Gán vào Department A của Organization 1 (hợp lệ)
                     RoleId = 1,
                     PhoneNumber = "0901234567",
                     PhoneNumberConfirmed = true,
@@ -259,96 +241,26 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-
-                 new AppUser
-                 {
-                     Id = 17,
-                     UserName = "truong.donvi2",
-                     NormalizedUserName = "TRUONG.DONVI2",
-                     Email = "kibyhunter99@gmail.com",
-                     NormalizedEmail = "KIBYHUNTER99@GMAIL.COM",
-                     EmailConfirmed = true,
-                     PasswordHash = hashedPassword,
-                     FirstName = "Nguyễn Văn",
-                     LastName = "Trường",
-                     Avatar = "https://via.placeholder.com/150/1.jpg",
-                     Dob = new DateTime(1977, 3, 15),
-                     Gender = true,
-                     Status = 1,
-                     OrganizationId = 2,
-                     DeptId = 2,
-                     RoleId = 1,
-                     PhoneNumber = "0901234554",
-                     PhoneNumberConfirmed = true,
-                     CreatedDate = createdDate,
-                     ModifiedDate = createdDate,
-                     CreatedBy = 1,
-                     ModifiedBy = 1,
-                     IsDeleted = false,
-                     DeleteAt = null,
-                     SecurityStamp = Guid.NewGuid().ToString(),
-                     ConcurrencyStamp = Guid.NewGuid().ToString()
-                 },
-
-
-
-
-
-                // Sub_org_leader (Role ID: 2)
-                new AppUser
-                {
-                    Id = 18,
-                    UserName = "pho.truong2.donvi",
-                    NormalizedUserName = "PHO.TRUONG2.DONVI",
-                    Email = "truongvx2003nb@gmail.com",
-                    NormalizedEmail = "TRUONGVX2003NB@GMAIL.COM",
-                    EmailConfirmed = true,
-                    PasswordHash = hashedPassword,
-                    FirstName = "Vũ Xuân",
-                    LastName = "Trường",
-                    Avatar = "https://via.placeholder.com/150/2.jpg",
-                    Dob = new DateTime(1980, 7, 22),
-                    Gender = false,
-                    Status = 1,
-                    OrganizationId = 2,
-                    DeptId = 2,
-                    RoleId = 2,
-                    PhoneNumber = "0988291471",
-                    PhoneNumberConfirmed = true,
-                    CreatedDate = createdDate,
-                    ModifiedDate = createdDate,
-                    CreatedBy = 1,
-                    ModifiedBy = 1,
-                    IsDeleted = false,
-                    DeleteAt = null,
-                    SecurityStamp = Guid.NewGuid().ToString(),
-                    ConcurrencyStamp = Guid.NewGuid().ToString()
-                },
-
-
-
-
-                // Sub_org_leader (Role ID: 2)
+                // Org_leader (Role ID: 1) - Organization 2
                 new AppUser
                 {
                     Id = 2,
-                    UserName = "pho.truong.donvi",
-                    NormalizedUserName = "PHO.TRUONG.DONVI",
-                    Email = "pho.truong.donvi@company.vn",
-                    NormalizedEmail = "PHO.TRUONG.DONVI@COMPANY.VN",
+                    UserName = "truong.donvi2",
+                    NormalizedUserName = "TRUONG.DONVI2",
+                    Email = "kibyhunter99@gmail.com",
+                    NormalizedEmail = "KIBYHUNTER99@GMAIL.COM",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Trần Thị",
-                    LastName = "Hoa",
-                    Avatar = "https://via.placeholder.com/150/2.jpg",
-                    Dob = new DateTime(1980, 7, 22),
-                    Gender = false,
+                    FirstName = "Nguyễn Văn",
+                    LastName = "Trường",
+                    Avatar = "https://via.placeholder.com/150/17.jpg",
+                    Dob = new DateTime(1977, 3, 15),
+                    Gender = true,
                     Status = 1,
-                    OrganizationId = 1,
-                    DeptId = 1,
-                    RoleId = 2,
-                    PhoneNumber = "0901234568",
+                    OrganizationId = 2,
+                    DeptId = 3, // Đã sửa: Gán vào Department C của Organization 2 (DeptId 2 không thuộc Org 2)
+                    RoleId = 1,
+                    PhoneNumber = "0901234554",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
                     ModifiedDate = createdDate,
@@ -360,7 +272,7 @@ namespace Project.Data.Data
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
 
-                // Dept_leader (Role ID: 3) - Department A
+                // Dept_leader (Role ID: 3) - Department A (Org 1)
                 new AppUser
                 {
                     Id = 3,
@@ -390,8 +302,7 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Dept_leader (Role ID: 3) - Department B
+                // Dept_leader (Role ID: 3) - Department B (Org 1)
                 new AppUser
                 {
                     Id = 4,
@@ -421,15 +332,14 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Sub_dept_leader (Role ID: 4) - Department A
+                // Dept_leader (Role ID: 3) - Department C (Org 2)
                 new AppUser
                 {
                     Id = 5,
-                    UserName = "pho.phongban.a",
-                    NormalizedUserName = "PHO.PHONGBAN.A",
-                    Email = "pho.phongban.a@company.vn",
-                    NormalizedEmail = "PHO.PHONGBAN.A@COMPANY.VN",
+                    UserName = "truong.phongban.c",
+                    NormalizedUserName = "TRUONG.PHONGBAN.C",
+                    Email = "truong.phongban.c@company.vn",
+                    NormalizedEmail = "TRUONG.PHONGBAN.C@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
                     FirstName = "Hoàng Văn",
@@ -438,9 +348,9 @@ namespace Project.Data.Data
                     Dob = new DateTime(1985, 9, 18),
                     Gender = true,
                     Status = 1,
-                    OrganizationId = 1,
-                    DeptId = 1,
-                    RoleId = 4,
+                    OrganizationId = 2,
+                    DeptId = 3,
+                    RoleId = 3,
                     PhoneNumber = "0901234571",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
@@ -453,25 +363,25 @@ namespace Project.Data.Data
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
 
-                // Sub_dept_leader (Role ID: 4) - Department B
+                // Doc_handler (Role ID: 6) - Department A (Org 1)
                 new AppUser
                 {
                     Id = 6,
-                    UserName = "pho.phongban.b",
-                    NormalizedUserName = "PHO.PHONGBAN.B",
-                    Email = "pho.phongban.b@company.vn",
-                    NormalizedEmail = "PHO.PHONGBAN.B@COMPANY.VN",
+                    UserName = "chuyenvien.a1",
+                    NormalizedUserName = "CHUYENVIEN.A1",
+                    Email = "chuyenvien.a1@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.A1@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Vũ Thị",
-                    LastName = "Mai",
+                    FirstName = "Ngô Văn",
+                    LastName = "Thành",
                     Avatar = "https://via.placeholder.com/150/6.jpg",
-                    Dob = new DateTime(1987, 12, 3),
-                    Gender = false,
+                    Dob = new DateTime(1992, 8, 7),
+                    Gender = true,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 2,
-                    RoleId = 4,
+                    DeptId = 1,
+                    RoleId = 6,
                     PhoneNumber = "0901234572",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
@@ -483,26 +393,24 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Team_leader (Role ID: 5) - Department A
                 new AppUser
                 {
                     Id = 7,
-                    UserName = "to.truong.a1",
-                    NormalizedUserName = "TO.TRUONG.A1",
-                    Email = "to.truong.a1@company.vn",
-                    NormalizedEmail = "TO.TRUONG.A1@COMPANY.VN",
+                    UserName = "chuyenvien.a2",
+                    NormalizedUserName = "CHUYENVIEN.A2",
+                    Email = "chuyenvien.a2@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.A2@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Đặng Văn",
-                    LastName = "Hải",
+                    FirstName = "Đinh Thị",
+                    LastName = "Linh",
                     Avatar = "https://via.placeholder.com/150/7.jpg",
-                    Dob = new DateTime(1988, 6, 25),
-                    Gender = true,
+                    Dob = new DateTime(1993, 10, 30),
+                    Gender = false,
                     Status = 1,
                     OrganizationId = 1,
                     DeptId = 1,
-                    RoleId = 5,
+                    RoleId = 6,
                     PhoneNumber = "0901234573",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
@@ -514,26 +422,24 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Team_leader (Role ID: 5) - Department B
                 new AppUser
                 {
                     Id = 8,
-                    UserName = "to.truong.b1",
-                    NormalizedUserName = "TO.TRUONG.B1",
-                    Email = "to.truong.b1@company.vn",
-                    NormalizedEmail = "TO.TRUONG.B1@COMPANY.VN",
+                    UserName = "chuyenvien.a3",
+                    NormalizedUserName = "CHUYENVIEN.A3",
+                    Email = "chuyenvien.a3@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.A3@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Bùi Thị",
-                    LastName = "Nga",
+                    FirstName = "Lê Văn",
+                    LastName = "Quang",
                     Avatar = "https://via.placeholder.com/150/8.jpg",
-                    Dob = new DateTime(1990, 2, 14),
-                    Gender = false,
+                    Dob = new DateTime(1991, 5, 16),
+                    Gender = true,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 2,
-                    RoleId = 5,
+                    DeptId = 1,
+                    RoleId = 6,
                     PhoneNumber = "0901234574",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
@@ -545,25 +451,24 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Doc_handler (Role ID: 6) - Department A
+                // Doc_handler (Role ID: 6) - Department B (Org 1)
                 new AppUser
                 {
                     Id = 9,
-                    UserName = "chuyenvien.a1",
-                    NormalizedUserName = "CHUYENVIEN.A1",
-                    Email = "chuyenvien.a1@company.vn",
-                    NormalizedEmail = "CHUYENVIEN.A1@COMPANY.VN",
+                    UserName = "chuyenvien.b1",
+                    NormalizedUserName = "CHUYENVIEN.B1",
+                    Email = "chuyenvien.b1@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.B1@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Ngô Văn",
-                    LastName = "Thành",
+                    FirstName = "Cao Thị",
+                    LastName = "Hương",
                     Avatar = "https://via.placeholder.com/150/9.jpg",
-                    Dob = new DateTime(1992, 8, 7),
-                    Gender = true,
+                    Dob = new DateTime(1994, 1, 9),
+                    Gender = false,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 1,
+                    DeptId = 2,
                     RoleId = 6,
                     PhoneNumber = "0901234575",
                     PhoneNumberConfirmed = true,
@@ -576,25 +481,23 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Doc_handler (Role ID: 6) - Department A
                 new AppUser
                 {
                     Id = 10,
-                    UserName = "chuyenvien.a2",
-                    NormalizedUserName = "CHUYENVIEN.A2",
-                    Email = "chuyenvien.a2@company.vn",
-                    NormalizedEmail = "CHUYENVIEN.A2@COMPANY.VN",
+                    UserName = "chuyenvien.b2",
+                    NormalizedUserName = "CHUYENVIEN.B2",
+                    Email = "chuyenvien.b2@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.B2@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Đinh Thị",
-                    LastName = "Linh",
+                    FirstName = "Tô Văn",
+                    LastName = "Bình",
                     Avatar = "https://via.placeholder.com/150/10.jpg",
-                    Dob = new DateTime(1993, 10, 30),
-                    Gender = false,
+                    Dob = new DateTime(1989, 7, 28),
+                    Gender = true,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 1,
+                    DeptId = 2,
                     RoleId = 6,
                     PhoneNumber = "0901234576",
                     PhoneNumberConfirmed = true,
@@ -607,22 +510,20 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Doc_handler (Role ID: 6) - Department B
                 new AppUser
                 {
                     Id = 11,
-                    UserName = "chuyenvien.b1",
-                    NormalizedUserName = "CHUYENVIEN.B1",
-                    Email = "chuyenvien.b1@company.vn",
-                    NormalizedEmail = "CHUYENVIEN.B1@COMPANY.VN",
+                    UserName = "chuyenvien.b3",
+                    NormalizedUserName = "CHUYENVIEN.B3",
+                    Email = "chuyenvien.b3@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.B3@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Lý Văn",
-                    LastName = "Quang",
+                    FirstName = "Dương Thị",
+                    LastName = "Thu",
                     Avatar = "https://via.placeholder.com/150/11.jpg",
-                    Dob = new DateTime(1991, 5, 16),
-                    Gender = true,
+                    Dob = new DateTime(1986, 3, 11),
+                    Gender = false,
                     Status = 1,
                     OrganizationId = 1,
                     DeptId = 2,
@@ -638,27 +539,55 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Doc_handler (Role ID: 6) - Department B
+                // Doc_handler (Role ID: 6) - Department C (Org 2)
                 new AppUser
                 {
                     Id = 12,
-                    UserName = "chuyenvien.b2",
-                    NormalizedUserName = "CHUYENVIEN.B2",
-                    Email = "chuyenvien.b2@company.vn",
-                    NormalizedEmail = "CHUYENVIEN.B2@COMPANY.VN",
+                    UserName = "chuyenvien.c1",
+                    NormalizedUserName = "CHUYENVIEN.C1",
+                    Email = "chuyenvien.c1@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.C1@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Cao Thị",
-                    LastName = "Hương",
+                    FirstName = "Nguyễn Văn",
+                    LastName = "An",
                     Avatar = "https://via.placeholder.com/150/12.jpg",
-                    Dob = new DateTime(1994, 1, 9),
-                    Gender = false,
+                    Dob = new DateTime(1990, 4, 20),
+                    Gender = true,
                     Status = 1,
-                    OrganizationId = 1,
-                    DeptId = 2,
+                    OrganizationId = 2,
+                    DeptId = 3,
                     RoleId = 6,
                     PhoneNumber = "0901234578",
+                    PhoneNumberConfirmed = true,
+                    CreatedDate = createdDate,
+                    ModifiedDate = createdDate,
+                    CreatedBy = 1,
+                    ModifiedBy = 1,
+                    IsDeleted = false,
+                    DeleteAt = null,
+                    SecurityStamp = Guid.NewGuid().ToString(),
+                    ConcurrencyStamp = Guid.NewGuid().ToString()
+                },
+                new AppUser
+                {
+                    Id = 13,
+                    UserName = "chuyenvien.c2",
+                    NormalizedUserName = "CHUYENVIEN.C2",
+                    Email = "chuyenvien.c2@company.vn",
+                    NormalizedEmail = "CHUYENVIEN.C2@COMPANY.VN",
+                    EmailConfirmed = true,
+                    PasswordHash = hashedPassword,
+                    FirstName = "Trần Thị",
+                    LastName = "Bình",
+                    Avatar = "https://via.placeholder.com/150/13.jpg",
+                    Dob = new DateTime(1995, 11, 5),
+                    Gender = false,
+                    Status = 1,
+                    OrganizationId = 2,
+                    DeptId = 3,
+                    RoleId = 6,
+                    PhoneNumber = "0901234579",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
                     ModifiedDate = createdDate,
@@ -673,52 +602,21 @@ namespace Project.Data.Data
                 // Doc_officer (Role ID: 7) - Organization 1
                 new AppUser
                 {
-                    Id = 13,
+                    Id = 14,
                     UserName = "vanthu.org1",
                     NormalizedUserName = "VANTHU.ORG1",
                     Email = "vanthu.org1@company.vn",
                     NormalizedEmail = "VANTHU.ORG1@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Tô Văn",
-                    LastName = "Bình",
-                    Avatar = "https://via.placeholder.com/150/13.jpg",
-                    Dob = new DateTime(1989, 7, 28),
+                    FirstName = "Lý Văn",
+                    LastName = "Hùng",
+                    Avatar = "https://via.placeholder.com/150/14.jpg",
+                    Dob = new DateTime(1988, 2, 22),
                     Gender = true,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 1,
-                    RoleId = 7,
-                    PhoneNumber = "0901234579",
-                    PhoneNumberConfirmed = true,
-                    CreatedDate = createdDate,
-                    ModifiedDate = createdDate,
-                    CreatedBy = 1,
-                    ModifiedBy = 1,
-                    IsDeleted = false,
-                    DeleteAt = null,
-                    SecurityStamp = Guid.NewGuid().ToString(),
-                    ConcurrencyStamp = Guid.NewGuid().ToString()
-                },
-
-                // Doc_officer (Role ID: 7) - Organization 2
-                new AppUser
-                {
-                    Id = 14,
-                    UserName = "vanthu.org2",
-                    NormalizedUserName = "VANTHU.ORG2",
-                    Email = "vanthu.org2@company.vn",
-                    NormalizedEmail = "VANTHU.ORG2@COMPANY.VN",
-                    EmailConfirmed = true,
-                    PasswordHash = hashedPassword,
-                    FirstName = "Dương Thị",
-                    LastName = "Thu",
-                    Avatar = "https://via.placeholder.com/150/14.jpg",
-                    Dob = new DateTime(1986, 3, 11),
-                    Gender = false,
-                    Status = 1,
-                    OrganizationId = 2,
-                    DeptId = 3,
+                    DeptId = 1, // Đã sửa: Gán vào Department A của Organization 1 (DeptId 3 không thuộc Org 1)
                     RoleId = 7,
                     PhoneNumber = "0901234580",
                     PhoneNumberConfirmed = true,
@@ -731,26 +629,24 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Admin_org (Role ID: 8) - Organization 1
                 new AppUser
                 {
                     Id = 15,
-                    UserName = "admin.org1",
-                    NormalizedUserName = "ADMIN.ORG1",
-                    Email = "admin.org1@company.vn",
-                    NormalizedEmail = "ADMIN.ORG1@COMPANY.VN",
+                    UserName = "vanthu.org1.2",
+                    NormalizedUserName = "VANTHU.ORG1.2",
+                    Email = "vanthu.org1.2@company.vn",
+                    NormalizedEmail = "VANTHU.ORG1.2@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Admin",
-                    LastName = "Org1",
+                    FirstName = "Nguyễn Thị",
+                    LastName = "Ngọc",
                     Avatar = "https://via.placeholder.com/150/15.jpg",
-                    Dob = new DateTime(1983, 12, 20),
-                    Gender = true,
+                    Dob = new DateTime(1991, 7, 10),
+                    Gender = false,
                     Status = 1,
                     OrganizationId = 1,
-                    DeptId = 1,
-                    RoleId = 8,
+                    DeptId = 2,
+                    RoleId = 7,
                     PhoneNumber = "0901234581",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
@@ -762,27 +658,55 @@ namespace Project.Data.Data
                     SecurityStamp = Guid.NewGuid().ToString(),
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 },
-
-                // Admin_org (Role ID: 8) - Organization 2
+                // Doc_officer (Role ID: 7) - Organization 2
                 new AppUser
                 {
                     Id = 16,
-                    UserName = "admin.org2",
-                    NormalizedUserName = "ADMIN.ORG2",
-                    Email = "admin.org2@company.vn",
-                    NormalizedEmail = "ADMIN.ORG2@COMPANY.VN",
+                    UserName = "vanthu.org2",
+                    NormalizedUserName = "VANTHU.ORG2",
+                    Email = "vanthu.org2@company.vn",
+                    NormalizedEmail = "VANTHU.ORG2@COMPANY.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
-                    FirstName = "Admin",
-                    LastName = "Org2",
+                    FirstName = "Phạm Văn",
+                    LastName = "Đạt",
                     Avatar = "https://via.placeholder.com/150/16.jpg",
-                    Dob = new DateTime(1981, 8, 5),
+                    Dob = new DateTime(1987, 9, 1),
+                    Gender = true,
+                    Status = 1,
+                    OrganizationId = 2,
+                    DeptId = 3, // Đã sửa: Gán vào Department C của Organization 2 (DeptId 1 không thuộc Org 2)
+                    RoleId = 7,
+                    PhoneNumber = "0901234582",
+                    PhoneNumberConfirmed = true,
+                    CreatedDate = createdDate,
+                    ModifiedDate = createdDate,
+                    CreatedBy = 1,
+                    ModifiedBy = 1,
+                    IsDeleted = false,
+                    DeleteAt = null,
+                    SecurityStamp = Guid.NewGuid().ToString(),
+                    ConcurrencyStamp = Guid.NewGuid().ToString()
+                },
+                new AppUser
+                {
+                    Id = 17,
+                    UserName = "vanthu.org2.2",
+                    NormalizedUserName = "VANTHU.ORG2.2",
+                    Email = "vanthu.org2.2@company.vn",
+                    NormalizedEmail = "VANTHU.ORG2.2@COMPANY.VN",
+                    EmailConfirmed = true,
+                    PasswordHash = hashedPassword,
+                    FirstName = "Vũ Thị",
+                    LastName = "Thanh",
+                    Avatar = "https://via.placeholder.com/150/18.jpg",
+                    Dob = new DateTime(1993, 3, 19),
                     Gender = false,
                     Status = 1,
                     OrganizationId = 2,
-                    DeptId = 3,
-                    RoleId = 8,
-                    PhoneNumber = "0901234582",
+                    DeptId = 3, // Đã sửa: Gán vào Department C của Organization 2 (DeptId 4 không tồn tại)
+                    RoleId = 7,
+                    PhoneNumber = "0901234583",
                     PhoneNumberConfirmed = true,
                     CreatedDate = createdDate,
                     ModifiedDate = createdDate,
@@ -808,6 +732,7 @@ namespace Project.Data.Data
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = DateTime.Now.AddDays(7),
                     ProcessingContent = "ProcessingContent Demo 1",
+
                     Location = LocationType.Go,
                     SymbolNumber = "DOC-001",
                     CategoryId = 1,
@@ -823,6 +748,7 @@ namespace Project.Data.Data
                     Security = SecurityLevel.Confidential,
                     Type = DocumentType.OutgoingDocument,
                     ProcessingContent = "ProcessingContent Demo 2",
+
                     ProcessingEndDate = DateTime.Now.AddDays(3),
                     Location = LocationType.Arrive,
                     SymbolNumber = "DOC-002",
@@ -834,7 +760,7 @@ namespace Project.Data.Data
             );
         }
 
-       
+
 
 
         private static void SeedComponentReferenceTemplate(ModelBuilder modelBuilder)
@@ -847,31 +773,10 @@ namespace Project.Data.Data
             );
         }
 
-        private static void SeedTrackingBooks(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<TrackingBook>().HasData(
-                new TrackingBook
-                {
-                    Id = 1,
-                    Name = "Sổ công văn đến năm 2025",
-                    Status = TrackingBookStatus.Active,        // Enum → sẽ được convert sang int
-                    Type = TrackingBookType.IncomingTrackingBook,          // Enum → sẽ được convert sang int
-                    StartNumber = 1,
-                    DisplayOrderNumber = 1,
-                    ResetBook = false,
-                    StartDate = new DateTime(2025, 1, 1),
-                    EndDate = new DateTime(2025, 12, 31),
-                    OrganizationId = 1,                        // 🟡 Đảm bảo Org ID = 1 tồn tại trong seed
-                    CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow,
-                    CreatedBy = 1,
-                    ModifiedBy = 1,
-                    IsDeleted = false
-                }
-            );
-        }
-    
-     public static void SeedEmailTemplates(ModelBuilder modelBuilder)
+
+
+
+        public static void SeedEmailTemplates(ModelBuilder modelBuilder)
         {
             var now = DateTimeOffset.UtcNow;
             var systemUserId = 1; // Giả định ID của người dùng hệ thống hoặc admin
@@ -1013,6 +918,30 @@ namespace Project.Data.Data
             }";
         }
 
-    }
 
+        private static void SeedTrackingBooks(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<TrackingBook>().HasData(
+                new TrackingBook
+                {
+                    Id = 1,
+                    Name = "Sổ công văn đến năm 2025",
+                    Status = TrackingBookStatus.Active,        // Enum → sẽ được convert sang int
+                    Type = TrackingBookType.IncomingTrackingBook,          // Enum → sẽ được convert sang int
+                    StartNumber = 1,
+                    DisplayOrderNumber = 1,
+                    ResetBook = false,
+                    StartDate = new DateTime(2025, 1, 1),
+                    EndDate = new DateTime(2025, 12, 31),
+                    OrganizationId = 1,                        // 🟡 Đảm bảo Org ID = 1 tồn tại trong seed
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = 1,
+                    ModifiedBy = 1,
+                    IsDeleted = false
+                }
+            );
+        }
+
+    }
 }
