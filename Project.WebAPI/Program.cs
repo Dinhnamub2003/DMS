@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,45 +9,44 @@ using Project.Common.AutoMapper;
 using Project.Common.Validation;
 using Project.Data.Data;
 using Project.Data.Entity;
+using Project.Realtime.NotificationRealtime;
+using Project.Service.Service.AdministratorManager;
 using Project.Service.Service.Auth;
 using Project.Service.Service.CategoryManager;
+using Project.Service.Service.ComponentReferenceTemplate;
 using Project.Service.Service.CronJob;
+using Project.Service.Service.CurrentNumberManager;
 using Project.Service.Service.DepartmentManager;
 using Project.Service.Service.DocumentFeedbackManager;
 using Project.Service.Service.DocumentHistoryManager;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
+using Project.Service.Service.DocumentTransferManager;
 using Project.Service.Service.Email;
+using Project.Service.Service.Email.QueueService;
+using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
+using Project.Service.Service.FollowerManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.OrcManager;
+using Project.Service.Service.OrganizationManager.OrganizationAndLink;
+using Project.Service.Service.OrganizationManager.Organizations;
+using Project.Service.Service.OrganizationRoles;
 using Project.Service.Service.Permissons;
-using Project.Service.Service.UserManager;
-using Project.Service.Service.TrackingBookManager;
 using Project.Service.Service.ReferenceTemplateManager;
-using Project.Service.Service.AdministratorManager;
-using Project.Service.Service.FollowerManager;
+using Project.Service.Service.SignNowManager;
+using Project.Service.Service.TrackingBookManager;
+using Project.Service.Service.UserManager;
+using Project.Service.Service.WorkflowManager;
+using Project.WebAPI.Filters;
 using Project.WebAPI.Middleware;
+using Refit;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 using System.Text;
-
-using Project.WebAPI.Filters;
-using Project.Service.Service.Email.QueueService;
-using Project.Service.Service.Email.TemplateService;
-using Project.Service.Service.SignNowManager;
-using Project.Service.Service.DocumentTransferManager;
-using Project.Service.Service.WorkflowManager;
-using Refit;
-using Project.Realtime.NotificationRealtime;
-using Project.Service.Service.OrganizationManager.Organizations;
-using Project.Service.Service.OrganizationManager.OrganizationAndLink;
-
-using Project.Service.Service.CurrentNumberManager;
-using Project.Service.Service.ComponentReferenceTemplate;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -227,7 +227,6 @@ builder.Services.AddScoped<ExceptionHandlingMiddleware>();
 // CronJob
 builder.Services.AddHostedService<CronJobService>();
 
-// Business logic
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -265,6 +264,7 @@ builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
+builder.Services.AddScoped<IOrganizationRoleService, OrganizationRoleService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
 builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
@@ -286,6 +286,8 @@ builder.Services.AddScoped<UserProfileUpdateModelValidator>();
 builder.Services.AddScoped<DocumentModelValidator>();
 builder.Services.AddScoped<DocumentArriveModelValidator>();
 builder.Services.AddScoped<DocumentUpdateModelValidator>();
+
+
 
 
 
