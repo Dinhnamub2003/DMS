@@ -244,7 +244,7 @@ builder.Services.AddScoped<EncryptionService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<OcrService>();
 builder.Services.AddScoped<GeminiMetadataService>();
-builder.Services.AddScoped<IUserService, UserService>();
+
 builder.Services.AddScoped<ITrackingBookService, TrackingBookService>();
 builder.Services.AddScoped<IReferenceTemplateService, ReferenceTemplateService>();
 builder.Services.AddScoped<IAdministratorService, AdministratorService>();
@@ -259,13 +259,10 @@ builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
 builder.Services.AddScoped<IWorkflowService, WorkflowService>();
 builder.Services.AddScoped<IAuthApiService, AuthApiService>();
-builder.Services.AddSingleton<CloudinaryService>();
-builder.Services.AddScoped<IEmailSender, EmailSender>();
-builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IPermissionService, PermissionService>();
+
+
 builder.Services.AddScoped<IOrganizationRoleService, OrganizationRoleService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
+
 builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
 builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
