@@ -289,6 +289,7 @@ namespace Project.Service.Service.DocumentManager
                         
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
+                            Id = file.Id,
                             FileName = fileName,
                             FileSize = file.FileSize,
                             IsRelated = file.IsRelatedDoc,

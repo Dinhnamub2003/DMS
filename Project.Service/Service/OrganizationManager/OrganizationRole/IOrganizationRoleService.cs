@@ -15,9 +15,7 @@ namespace Project.Service.Service.OrganizationRoles
         Task<Result<bool>> UpdateCustomRoleAsync(int adminUserId, int roleId, UpdateCustomRoleRequest request);
         Task<Result<bool>> DeleteCustomRoleAsync(int adminUserId, int roleId);
         Task<Result<CustomRoleViewModel>> GetCustomRoleByIdAsync(int roleId);
-        Task<Result<List<CustomRoleViewModel>>> GetRolesByOrganizationAsync(int organizationId);
         Task<Result<List<CustomRoleViewModel>>> GetCustomRolesByOrganizationAsync(int organizationId);
-        Task<Result<List<CustomRoleViewModel>>> GetSystemRolesAsync();
 
         // Role Permission Management
         Task<Result<bool>> AddPermissionsToRoleAsync(int adminUserId, int roleId, List<int> permissionIds);
