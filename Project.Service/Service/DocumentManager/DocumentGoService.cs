@@ -244,49 +244,7 @@ namespace Project.Service.Service.DocumentManager
                 return Result<bool>.Failure($"Xóa công văn thất bại: {ex.Message}");
             }
         }
-
-
-
-        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentByUser(int userId, int pageIndex, int pageSize)
-        {
-            logger.LogInformation("Getting all documents for user {UserId}, page {PageIndex}, size {PageSize}", userId, pageIndex, pageSize);
-            try
-            {
-                var documents = await unitOfWork.DocumentRepository.GetQuery()
-                    .Include(d => d.Organization)
-                    .Include(d => d.Category)
-                    .Include(d => d.Department)
-                    .Include(d => d.DocumentProcesses)
-                    .Include(d => d.FileUploads)
-                    .Include(d => d.User)
-                    .Where(d => d.User.Id == userId)
-                    .ToListAsync();
-                var pageEntities = await PaginatedList<Document>.CreateAsync(
-                    documents.AsQueryable(),
-                    pageIndex,
-                    pageSize
-                );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentGoViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentGoViewModel>(
-                    mapper.Map<List<DocumentGoViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-               
-                logger.LogInformation("Successfully retrieved {Count} documents for user {UserId}", pageViewModels.Count, userId);
-                return Result<List<DocumentGoViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error getting documents for user {UserId}", userId);
-                return Result<List<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
-            }
-        }
+    
 
         public async Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId)
         {
@@ -332,9 +290,7 @@ namespace Project.Service.Service.DocumentManager
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
                             FileName = fileName,
-                            CreatedDate = file.CreatedDate,
                             FileSize = file.FileSize,
-                            ModifiedDate = file.ModifiedDate,
                             IsRelated = file.IsRelatedDoc,
                             Version = file.Version,
                             ViewUrl = fileUrlView.Data.ToString()
@@ -383,10 +339,22 @@ namespace Project.Service.Service.DocumentManager
                 {
                     return Result<bool>.Failure("Không tìm thấy công văn.");
                 }
-                var allFilesInDb = await unitOfWork.FileUploadRepository.GetQuery()
-                  .Where(f => f.DocumentId == document.Id && !f.IsDeleted)
-                  .ToListAsync();
-                // 3. Cập nhật thông tin
+                var allFilesInDb = existingDocument.FileUploads.Where(f => !f.IsDeleted).ToList();
+
+                // 3. Xác định file cần xóa
+                var filesToDelete = allFilesInDb
+                  .Where(f => document.FileUploadUpdate.Contains(f.Id))
+                  .Select(f => f.Path)
+                  .ToList();
+
+                foreach (var file in filesToDelete)
+                {
+                    // Xóa file trên Azure và trong DB
+                    var deleteResult = await fileService.DeleteMultipleFilesFromBlobAsync(filesToDelete, userId);
+                    if (!deleteResult.IsSuccess)
+                        logger.LogWarning("Could not delete blob {BlobName}: {Error}", file, deleteResult.Errors.FirstOrDefault());
+                }
+                // 4. Cập nhật thông tin
                 existingDocument.Summary = document.Summary;
                 existingDocument.ProcessingContent = document.ProcessingContent;
                 existingDocument.Urgency = document.Urgency;
@@ -397,38 +365,24 @@ namespace Project.Service.Service.DocumentManager
                 existingDocument.ModifiedDate = DateTime.Now;
                 unitOfWork.DocumentRepository.Update(existingDocument);
 
-    
-                if (document.Files != null)
+                
+                if (document.Files != null && document.Files.Any())
                 {
                     foreach (var file in document.Files)
                     {
-                        var matchedFile = allFilesInDb.FirstOrDefault(f => f.EncryptedFileName == file.FileName && !f.IsRelatedDoc);
-                        if (matchedFile != null)
-                        {
-                            await fileService.AddNewFileVersionAsync(matchedFile.Id, file, userId, false);
-                        }
-                        else
-                        {
-                            await HandleFileUploadUnEncrypt(existingDocument, file, isRelated: false, userId);
-                        }
+                        await HandleFileUploadUnEncrypt(existingDocument, file, isRelated: false, userId);
                     }
                 }
-                // 5. Xử lý file liên quan mới
-                if (document.RelatedFiles != null)
+
+                // 7. Thêm file liên quan mới
+                if (document.RelatedFiles != null && document.RelatedFiles.Any())
                 {
                     foreach (var file in document.RelatedFiles)
                     {
-                        var matchedFile = allFilesInDb.FirstOrDefault(f => f.EncryptedFileName == file.FileName && f.IsRelatedDoc);
-                        if (matchedFile != null)
-                        {
-                            await fileService.AddNewFileVersionAsync(matchedFile.Id, file, userId, false);
-                        }
-                        else
-                        {
-                            await HandleFileUploadUnEncrypt(existingDocument, file, isRelated: false, userId);
-                        }
+                        await HandleFileUploadUnEncrypt(existingDocument, file, isRelated: true, userId);
                     }
                 }
+
                 await unitOfWork.SaveChangesAsync();
 
                 await notificationService.CreateNotificationAsync(
@@ -450,56 +404,13 @@ namespace Project.Service.Service.DocumentManager
         }
 
 
-        public async Task<Result<List<DocumentGoViewModel>>> GetAllDocumentCreated(int created, int pageIndex, int pageSize)
+        public async Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filter, int created)
         {
-            logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", created, pageIndex, pageSize);
-            try
-            {
-                var documents = await unitOfWork.DocumentRepository.GetQuery()
-                    .Include(d => d.Organization)
-                    .Include(d => d.Category)
-                    .Include(d => d.Department)
-                    .Include(d => d.DocumentProcesses)
-                    .Include(d => d.FileUploads)
-                    .Include(d => d.User)
-                    .Where(d => d.CreatedBy == created && !d.IsDeleted)
-                    .ToListAsync();
-
-                var pageEntities = await PaginatedList<Document>.CreateAsync(
-                   documents.AsQueryable(),
-                   pageIndex,
-                   pageSize
-               );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentGoViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentGoViewModel>(
-                    mapper.Map<List<DocumentGoViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-               
-                logger.LogInformation("Successfully retrieved {Count} documents created by user {CreatedBy}", pageViewModels.Count, created);
-                return Result<List<DocumentGoViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error getting documents created by user {CreatedBy}", created);
-                return Result<List<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
-            }
-        }
-        
-
-        public async Task<Result<PaginatedList<DocumentGoViewModel>>> SearchDocuments(DocumentGoFilterModel filter, int created)
-        {
-            logger.LogInformation("Searching documents for user {CreatedBy} with filter: Summary={Summary}, Category={Category}", created, filter.Summary, filter.Category);
+            logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", created, filter.PageIndex, filter.PageSize);
             try
             {
                 var query = unitOfWork.DocumentRepository
-                                .GetQuery(d => d.CreatedBy == created);
+                                .GetQuery(d => d.CreatedBy == created && d.Type == DocumentType.OutgoingDocument);
 
                 if (!string.IsNullOrWhiteSpace(filter.Summary))
                     query = query.Where(x => x.Summary.Contains(filter.Summary));
@@ -512,6 +423,9 @@ namespace Project.Service.Service.DocumentManager
 
                 if (filter.Category.HasValue)
                     query = query.Where(x => x.CategoryId == filter.Category);
+                if(filter.Status.HasValue)
+                    query = query.Where(x => x.Status == filter.Status);
+
 
                 // Project to ViewModel BEFORE paging
                 var projectedQuery = query
@@ -525,11 +439,13 @@ namespace Project.Service.Service.DocumentManager
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error searching documents for user {CreatedBy}", created);
-                return Result<PaginatedList<DocumentGoViewModel>>.Failure($"Lỗi khi tìm kiếm công văn: {ex.Message}");
+                logger.LogError(ex, "Error getting documents created by user {CreatedBy}", created);
+                return Result<PaginatedList<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
-            
         }
+        
+
+        
 
       
     }

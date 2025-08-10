@@ -7,17 +7,15 @@ using System.Threading.Tasks;
 
 namespace Project.Model.Model.FilterModel
 {
-    public class DocumentGoFilterModel
+    public class DocumentFilterModel
     {
-
-        public string? Summary { get; set; }          // Tìm theo tiêu đề, số hiệu,...
-        public DateTime? FromDate { get; set; }       // Lọc theo ngày
+        public string? Summary { get; set; }
+        public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
         public int PageIndex { get; set; } = 1;
+        public UrgencyLevel? Urgency { get; set; }
         public int PageSize { get; set; } = 10;
         public int? Category { get; set; }
-
+        public DocumentStatus? Status { get; set; }
     }
-
-
 }

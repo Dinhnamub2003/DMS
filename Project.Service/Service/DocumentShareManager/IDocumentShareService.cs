@@ -26,10 +26,9 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int createdBy);
 
-        Task<Result<List<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, int pageSize, int pageIndex, DocumentShareStatus status);
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, DocumentShareFilterModel filter);
 
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
-        Task<Result<PaginatedList<DocumentShareViewModel>>> SearchDocuments(DocumentShareFilterModel filter, int created);
 
     }
 }

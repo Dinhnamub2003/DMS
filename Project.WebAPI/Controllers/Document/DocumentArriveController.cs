@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.Permissons;
 using System.Security.Claims;
@@ -49,9 +50,9 @@ namespace Project.WebAPI.Controllers.Document
             }
         }
         [HttpGet("list-document-arrive")]
-        public async Task<IActionResult> GetAllDocumentArrive( int pageIndex = 1, int pageSize = 10)
+        public async Task<IActionResult> GetAllDocumentArrive([FromQuery] DocumentFilterModel filterModel)
         {
-            logger.LogInformation("Getting all document arrives for user {UserId}, page {PageIndex}, size {PageSize}", UserId, pageIndex, pageSize);
+            logger.LogInformation("Getting all document arrives for user {UserId}, page {PageIndex}, size {PageSize}", UserId, filterModel.PageIndex, filterModel.PageSize);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
@@ -65,7 +66,7 @@ namespace Project.WebAPI.Controllers.Document
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentArriveService.GetAllDocumentByUser(UserId, pageIndex,pageSize);
+            var result = await documentArriveService.GetAllDocumentArriveByCreated(filterModel,UserId);
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully retrieved {Count} document arrives for user {UserId}", result.Data?.Count ?? 0, UserId);

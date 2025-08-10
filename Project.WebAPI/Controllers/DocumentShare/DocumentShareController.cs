@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.FilterModel;
 using Project.Model.Model.WorkflowModel;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Permissons;
@@ -276,7 +277,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
         }
      
         [HttpGet("list-document-by-status")]
-        public async Task<IActionResult> GetListDocumentPending(DocumentShareStatus status, int pageSize = 10, int pageIndex = 1)
+        public async Task<IActionResult> GetListDocumentPending([FromQuery] DocumentShareFilterModel filter)
         {
             if (UserId <= 0)
             {
@@ -291,7 +292,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetListDocumentByStatusAsync(UserId, pageSize, pageIndex, status);
+            var result = await documentShareService.GetListDocumentByStatusAsync(UserId, filter);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });
