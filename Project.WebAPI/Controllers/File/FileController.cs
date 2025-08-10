@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Azure.Storage.Blobs;
+using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.FileUploadManager;
 using System.Security.Claims;
 
@@ -117,6 +118,33 @@ namespace Project.WebAPI.Controllers.File
             }
         }
 
-       
+        [HttpPost("upload-preview")]
+        public async Task<IActionResult> UploadAndPreview(IFormFile file)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            try
+            {
+                var result = await fileService.GenerateBlobSasUrlTempAsync(file);
+
+                return result.IsSuccess
+                    ? Ok(new
+                    {
+                        success = true,
+                        data = new
+                        {
+                            previewUrl = result.Data,
+                            message = "Preview URL generated successfully"
+                        }
+                    })
+                    : BadRequest(new { success = false, message = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = $"Server error: {ex.Message}" });
+            }
+        }
     }
 }

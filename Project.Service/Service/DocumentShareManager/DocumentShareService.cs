@@ -314,7 +314,7 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentCreatedByStatusAsync(int created, DocumentShareFilterModel filter)
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentCreatedByStatusAsync( DocumentShareFilterModel filter)
         {
             try
             {
@@ -322,7 +322,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(ds => ds.Document)
                     .ThenInclude(d => d.FileUploads)
                     .Include(ds => ds.User)
-                    .Where(ds => !ds.IsDeleted && ds.CreatedBy == created);
+                    .Where(ds => !ds.IsDeleted);
 
                 var filterSummary = filter.Summary?.Trim();
                 if (filter.Status != 0)
@@ -343,6 +343,9 @@ namespace Project.Service.Service.DocumentShareManager
 
                 if (filter.DocumentType != 0)
                     query = query.Where(x => x.Document.Type == filter.DocumentType);
+
+                if (filter.CreatedBy != 0)
+                    query = query.Where(x => x.CreatedBy == filter.CreatedBy);
 
                 var projectedQuery = query
                      .OrderByDescending(x => x.CreatedDate)

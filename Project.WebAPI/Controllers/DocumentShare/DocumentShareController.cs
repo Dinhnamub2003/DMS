@@ -292,7 +292,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetListDocumentCreatedByStatusAsync(UserId, filter);
+            var result = await documentShareService.GetListDocumentCreatedByStatusAsync(filter);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });

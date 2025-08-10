@@ -25,6 +25,7 @@ namespace Project.Service.Service.FileUploadManager
         Task<Result<bool>> DeleteMultipleFilesFromBlobAsync(List<string> blobNames, int userId);
         Task<Result<bool>> UpdateEncryptedBlobFileByIdAsync(int fileId, byte[] newEncryptedContent);
         Task<Result<string>> GenerateFilePreviewUrlAsync(int fileId);
+        Task<Result<string>> GenerateBlobSasUrlTempAsync(IFormFile file);
 
     }
 }

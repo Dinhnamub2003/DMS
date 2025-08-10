@@ -563,6 +563,52 @@ namespace Project.Service.Service.FileUploadManager
                 return Result<string>.Failure($"Error generating SAS URL: {ex.Message}");
             }
         }
+        public async Task<Result<string>> GenerateBlobSasUrlTempAsync(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return Result<string>.Failure("No file uploaded.");
 
+            try
+            {
+                // 1. Tạo tên file tạm
+                var tempBlobName = $"preview/{file.FileName}";
+
+                // 2. Upload tạm file vào Azure Blob
+                var blobClient = _containerClient.GetBlobClient(tempBlobName);
+                using (var stream = file.OpenReadStream())
+                {
+                    await blobClient.UploadAsync(stream, overwrite: true);
+                }
+
+                // 3. Tạo SAS URL tạm (1 giờ)
+                var sasUrlResult = await GenerateBlobSasUrlAsync(tempBlobName, TimeSpan.FromHours(1));
+                if (!sasUrlResult.IsSuccess)
+                    return Result<string>.Failure(sasUrlResult.Errors);
+
+                var blobUrl = sasUrlResult.Data;
+
+                // 4. Tạo preview URL
+                var extension = Path.GetExtension(file.FileName)?.ToLower();
+                string previewUrl;
+                if (extension == ".pdf")
+                {
+                    previewUrl = $"https://drive.google.com/viewerng/viewer?embedded=true&url={Uri.EscapeDataString(blobUrl)}";
+                }
+                else if (extension == ".doc" || extension == ".docx")
+                {
+                    previewUrl = $"https://docs.google.com/viewer?url={Uri.EscapeDataString(blobUrl)}&embedded=true";
+                }
+                else
+                {
+                    return Result<string>.Failure("Unsupported file type for preview.");
+                }
+
+                return Result<string>.Success(previewUrl);
+            }
+            catch (Exception ex)
+            {
+                return Result<string>.Failure($"Error uploading file: {ex.Message}");
+            }
+        }
     }
 }
