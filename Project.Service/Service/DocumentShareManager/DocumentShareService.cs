@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Project.Business.Infrastructure;
@@ -27,14 +28,14 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentShareManager
 {
     public class DocumentShareService(IUnitOfWork unitOfWork,
-       IMapper mapper, IFileService fileUploadService, 
-       IPermissionService permissionService, 
+       IMapper mapper, IFileService fileUploadService,
+       IPermissionService permissionService,
        IEncryptService encryptService,
        ILogger<DocumentShareService> logger,
        INotificationService notificationService,
        IFileService fileService,
        IDocumentStatusManager documentStatusManager) : IDocumentShareService
- 
+
     {
 
         public async Task<Result<bool>> SubmitDocument(DocumentShareAddModel model, int created)
@@ -77,51 +78,7 @@ namespace Project.Service.Service.DocumentShareManager
                 logger.LogError(ex, "Error submitting document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
                 return Result<bool>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
-            
-        }
 
-        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId, int pageSize, int pageIndex)
-        {
-            logger.LogInformation("Getting shared documents for user {UserId}, page {PageIndex}, size {PageSize}", userId, pageIndex, pageSize);
-            try
-            {
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Where(ds => ds.UserId == userId)
-                    .ToListAsync();
-
-
-
-                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-
-
-
-                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
-                       sharedList.AsQueryable(),
-                       pageIndex,
-                       pageSize
-                   );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
-                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-
-               
-                logger.LogInformation("Successfully retrieved {Count} shared documents for user {UserId}", pageViewModels.Count, userId);
-                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error getting shared documents for user {UserId}", userId);
-                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
-            }
         }
 
         public async Task<Result<bool>> FinishDocument(int documentId)
@@ -145,7 +102,7 @@ namespace Project.Service.Service.DocumentShareManager
                 unitOfWork.DocumentShareRepository.Update(document);
                 unitOfWork.SaveChanges();
 
-                
+
                 logger.LogInformation("Successfully finished document {DocumentId}", documentId);
                 return Result<bool>.Success(true);
 
@@ -158,81 +115,6 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId)
-        {
-            logger.LogInformation("Getting shared document {DocumentId} for user {UserId}", documentId, userId);
-            try
-            {
-                // Lấy danh sách chia sẻ do người dùng tạo
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Include(d => d.Document)
-                        .ThenInclude(d => d.FileUploads)
-                    .Where(ds => ds.User.Id == userId && ds.Document.Id == documentId)
-                    .ToListAsync();
-
-                if (sharedList.Count == 0)
-                    return Result<DocumentShareViewModel>.Failure("Không tìm thấy công văn nào");
-
-                var firstShared = sharedList.First();
-
-                // Lấy danh sách UserId được chia sẻ đến
-                var sharedToUserIds = sharedList.Select(x => x.UserId).Distinct().ToList();
-
-                // Truy vấn tên người dùng
-                var userNames = await unitOfWork.AppUserRepository
-                    .GetQuery()
-                    .Where(u => sharedToUserIds.Contains(u.Id))
-                    .Select(u => u.FullName)
-                    .ToListAsync();
-
-                // Map các file uploads
-                var fileUploadViewModels = new List<FileUploadViewModel>();
-
-                foreach (var file in firstShared.Document.FileUploads)
-                {
-                    try
-                    {
-                        // Map cơ bản từ entity sang view model
-                        var fileVm = mapper.Map<FileUploadViewModel>(file);
-
-                        // Kiểm tra mã hóa
-                        if (file.IsEncryptedFile)
-                        {
-                            (_, _, fileVm.FileName) = await fileUploadService
-                                .DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
-                        }
-                        else
-                        {
-                            fileVm.FileName = file.EncryptedFileName;
-                        }
-
-                        // Thêm ViewUrl
-                        var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
-                        fileVm.ViewUrl = fileUrlView.Data?.ToString();
-
-                        fileUploadViewModels.Add(fileVm);
-                    }
-                    catch (Exception ex)
-                    {
-                        return Result<DocumentShareViewModel>.Failure($"Error when view file upload: {ex.Message}");
-                    }
-                }
-
-                // Map document share
-                var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
-                viewModel.DocumentDetail.FileUploads = fileUploadViewModels;
-                viewModel.SharedToUserNames = userNames;
-
-                return Result<DocumentShareViewModel>.Success(viewModel);
-            
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error getting shared document {DocumentId} for user {UserId}", documentId, userId);
-                return Result<DocumentShareViewModel>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
-            }
-        }
 
         public async Task<Result<bool>> RecallDocumentShared(int documentId)
         {
@@ -272,39 +154,307 @@ namespace Project.Service.Service.DocumentShareManager
         }
 
 
-        public async Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsByMe(int createdBy, int pageSize, int pageIndex)
+      
+      
+
+
+        public async Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int created)
         {
             try
             {
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Where(ds => ds.CreatedBy == createdBy)
-                    .ToListAsync();
-                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
-                       sharedList.AsQueryable(),
-                       pageIndex,
-                       pageSize
-                   );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
-                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
 
-                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
+
+                var sharedList = model.Model.Select(resusult => new DocumentShared
+                {
+                    DocumentId = model.DocumentId,
+                    CreatedBy = created,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
+                    Request = model.Request,
+                    Purpose = SharePurpose.Submit,
+                    CreatedDate = DateTime.Now,
+                    Status = DocumentShareStatus.Pending
+                }).ToList();
+
+                unitOfWork.DocumentShareRepository.AddRange(sharedList);
+                await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    created,
+                    NotificationType.DocumentSendFeedback,
+                    $"Yêu cầu phản hồi công văn {model.DocumentId} đã được gửi.",
+                    created,
+                    model.DocumentId,
+                    "Document"
+                );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
+                return Result<bool>.Failure($"Lỗi khi gửi yêu cầu phản hồi: {ex.Message}");
             }
         }
+
+
+
+
+        public async Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int created)
+        {
+            try
+            {
+                var sharedList = model.Model.Select(resusult => new DocumentShared
+                {
+                    DocumentId = model.DocumentId,
+                    CreatedBy = created,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
+                    Request = model.Request,
+                    Purpose = SharePurpose.Submit,
+                    CreatedDate = DateTime.Now,
+                    Status = DocumentShareStatus.Pending
+                }).ToList();
+
+                unitOfWork.DocumentShareRepository.AddRange(sharedList);
+                await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    created,
+                    NotificationType.DocumentPublish,
+                    $"Công văn {model.DocumentId} đã được ban hành.",
+                    created,
+                    model.DocumentId,
+                    "Document"
+                );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Lỗi khi ban hành công văn: {ex.Message}");
+            }
+
+        }
+
+        public async Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int created)
+        {
+            try
+            {
+                var sharedList = model.Model.Select(resusult => new DocumentShared
+                {
+                    DocumentId = model.DocumentId,
+                    CreatedBy = created,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
+                    Request = model.Request,
+                    Purpose = SharePurpose.Submit,
+                    CreatedDate = DateTime.Now,
+                    Status = DocumentShareStatus.Pending
+                }).ToList();
+
+                unitOfWork.DocumentShareRepository.AddRange(sharedList);
+                await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    created,
+                    NotificationType.DocumentForward,
+                    $"Công văn {model.DocumentId} đã được chuyển tiếp.",
+                    created,
+                    model.DocumentId,
+                    "Document"
+                );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                return Result<bool>.Success(true);
+
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Lỗi khi chuyển tiếp công văn: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created)
+        {
+            try
+            {
+                var sharedList = model.Model.Select(resusult => new DocumentShared
+                {
+                    DocumentId = model.DocumentId,
+                    CreatedBy = created,
+                    UserId = resusult.UserId,
+                    IsViewable = resusult.IsViewable,
+                    IsEditable = resusult.IsEditable,
+                    IsDeletable = resusult.IsDeletable,
+                    Request = model.Request,
+                    Purpose = SharePurpose.Submit,
+                    CreatedDate = DateTime.Now,
+                    Status = DocumentShareStatus.Pending
+                }).ToList();
+
+                unitOfWork.DocumentShareRepository.AddRange(sharedList);
+                await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    created,
+                    NotificationType.DocumentSendBack,
+                    $"Công văn {model.DocumentId} đã được gửi lại.",
+                    created,
+                    model.DocumentId,
+                    "Document"
+                );
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Lỗi khi gửi lại công văn: {ex.Message}");
+            }
+
+        }
+
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentCreatedByStatusAsync(int created, DocumentShareFilterModel filter)
+        {
+            try
+            {
+                var query = unitOfWork.DocumentShareRepository.GetQuery()
+                    .Include(ds => ds.Document)
+                    .ThenInclude(d => d.FileUploads)
+                    .Include(ds => ds.User)
+                    .Where(ds => !ds.IsDeleted && ds.CreatedBy == created);
+
+                var filterSummary = filter.Summary?.Trim();
+                if (filter.Status != 0)
+                {
+                    query = query.Where(ds => ds.Status == filter.Status);
+                }
+                if (!string.IsNullOrWhiteSpace(filterSummary))
+                    query = query.Where(x => x.Document.Summary.Contains(filterSummary));
+
+                if (filter.FromDate.HasValue)
+                    query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
+
+                if (filter.ToDate.HasValue)
+                    query = query.Where(x => x.ModifiedDate <= filter.ToDate.Value);
+
+                if (filter.Category.HasValue)
+                    query = query.Where(x => x.Document.CategoryId == filter.Category);
+
+                if (filter.DocumentType != 0)
+                    query = query.Where(x => x.Document.Type == filter.DocumentType);
+
+                var projectedQuery = query
+                     .OrderByDescending(x => x.CreatedDate)
+                     .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
+
+                var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+
+                return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
+
+        // detail share with me
+        public async Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int userId, int documentSharedId)
+        {
+            try
+            {
+                var shared = await unitOfWork.DocumentShareRepository.GetQuery()
+                    .FirstOrDefaultAsync(ds => ds.DocumentId == documentSharedId && !ds.IsDeleted && ds.UserId == userId);
+
+                if (shared == null)
+                {
+                    return Result<DocumentSharedAccessModel>.Failure("Không tìm thấy thông tin chia sẻ cho người dùng.");
+                }
+
+                var accessDto = new DocumentSharedAccessModel
+                {
+                    CanView = shared.IsViewable,
+                    CanEdit = shared.IsEditable,
+                    CanDelete = shared.IsDeletable
+                };
+
+
+                if (accessDto.CanView)
+                {
+                    var viewPerm = await permissionService.HasPermissionAsync(userId, "VIEW_DOCUMENT");
+                    accessDto.CanView = viewPerm.IsSuccess && viewPerm.Data;
+                }
+
+                if (accessDto.CanEdit)
+                {
+                    var editPerm = await permissionService.HasPermissionAsync(userId, "EDIT_DOCUMENT");
+                    accessDto.CanEdit = editPerm.IsSuccess && editPerm.Data;
+                }
+
+                if (accessDto.CanDelete)
+                {
+                    var delPerm = await permissionService.HasPermissionAsync(userId, "DELETE_DOCUMENT");
+                    accessDto.CanDelete = delPerm.IsSuccess && delPerm.Data;
+                }
+
+                return Result<DocumentSharedAccessModel>.Success(accessDto);
+            }
+            catch (Exception ex)
+            {
+                return Result<DocumentSharedAccessModel>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
+        // list-shared-with-me
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel filter, int userId)
+        {
+            logger.LogInformation("Getting shared documents for user {UserId}, page {PageIndex}, size {PageSize}", userId, filter.PageIndex, filter.PageSize);
+            try
+            {
+                var query = unitOfWork.DocumentShareRepository.GetQuery()
+                      .Include(ds => ds.Document)
+                      .ThenInclude(d => d.FileUploads)
+                      .Include(ds => ds.User)
+                      .Where(ds => !ds.IsDeleted && ds.UserId == userId);
+
+                var filterSummary = filter.Summary?.Trim();
+                if (filter.Status != 0)
+                {
+                    query = query.Where(ds => ds.Status == filter.Status);
+                }
+                if (!string.IsNullOrWhiteSpace(filterSummary))
+                    query = query.Where(x => x.Document.Summary.Contains(filterSummary));
+
+                if (filter.FromDate.HasValue)
+                    query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
+
+                if (filter.ToDate.HasValue)
+                    query = query.Where(x => x.ModifiedDate <= filter.ToDate.Value);
+
+                if (filter.Category.HasValue)
+                    query = query.Where(x => x.Document.CategoryId == filter.Category);
+
+                if (filter.DocumentType != 0)
+                    query = query.Where(x => x.Document.Type == filter.DocumentType);
+
+                var projectedQuery = query
+                     .OrderByDescending(x => x.CreatedDate)
+                     .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
+                
+                
+                var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+                
+                return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error getting shared documents for user {UserId}", userId);
+                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
+            }
+        }
+
+        // Detail document share by me
         public async Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId)
         {
             try
@@ -377,257 +527,16 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<DocumentShareViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
-
-
-
-        public async Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int created)
-        {
-            try
-            {
-
-
-                var sharedList = model.Model.Select(resusult => new DocumentShared
-                {
-                    DocumentId = model.DocumentId,
-                    CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
-                    Request = model.Request,
-                    Purpose = SharePurpose.Submit,
-                    CreatedDate = DateTime.Now,
-                    Status = DocumentShareStatus.Pending
-                }).ToList();
-
-                unitOfWork.DocumentShareRepository.AddRange(sharedList);
-                await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    created,
-                    NotificationType.DocumentSendFeedback,
-                    $"Yêu cầu phản hồi công văn {model.DocumentId} đã được gửi.",
-                    created,
-                    model.DocumentId,
-                    "Document"
-                );
-                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
-                return Result<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Lỗi khi gửi yêu cầu phản hồi: {ex.Message}");
-            }   
-        }
-    
-
-  
-
-        public async Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int created)
-        {
-            try
-            {
-                var sharedList = model.Model.Select(resusult => new DocumentShared
-                {
-                    DocumentId = model.DocumentId,
-                    CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
-                    Request = model.Request,
-                    Purpose = SharePurpose.Submit,
-                    CreatedDate = DateTime.Now,
-                    Status = DocumentShareStatus.Pending
-                }).ToList();
-
-                unitOfWork.DocumentShareRepository.AddRange(sharedList);
-                await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    created,
-                    NotificationType.DocumentPublish,
-                    $"Công văn {model.DocumentId} đã được ban hành.",
-                    created,
-                    model.DocumentId,
-                    "Document"
-                );
-                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
-                return Result<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Lỗi khi ban hành công văn: {ex.Message}");
-            }
-           
-        }
-
-        public async Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int created)
-        {
-            try
-            {
-                var sharedList = model.Model.Select(resusult => new DocumentShared
-                {
-                    DocumentId = model.DocumentId,
-                    CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
-                    Request = model.Request,
-                    Purpose = SharePurpose.Submit,
-                    CreatedDate = DateTime.Now,
-                    Status = DocumentShareStatus.Pending
-                }).ToList();
-
-                unitOfWork.DocumentShareRepository.AddRange(sharedList);
-                await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    created,
-                    NotificationType.DocumentForward,
-                    $"Công văn {model.DocumentId} đã được chuyển tiếp.",
-                    created,
-                    model.DocumentId,
-                    "Document"
-                );
-                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
-                return Result<bool>.Success(true);
-            
-            } catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Lỗi khi chuyển tiếp công văn: {ex.Message}");
-            }
-        }
-
-        public async Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created)
-        {
-            try
-            {
-                var sharedList = model.Model.Select(resusult => new DocumentShared
-                {
-                    DocumentId = model.DocumentId,
-                    CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
-                    Request = model.Request,
-                    Purpose = SharePurpose.Submit,
-                    CreatedDate = DateTime.Now,
-                    Status = DocumentShareStatus.Pending
-                }).ToList();
-
-                unitOfWork.DocumentShareRepository.AddRange(sharedList);
-                await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    created,
-                    NotificationType.DocumentSendBack,
-                    $"Công văn {model.DocumentId} đã được gửi lại.",
-                    created,
-                    model.DocumentId,
-                    "Document"
-                );
-                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
-                return Result<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Lỗi khi gửi lại công văn: {ex.Message}");
-            }
-          
-        }
-
-        public async Task<Result<List<DocumentShareViewModel>>> GetListDocumentProcessingAsync(int created, int pageSize, int pageIndex)
-        {
-            try
-            {
-                var sharedList = await unitOfWork.DocumentShareRepository
-                    .GetQuery()
-                    .Where(ds => ds.CreatedBy == created && ds.Status.Equals("Đang xử lý"))
-                    .ToListAsync();
-
-                var viewModels = mapper.Map<List<DocumentShareViewModel>>(sharedList);
-
-                var pageEntities = await PaginatedList<DocumentShared>.CreateAsync(
-                       sharedList.AsQueryable(),
-                       pageIndex,
-                       pageSize
-                   );
-                // Chuyển đổi sang ViewModel
-                if (pageEntities == null || !pageEntities.Any())
-                {
-                    return Result<List<DocumentShareViewModel>>.Failure("Không có công văn nào được tìm thấy.");
-                }
-                var pageViewModels = new PaginatedList<DocumentShareViewModel>(
-                    mapper.Map<List<DocumentShareViewModel>>(pageEntities),
-                    pageEntities.TotalPages,
-                    pageEntities.PageIndex,
-                    pageSize
-                );
-
-                return Result<List<DocumentShareViewModel>>.Success(pageViewModels);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
-            }
-        }
-
-        public async Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int userId, int documentSharedId)
-        {
-            try
-            {
-                var shared = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .FirstOrDefaultAsync(ds => ds.DocumentId == documentSharedId && !ds.IsDeleted && ds.UserId == userId);
-
-                if (shared == null)
-                {
-                    return Result<DocumentSharedAccessModel>.Failure("Không tìm thấy thông tin chia sẻ cho người dùng.");
-                }
-
-                var accessDto = new DocumentSharedAccessModel
-                {
-                    CanView = shared.IsViewable,
-                    CanEdit = shared.IsEditable,
-                    CanDelete = shared.IsDeletable
-                };
-
-     
-                if (accessDto.CanView)
-                {
-                    var viewPerm = await permissionService.HasPermissionAsync(userId, "VIEW_DOCUMENT");
-                    accessDto.CanView = viewPerm.IsSuccess && viewPerm.Data;
-                }
-
-                if (accessDto.CanEdit)
-                {
-                    var editPerm = await permissionService.HasPermissionAsync(userId, "EDIT_DOCUMENT");
-                    accessDto.CanEdit = editPerm.IsSuccess && editPerm.Data;
-                }
-
-                if (accessDto.CanDelete)
-                {
-                    var delPerm = await permissionService.HasPermissionAsync(userId, "DELETE_DOCUMENT");
-                    accessDto.CanDelete = delPerm.IsSuccess && delPerm.Data;
-                }
-
-                return Result<DocumentSharedAccessModel>.Success(accessDto);
-            }
-            catch (Exception ex)
-            {
-                return Result<DocumentSharedAccessModel>.Failure($"Lỗi: {ex.Message}");
-            }
-        }
-
-       
-
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, DocumentShareFilterModel filter)
+        // list shared by me
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel filter,int createdBy)
         {
             try
             {
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
-                    .Include(ds => ds.Document)
-                    .ThenInclude(d => d.FileUploads)
-                    .Include(ds => ds.User)
-                    .Where(ds => !ds.IsDeleted && ds.CreatedBy == created);
+                     .Include(ds => ds.Document)
+                     .ThenInclude(d => d.FileUploads)
+                     .Include(ds => ds.User)
+                     .Where(ds => !ds.IsDeleted && ds.CreatedBy == createdBy);
 
                 var filterSummary = filter.Summary?.Trim();
                 if (filter.Status != 0)
@@ -646,6 +555,9 @@ namespace Project.Service.Service.DocumentShareManager
                 if (filter.Category.HasValue)
                     query = query.Where(x => x.Document.CategoryId == filter.Category);
 
+                if (filter.DocumentType != 0)
+                    query = query.Where(x => x.Document.Type == filter.DocumentType);
+
                 var projectedQuery = query
                      .OrderByDescending(x => x.CreatedDate)
                      .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
@@ -656,7 +568,91 @@ namespace Project.Service.Service.DocumentShareManager
             }
             catch (Exception ex)
             {
-                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
+                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
+            }
+        }
+        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId)
+        {
+            logger.LogInformation("Getting shared document {DocumentId} for user {UserId}", documentId, userId);
+            try
+            {
+                // Lấy danh sách chia sẻ do người dùng tạo
+                var sharedList = await unitOfWork.DocumentShareRepository
+                    .GetQuery()
+                    .Include(d => d.Document)
+                        .ThenInclude(d => d.FileUploads)
+                    .Where(ds => ds.User.Id == userId && ds.Document.Id == documentId)
+                    .ToListAsync();
+
+                if (sharedList.Count == 0)
+                    return Result<DocumentShareViewModel>.Failure("Không tìm thấy công văn nào");
+
+                var firstShared = sharedList.First();
+
+                // Lấy danh sách UserId được chia sẻ đến
+                var sharedToUserIds = sharedList.Select(x => x.UserId).Distinct().ToList();
+
+                // Truy vấn tên người dùng
+                var userNames = await unitOfWork.AppUserRepository
+                    .GetQuery()
+                    .Where(u => sharedToUserIds.Contains(u.Id))
+                    .Select(u => u.FullName)
+                    .ToListAsync();
+
+                var createdBy = await unitOfWork.DocumentShareRepository.GetQuery().Include(ds => ds.User).Select(x => x.CreatedBy).FirstOrDefaultAsync();
+
+                var sharedByUserName = await unitOfWork.AppUserRepository
+                   .GetQuery()
+                   .Where(u => (int)createdBy == u.Id)
+                   .Select(u => u.FullName)
+                   .FirstOrDefaultAsync();
+                // Map các file uploads
+                var fileUploadViewModels = new List<FileUploadViewModel>();
+
+                foreach (var file in firstShared.Document.FileUploads)
+                {
+                    try
+                    {
+                        // Map cơ bản từ entity sang view model
+                        var fileVm = mapper.Map<FileUploadViewModel>(file);
+
+                        // Kiểm tra mã hóa
+                        if (file.IsEncryptedFile)
+                        {
+                            (_, _, fileVm.FileName) = await fileUploadService
+                                .DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
+                        }
+                        else
+                        {
+                            fileVm.FileName = file.EncryptedFileName;
+                        }
+
+                        // Thêm ViewUrl
+                        var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                        fileVm.ViewUrl = fileUrlView.Data?.ToString();
+
+                        fileUploadViewModels.Add(fileVm);
+                    }
+                    catch (Exception ex)
+                    {
+                        return Result<DocumentShareViewModel>.Failure($"Error when view file upload: {ex.Message}");
+                    }
+                }
+       
+
+                // Map document share
+                var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
+                viewModel.DocumentDetail.FileUploads = fileUploadViewModels;
+                viewModel.SharedToUserNames = userNames;
+                viewModel.SharedByUserName = sharedByUserName;
+
+                return Result<DocumentShareViewModel>.Success(viewModel);
+
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error getting shared document {DocumentId} for user {UserId}", documentId, userId);
+                return Result<DocumentShareViewModel>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
         }
     }

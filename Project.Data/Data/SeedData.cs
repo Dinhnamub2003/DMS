@@ -34,6 +34,7 @@ namespace Project.Data.Data
 
             SeedEmailTemplates(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
+            SeedDocumentShare(modelBuilder);
 
         }
 
@@ -52,6 +53,28 @@ namespace Project.Data.Data
             );
         }
 
+        public static void SeedDocumentShare(ModelBuilder builder)
+        {
+            builder.Entity<DocumentShared>().HasData(
+
+                new DocumentShared
+                {
+                    Id = 1,
+                    DocumentId = 1,
+                    UserId = 2,
+                    Status = DocumentShareStatus.Pending,
+                    Purpose = SharePurpose.Publish,
+                    IsViewable = true,
+                    IsEditable = true,
+                    IsDeletable = true,
+                    CreatedBy = 1,
+                    CreatedDate = DateTime.Now,
+                    ModifiedDate = DateTime.Now,
+                    ModifiedBy = 1,
+                    DeleteAt = null,
+                    IsDeleted = false
+                });
+        }
 
 
         public static void SeedPermissions(ModelBuilder modelBuilder)

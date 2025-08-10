@@ -57,7 +57,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
         }
         [HttpGet("list-shared-with-me")]
-        public async Task<IActionResult> GetSharedWithUser(int pageSize = 10, int pageIndex = 1)
+        public async Task<IActionResult> GetSharedWithUser([FromQuery] DocumentShareFilterModel filterModel)
         {
             if (UserId <= 0)
             {
@@ -72,7 +72,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetSharedDocumentsForUserAsync(UserId, pageSize, pageIndex);
+            var result = await documentShareService.GetSharedDocumentsForUserAsync(filterModel, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -123,7 +123,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpGet("get-shared-document-by-me")]
-        public async Task<IActionResult> GetSharedDocumentByUser(int pageSize = 10, int pageIndex = 1)
+        public async Task<IActionResult> GetSharedDocumentByUser([FromQuery] DocumentShareFilterModel model)
         {
             if (UserId <= 0)
             {
@@ -138,7 +138,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetSharedDocumentsByMe(UserId, pageSize, pageIndex);
+            var result = await documentShareService.GetSharedDocumentsByMe(model, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });
@@ -292,7 +292,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetListDocumentByStatusAsync(UserId, filter);
+            var result = await documentShareService.GetListDocumentCreatedByStatusAsync(UserId, filter);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });

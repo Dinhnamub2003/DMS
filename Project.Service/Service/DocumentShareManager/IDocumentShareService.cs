@@ -15,9 +15,9 @@ namespace Project.Service.Service.DocumentShareManager
     public interface IDocumentShareService
     {
         Task<Result<bool>> SubmitDocument( DocumentShareAddModel model, int createdBy);
-        Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(int userId , int pageSize, int pageIndex);
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel model, int userId);
         Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId);
-        Task<Result<List<DocumentShareViewModel>>> GetSharedDocumentsByMe(int createdBy, int pageSize, int pageIndex);
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel model, int createdBy);
         Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId);
         Task<Result<bool>> FinishDocument(int documentId);
         Task<Result<bool>> RecallDocumentShared(int documentId);
@@ -26,7 +26,7 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int createdBy);
 
-        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int created, DocumentShareFilterModel filter);
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentCreatedByStatusAsync(int created, DocumentShareFilterModel filter);
 
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
 
