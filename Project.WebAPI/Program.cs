@@ -43,6 +43,7 @@ using Project.Service.Service.SignNowManager;
 using Project.Service.Service.DocumentTransferManager;
 using Project.Service.Service.WorkflowManager;
 using Refit;
+using Project.Service.Service.DocumentTrackingBookManager;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -274,6 +275,7 @@ builder.Services.AddScoped<IAdministratorService, AdministratorService>();
 builder.Services.AddScoped<IFollowerService, FollowerService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDocumentTrackingBookService, DocumentTrackingBookService>();
 builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
 builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();

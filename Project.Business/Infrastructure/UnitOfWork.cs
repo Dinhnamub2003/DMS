@@ -449,6 +449,20 @@ namespace Project.Business.Infrastructure
             }
         }
 
+        // DocumentTrackingBook Repository
+        private IBaseRepository<DocumentTrackingBook>? _documentTrackingBookRepository;
+        public IBaseRepository<DocumentTrackingBook> DocumentTrackingBookRepository
+        {
+            get
+            {
+                if (_documentTrackingBookRepository == null)
+                {
+                    _documentTrackingBookRepository = new DocumentTrackingbookRepository(_appDbContext);
+                }
+                return _documentTrackingBookRepository;
+            }
+        }
+
         // Generic Repository method
         public IBaseRepository<T> GenericRepository<T>() where T : class
         {

@@ -48,6 +48,7 @@ namespace Project.Data.Entity
         [ForeignKey("TrackingBookId")]
         public virtual TrackingBook? TrackingBook { get; set; }
 
+        public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
         public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new List<DocumentProcess>();
         public virtual ICollection<DocumentFeedback> DocumentFeedbacks { get; set; } = new List<DocumentFeedback>();
         public virtual ICollection<DocumentHistory> DocumentHistories { get; set; } = new List<DocumentHistory>();
