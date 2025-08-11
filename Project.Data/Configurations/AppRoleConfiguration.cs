@@ -50,8 +50,8 @@ namespace Project.Data.Configurations
                 .HasDefaultValue(false);
 
             // Indexes
-            builder.HasIndex(x => x.Name)
-                .IsUnique();
+            // builder.HasIndex(x => x.Name) // Dòng này đã được comment/xóa
+            //     .IsUnique();             // Dòng này đã được comment/xóa
 
             builder.HasIndex(x => x.CreatedDate);
 

@@ -56,6 +56,9 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 return BadRequest(new { success = false, message = result.Error });
             }
         }
+
+
+
         [HttpGet("list-shared-with-me")]
         public async Task<IActionResult> GetSharedWithUser([FromQuery] DocumentShareFilterModel filterModel)
         {
@@ -164,6 +167,9 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết công văn đã chia sẻ thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
+
+
+
         [HttpPost("submit-document")]
         public async Task<IActionResult> SubmitDocument([FromBody] DocumentShareAddModel shareModel)
         {

@@ -546,6 +546,7 @@ namespace Project.Service.Service.DocumentShareManager
                 {
                     query = query.Where(ds => ds.Status == filter.Status);
                 }
+               
                 if (!string.IsNullOrWhiteSpace(filterSummary))
                     query = query.Where(x => x.Document.Summary.Contains(filterSummary));
 
@@ -565,7 +566,20 @@ namespace Project.Service.Service.DocumentShareManager
                      .OrderByDescending(x => x.CreatedDate)
                      .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
 
+
+
+             
+
+
+
+
+
                 var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+
+
+                
+
+
 
                 return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
             }
