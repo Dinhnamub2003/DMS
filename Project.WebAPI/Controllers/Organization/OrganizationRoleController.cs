@@ -215,10 +215,10 @@ namespace Project.WebAPI.Controllers.Organization
         /// <summary>
         /// Lấy danh sách user theo role và tổ chức
         /// </summary>
-        [HttpGet("role/{roleId}/organization/{organizationId}/users")]
-        public async Task<IActionResult> GetUsersByRoleAndOrganization(int roleId, int organizationId)
+        [HttpGet("role/{Name}/organization/{organizationId}/users")]
+        public async Task<IActionResult> GetUsersByRoleAndOrganization(String Name, int organizationId)
         {
-            var result = await _organizationRoleService.GetUsersByRoleAndOrganizationAsync(roleId, organizationId);
+            var result = await _organizationRoleService.GetUsersByRoleAndOrganizationAsync(Name, organizationId);
 
             if (result.IsSuccess)
                 return Ok(new { success = true, data = result.Data });

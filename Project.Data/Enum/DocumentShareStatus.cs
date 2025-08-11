@@ -8,6 +8,7 @@ namespace Project.Data.Enum
 {
     public enum DocumentShareStatus
     {
+        All=0,
         Pending = 1,
         Processing = 2,
         Finished = 3,

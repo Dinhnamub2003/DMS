@@ -23,7 +23,7 @@ namespace Project.Service.Service.OrganizationRoles
         private readonly INotificationService _notificationService;
 
         // Các role có quyền quản lý role trong tổ chức
-        private readonly List<string> _organizationAdminRoles = new() { "Org_leader", "Admin_org" };
+        private readonly List<string> _organizationAdminRoles = new() { "ORG_LEADER", "ADMIN_ORG" };
 
         public OrganizationRoleService(
             IUnitOfWork unitOfWork,
@@ -55,10 +55,17 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
+                //// 2. Kiểm tra tên role đã tồn tại chưa (trong cùng organization hoặc system roles)
+                //var existingRole = await _unitOfWork.AppRoleRepository.GetQuery()
+                //    .FirstOrDefaultAsync(r => r.Name == request.Name &&
+                //                            (r.OrganizationId == request.OrganizationId || r.OrganizationId == null) &&
+                //                            !r.IsDeleted);
+
+
                 // 2. Kiểm tra tên role đã tồn tại chưa (trong cùng organization hoặc system roles)
                 var existingRole = await _unitOfWork.AppRoleRepository.GetQuery()
                     .FirstOrDefaultAsync(r => r.Name == request.Name &&
-                                            (r.OrganizationId == request.OrganizationId || r.OrganizationId == null) &&
+                                            (r.OrganizationId == request.OrganizationId) &&
                                             !r.IsDeleted);
 
                 if (existingRole != null)
@@ -66,7 +73,7 @@ namespace Project.Service.Service.OrganizationRoles
                     return new Result<bool>
                     {
                         IsSuccess = false,
-                        Error = $"Role với tên '{request.Name}' đã tồn tại trong tổ chức này hoặc là role hệ thống."
+                        Error = $"Role với tên '{request.Name}' đã tồn tại trong tổ chức của bạn."
                     };
                 }
 
@@ -941,17 +948,33 @@ namespace Project.Service.Service.OrganizationRoles
 
 
 
-
-        public async Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(int roleId, int organizationId)
+        public async Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(string name, int organizationId)
         {
             try
             {
+                _logger.LogInformation("Attempting to get users by role name {RoleName} and organization {OrgId}", name, organizationId);
+
+                // 1. Tìm role dựa trên tên
+                var role = await _unitOfWork.AppRoleRepository.GetQuery()
+                    .FirstOrDefaultAsync(r => r.Name == name && !r.IsDeleted);
+
+                if (role == null)
+                {
+                    _logger.LogWarning("Role with name {RoleName} not found.", name);
+                    return new Result<List<UserRoleViewModel>>
+                    {
+                        IsSuccess = false,
+                        Error = $"Role với tên '{name}' không tồn tại."
+                    };
+                }
+
+                // 2. Lấy danh sách người dùng dựa trên RoleId và OrganizationId
                 // Tải dữ liệu vào bộ nhớ trước khi sắp xếp theo FullName được tính toán
                 var users = await _unitOfWork.AppUserRepository.GetQuery()
                     .Include(u => u.Role)
                     .Include(u => u.Organization)
                     .Include(u => u.Department) // Thêm include cho Department
-                    .Where(u => u.RoleId == roleId && u.OrganizationId == organizationId && !u.IsDeleted)
+                    .Where(u => u.RoleId == role.Id && u.OrganizationId == organizationId && !u.IsDeleted)
                     .Select(u => new UserRoleViewModel
                     {
                         UserId = u.Id,
@@ -974,6 +997,9 @@ namespace Project.Service.Service.OrganizationRoles
                 // Sắp xếp dữ liệu trong bộ nhớ
                 var sortedUsers = users.OrderBy(u => u.FullName).ToList();
 
+                _logger.LogInformation("Successfully retrieved {UserCount} users for role {RoleName} in organization {OrgId}",
+                    sortedUsers.Count, name, organizationId);
+
                 return new Result<List<UserRoleViewModel>>
                 {
                     IsSuccess = true,
@@ -982,7 +1008,7 @@ namespace Project.Service.Service.OrganizationRoles
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting users by role {RoleId} and organization {OrgId}", roleId, organizationId);
+                _logger.LogError(ex, "Error getting users by role name {RoleName} and organization {OrgId}", name, organizationId);
                 return new Result<List<UserRoleViewModel>>
                 {
                     IsSuccess = false,
@@ -990,6 +1016,57 @@ namespace Project.Service.Service.OrganizationRoles
                 };
             }
         }
+
+
+
+        //public async Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(int roleId, int organizationId)
+        //{
+        //    try
+        //    {
+        //        // Tải dữ liệu vào bộ nhớ trước khi sắp xếp theo FullName được tính toán
+        //        var users = await _unitOfWork.AppUserRepository.GetQuery()
+        //            .Include(u => u.Role)
+        //            .Include(u => u.Organization)
+        //            .Include(u => u.Department) // Thêm include cho Department
+        //            .Where(u => u.RoleId == roleId && u.OrganizationId == organizationId && !u.IsDeleted)
+        //            .Select(u => new UserRoleViewModel
+        //            {
+        //                UserId = u.Id,
+        //                UserName = u.UserName, // Thêm UserName
+        //                FullName = $"{u.FirstName} {u.LastName}",
+        //                Email = u.Email,
+        //                Avatar = u.Avatar, // Thêm Avatar
+        //                RoleId = u.RoleId,
+        //                RoleName = u.Role != null ? u.Role.DisplayName ?? u.Role.Name : null, // null thay vì "N/A" nếu muốn
+        //                RoleDisplayName = u.Role != null ? u.Role.DisplayName : null,
+        //                OrganizationId = u.OrganizationId,
+        //                OrganizationName = u.Organization != null ? u.Organization.Name : null,
+        //                DepartmentId = u.DeptId, // Lấy DeptId
+        //                DepartmentName = u.Department != null ? u.Department.Name : null, // Lấy DepartmentName
+        //                IsActive = u.Status == 1, // Giả định Status = 1 là active
+        //                CreatedDate = u.CreatedDate // Thêm CreatedDate
+        //            })
+        //            .ToListAsync(); // Tải dữ liệu vào bộ nhớ
+
+        //        // Sắp xếp dữ liệu trong bộ nhớ
+        //        var sortedUsers = users.OrderBy(u => u.FullName).ToList();
+
+        //        return new Result<List<UserRoleViewModel>>
+        //        {
+        //            IsSuccess = true,
+        //            Data = sortedUsers
+        //        };
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Error getting users by role {RoleId} and organization {OrgId}", roleId, organizationId);
+        //        return new Result<List<UserRoleViewModel>>
+        //        {
+        //            IsSuccess = false,
+        //            Error = $"Lỗi khi lấy danh sách user: {ex.Message}"
+        //        };
+        //    }
+        //}
 
         public async Task<Result<List<UserRoleViewModel>>> GetUsersByOrganizationAsync(int organizationId)
         {
@@ -1093,7 +1170,7 @@ namespace Project.Service.Service.OrganizationRoles
                 }
 
                 // SuperAdmin có thể quản lý tất cả
-                if (adminUser.Role?.Name == "SuperAdmin")
+                if (adminUser.Role?.Name == "ADMIN_ORG")
                 {
                     return new Result<bool>
                     {

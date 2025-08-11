@@ -26,7 +26,9 @@ namespace Project.Service.Service.OrganizationRoles
 
         // User Role Management
         Task<Result<bool>> AssignRoleToUserAsync(int adminUserId, int userId, int roleId);
-        Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(int roleId, int organizationId);
+        //Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(int roleId, int organizationId);
+
+        Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(string name, int organizationId);
         Task<Result<List<UserRoleViewModel>>> GetUsersByOrganizationAsync(int organizationId);
 
         // Permission queries
