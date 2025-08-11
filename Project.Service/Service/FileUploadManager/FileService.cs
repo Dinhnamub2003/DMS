@@ -610,5 +610,38 @@ namespace Project.Service.Service.FileUploadManager
                 return Result<string>.Failure($"Error uploading file: {ex.Message}");
             }
         }
+        public async Task<string> GetDecryptedFileSasUrlAsync(FileUpload file, EncryptionService encryptionService)
+        {
+            try
+            {
+                if (file == null || string.IsNullOrEmpty(file.Path))
+                    throw new ArgumentException("Invalid file metadata for decryption");
+
+                // 1. Lấy và giải mã file
+                var (originalBytes, _, fileName) = await DownloadDecryptedFileAsync(file, encryptionService);
+
+                // 2. Upload bản giải mã vào Blob Storage tạm
+                var tempBlobName = $"decrypted/{fileName}";
+                var blobClient = _containerClient.GetBlobClient(tempBlobName);
+
+                using (var ms = new MemoryStream(originalBytes))
+                {
+                    await blobClient.UploadAsync(ms, overwrite: true);
+                }
+
+                // 3. Tạo SAS URL (vd: 5 phút)
+                var sasUri = blobClient.GenerateSasUri(
+                    Azure.Storage.Sas.BlobSasPermissions.Read,
+                    DateTimeOffset.UtcNow.AddMinutes(5)
+                );
+
+                return sasUri.ToString();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Lỗi khi tạo SAS URL cho file giải mã", ex);
+            }
+        }
+
     }
 }

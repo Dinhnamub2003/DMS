@@ -15,7 +15,8 @@ namespace Project.Service.Service.UserManager
 {
     public interface IUserService
     {
-        Task<Result<UserViewModel>> GetUserByIdAsync(int userId);
+        Task<Result<UserViewModel>> GetCurentUserByIdAsync(int userId);
+        Task<Result<UserViewModel>> GetUserById(int userId);
         Task<Result<PaginatedList<UserViewModel>>> GetAllUsersAsync(int pageIndex, int pageSize);
         Task<Result<UserViewModel>> GetUserProfileAsync(int userId);
         Task<Result<bool>> UpdateProfileAsync(int userId, UserProfileUpdateModel profileModel);

@@ -36,12 +36,12 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="id">User ID</param>
         /// <returns>Thông tin user</returns>
         [HttpGet("/get-user")]
-        public async Task<IActionResult> GetUserById()
+        public async Task<IActionResult> GetCurrentUserById()
         {
             try
             {
                 _logger.LogInformation("Request received to get user by ID: {UserId}", UserId); // Log request
-                var result = await _userService.GetUserByIdAsync(UserId);
+                var result = await _userService.GetCurentUserByIdAsync(UserId);
 
                 if (result.IsSuccess)
                 {
@@ -64,6 +64,43 @@ namespace Project.WebAPI.Controllers.Auth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting user by ID: {UserId}", UserId); // Log lỗi exception
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = $"Lỗi server: {ex.Message}"
+                });
+            }
+        }
+
+        [HttpGet("/get-user-by-id")]
+        public async Task<IActionResult> GetUserById(int userId)
+        {
+            try
+            {
+                _logger.LogInformation("Request received to get user by ID: {UserId}", userId); // Log request
+                var result = await _userService.GetUserById(userId);
+
+                if (result.IsSuccess)
+                {
+                    _logger.LogInformation("Successfully retrieved user with ID: {UserId}", userId); // Log thành công
+                    return Ok(new
+                    {
+                        success = true,
+                        data = result.Data,
+                        message = "Lấy thông tin user thành công"
+                    });
+                }
+
+                _logger.LogWarning("User with ID: {UserId} not found. Error: {Error}", UserId, result.Error); // Log cảnh báo nếu không tìm thấy
+                return NotFound(new
+                {
+                    success = false,
+                    message = result.Error
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting user by ID: {UserId}", userId); // Log lỗi exception
                 return StatusCode(500, new
                 {
                     success = false,

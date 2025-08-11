@@ -17,7 +17,7 @@ namespace Project.Service.Service.FileUploadManager
         Task<string> SaveUnEncryptedFileToDiskAsync(byte[] content, string originalFileName);
         Task<byte[]> DownloadEncryptedFileAsync(string path);
         Task<(byte[] content, string contentType, string fileName)> DownloadDecryptedFileAsync(FileUpload file, EncryptionService encryptionService);
-
+        Task<string> GetDecryptedFileSasUrlAsync(FileUpload file, EncryptionService encryptionService);
         Task<Result<bool>> AddNewFileVersionAsync(int fileId, IFormFile newFile, int userId,bool isEncrypt);
         Task<Result<List<FileUploadViewModel>>> GetFileVersionsByDocumentAndType(int documentId, bool isRelated, int userId);
         Task<Result<List<FileUploadViewModel>>> GetLatestFilesByDocumentAsync(int documentId, bool isRelated, int userId);

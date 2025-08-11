@@ -7,11 +7,33 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
 namespace Project.Service.Service.OrganizationManager.Organizations
 {
     public class OrganizationService(IUnitOfWork unitOfWork) : IOrganizationService
     {
+        public async Task<Result<Organization>> GetCurrentOrganizationIdByUser(int userId)
+        {
+            try
+            {
+                var organization = await unitOfWork.AppUserRepository.GetQuery()
+                   .Where(u => u.Id == userId)
+                   .Select(u => u.Organization)
+                   .FirstOrDefaultAsync();
+                if (organization == null)
+                {
+                    return Result<Organization>.Failure("Organization not found.");
+                }
+               
+                return Result<Organization>.Success(organization);
+            }
+            catch (Exception ex)
+            {
+                return Result<Organization>.Failure($"Error: {ex.Message}");
+            }
+        }
+
         public async Task<Result<List<Organization>>> GetOrganizationByUser(int userId, string? keyword = null)
         {
             try

@@ -55,6 +55,25 @@ namespace Project.WebAPI.Controllers.Document
                 return BadRequest($"Lỗi khi tải file mã hóa: {ex.Message}");
             }
         }
+        [HttpGet("download-decrypted-link/{fileId}")]
+        public async Task<IActionResult> DownloadDecryptedFileLink(int fileId)
+        {
+            try
+            {
+                var file = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
+
+                if (file == null)
+                    return NotFound("Không tìm thấy thông tin file.");
+
+                var sasUrl = await _fileService.GetDecryptedFileSasUrlAsync(file, (EncryptionService)_encryptService);
+
+                return Ok(new { url = sasUrl });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Lỗi khi tạo link tải file: {ex.Message}");
+            }
+        }
 
 
 

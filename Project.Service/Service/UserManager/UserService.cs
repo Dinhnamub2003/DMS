@@ -56,13 +56,10 @@ namespace Project.Service.Service.UserManager
         }
 
 
-        public async Task<Result<UserViewModel>> GetUserByIdAsync(int userId)
+        public async Task<Result<UserViewModel>> GetCurentUserByIdAsync(int userId)
         {
             try
             {
-
-
-  
 
                 // Nếu không có trong cache, truy vấn từ database
                 var user = await _unitOfWork.AppUserRepository.GetQuery()
@@ -154,7 +151,7 @@ namespace Project.Service.Service.UserManager
 
         public async Task<Result<UserViewModel>> GetUserProfileAsync(int userId)
         {
-            return await GetUserByIdAsync(userId);
+            return await GetCurentUserByIdAsync(userId);
         }
 
         public async Task<Result<bool>> UpdateProfileAsync(int userId, UserProfileUpdateModel profileModel)
@@ -714,6 +711,50 @@ namespace Project.Service.Service.UserManager
             catch (Exception)
             {
                 return Result<List<UserViewModel>>.Failure("Error retrieving user by list of user IDs.");
+            }
+        }
+
+        public async Task<Result<UserViewModel>> GetUserById(int userId)
+        {
+            try
+            {
+                // Nếu không có trong cache, truy vấn từ database
+                var user = await _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Organization)
+                    .Include(u => u.Department)
+                    .Include(u => u.Role)
+                    .FirstOrDefaultAsync(u => u.Id == userId && !u.IsDeleted);
+
+                if (user == null)
+                {
+                    return new Result<UserViewModel>
+                    {
+                        IsSuccess = false,
+                        Error = $"User with ID {userId} not found."
+                    };
+                }
+
+                var userViewModel = _mapper.Map<UserViewModel>(user);
+
+
+
+                string serializedData = JsonSerializer.Serialize(userViewModel);
+
+
+                return new Result<UserViewModel>
+                {
+                    IsSuccess = true,
+                    Data = userViewModel
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving user with ID: {UserId}", userId);
+                return new Result<UserViewModel>
+                {
+                    IsSuccess = false,
+                    Error = $"Error retrieving user: {ex.Message}"
+                };
             }
         }
     }

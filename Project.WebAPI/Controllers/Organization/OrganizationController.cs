@@ -30,5 +30,18 @@ namespace Project.WebAPI.Controllers.Organization
                 ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin đơn vị thành công thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
+
+        [HttpGet("get-organization-by-current-user")]
+        public async Task<IActionResult> GetCurrentOrganizationByUser()
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await organizationService.GetCurrentOrganizationIdByUser(UserId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy thông tin đơn vị thành công thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
     }
 }
