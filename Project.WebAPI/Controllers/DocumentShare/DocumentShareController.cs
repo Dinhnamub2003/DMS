@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DocumentFormat.OpenXml.Office2010.Word;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
@@ -13,8 +14,8 @@ namespace Project.WebAPI.Controllers.DocumentShare
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentShareController(IDocumentShareService documentShareService, 
-        IPermissionService permissionService, 
+    public class DocumentShareController(IDocumentShareService documentShareService,
+        IPermissionService permissionService,
         IWorkflowService workflowService, ILogger<DocumentShareController> logger) : ControllerBase
     {
         private int UserId
@@ -48,7 +49,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully sent request feedback for document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
-                return Ok(new { success = true, message = "Chia sẻ công văn thành công."});
+                return Ok(new { success = true, message = "Chia sẻ công văn thành công." });
             }
             else
             {
@@ -117,14 +118,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
 
-        [HttpDelete("recall-document/{documentId}")]
-        public async Task<IActionResult> RecallDocument(int documentId)
-        {
-            var result = await documentShareService.RecallDocumentShared(documentId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Thu hồi công văn thành công." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
+
         [HttpGet("get-shared-document-by-me")]
         public async Task<IActionResult> GetSharedDocumentByUser([FromQuery] DocumentShareFilterModel model)
         {
@@ -192,8 +186,8 @@ namespace Project.WebAPI.Controllers.DocumentShare
 
             var startWorkflowRequest = new StartWorkflowRequest
             {
-                WorkflowId = (long) shareModel.WorkflowId,
-                DocumentId = (long) shareModel.DocumentId,
+                WorkflowId = (long)shareModel.WorkflowId,
+                DocumentId = (long)shareModel.DocumentId,
                 Condition = shareModel.Condition,
                 StartUser = UserId,
                 ProcessUser = processUser
@@ -217,7 +211,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 return BadRequest(new { success = false, message = result.Error });
             }
         }
-        
+
         [HttpPost("publish-document")]
         public async Task<IActionResult> PublishDocument([FromBody] DocumentShareAddModel shareModel)
         {
@@ -281,7 +275,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 ? Ok(new { success = true, message = "Trả lại công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-     
+
         [HttpGet("list-document-by-status")]
         public async Task<IActionResult> GetListDocumentPending([FromQuery] DocumentShareFilterModel filter)
         {
@@ -298,12 +292,11 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentShareService.GetListDocumentCreatedByStatusAsync(filter);
+            var result = await documentShareService.GetListDocumentByStatusAsync(filter);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
-       
 
     }
 }

@@ -14,8 +14,6 @@ namespace Project.Data.Entity
 
         [Required]
         public string Content { get; set; }
-        [Required]
-        public string CreatedByName { get; set; }
         // Foreign Keys
         public int UserId { get; set; }
         public int DocumentId { get; set; }

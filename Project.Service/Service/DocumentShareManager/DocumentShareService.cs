@@ -96,7 +96,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                 }
 
-                document.Status = DocumentShareStatus.Pending;
+                document.Status = DocumentShareStatus.Finished;
                 document.ModifiedDate = DateTime.Now;
 
                 unitOfWork.DocumentShareRepository.Update(document);
@@ -114,50 +114,6 @@ namespace Project.Service.Service.DocumentShareManager
             }
 
         }
-
-
-        public async Task<Result<bool>> RecallDocumentShared(int documentId)
-        {
-            logger.LogInformation("Starting to recall document shared {DocumentId}", documentId);
-            try
-            {
-
-                // Lấy danh sách chia sẻ chưa xử lý
-                var sharedDocuments = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .Where(d => d.DocumentId == documentId && d.Status == DocumentShareStatus.Pending)
-                    .ToListAsync();
-
-                if (!sharedDocuments.Any())
-                {
-                    return Result<bool>.Failure($"Không tìm thấy công văn: {documentId}");
-                }
-
-                unitOfWork.DocumentShareRepository.DeleteRange(sharedDocuments);
-                await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    sharedDocuments.First().UserId,
-                    NotificationType.DocumentRecall,
-                    $"Công văn {documentId} đã được thu hồi.",
-                    sharedDocuments.First().CreatedBy,
-                    documentId,
-                    "Document"
-                );
-                await documentStatusManager.UpdateStatusDocument(documentId, DocumentStatus.Processing);
-                logger.LogInformation("Successfully recalled {Count} document shares for document {DocumentId}", sharedDocuments.Count, documentId);
-                return Result<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error recalling document shared {DocumentId}", documentId);
-                return Result<bool>.Failure($"Lỗi khi thu hồi công văn: {ex.Message}");
-            }
-        }
-
-
-      
-      
-
-
         public async Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int created)
         {
             try
@@ -173,7 +129,7 @@ namespace Project.Service.Service.DocumentShareManager
                     IsEditable = resusult.IsEditable,
                     IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.Submit,
+                    Purpose = SharePurpose.RequestFeedback,
                     CreatedDate = DateTime.Now,
                     Status = DocumentShareStatus.Pending
                 }).ToList();
@@ -213,7 +169,7 @@ namespace Project.Service.Service.DocumentShareManager
                     IsEditable = resusult.IsEditable,
                     IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.Submit,
+                    Purpose = SharePurpose.Publish,
                     CreatedDate = DateTime.Now,
                     Status = DocumentShareStatus.Pending
                 }).ToList();
@@ -251,7 +207,7 @@ namespace Project.Service.Service.DocumentShareManager
                     IsEditable = resusult.IsEditable,
                     IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.Submit,
+                    Purpose = SharePurpose.Forward,
                     CreatedDate = DateTime.Now,
                     Status = DocumentShareStatus.Pending
                 }).ToList();
@@ -289,7 +245,7 @@ namespace Project.Service.Service.DocumentShareManager
                     IsEditable = resusult.IsEditable,
                     IsDeletable = resusult.IsDeletable,
                     Request = model.Request,
-                    Purpose = SharePurpose.Submit,
+                    Purpose = SharePurpose.SendBack,
                     CreatedDate = DateTime.Now,
                     Status = DocumentShareStatus.Pending
                 }).ToList();
@@ -314,13 +270,14 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentCreatedByStatusAsync( DocumentShareFilterModel filter)
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync( DocumentShareFilterModel filter)
         {
             try
             {
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
                     .Include(ds => ds.Document)
                     .ThenInclude(d => d.FileUploads)
+                    .Include(d => d.Document.Category)
                     .Include(ds => ds.User)
                     .Where(ds => !ds.IsDeleted);
 
@@ -362,7 +319,7 @@ namespace Project.Service.Service.DocumentShareManager
         }
 
 
-        // detail share with me
+
         public async Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int userId, int documentSharedId)
         {
             try
@@ -418,6 +375,7 @@ namespace Project.Service.Service.DocumentShareManager
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
                       .Include(ds => ds.Document)
                       .ThenInclude(d => d.FileUploads)
+                      .Include(d => d.Document.Category)
                       .Include(ds => ds.User)
                       .Where(ds => !ds.IsDeleted && ds.UserId == userId);
 
@@ -467,6 +425,8 @@ namespace Project.Service.Service.DocumentShareManager
                     .GetQuery()
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
+                        .Include(d => d.Document.Category)
+                        .Include(d => d.Document.DocumentFeedbacks)
                     .Where(ds => ds.CreatedBy == createdBy && ds.Document.Id == documentId)
                     .ToListAsync();
 
@@ -538,6 +498,7 @@ namespace Project.Service.Service.DocumentShareManager
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
                      .Include(ds => ds.Document)
                      .ThenInclude(d => d.FileUploads)
+                     .Include(d => d.Document.Category)
                      .Include(ds => ds.User)
                      .Where(ds => !ds.IsDeleted && ds.CreatedBy == createdBy);
 
@@ -566,20 +527,7 @@ namespace Project.Service.Service.DocumentShareManager
                      .OrderByDescending(x => x.CreatedDate)
                      .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
 
-
-
-             
-
-
-
-
-
                 var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
-
-
-                
-
-
 
                 return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
             }
@@ -598,6 +546,8 @@ namespace Project.Service.Service.DocumentShareManager
                     .GetQuery()
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
+                    .Include(d => d.Document.DocumentFeedbacks)
+                    .Include(d => d.Document.Category)
                     .Where(ds => ds.User.Id == userId && ds.Document.Id == documentId)
                     .ToListAsync();
 
@@ -672,5 +622,6 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<DocumentShareViewModel>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
         }
+
     }
 }

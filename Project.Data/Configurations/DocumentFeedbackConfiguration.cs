@@ -15,9 +15,7 @@ namespace Project.Data.Configurations
             // Properties
             builder.Property(x => x.Content)
                 .IsRequired();
-            builder.Property(x => x.CreatedByName)
-             .HasMaxLength(100)
-             .IsRequired();
+
 
             builder.Property(x => x.UserId)
                 .IsRequired();

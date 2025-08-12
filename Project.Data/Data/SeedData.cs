@@ -42,14 +42,14 @@ namespace Project.Data.Data
         public static void SeedRoles(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<AppRole>().HasData(
-                new AppRole { Id = 1, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị" },
+                new AppRole { Id = 1, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị", OrganizationId = 1 },
                 //new AppRole { Id = 2, Name = "SUB_ORG_LEADER", DisplayName = "Phó trưởng đơn vị", Description = "Phó trưởng đơn vị" },
-                new AppRole { Id = 3, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban" },
+                new AppRole { Id = 3, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban", OrganizationId = 1 },
                 //new AppRole { Id = 4, Name = "SUB_DEPT_LEADER", DisplayName = "Phó phòng ban", Description = "Phó phòng ban" },
                 //new AppRole { Id = 5, Name = "TEAM_LEADER", DisplayName = "Tổ trưởng", Description = "Tổ trưởng" },
-                new AppRole { Id = 6, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên" },
-                new AppRole { Id = 7, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư" },
-                new AppRole { Id = 8, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị" }
+                new AppRole { Id = 6, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên", OrganizationId = 1 },
+                new AppRole { Id = 7, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư", OrganizationId = 1 },
+                new AppRole { Id = 8, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 1 }
             );
         }
 

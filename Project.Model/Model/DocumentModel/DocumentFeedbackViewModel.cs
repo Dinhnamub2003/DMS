@@ -9,7 +9,7 @@ namespace Project.Model.Model.DocumentModel
     public class DocumentFeedbackViewModel
     {
         public string Content { get; set; }
-        public string UserName { get; set; }
+        public string FullName { get; set; }
         public int DocumentId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset ModifiedDate { get; set; }

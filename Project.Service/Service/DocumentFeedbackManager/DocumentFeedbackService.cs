@@ -7,6 +7,7 @@ using Project.Business.Infrastructure;
 using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Model.Model.DocumentModel;
+using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
@@ -24,11 +25,12 @@ namespace Project.Service.Service.DocumentFeedbackManager
        IUnitOfWork unitOfWork,
        IMapper mapper,
        ILogger<DocumentFeedbackService> logger,
-       INotificationService notificationService) : IDocumentFeedbackService
+       INotificationService notificationService, IDocumentShareService documentShareService) : IDocumentFeedbackService
     {
         public async Task<Result<bool>> AddDocumentFeedback(DocumentFeedbackAddModel documentFeedback, int userID)
         {
             logger.LogInformation("Starting to add document feedback for document {DocumentId} by user {UserId}", documentFeedback.DocumentId, userID);
+            await CheckExistDocument(documentFeedback.DocumentId);
             try
             {
                 var feedback = new DocumentFeedback
@@ -48,7 +50,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
                     feedback.Id,
                     "DocumentFeedback"
                 );
-
+                await documentShareService.FinishDocument(documentFeedback.DocumentId );
                 logger.LogInformation("Successfully added document feedback {FeedbackId} for document {DocumentId} by user {UserId}", feedback.Id, documentFeedback.DocumentId, userID);
                 return Result<bool>.Success(true);
             }
@@ -62,6 +64,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
         public async Task<Result<bool>> DeleteDocumentFeedback(int documentId)
         {
             logger.LogInformation("Starting to delete document feedback {FeedbackId}", documentId);
+            await CheckExistDocument(documentId);
             try
             {
                 var feedback = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -124,6 +127,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
         public async Task<Result<bool>> UpdateDocumentFeedback(DocumentFeedbackUpdateModel documentFeedbackUpdateModel, int documentId)
         {
             logger.LogInformation("Starting to update document feedback {FeedbackId}", documentId);
+            await CheckExistDocument(documentId);
             try
             {
                 var feedback = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -150,6 +154,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
                     "DocumentFeedback"
                 );
                 logger.LogInformation("Successfully updated document feedback {FeedbackId}", documentId);
+                await documentShareService.FinishDocument(documentId);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -162,6 +167,7 @@ namespace Project.Service.Service.DocumentFeedbackManager
         public async Task<Result<List<DocumentFeedbackViewModel>>> GetFeedbacksByDocumentId(int documentId)
         {
             logger.LogInformation("Getting feedbacks for document {DocumentId}", documentId);
+            await CheckExistDocument(documentId);
             try
             {
                 var feedbacks = await unitOfWork.DocumentFeedbackRepository.GetQuery()
@@ -183,5 +189,21 @@ namespace Project.Service.Service.DocumentFeedbackManager
             }
         }
 
+        public async Task<Result<bool>> CheckExistDocument(int documentId)
+        {
+            try
+            {
+                var document = await unitOfWork.DocumentShareRepository.GetQuery().Where(ds => ds.DocumentId == documentId && ds.Purpose == Data.Enum.SharePurpose.RequestFeedback)
+                    .FirstOrDefaultAsync();
+                if(document == null)
+                {
+                    return Result<bool>.Failure($"Document not shared yet:");
+                }
+                return Result<bool>.Success(true);
+            }catch(Exception ex)
+            {
+                return Result<bool>.Failure($"Error when get exist document: {ex.Message}");
+            }
+        }
     }
 }

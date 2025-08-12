@@ -20,14 +20,12 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel model, int createdBy);
         Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId);
         Task<Result<bool>> FinishDocument(int documentId);
-        Task<Result<bool>> RecallDocumentShared(int documentId);
         Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created);
         Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int createdBy);
         Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int createdBy);
 
-        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentCreatedByStatusAsync(DocumentShareFilterModel filter);
-
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(DocumentShareFilterModel filter);
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
 
         //Task<Result<DocumentShareViewModel>> GetPosionDocumentShare(int documentId);

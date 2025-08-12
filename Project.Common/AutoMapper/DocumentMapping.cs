@@ -61,11 +61,12 @@ namespace Project.Common.AutoMapper
            .ForMember(dest => dest.Purpose, opt => opt.MapFrom(src => EnumHelper.GetDisplayName(src.Purpose)))
            .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
            .ForMember(dest => dest.DocumentDetail, opt => opt.MapFrom(src => src.Document))
+           .ForMember(dest => dest.DocumentFeedbackView, opt => opt.MapFrom(src => src.Document.DocumentFeedbacks))
            .ForMember(dest => dest.ModifiedDate,
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 
             CreateMap<DocumentFeedback, DocumentFeedbackViewModel>()
-            .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName));
+            .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.User.FullName));
 
             CreateMap<DocumentFeedbackUpdateModel, DocumentFeedback>();
 
