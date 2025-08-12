@@ -43,7 +43,7 @@ namespace Project.Data.Data
 
         public DbSet<EmailRequestQueue> EmailRequestQueues { get; set; }
         public DbSet<EmailTemplate> EmailTemplates { get; set; }
-
+        public DbSet<DocumentTrackingBook> DocumentTrackingBooks { get; set; }
 
         public DbSet<OrganizationInvitation> OrganizationInvitations { get; set; }
         public DbSet<OrganizationLink> OrganizationLinks { get; set; }

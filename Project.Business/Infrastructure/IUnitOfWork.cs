@@ -49,6 +49,7 @@ namespace Project.Business.Infrastructure
         IBaseRepository<ComponentReferenceTemplate> ComponentReferenceTemplateRepository { get; }
         IBaseRepository<ReferenceTemplate> ReferenceTemplateRepository { get; }
         IBaseRepository<TrackingBookCategory> TrackingBookCategoryRepository { get; }
+        IBaseRepository<DocumentTrackingBook> DocumentTrackingBookRepository { get; }
 
         // Generic repository method
         IBaseRepository<T> GenericRepository<T>() where T : class;

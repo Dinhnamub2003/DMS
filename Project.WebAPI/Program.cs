@@ -251,6 +251,7 @@ builder.Services.AddScoped<IAdministratorService, AdministratorService>();
 builder.Services.AddScoped<IFollowerService, FollowerService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IDocumentTrackingBookService, DocumentTrackingBookService>();
 builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
 builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
