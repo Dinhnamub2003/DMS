@@ -10,7 +10,7 @@ using System.Text.Json;
 namespace Project.WebAPI.Controllers.SignNow
 {
     [ApiController]
-    [Route("/api[controller]")]
+    [Route("/api/[controller]")]
     public class SignNowController(ISignNowService signNowService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId
@@ -63,9 +63,9 @@ namespace Project.WebAPI.Controllers.SignNow
             return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Upload document file success" })
                   : BadRequest(new { success = false, message = result.Error });
         }
-        [HttpPost("create-sign-link/{documentSignNowId}")]
+        [HttpPost("create-sign-link/{documentId}/{documentSignNowId}")]
         [Authorize(Roles = "ORG_LEADER")]
-        public async Task<IActionResult> CreateSignLink(string documentSignNowId)
+        public async Task<IActionResult> CreateSignLink(int documentId,string documentSignNowId)
         {
             if (UserId <= 0)
             {
@@ -80,7 +80,7 @@ namespace Project.WebAPI.Controllers.SignNow
                     message = "You don't have permission to do this"
                 });
             }
-            var result = await signNowService.GetEmbeddedLinkAsync(documentSignNowId, UserId);
+            var result = await signNowService.GetEmbeddedLinkAsync(documentId,documentSignNowId, UserId);
 
             return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Create sign link success" })
                   : BadRequest(new { success = false, message = result.Error });
