@@ -17,7 +17,7 @@ namespace Project.Service.Service.SignNowManager
         Task<Result<string>> GetAccessToken(int created);
         Task<Result<string>> UploadFileToSignNowAsync(int fileId, int documentId, int createdBy);
         Task<Result<JsonElement>> GetSignatureDocumentSignNow(string documentSignId, int createdBy);
-        Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(string documentSignNowId, int createdBy);
+        Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(int documentId,string documentSignNowId, int createdBy);
         Task<Result<string>> DownloadDocumentFromSignNow(string signNowDocumentID, int fileId, int createdBy);
         Task<Result<bool>> CheckExistSignature(string signNowDocumentId, int createdBy);
         Task<Result<SignDocument>> GetSignDocumentInDatabase(string documentSignNowId);
