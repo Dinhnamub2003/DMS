@@ -16,11 +16,11 @@ namespace Project.Service.Service.TrackingBookManager
     {
         Task<Result<bool>> StoreDocumentToTrackingBook(int trackingBookId, int documentID);
         Task<Result<TrackingBookViewModel>> GetTrackingBookByIdAsync(int trackingBookId);
-        Task<Result<TrackingBookViewModel>> AddTrackingBookAsync(TrackingBookAddModel trackingBookAdd);
+        Task<Result<TrackingBookViewModel>> AddIncomingTrackingBookAsync(IncomingTrackingBookAddModel trackingBookAdd);
+        Task<Result<TrackingBookViewModel>> AddOutcomingTrackingBookAsync(OutcomingTrackingBookAddModel trackingBookAdd);
         Task<Result<List<TrackingBookListViewModel>>> GetAllTrackingBookByOrganizationIdAsync(int organizationId, TrackingBookType? trackingBookType, int[]? categories);
         Task<Result<bool>> UpdateTrackingBookAsync(int trackingBookId, TrackingBookUpdateModel trackingBookUpdate);
         Task<Result<bool>> DeleteTrackingBookAsync(int trackingBookId);
-        Task<Result<bool>> RestoreTrackingBookAsync(int trackingBookId);
         Task<Result<bool>> AutoCompleteTrackingBookAsync(int trackingBookId);
         Task<Result<bool>> ChangeTrackingBookStatusAsync(int trackingBookId, TrackingBookStatus status);
     }

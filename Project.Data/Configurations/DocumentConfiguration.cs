@@ -132,8 +132,7 @@ namespace Project.Data.Configurations
 
             builder.HasOne(x => x.TrackingBook)
                 .WithMany(x => x.Documents)
-                .HasForeignKey(x => x.TrackingBookId)
-                .OnDelete(DeleteBehavior.Cascade); 
+                .HasForeignKey(x => x.TrackingBookId);
 
 
         }
