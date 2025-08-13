@@ -3,6 +3,7 @@ using Project.Service.Service.TrackingBookManager;
 using Project.Model.Model.TrackingBookModel;
 using Project.Data.Enum;
 using System.ComponentModel.DataAnnotations;
+using Project.Shared.Common;
 
 namespace Project.WebAPI.Controllers.TrackingBook
 {
@@ -17,16 +18,39 @@ namespace Project.WebAPI.Controllers.TrackingBook
             _trackingBookService = trackingBookService;
         }
 
-        [HttpPost]
-        public async Task<IActionResult> AddTrackingBook([FromBody] TrackingBookAddModel trackingBookAdd)
+        [HttpPost("/add_incoming_trackingbook")]
+        public async Task<IActionResult> AddInComingTrackingBook([FromBody] IncomingTrackingBookAddModel trackingBookAdd)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
+            var result = await _trackingBookService.AddIncomingTrackingBookAsync(trackingBookAdd);
+            if (result.IsSuccess)
+            {
+                return Ok(new
+                {
+                    success = true,
+                    message = "Thêm sổ theo dõi thành công",
+                    data = result.Data
+                });
+            }
 
-            var result = await _trackingBookService.AddTrackingBookAsync(trackingBookAdd);
+            return BadRequest(new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
 
+        [HttpPost("/add_outcoming_trackingbook")]
+        public async Task<IActionResult> AddOutComingTrackingBook([FromBody] OutcomingTrackingBookAddModel trackingBookAdd)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var result = await _trackingBookService.AddOutcomingTrackingBookAsync(trackingBookAdd);
             if (result.IsSuccess)
             {
                 return Ok(new
@@ -215,35 +239,6 @@ namespace Project.WebAPI.Controllers.TrackingBook
             });
         }
 
-        [HttpPost("{id}/restore")]
-        public async Task<IActionResult> RestoreTrackingBook([FromRoute] int id)
-        {
-            if (id <= 0)
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "ID sổ theo dõi không hợp lệ"
-                });
-            }
-
-            var result = await _trackingBookService.RestoreTrackingBookAsync(id);
-
-            if (result.IsSuccess)
-            {
-                return Ok(new
-                {
-                    success = true,
-                    message = "Khôi phục sổ theo dõi thành công"
-                });
-            }
-
-            return BadRequest(new
-            {
-                success = false,
-                message = result.Error
-            });
-        }
         [HttpPut("store-document-to-trackingbook")]
         public async Task<IActionResult> StoreDocumentToTrackingBook([FromQuery] int documentId, [FromQuery] int trackingBookId)
         {

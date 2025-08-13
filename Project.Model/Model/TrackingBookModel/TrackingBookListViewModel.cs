@@ -23,5 +23,6 @@ namespace Project.Model.Model.TrackingBookModel
         public bool IsDeleted { get; set; }
         public DateTimeOffset? DeleteAt { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
+        public string? TemplateReference { get; set; }
     }
 }

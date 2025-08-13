@@ -10,7 +10,7 @@ using Project.Model.Model.ReferenceTemplateModel;
 
 namespace Project.Model.Model.TrackingBookModel
 {
-    public class TrackingBookAddModel
+    public class OutcomingTrackingBookAddModel
     {
         public string Name { get; set; }
         public TrackingBookStatus Status { get; set; }
