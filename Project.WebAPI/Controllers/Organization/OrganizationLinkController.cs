@@ -384,6 +384,119 @@ namespace Project.WebAPI.Controllers.Organization
 
         #endregion
 
+        #region Linked Organizations Endpoints
+
+        /// <summary>
+        /// Lấy danh sách tổ chức liên kết với tổ chức của mình, bao gồm chi tiết phòng ban và chuyên viên.
+        /// Hỗ trợ tìm kiếm theo tên tổ chức, tên phòng ban hoặc tên chuyên viên.
+        /// </summary>
+        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
+        /// <param name="organizationSearchTerm">Từ khóa tìm kiếm theo tên tổ chức.</param>
+        /// <param name="departmentSearchTerm">Từ khóa tìm kiếm theo tên phòng ban.</param>
+        /// <param name="roleSearchTerm">Từ khóa tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên.</param>
+        /// <param name="pageIndex">Trang hiện tại.</param>
+        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <returns>Danh sách các tổ chức liên kết với chi tiết.</returns>
+        [HttpGet("get-list-organizations-detailed-linked/{organizationId}")]
+        public async Task<IActionResult> GetDetailedLinkedOrganizations(
+            int organizationId,
+            [FromQuery] string organizationSearchTerm = "",
+            [FromQuery] string departmentSearchTerm = "",
+            [FromQuery] string roleSearchTerm = "",
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            try
+            {
+                var result = await _organizationLinkService.GetDetailedLinkedOrganizationsAsync(
+                    organizationId, organizationSearchTerm, departmentSearchTerm, roleSearchTerm, pageIndex, pageSize);
+
+                if (result.IsSuccess)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetDetailedLinkedOrganizations endpoint for organization {OrganizationId}", organizationId);
+                return StatusCode(500, "Lỗi hệ thống khi lấy danh sách tổ chức liên kết chi tiết.");
+            }
+        }
+
+        /// <summary>
+        /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản).
+        /// Hỗ trợ tìm kiếm theo tên tổ chức.
+        /// </summary>
+        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
+        /// <param name="searchTerm">Từ khóa tìm kiếm (tên tổ chức).</param>
+        /// <param name="pageIndex">Trang hiện tại.</param>
+        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <returns>Danh sách các tổ chức liên kết.</returns>
+        [HttpGet("get-list-organizations-linked/{organizationId}")]
+        public async Task<IActionResult> GetSimpleLinkedOrganizations(
+            int organizationId,
+            [FromQuery] string searchTerm = "",
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            try
+            {
+                var result = await _organizationLinkService.GetSimpleLinkedOrganizationsAsync(
+                    organizationId, searchTerm, pageIndex, pageSize);
+
+                if (result.IsSuccess)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetSimpleLinkedOrganizations endpoint for organization {OrganizationId}", organizationId);
+                return StatusCode(500, "Lỗi hệ thống khi lấy danh sách tổ chức liên kết đơn giản.");
+            }
+        }
+
+        /// <summary>
+        /// Lấy danh sách các tổ chức chưa liên kết với tổ chức hiện tại và không phải là chính tổ chức đó.
+        /// Cũng loại trừ các tổ chức có lời mời đang chờ xử lý.
+        /// </summary>
+        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
+        /// <param name="searchTerm">Từ khóa tìm kiếm.</param>
+        /// <param name="pageIndex">Trang hiện tại.</param>
+        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <returns>Danh sách các tổ chức chưa liên kết.</returns>
+        [HttpGet("organizations/{organizationId}/unlinked")]
+        public async Task<IActionResult> GetUnlinkedOrganizations(
+            int organizationId,
+            [FromQuery] string searchTerm = "",
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            try
+            {
+                var result = await _organizationLinkService.GetUnlinkedOrganizationsAsync(
+                    organizationId, searchTerm, pageIndex, pageSize);
+
+                if (result.IsSuccess)
+                {
+                    return Ok(result);
+                }
+
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetUnlinkedOrganizations endpoint for organization {OrganizationId}", organizationId);
+                return StatusCode(500, "Lỗi hệ thống khi lấy danh sách tổ chức chưa liên kết.");
+            }
+        }
+
+        #endregion
+
         #region Statistics & Utilities
 
         /// <summary>

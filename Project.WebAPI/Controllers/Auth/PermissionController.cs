@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,8 +32,11 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <param name="request">Thông tin gán quyền</param>
         /// <returns>Kết quả gán quyền</returns>
+        /// 
+        //"ORG_LEADER", "ADMIN_ORG"
+
         [HttpPost("grant")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> GrantTemporaryPermission([FromBody] GrantPermissionRequest request)
         {
             try
@@ -87,7 +91,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="permissionId">ID của quyền cần thu hồi</param>
         /// <returns>Kết quả thu hồi quyền</returns>
         [HttpDelete("revoke/{targetUserId}/{permissionId}")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> RevokeTemporaryPermission(int targetUserId, int permissionId)
         {
             try
@@ -164,7 +168,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="userId">ID của user</param>
         /// <returns>Danh sách quyền có thể gán</returns>
         [HttpGet("available-permissions/{userId}")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> GetAvailablePermissionsForUser(int userId)
         {
             try
@@ -192,7 +196,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="permissionId">ID của quyền</param>
         /// <returns>Kết quả kiểm tra</returns>
         [HttpGet("can-grant/{targetUserId}/{permissionId}")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> CanGrantPermission(int targetUserId, int permissionId)
         {
             try
@@ -225,7 +229,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="daysBeforeExpiry">Số ngày trước khi hết hạn (mặc định 7 ngày)</param>
         /// <returns>Danh sách quyền sắp hết hạn</returns>
         [HttpGet("expiring")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> GetExpiringPermissions([FromQuery] int daysBeforeExpiry = 7)
         {
             try
@@ -252,7 +256,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="request">Thông tin gia hạn quyền</param>
         /// <returns>Kết quả gia hạn</returns>
         [HttpPut("extend")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> ExtendPermission([FromBody] ExtendPermissionRequest request)
         {
             try
@@ -300,7 +304,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <returns>Số lượng quyền đã được đánh dấu hết hạn</returns>
         [HttpPost("cleanup-expired")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> CleanupExpiredPermissions()
         {
             try
@@ -328,7 +332,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="adminUserId">ID của admin (optional, nếu không có thì lấy của admin hiện tại)</param>
         /// <returns>Lịch sử gán quyền</returns>
         [HttpGet("history")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> GetPermissionHistoryByAdmin([FromQuery] int? adminUserId = null)
         {
             try
@@ -360,7 +364,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// </summary>
         /// <returns>Danh sách quyền tạm thời đang hoạt động</returns>
         [HttpGet("active")]
-        [Authorize(Roles = "Org_leader,Admin_org")]
+        [Authorize(Roles = "ORG_LEADER,ADMIN_ORG")]
         public async Task<IActionResult> GetAllActiveTemporaryPermissions()
         {
             try
@@ -465,26 +469,15 @@ namespace Project.WebAPI.Controllers.Auth
 
         private int GetCurrentUserId()
         {
-            try
-            {
-                var userIdClaim = User.FindFirst("UserId")?.Value ?? User.FindFirst("sub")?.Value ?? User.FindFirst("id")?.Value;
-                if (int.TryParse(userIdClaim, out int userId))
-                {
-                    return userId;
-                }
-                return 0;
-            }
-            catch
-            {
-                return 0;
-            }
+            return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
         }
+
 
         private bool IsCurrentUserAdmin()
         {
             try
             {
-                return User.IsInRole("Org_leader") || User.IsInRole("Admin_org");
+                return User.IsInRole("ORG_LEADER") || User.IsInRole("ADMIN_ORG");
             }
             catch
             {

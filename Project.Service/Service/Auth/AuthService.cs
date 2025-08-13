@@ -202,7 +202,7 @@ namespace Project.Service.Service.Auth
                 // Lấy Jti từ Access Token để liên kết với Refresh Token
                 var jti = Guid.NewGuid().ToString();
                 // Generate JWT Access Token
-                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30), jti);
+                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(300), jti);
 
                 if (string.IsNullOrEmpty(accessToken))
                 {
