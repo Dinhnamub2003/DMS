@@ -31,7 +31,7 @@ namespace Project.Service.Service.TrackingBookManager
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<Result<TrackingBookViewModel>> AddTrackingBookAsync(TrackingBookAddModel trackingBookAdd)
+        public async Task<Result<TrackingBookViewModel>> AddOutcomingTrackingBookAsync(OutcomingTrackingBookAddModel trackingBookAdd)
         {
             try
             {
@@ -97,21 +97,21 @@ namespace Project.Service.Service.TrackingBookManager
 
                 if (trackingBook.Administrators != null)
                 {
-                    foreach (var admin in trackingBook.Administrators)
+                    foreach (var admin in trackingBookAdd.Administrators)
                     {
                         var administrator = new Administrator
                         {
-                            UserId = admin.UserId,
+                            UserId = admin,
                             TrackingBookId = trackingBookId,
                             CreatedDate = DateTimeOffset.UtcNow
                         };
                         _unitOfWork.AdministratorRepository.Add(administrator);
                         await _unitOfWork.SaveChangesAsync();
 
-                        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(admin.UserId);
+                        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(admin);
                         if (user == null)
                         {
-                            return Result<TrackingBookViewModel>.Failure($"Không tìm thấy người dùng với ID {admin.UserId}.");
+                            return Result<TrackingBookViewModel>.Failure($"Không tìm thấy người dùng với ID {admin}.");
                         }
 
                         var orgId = user.OrganizationId ?? 0;
@@ -142,21 +142,21 @@ namespace Project.Service.Service.TrackingBookManager
 
                 if (trackingBook.Followers != null)
                 {
-                    foreach (var follower in trackingBook.Followers)
+                    foreach (var follower in trackingBookAdd.Followers)
                     {
                         var followerEntity = new Follower
                         {
-                            UserId = follower.UserId,
+                            UserId = follower,
                             TrackingBookId = trackingBookId,
                             CreatedDate = DateTimeOffset.UtcNow
                         };
                         _unitOfWork.FollowerRepository.Add(followerEntity);
                         await _unitOfWork.SaveChangesAsync();
 
-                        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(follower.UserId);
+                        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(follower);
                         if (user == null)
                         {
-                            return Result<TrackingBookViewModel>.Failure($"Không tìm thấy người dùng với ID {follower.UserId}.");
+                            return Result<TrackingBookViewModel>.Failure($"Không tìm thấy người dùng với ID {follower}.");
                         }
 
                         var orgId = user.OrganizationId ?? 0;
@@ -168,7 +168,7 @@ namespace Project.Service.Service.TrackingBookManager
 
                         var followerView = new FollowerViewModel
                         {
-                            Id = follower.Id,
+                            Id = follower,
                             Email = user.Email,
                             Avatar = user.Avatar,
                             OrganizationId = user.OrganizationId,
@@ -275,6 +275,7 @@ namespace Project.Service.Service.TrackingBookManager
 
                     var newReferenceTemplate = new ReferenceTemplate
                     {
+                        TrackingBookId = trackingBook.Id,
                         TemplateReferenceNumber = trackingBookAdd.ReferenceTemplate?.TemplateReferenceNumber ?? "",
                         ValueReferenceNumber = valueReferenceTemplate,
                         NumberingType = trackingBookAdd.ReferenceTemplate?.NumberingType == NumberingType.NumberingByRegister ? NumberingType.NumberingByRegister : NumberingType.NumberingByRegisterAndDocumentType,
@@ -282,6 +283,7 @@ namespace Project.Service.Service.TrackingBookManager
                     };
                     _unitOfWork.ReferenceTemplateRepository.Add(newReferenceTemplate);
                     await _unitOfWork.SaveChangesAsync();
+                    trackingBookView.TemplateReference = newReferenceTemplate.ValueReferenceNumber;
                 }
                 else
                 {
@@ -303,6 +305,191 @@ namespace Project.Service.Service.TrackingBookManager
                         _unitOfWork.TrackingBookCategoryRepository.Add(trackingBookCategory);
                         await _unitOfWork.SaveChangesAsync();
                     }
+                }
+
+                return Result<TrackingBookViewModel>.Success(trackingBookView);
+            }
+            catch (DbUpdateException dbEx)
+            {
+                return Result<TrackingBookViewModel>.Failure($"Lỗi cơ sở dữ liệu khi thêm sổ theo dõi: {dbEx.InnerException?.Message ?? dbEx.Message}");
+            }
+            catch (Exception ex)
+            {
+                return Result<TrackingBookViewModel>.Failure($"Có lỗi xảy ra khi thêm sổ theo dõi: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<TrackingBookViewModel>> AddIncomingTrackingBookAsync(IncomingTrackingBookAddModel trackingBookAdd)
+        {
+            try
+            {
+                if (trackingBookAdd == null)
+                {
+                    return Result<TrackingBookViewModel>.Failure("Dữ liệu đầu vào không hợp lệ.");
+                }
+                var dump = 0;
+                if (trackingBookAdd.DisplayOrderNumber == null)
+                {
+                    var noMaxTrackingBook = await _unitOfWork.TrackingBookRepository.GetQuery().Where(t => t.Type == TrackingBookType.OutcomingTrackingBook && t.OrganizationId == trackingBookAdd.OrganizationId && !t.IsDeleted && t.EndDate >= DateTime.UtcNow)
+                            .OrderByDescending(t => t.DisplayOrderNumber)
+                            .Select(t => t.DisplayOrderNumber)
+                            .FirstOrDefaultAsync();
+                    dump = noMaxTrackingBook + 1;
+                }
+                var trackingBook = new TrackingBook
+                {
+                    Name = trackingBookAdd.Name,
+                    Status = TrackingBookStatus.Active,
+                    Type = trackingBookAdd.Type,
+                    StartDate = trackingBookAdd.StartDate ?? DateTime.UtcNow,
+                    EndDate = trackingBookAdd.EndDate ?? DateTime.UtcNow.AddYears(1),
+                    ResetBook = trackingBookAdd.ResetBook,
+                    OrganizationId = trackingBookAdd.OrganizationId ?? 0,
+                    StartNumber = trackingBookAdd.StartNumber,
+                    DisplayOrderNumber = (int)((trackingBookAdd.DisplayOrderNumber == null) ? dump : trackingBookAdd.DisplayOrderNumber),
+                    CreatedDate = DateTimeOffset.UtcNow
+                };
+
+                _unitOfWork.TrackingBookRepository.Add(trackingBook);
+                var saveResult = await _unitOfWork.SaveChangesAsync();
+
+                if (saveResult == 0 || trackingBook.Id == 0)
+                {
+                    return Result<TrackingBookViewModel>.Failure("Không thể lưu sổ theo dõi vào cơ sở dữ liệu.");
+                }
+
+                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(trackingBook.OrganizationId);
+                var trackingBookCategories = new List<TrackingBookCategoryViewModel>();
+                var administrators = new List<AdministratorViewModel>();
+                var followers = new List<FollowerViewModel>();
+
+                var trackingBookView = new TrackingBookViewModel
+                {
+                    Id = trackingBook.Id,
+                    Name = trackingBook.Name,
+                    Status = trackingBook.Status.ToString(),
+                    Type = trackingBook.Type.ToString(),
+                    StartNumber = trackingBook.StartNumber.ToString(),
+                    DisplayOrderNumber = trackingBook.DisplayOrderNumber.ToString(),
+                    StartDate = trackingBook.StartDate,
+                    EndDate = trackingBook.EndDate,
+                    ResetBook = trackingBook.ResetBook,
+                    OrganizationId = trackingBook.OrganizationId,
+                    OrganizationName = organization?.Name ?? "Chưa xác định",
+                    CreatedDate = trackingBook.CreatedDate,
+                    IsDeleted = false,
+                    DeleteAt = null
+                };
+
+                var trackingBookId = trackingBook.Id;
+
+                if (trackingBook.Administrators != null)
+                {
+                    foreach (var admin in trackingBookAdd.Administrators)
+                    {
+                        var administrator = new Administrator
+                        {
+                            UserId = admin,
+                            TrackingBookId = trackingBookId,
+                            CreatedDate = DateTimeOffset.UtcNow
+                        };
+                        _unitOfWork.AdministratorRepository.Add(administrator);
+                        await _unitOfWork.SaveChangesAsync();
+
+                        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(admin);
+                        if (user == null)
+                        {
+                            return Result<TrackingBookViewModel>.Failure($"Không tìm thấy người dùng với ID {admin}.");
+                        }
+
+                        var orgId = user.OrganizationId ?? 0;
+                        var organizationTemp = await _unitOfWork.OrganizationRepository.GetQuery()
+                            .FirstOrDefaultAsync(o => o.Id == orgId);
+                        var depId = user.DeptId ?? 0;
+                        var departmentTemp = await _unitOfWork.DepartmentRepository.GetQuery()
+                            .FirstOrDefaultAsync(d => d.Id == depId);
+
+                        var administratorView = new AdministratorViewModel
+                        {
+                            Id = administrator.Id,
+                            Email = user.Email,
+                            Avatar = user.Avatar,
+                            OrganizationId = user.OrganizationId,
+                            OrganizationName = organizationTemp?.Name ?? "Chưa xác định",
+                            DeptId = user.DeptId,
+                            DepartmentName = departmentTemp?.Name ?? "Chưa xác định",
+                            RoleName = user.RoleName,
+                            RoleDisplayName = user.RoleDisplayName,
+                            FullName = user.FullName,
+                            DisplayName = user.DisplayName
+                        };
+                        administrators.Add(administratorView);
+                    }
+                }
+                trackingBookView.Administrators = administrators;
+
+                if (trackingBook.Followers != null)
+                {
+                    foreach (var follower in trackingBookAdd.Followers)
+                    {
+                        var followerEntity = new Follower
+                        {
+                            UserId = follower,
+                            TrackingBookId = trackingBookId,
+                            CreatedDate = DateTimeOffset.UtcNow
+                        };
+                        _unitOfWork.FollowerRepository.Add(followerEntity);
+                        await _unitOfWork.SaveChangesAsync();
+
+                        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(follower);
+                        if (user == null)
+                        {
+                            return Result<TrackingBookViewModel>.Failure($"Không tìm thấy người dùng với ID {follower}.");
+                        }
+
+                        var orgId = user.OrganizationId ?? 0;
+                        var organizationTemp = await _unitOfWork.OrganizationRepository.GetQuery()
+                            .FirstOrDefaultAsync(o => o.Id == orgId);
+                        var depId = user.DeptId ?? 0;
+                        var departmentTemp = await _unitOfWork.DepartmentRepository.GetQuery()
+                            .FirstOrDefaultAsync(d => d.Id == depId);
+
+                        var followerView = new FollowerViewModel
+                        {
+                            Id = follower,
+                            Email = user.Email,
+                            Avatar = user.Avatar,
+                            OrganizationId = user.OrganizationId,
+                            OrganizationName = organizationTemp?.Name ?? "Chưa xác định",
+                            DeptId = user.DeptId,
+                            DepartmentName = departmentTemp?.Name ?? "Chưa xác định",
+                            RoleName = user.RoleName,
+                            RoleDisplayName = user.RoleDisplayName,
+                            FullName = user.FullName,
+                            DisplayName = user.DisplayName
+                        };
+                        followers.Add(followerView);
+                    }
+                }
+                trackingBookView.Followers = followers;
+
+                var categories = trackingBookAdd.TrackingBookCategories ?? new int[0];
+                for (int i = 0; i < categories.Length; i++)
+                {
+                    var currentNumber = await _unitOfWork.TrackingBookCategoryRepository.GetQuery()
+                            .Where(x => x.CategoryId == categories[i])
+                            .OrderByDescending(x => x.CreatedDate)
+                            .Select(x => x.CurrentNumber)
+                            .FirstOrDefaultAsync();
+
+                    var trackingBookCategory = new TrackingBookCategory
+                    {
+                        CategoryId = categories[i],
+                        TrackingBookId = trackingBookId,
+                        CurrentNumber = currentNumber + 1,
+                    };
+                    _unitOfWork.TrackingBookCategoryRepository.Add(trackingBookCategory);
+                    await _unitOfWork.SaveChangesAsync();
                 }
 
                 return Result<TrackingBookViewModel>.Success(trackingBookView);
@@ -452,6 +639,18 @@ namespace Project.Service.Service.TrackingBookManager
                         IsDeleted = trackingBook.IsDeleted,
                         DeleteAt = trackingBook.DeleteAt
                     };
+                    if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
+                    {
+                        var rf = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
+                            .Where(rt => rt.TrackingBookId == trackingBook.Id)
+                            .FirstOrDefaultAsync();
+
+                        trackingBookView.TemplateReference = rf?.ValueReferenceNumber;
+                    }
+                    else
+                    {
+                        trackingBookView.TemplateReference = null;
+                    }
                     trackingBookList.Add(trackingBookView);
                 }
 
@@ -596,39 +795,24 @@ namespace Project.Service.Service.TrackingBookManager
                     Followers = listFollower,
                     TrackingBookCategories = trackingBookCategories
                 };
+                if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
+                {
+                    var rf = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
+                        .Where(rt => rt.TrackingBookId == trackingBook.Id)
+                        .FirstOrDefaultAsync();
+
+                    trackingBookView.TemplateReference = rf?.ValueReferenceNumber;
+                }
+                else
+                {
+                    trackingBookView.TemplateReference = null;
+                }
 
                 return Result<TrackingBookViewModel>.Success(trackingBookView);
             }
             catch (Exception ex)
             {
                 return Result<TrackingBookViewModel>.Failure($"Có lỗi xảy ra khi lấy thông tin sổ theo dõi: {ex.Message}");
-            }
-        }
-
-        public async Task<Result<bool>> RestoreTrackingBookAsync(int trackingBookId)
-        {
-            try
-            {
-                var trackingBook = await _unitOfWork.TrackingBookRepository.GetQuery()
-                    .Where(t => t.Id == trackingBookId && t.IsDeleted)
-                    .FirstOrDefaultAsync();
-                if (trackingBook == null)
-                {
-                    return Result<bool>.Failure("Không tìm thấy sổ theo dõi đã bị xóa.");
-                }
-                trackingBook.IsDeleted = false;
-                trackingBook.DeleteAt = null;
-                _unitOfWork.TrackingBookRepository.Update(trackingBook);
-                var saveResult = await _unitOfWork.SaveChangesAsync();
-                if (saveResult == 0)
-                {
-                    return Result<bool>.Failure("Không thể khôi phục sổ theo dõi.");
-                }
-                return Result<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Có lỗi xảy ra: {ex.Message}");
             }
         }
 
@@ -646,11 +830,6 @@ namespace Project.Service.Service.TrackingBookManager
                     return Result<bool>.Failure("Không tìm thấy sổ theo dõi.");
                 }
                 trackingBook.Name = trackingBookUpdate.Name;
-                trackingBook.Status = trackingBookUpdate.Status;
-                trackingBook.Type = trackingBookUpdate.Type;
-                trackingBook.StartDate = trackingBookUpdate.StartDate ?? DateTime.UtcNow;
-                trackingBook.EndDate = trackingBookUpdate.EndDate ?? DateTime.UtcNow.AddYears(1);
-                trackingBook.ResetBook = trackingBookUpdate.ResetBook;
                 trackingBook.ModifiedDate = DateTimeOffset.UtcNow;
                 _unitOfWork.TrackingBookRepository.Update(trackingBook);
                 await _unitOfWork.SaveChangesAsync();
@@ -711,40 +890,6 @@ namespace Project.Service.Service.TrackingBookManager
                         administrator.DeleteAt = DateTimeOffset.UtcNow;
                         administrator.IsDeleted = true;
                         _unitOfWork.AdministratorRepository.Update(administrator);
-                    }
-                }
-                var categories = trackingBookUpdate.TrackingBookCategories ?? Array.Empty<int>();
-                var categoriesCurrent = await _unitOfWork.TrackingBookCategoryRepository.GetQuery()
-                    .Where(x => x.TrackingBookId == trackingBookId)
-                    .Select(x => x.CategoryId)
-                    .ToListAsync();
-                var categoriesToAdd = categories.Except(categoriesCurrent).ToList();
-                foreach (var categoryId in categoriesToAdd)
-                {
-                    var currentNumber = await _unitOfWork.TrackingBookCategoryRepository.GetQuery()
-                        .Where(x => x.CategoryId == categoryId)
-                        .OrderByDescending(x => x.CreatedDate)
-                        .Select(x => x.CurrentNumber)
-                        .FirstOrDefaultAsync();
-                    var trackingBookCategory = new TrackingBookCategory
-                    {
-                        CategoryId = categoryId,
-                        TrackingBookId = trackingBookId,
-                        CurrentNumber = currentNumber + 1,
-                    };
-                    _unitOfWork.TrackingBookCategoryRepository.Add(trackingBookCategory);
-                }
-                var categoriesToRemove = categoriesCurrent.Except(categories).ToList();
-                foreach (var categoryId in categoriesToRemove)
-                {
-                    var trackingBookCategory = await _unitOfWork.TrackingBookCategoryRepository.GetQuery()
-                        .Where(x => x.TrackingBookId == trackingBookId && x.CategoryId == categoryId)
-                        .FirstOrDefaultAsync();
-                    if (trackingBookCategory != null)
-                    {
-                        trackingBookCategory.DeleteAt = DateTimeOffset.UtcNow;
-                        trackingBookCategory.IsDeleted = true;
-                        _unitOfWork.TrackingBookCategoryRepository.Update(trackingBookCategory);
                     }
                 }
                 var finalSaveResult = await _unitOfWork.SaveChangesAsync();
