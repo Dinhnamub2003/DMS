@@ -12,7 +12,7 @@ namespace Project.WebAPI.Controllers.Doc
 
         public DocumentTrackingBookController(IDocumentTrackingBookService documentTrackingBookService)
         {
-            documentTrackingBookService = _documentTrackingBookService;
+            _documentTrackingBookService = documentTrackingBookService;
         }
 
         [HttpPost]

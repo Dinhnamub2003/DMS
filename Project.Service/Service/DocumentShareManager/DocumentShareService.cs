@@ -270,7 +270,7 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync( DocumentShareFilterModel filter)
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId, DocumentShareFilterModel filter)
         {
             try
             {
@@ -301,8 +301,12 @@ namespace Project.Service.Service.DocumentShareManager
                 if (filter.DocumentType != 0)
                     query = query.Where(x => x.Document.Type == filter.DocumentType);
 
-                if (filter.CreatedBy != 0)
-                    query = query.Where(x => x.CreatedBy == filter.CreatedBy);
+                if ( filter.CreatedBy != null)
+                    query = query.Where(x => x.Document.CreatedBy == filter.CreatedBy);
+                else
+                {
+                    query= query.Where(x => x.UserId == userId);
+                }
 
                 var projectedQuery = query
                      .OrderByDescending(x => x.CreatedDate)
@@ -317,6 +321,7 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
             }
         }
+
 
 
 

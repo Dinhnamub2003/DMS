@@ -22,6 +22,7 @@ using Project.Service.Service.DocumentHistoryManager;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
+using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.DocumentTransferManager;
 using Project.Service.Service.Email;
 using Project.Service.Service.Email.QueueService;
