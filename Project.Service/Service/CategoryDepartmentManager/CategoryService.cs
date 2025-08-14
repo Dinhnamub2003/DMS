@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.EntityFrameworkCore;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
@@ -31,17 +32,31 @@ namespace Project.Service.Service.CategoryManager
             }
         }
 
-        public async Task<Result<List<Category>>> GetCategoriesByListId(List<int> categoryId)
+        public async Task<Result<List<Category>>> GetCategoriesByListId(List<int> categoryId, int userId)
         {
             try
             {
                 if (categoryId == null || !categoryId.Any())
-                    return Result<List<Category>>.Failure("Category null");
+                    return Result<List<Category>>.Failure("Danh sách CategoryId rỗng.");
 
+                // Lấy DeptId của user
+                var deptId = await unitOfWork.AppUserRepository
+                    .GetQuery()
+                    .Where(u => u.Id == userId && !u.IsDeleted)
+                    .Select(u => u.DeptId)
+                    .FirstOrDefaultAsync();
+
+                if (deptId == 0)
+                    return Result<List<Category>>.Failure("Không tìm thấy phòng ban của người dùng.");
+
+                // Lấy category theo list Id và DeptId
                 var categories = await unitOfWork.CategoryRepository
                     .GetQuery()
-                    .Where(c => categoryId.Contains(c.Id))
+                    .Where(c => categoryId.Contains(c.Id) && c.DeptId == deptId && !c.IsDeleted)
                     .ToListAsync();
+
+                if (!categories.Any())
+                    return Result<List<Category>>.Failure("Không tìm thấy danh mục nào phù hợp.");
 
                 return Result<List<Category>>.Success(categories);
             }
@@ -50,17 +65,20 @@ namespace Project.Service.Service.CategoryManager
                 return Result<List<Category>>.Failure($"Error when fetching category: {ex.Message}");
             }
         }
+            
+            
 
 
         public async Task<Result<List<Category>>> GetCategoriesByUserId(int userId, string? keyword = null)
         {
             try
             {
-                var categories = await unitOfWork.CategoryRepository
-                    .GetQuery()
-                    .Where(u => u.Id == userId)
-                    .SelectMany(u => u.Department.Categories)
-                    .ToListAsync();
+                var categories = await unitOfWork.AppUserRepository
+                   .GetQuery()
+                   .Where(u => u.Id == userId)
+                   .SelectMany(u => u.Department.Categories)
+                   .ToListAsync();
+
 
                 if (categories == null || !categories.Any())
                 {

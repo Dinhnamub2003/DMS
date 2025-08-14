@@ -328,7 +328,7 @@ namespace Project.Service.Service.DocumentShareManager
             try
             {
                 var shared = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .FirstOrDefaultAsync(ds => ds.DocumentId == documentSharedId && !ds.IsDeleted && ds.UserId == userId);
+                    .FirstOrDefaultAsync(ds => ds.DocumentId == documentSharedId && !ds.IsDeleted && (ds.UserId == userId || ds.Document.CreatedBy == userId));
 
                 if (shared == null)
                 {
@@ -606,7 +606,7 @@ namespace Project.Service.Service.DocumentShareManager
                         .ThenInclude(d => d.FileUploads)
                     .Include(d => d.Document.DocumentFeedbacks)
                     .Include(d => d.Document.Category)
-                    .Where(ds => ds.User.Id == userId && ds.Document.Id == documentId)
+                    .Where(ds => (ds.User.Id == userId || ds.CreatedBy == userId) && ds.Document.Id == documentId)
                     .ToListAsync();
 
                 if (sharedList.Count == 0)

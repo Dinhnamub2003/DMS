@@ -37,7 +37,7 @@ namespace Project.WebAPI.Controllers.Category
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await categoryService.GetCategoriesByListId(id);
+            var result = await categoryService.GetCategoriesByListId(id, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh mục thành công" })
                 : BadRequest(new { success = false, message = result.Error });
