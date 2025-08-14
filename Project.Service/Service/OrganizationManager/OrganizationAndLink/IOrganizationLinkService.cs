@@ -159,6 +159,47 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         Task<int> CleanupExpiredTokensAsync();
 
         #endregion
+
+
+        #region Linked Organizations
+        /// <summary>
+        /// Lấy danh sách tổ chức liên kết với tổ chức của mình, bao gồm chi tiết phòng ban và chuyên viên.
+        /// Hỗ trợ tìm kiếm theo tên tổ chức, tên phòng ban hoặc tên chuyên viên.
+        /// </summary>
+        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
+        /// <param name="organizationSearchTerm">Từ khóa tìm kiếm theo tên tổ chức.</param>
+        /// <param name="departmentSearchTerm">Từ khóa tìm kiếm theo tên phòng ban.</param>
+        /// <param name="roleSearchTerm">Từ khóa tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên.</param>
+        /// <param name="pageIndex">Trang hiện tại.</param>
+        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <returns>Danh sách các tổ chức liên kết với chi tiết.</returns>
+        Task<ResponseModel<List<LinkedOrganizationDetailModel>>> GetDetailedLinkedOrganizationsAsync(int organizationId, string organizationSearchTerm = "", string departmentSearchTerm = "", string roleSearchTerm = "", int pageIndex = 1, int pageSize = 20);
+
+        /// <summary>
+        /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản).
+        /// Hỗ trợ tìm kiếm theo tên tổ chức.
+        /// </summary>
+        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
+        /// <param name="searchTerm">Từ khóa tìm kiếm (tên tổ chức).</param>
+        /// <param name="pageIndex">Trang hiện tại.</param>
+        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <returns>Danh sách các tổ chức liên kết.</returns>
+        Task<ResponseModel<List<SimpleOrganizationViewModel>>> GetSimpleLinkedOrganizationsAsync(int organizationId, string searchTerm = "", int pageIndex = 1, int pageSize = 20);
+
+        /// <summary>
+        /// Lấy danh sách các tổ chức chưa liên kết với tổ chức hiện tại và không phải là chính tổ chức đó.
+        /// Cũng loại trừ các tổ chức có lời mời đang chờ xử lý.
+        /// </summary>
+        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
+        /// <param name="searchTerm">Từ khóa tìm kiếm.</param>
+        /// <param name="pageIndex">Trang hiện tại.</param>
+        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <returns>Danh sách các tổ chức có thể liên kết.</returns>
+        Task<ResponseModel<List<SimpleOrganizationViewModel>>> GetUnlinkedOrganizationsAsync(int organizationId, string searchTerm = "", int pageIndex = 1, int pageSize = 20);
+
+
+        #endregion
+
     }
 
 }

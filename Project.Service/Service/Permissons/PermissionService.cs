@@ -25,8 +25,9 @@ namespace Project.Service.Service.Permissons
         private readonly PermissionNotificationOptions _notificationOptions; // Thêm dòng này
 
         // Các role có quyền quản lý permission
-        private readonly List<string> _adminRoles = new() { "Org_leader", "Admin_org" };
-
+        private readonly List<string> _adminRoles = new() { "ORG_LEADER", "ADMIN_ORG" };
+        
+            
         public PermissionService(
             IUnitOfWork unitOfWork,
             IMapper mapper,

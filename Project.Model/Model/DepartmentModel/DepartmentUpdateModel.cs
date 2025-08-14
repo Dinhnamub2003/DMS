@@ -23,5 +23,7 @@ namespace Project.Model.Model.DepartmentModel
         public int OrganizationId { get; set; }
 
         public int Status { get; set; }
+        // OrganizationId thường không được cập nhật trực tiếp qua đây,
+        // nếu có nhu cầu thì thêm vào.
     }
 }
