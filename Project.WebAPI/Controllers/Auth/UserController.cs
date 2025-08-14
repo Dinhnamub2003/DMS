@@ -199,7 +199,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="id">User ID</param>
         /// <param name="profileModel">Dữ liệu profile cần cập nhật</param>
         /// <returns>Kết quả cập nhật</returns>
-        [HttpPut("/update-profile")]
+        [HttpPut("update-profile")]
         public async Task<IActionResult> UpdateProfile( [FromBody] UserProfileUpdateModel profileModel)
         {
             try
@@ -257,7 +257,7 @@ namespace Project.WebAPI.Controllers.Auth
         /// <param name="id">User ID</param>
         /// <param name="avatarFile">File avatar</param>
         /// <returns>Kết quả cập nhật</returns>
-        [HttpPut("/update-avatar")]
+        [HttpPut("update-avatar")]
         public async Task<IActionResult> UpdateAvatar( IFormFile avatarFile)
         {
             try

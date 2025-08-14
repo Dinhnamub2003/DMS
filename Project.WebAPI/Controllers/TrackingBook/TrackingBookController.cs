@@ -1,26 +1,43 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Project.Service.Service.TrackingBookManager;
-using Project.Model.Model.TrackingBookModel;
 using Project.Data.Enum;
-using System.ComponentModel.DataAnnotations;
+using Project.Model.Model.TrackingBookModel;
+using Project.Service.Service.Permissons;
+using Project.Service.Service.TrackingBookManager;
 using Project.Shared.Common;
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.TrackingBook
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class TrackingBookController : ControllerBase
+    public class TrackingBookController(ITrackingBookService trackingBookService, IPermissionService permissionService) : ControllerBase
     {
-        private readonly ITrackingBookService _trackingBookService;
-
-        public TrackingBookController(ITrackingBookService trackingBookService)
+        private readonly ITrackingBookService _trackingBookService = trackingBookService;
+        private int UserId
         {
-            _trackingBookService = trackingBookService;
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
         }
-
         [HttpPost("/add_incoming_trackingbook")]
         public async Task<IActionResult> AddInComingTrackingBook([FromBody] IncomingTrackingBookAddModel trackingBookAdd)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -46,6 +63,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
         [HttpPost("/add_outcoming_trackingbook")]
         public async Task<IActionResult> AddOutComingTrackingBook([FromBody] OutcomingTrackingBookAddModel trackingBookAdd)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -71,6 +101,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTrackingBookById([FromRoute] int id)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (id <= 0)
             {
                 return BadRequest(new
@@ -105,6 +148,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
             [FromQuery] TrackingBookType? trackingBookType = null,
             [FromQuery] int[]? categories = null)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (organizationId <= 0)
             {
                 return BadRequest(new
@@ -140,6 +196,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
             [FromRoute] int id,
             [FromBody] TrackingBookUpdateModel trackingBookUpdate)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "EDIT_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (id <= 0)
             {
                 return BadRequest(new
@@ -175,6 +244,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
         [HttpPost("{id}/delete")]
         public async Task<IActionResult> DeleteTrackingBook([FromRoute] int id)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "EDIT_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (id <= 0)
             {
                 return BadRequest(new
@@ -207,6 +289,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
             [FromRoute] int id,
             [FromBody] ChangeStatusRequest request)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "EDIT_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (id <= 0)
             {
                 return BadRequest(new
@@ -242,6 +337,19 @@ namespace Project.WebAPI.Controllers.TrackingBook
         [HttpPut("store-document-to-trackingbook")]
         public async Task<IActionResult> StoreDocumentToTrackingBook([FromQuery] int documentId, [FromQuery] int trackingBookId)
         {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);

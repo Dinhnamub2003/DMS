@@ -25,16 +25,15 @@ namespace Project.Model.Model.DocumentModel
        
 
         public bool IsDeletable { get; set; } 
-        public string Request { get; set; }
-        public string CreatedDate { get; set; }
-        public string ModifiedDate { get; set; }
+        public string? Request { get; set; }
+        public string ?CreatedDate { get; set; }
+        public string? ModifiedDate { get; set; }
         public DocumentGoViewModel? DocumentDetail { get; set; }
-        //public List<FileUploadViewModel> MainFiles { get; set; } // File chính
-        //public List<FileUploadViewModel> RelatedFiles { get; set; } // File đính kèm
 
-        public List<DocumentFeedbackViewModel>? DocumentFeedbackView { get; set; }
-        public List<string> SharedToUserNames { get; set; } = new(); // Danh sách người được chia sẻ
+
+        //public List<DocumentFeedbackViewModel>? DocumentFeedbackView { get; set; }
         public string? SharedByUserName { get; set; } 
+        public List<DocumentShareDetailModel>? DocumentShareDetail { get; set; } 
 
     }
 }

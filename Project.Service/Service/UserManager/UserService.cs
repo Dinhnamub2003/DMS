@@ -757,5 +757,390 @@ namespace Project.Service.Service.UserManager
                 };
             }
         }
+
+        // User Management CRUD Methods
+
+        public async Task<Result<PaginatedList<UserManageModel>>> GetUsersManagementAsync(int pageIndex, int pageSize, string? keyword = null, int? organizationId = null, int? departmentId = null, int? roleId = null)
+        {
+            _logger.LogInformation("Getting users management with pagination. PageIndex: {PageIndex}, PageSize: {PageSize}, Keyword: {Keyword}, OrganizationId: {OrganizationId}, DepartmentId: {DepartmentId}, RoleId: {RoleId}", 
+                pageIndex, pageSize, keyword, organizationId, departmentId, roleId);
+
+            try
+            {
+                var query = _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Organization)
+                    .Include(u => u.Department)
+                    .Include(u => u.Role)
+                    .Where(u => !u.IsDeleted);
+
+                // Apply filters
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    query = query.Where(u => u.FirstName.Contains(keyword) || 
+                                           u.LastName.Contains(keyword) || 
+                                           u.UserName.Contains(keyword) ||
+                                           u.Email.Contains(keyword) ||
+                                           (u.FirstName + " " + u.LastName).Contains(keyword));
+                }
+
+                if (organizationId.HasValue)
+                {
+                    query = query.Where(u => u.OrganizationId == organizationId.Value);
+                }
+
+                if (departmentId.HasValue)
+                {
+                    query = query.Where(u => u.DeptId == departmentId.Value);
+                }
+
+                if (roleId.HasValue)
+                {
+                    query = query.Where(u => u.RoleId == roleId.Value);
+                }
+
+                query = query.OrderBy(u => u.FirstName).ThenBy(u => u.LastName);
+
+                var paginatedUsers = await PaginatedList<AppUser>.CreateAsync(query, pageIndex, pageSize);
+
+                var userManageModels = new List<UserManageModel>();
+
+                foreach (var user in paginatedUsers)
+                {
+                    var manageModel = _mapper.Map<UserManageModel>(user);
+                    userManageModels.Add(manageModel);
+                }
+
+                var result = new PaginatedList<UserManageModel>(
+                    userManageModels,
+                    paginatedUsers.TotalPages,
+                    paginatedUsers.PageIndex,
+                    pageSize
+                );
+
+                _logger.LogInformation("Successfully retrieved {Count} users for management", userManageModels.Count);
+                return Result<PaginatedList<UserManageModel>>.Success(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting users management");
+                return Result<PaginatedList<UserManageModel>>.Failure($"Lỗi khi lấy danh sách người dùng: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<UserManageModel>> GetUserManagementByIdAsync(int id)
+        {
+            _logger.LogInformation("Getting user management by ID: {Id}", id);
+
+            try
+            {
+                var user = await _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Organization)
+                    .Include(u => u.Department)
+                    .Include(u => u.Role)
+                    .FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
+
+                if (user == null)
+                {
+                    return Result<UserManageModel>.Failure("Không tìm thấy người dùng");
+                }
+
+                var manageModel = _mapper.Map<UserManageModel>(user);
+
+                _logger.LogInformation("Successfully retrieved user management: {UserName}", user.UserName);
+                return Result<UserManageModel>.Success(manageModel);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting user management by ID: {Id}", id);
+                return Result<UserManageModel>.Failure($"Lỗi khi lấy thông tin người dùng: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<UserManageModel>> CreateUserAsync(UserAddModel model, int createdBy)
+        {
+            _logger.LogInformation("Creating user: {UserName} by user {CreatedBy}", model.UserName, createdBy);
+
+            try
+            {
+                // Check if username already exists
+                var existingUsername = await _userManager.FindByNameAsync(model.UserName);
+                if (existingUsername != null)
+                {
+                    return Result<UserManageModel>.Failure("Tên đăng nhập đã tồn tại");
+                }
+
+                // Check if email already exists
+                var existingEmail = await _userManager.FindByEmailAsync(model.Email);
+                if (existingEmail != null)
+                {
+                    return Result<UserManageModel>.Failure("Email đã tồn tại");
+                }
+
+                // Check if organization exists
+                var organizationExists = await _unitOfWork.OrganizationRepository.GetQuery()
+                    .AnyAsync(o => o.Id == model.OrganizationId && !o.IsDeleted);
+
+                if (!organizationExists)
+                {
+                    return Result<UserManageModel>.Failure("Tổ chức không tồn tại");
+                }
+
+                // Check if department exists (if provided)
+                if (model.DeptId.HasValue)
+                {
+                    var departmentExists = await _unitOfWork.DepartmentRepository.GetQuery()
+                        .AnyAsync(d => d.Id == model.DeptId.Value && !d.IsDeleted);
+
+                    if (!departmentExists)
+                    {
+                        return Result<UserManageModel>.Failure("Phòng ban không tồn tại");
+                    }
+                }
+
+                var user = new AppUser
+                {
+                    UserName = model.UserName,
+                    Email = model.Email,
+                    FirstName = model.FirstName,
+                    LastName = model.LastName,
+                    Dob = model.Dob,
+                    Gender = model.Gender,
+                    Status = model.Status,
+                    OrganizationId = model.OrganizationId,
+                    DeptId = model.DeptId,
+                    RoleId = model.RoleId,
+                    EmailConfirmed = true, // Auto confirm for admin created users
+                    CreatedBy = createdBy,
+                    ModifiedBy = createdBy,
+                    CreatedDate = DateTimeOffset.Now,
+                    ModifiedDate = DateTimeOffset.Now,
+                    IsDeleted = false
+                };
+
+                var createResult = await _userManager.CreateAsync(user, model.Password);
+
+                if (!createResult.Succeeded)
+                {
+                    var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                    return Result<UserManageModel>.Failure($"Lỗi khi tạo người dùng: {errors}");
+                }
+
+                _logger.LogInformation("Successfully created user: {UserName} with ID: {Id}", user.UserName, user.Id);
+
+                // Return the created user
+                var result = await GetUserManagementByIdAsync(user.Id);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating user: {UserName}", model.UserName);
+                return Result<UserManageModel>.Failure($"Lỗi khi tạo người dùng: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<UserManageModel>> UpdateUserAsync(UserUpdateModel model, int modifiedBy)
+        {
+            _logger.LogInformation("Updating user ID: {Id} by user {ModifiedBy}", model.Id, modifiedBy);
+
+            try
+            {
+                var user = await _unitOfWork.AppUserRepository.GetQuery()
+                    .FirstOrDefaultAsync(u => u.Id == model.Id && !u.IsDeleted);
+
+                if (user == null)
+                {
+                    return Result<UserManageModel>.Failure("Không tìm thấy người dùng");
+                }
+
+                // Check if username already exists (exclude current user)
+                var existingUsername = await _userManager.FindByNameAsync(model.UserName);
+                if (existingUsername != null && existingUsername.Id != model.Id)
+                {
+                    return Result<UserManageModel>.Failure("Tên đăng nhập đã tồn tại");
+                }
+
+                // Check if email already exists (exclude current user)
+                var existingEmail = await _userManager.FindByEmailAsync(model.Email);
+                if (existingEmail != null && existingEmail.Id != model.Id)
+                {
+                    return Result<UserManageModel>.Failure("Email đã tồn tại");
+                }
+
+                // Check if organization exists
+                var organizationExists = await _unitOfWork.OrganizationRepository.GetQuery()
+                    .AnyAsync(o => o.Id == model.OrganizationId && !o.IsDeleted);
+
+                if (!organizationExists)
+                {
+                    return Result<UserManageModel>.Failure("Tổ chức không tồn tại");
+                }
+
+                // Check if department exists (if provided)
+                if (model.DeptId.HasValue)
+                {
+                    var departmentExists = await _unitOfWork.DepartmentRepository.GetQuery()
+                        .AnyAsync(d => d.Id == model.DeptId.Value && !d.IsDeleted);
+
+                    if (!departmentExists)
+                    {
+                        return Result<UserManageModel>.Failure("Phòng ban không tồn tại");
+                    }
+                }
+
+                // Update user
+                user.UserName = model.UserName;
+                user.Email = model.Email;
+                user.FirstName = model.FirstName;
+                user.LastName = model.LastName;
+                user.Dob = model.Dob;
+                user.Gender = model.Gender;
+                user.Status = model.Status;
+                user.OrganizationId = model.OrganizationId;
+                user.DeptId = model.DeptId;
+                user.RoleId = model.RoleId;
+                user.ModifiedBy = modifiedBy;
+                user.ModifiedDate = DateTimeOffset.Now;
+
+                _unitOfWork.AppUserRepository.Update(user);
+                await _unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation("Successfully updated user: {UserName} with ID: {Id}", user.UserName, user.Id);
+
+                // Return the updated user
+                var result = await GetUserManagementByIdAsync(user.Id);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating user ID: {Id}", model.Id);
+                return Result<UserManageModel>.Failure($"Lỗi khi cập nhật người dùng: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> CanDeleteUserAsync(int id)
+        {
+            try
+            {
+                var user = await _unitOfWork.AppUserRepository.GetQuery()
+                    .FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
+
+                if (user == null)
+                {
+                    return Result<bool>.Failure("Không tìm thấy người dùng");
+                }
+
+                // Check if user has created any documents
+                var hasDocuments = await _unitOfWork.DocumentRepository.GetQuery()
+                    .AnyAsync(d => d.CreatedBy == id && !d.IsDeleted);
+
+                if (hasDocuments)
+                {
+                    return Result<bool>.Failure("Không thể xóa người dùng vì đã tạo document");
+                }
+
+                // Check if user has document shares
+                var hasDocumentShares = await _unitOfWork.DocumentShareRepository.GetQuery()
+                    .AnyAsync(ds => (ds.CreatedBy == id || ds.UserId == id) && !ds.IsDeleted);
+
+                if (hasDocumentShares)
+                {
+                    return Result<bool>.Failure("Không thể xóa người dùng vì có liên quan đến chia sẻ document");
+                }
+
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error checking if user can be deleted: {Id}", id);
+                return Result<bool>.Failure($"Lỗi khi kiểm tra khả năng xóa người dùng: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> SoftDeleteUserAsync(int id, int deletedBy)
+        {
+            _logger.LogInformation("Soft deleting user ID: {Id} by user {DeletedBy}", id, deletedBy);
+
+            try
+            {
+                // Check if user can be deleted
+                var canDeleteResult = await CanDeleteUserAsync(id);
+                if (!canDeleteResult.IsSuccess)
+                {
+                    return canDeleteResult;
+                }
+
+                var user = await _unitOfWork.AppUserRepository.GetQuery()
+                    .FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted);
+
+                if (user == null)
+                {
+                    return Result<bool>.Failure("Không tìm thấy người dùng");
+                }
+
+                // Soft delete the user
+                user.IsDeleted = true;
+                user.DeleteAt = DateTimeOffset.Now;
+                user.ModifiedBy = deletedBy;
+                user.ModifiedDate = DateTimeOffset.Now;
+
+                _unitOfWork.AppUserRepository.Update(user);
+                await _unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation("Successfully soft deleted user: {UserName} with ID: {Id}", user.UserName, user.Id);
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error soft deleting user ID: {Id}", id);
+                return Result<bool>.Failure($"Lỗi khi xóa người dùng: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<bool>> RestoreUserManagementAsync(int id, int restoredBy)
+        {
+            _logger.LogInformation("Restoring user ID: {Id} by user {RestoredBy}", id, restoredBy);
+
+            try
+            {
+                var user = await _unitOfWork.AppUserRepository.GetQuery()
+                    .FirstOrDefaultAsync(u => u.Id == id && u.IsDeleted);
+
+                if (user == null)
+                {
+                    return Result<bool>.Failure("Không tìm thấy người dùng đã xóa");
+                }
+
+                // Check if username conflicts with existing users
+                var existingUsername = await _userManager.FindByNameAsync(user.UserName);
+                if (existingUsername != null && existingUsername.Id != id)
+                {
+                    return Result<bool>.Failure("Không thể khôi phục vì tên đăng nhập đã tồn tại");
+                }
+
+                // Check if email conflicts with existing users
+                var existingEmail = await _userManager.FindByEmailAsync(user.Email);
+                if (existingEmail != null && existingEmail.Id != id)
+                {
+                    return Result<bool>.Failure("Không thể khôi phục vì email đã tồn tại");
+                }
+
+                // Restore the user
+                user.IsDeleted = false;
+                user.DeleteAt = null;
+                user.ModifiedBy = restoredBy;
+                user.ModifiedDate = DateTimeOffset.Now;
+
+                _unitOfWork.AppUserRepository.Update(user);
+                await _unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation("Successfully restored user: {UserName} with ID: {Id}", user.UserName, user.Id);
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error restoring user ID: {Id}", id);
+                return Result<bool>.Failure($"Lỗi khi khôi phục người dùng: {ex.Message}");
+            }
+        }
     }
 }

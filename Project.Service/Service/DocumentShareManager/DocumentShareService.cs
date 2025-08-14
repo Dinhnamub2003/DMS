@@ -118,16 +118,14 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-
-
-                var sharedList = model.Model.Select(resusult => new DocumentShared
+                var sharedList = model.Model.Select(result => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
+                    UserId = result.UserId,
+                    IsViewable = result.IsViewable,
+                    IsEditable = result.IsEditable,
+                    IsDeletable = result.IsDeletable,
                     Request = model.Request,
                     Purpose = SharePurpose.RequestFeedback,
                     CreatedDate = DateTime.Now,
@@ -160,14 +158,14 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                var sharedList = model.Model.Select(resusult => new DocumentShared
+                var sharedList = model.Model.Select(result => new DocumentShared
                 {
                     DocumentId = model.DocumentId,
                     CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
+                    UserId = result.UserId,
+                    IsViewable = result.IsViewable,
+                    IsEditable = result.IsEditable,
+                    IsDeletable = result.IsDeletable,
                     Request = model.Request,
                     Purpose = SharePurpose.Publish,
                     CreatedDate = DateTime.Now,
@@ -371,6 +369,47 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
+        /// <summary>
+        /// Helper method để tạo History string theo format: Tên người gửi + Purpose + Tên người nhận
+        /// </summary>
+        private async Task<string> GenerateHistoryStringAsync(int senderUserId, SharePurpose purpose, int receiverUserId)
+        {
+            try
+            {
+                // Lấy tên người gửi
+                var senderName = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == senderUserId)
+                    .Select(u => u.FullName)
+                    .FirstOrDefaultAsync() ?? "Unknown User";
+
+                // Lấy tên người nhận
+                var receiverName = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == receiverUserId)
+                    .Select(u => u.FullName)
+                    .FirstOrDefaultAsync() ?? "Unknown User";
+
+                // Map Purpose enum sang text tiếng Việt
+                // Note: Forward và Publish có cùng giá trị enum (3)
+                var purposeText = purpose switch
+                {
+                    SharePurpose.RequestFeedback => "gửi yêu cầu xin ý kiến",
+                    SharePurpose.Submit => "trình công văn", 
+                    SharePurpose.SubmitForSign => "trình ký",
+                    SharePurpose.SendBack => "gửi lại",
+                    SharePurpose.Forward => "chuyển xử lý",
+                    _ => "chia sẻ"
+                };
+
+                return $"{senderName} {purposeText} {receiverName}";
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error generating history string for sender {SenderId}, receiver {ReceiverId}, purpose {Purpose}", 
+                    senderUserId, receiverUserId, purpose);
+                return "Unknown history";
+            }
+        }
+
         // list-shared-with-me
         public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel filter, int userId)
         {
@@ -447,9 +486,23 @@ namespace Project.Service.Service.DocumentShareManager
                 var userNames = await unitOfWork.AppUserRepository
                     .GetQuery()
                     .Where(u => sharedToUserIds.Contains(u.Id))
-                    .Select(u => u.FullName)
+                    .Select(u => new { u.Id, u.FullName })
                     .ToListAsync();
 
+                var shareDetails = new List<DocumentShareDetailModel>();
+                foreach (var ds in sharedList)
+                {
+                    var history = await GenerateHistoryStringAsync(ds.CreatedBy, ds.Purpose, ds.UserId);
+                    shareDetails.Add(new DocumentShareDetailModel
+                    {
+                        SharedToUserNames = new List<string>
+                        {
+                            userNames.FirstOrDefault(u => u.Id == ds.UserId)?.FullName ?? "Unknown"
+                        },
+                        Status = ds.Status,
+                        History = history
+                    });
+                }
                 // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
 
@@ -486,7 +539,7 @@ namespace Project.Service.Service.DocumentShareManager
                 // Map document share
                 var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
                 viewModel.DocumentDetail.FileUploads = fileUploadViewModels;
-                viewModel.SharedToUserNames = userNames;
+                viewModel.DocumentShareDetail = shareDetails;
 
                 return Result<DocumentShareViewModel>.Success(viewModel);
             }
@@ -568,7 +621,7 @@ namespace Project.Service.Service.DocumentShareManager
                 var userNames = await unitOfWork.AppUserRepository
                     .GetQuery()
                     .Where(u => sharedToUserIds.Contains(u.Id))
-                    .Select(u => u.FullName)
+                    .Select(u => new { u.Id, u.FullName })
                     .ToListAsync();
 
                 var createdBy = await unitOfWork.DocumentShareRepository.GetQuery().Include(ds => ds.User).Select(x => x.CreatedBy).FirstOrDefaultAsync();
@@ -578,6 +631,21 @@ namespace Project.Service.Service.DocumentShareManager
                    .Where(u => (int)createdBy == u.Id)
                    .Select(u => u.FullName)
                    .FirstOrDefaultAsync();
+
+                var shareDetails = new List<DocumentShareDetailModel>();
+                foreach (var ds in sharedList)
+                {
+                    var history = await GenerateHistoryStringAsync(ds.CreatedBy, ds.Purpose, ds.UserId);
+                    shareDetails.Add(new DocumentShareDetailModel
+                    {
+                        SharedToUserNames = new List<string>
+                        {
+                            userNames.FirstOrDefault(u => u.Id == ds.UserId)?.FullName ?? "Unknown"
+                        },
+                        Status = ds.Status,
+                        History = history
+                    });
+                }
                 // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
 
@@ -615,7 +683,7 @@ namespace Project.Service.Service.DocumentShareManager
                 // Map document share
                 var viewModel = mapper.Map<DocumentShareViewModel>(firstShared);
                 viewModel.DocumentDetail.FileUploads = fileUploadViewModels;
-                viewModel.SharedToUserNames = userNames;
+                viewModel.DocumentShareDetail = shareDetails;
                 viewModel.SharedByUserName = sharedByUserName;
 
                 return Result<DocumentShareViewModel>.Success(viewModel);

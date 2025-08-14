@@ -189,6 +189,8 @@ builder.Services.AddAutoMapper(typeof(UserMappingProfile));
 builder.Services.AddAutoMapper(typeof(PermissionMappingProfile));
 builder.Services.AddAutoMapper(typeof(DocumentMapping));
 builder.Services.AddAutoMapper(typeof(OrganizationMappingProfile));
+builder.Services.AddAutoMapper(typeof(DepartmentMappingProfile));
+builder.Services.AddAutoMapper(typeof(UserManageMappingProfile));
 
 
 

@@ -34,6 +34,14 @@ namespace Project.Service.Service.UserManager
         Task<Result<PaginatedList<UserViewModel>>> GetAllUsersForSendFeedbackAsync(int pageIndex, int pageSize);
         Task<Result<List<UserViewModel>>> GetUserByListUserId(List<int> userId, int organizationId);
 
+        // User Management CRUD methods
+        Task<Result<PaginatedList<UserManageModel>>> GetUsersManagementAsync(int pageIndex, int pageSize, string? keyword = null, int? organizationId = null, int? departmentId = null, int? roleId = null);
+        Task<Result<UserManageModel>> GetUserManagementByIdAsync(int id);
+        Task<Result<UserManageModel>> CreateUserAsync(UserAddModel model, int createdBy);
+        Task<Result<UserManageModel>> UpdateUserAsync(UserUpdateModel model, int modifiedBy);
+        Task<Result<bool>> SoftDeleteUserAsync(int id, int deletedBy);
+        Task<Result<bool>> RestoreUserManagementAsync(int id, int restoredBy);
+        Task<Result<bool>> CanDeleteUserAsync(int id); // Check if user can be deleted
 
     }
 }
