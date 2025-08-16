@@ -41,24 +41,20 @@ namespace Project.Service.Service.DocumentProcessManager
                 }
                 var document = new DocumentProcess
                 {
-                    DocumentId = documentId,
+                    DocumentName = documentShare.Document.DocumentName,
                     Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
                     DocumentShareId = documentShare.Id
-
                 };
                 unitOfWork.DocumentProcessRepository.Add(document);
                 await unitOfWork.SaveChangesAsync();
                 logger.LogInformation("Successfully accepted document {DocumentId} by user {CreatedBy}", documentId, created);
                 await notificationService.CreateNotificationAsync(
-                   created,
-                   NotificationType.DocumentSendBack,
-                   $"Công văn {document.DocumentId} đã được gửi lại.",
-                   created,
-                   document.DocumentId,
-                   "Document"
-               );
+                      created,
+                      NotificationType.DocumentReject,
+                      $"Công văn {document.DocumentName} đã bị từ chối.",
+                      created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -84,7 +80,6 @@ namespace Project.Service.Service.DocumentProcessManager
                 }
                 var document = new DocumentProcess
                 {
-                    DocumentId = documentId,
                     Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
@@ -122,7 +117,7 @@ namespace Project.Service.Service.DocumentProcessManager
                 }
                 var document = new DocumentProcess
                 {
-                    DocumentId = documentId,
+                    DocumentName = documentShare.Document.DocumentName,
                     Status = Data.Enum.ProcessStatus.Accepted,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = created,
@@ -135,10 +130,8 @@ namespace Project.Service.Service.DocumentProcessManager
                 await notificationService.CreateNotificationAsync(
                    created,
                    NotificationType.DocumentReject,
-                   $"Công văn {document.DocumentId} đã bị từ chối.",
-                   created,
-                   document.DocumentId,
-                   "Document");
+                   $"Công văn {document.DocumentName} đã bị từ chối.",
+                   created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)

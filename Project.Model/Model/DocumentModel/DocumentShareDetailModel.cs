@@ -12,6 +12,8 @@ namespace Project.Model.Model.DocumentModel
         public string? SharedToUserNames { get; set; } 
         public DocumentShareStatus Status { get; set; }
         public string? History { get; set; }
+        public string? ModifiedDate { get; set; }
 
+        
     }
 }

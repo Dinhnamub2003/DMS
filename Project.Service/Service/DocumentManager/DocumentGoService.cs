@@ -13,7 +13,6 @@ using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.FilterModel;
 using Project.Model.Model.UserModel;
-using Project.Service.Service.DocumentHistoryManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.EncryptManager;
@@ -54,7 +53,7 @@ namespace Project.Service.Service.DocumentManager
                     var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
                     return Result<Document>.Failure(errors);
                 }
-
+        
                 // 2. Tạo hoặc cập nhật
                
                  var document = new Document
@@ -65,7 +64,6 @@ namespace Project.Service.Service.DocumentManager
                         Urgency = model.Urgency,
                         SymbolNumber = "",
                         Security = SecurityLevel.Normal,
-                        Location = LocationType.Go,
                         Type = DocumentType.OutgoingDocument,
                         ProcessingEndDate = model.ProcessingEndDate,
                         CategoryId = model.CategoryId,
@@ -74,7 +72,8 @@ namespace Project.Service.Service.DocumentManager
                         CreatedDate = DateTime.Now,
                         ModifiedDate = DateTime.Now,
                         WorkflowId = model.WorkflowId,
-                        Status = DocumentStatus.Create
+                        Status = DocumentStatus.Create,
+                        DocumentName = model.Files.First().Name,
                     };
 
                     unitOfWork.DocumentRepository.Add(document);
@@ -255,9 +254,7 @@ namespace Project.Service.Service.DocumentManager
                     .Include(d => d.Organization)
                     .Include(d => d.Category)
                     .Include(d => d.Department)
-                    .Include(d => d.DocumentProcesses)
                     .Include(d => d.FileUploads)
-                    .Include(d => d.DocumentFeedbacks)
                     .Include(d => d.User)
                     .FirstOrDefaultAsync(d => d.Id == documentId);
               

@@ -45,8 +45,7 @@ namespace Project.Data.Entity
 List<UserPermission>();
         public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new
 List<DocumentProcess>();
-        public virtual ICollection<DocumentFeedback> DocumentFeedbacks { get; set; } = new
-List<DocumentFeedback>();
+
         public virtual ICollection<DocumentShared> DocumentShared { get; set; } = new
 List<DocumentShared>();
 

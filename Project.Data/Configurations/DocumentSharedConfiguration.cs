@@ -35,9 +35,7 @@ namespace Project.Data.Configurations
             builder.Property(x => x.IsDeletable)
                 .IsRequired();
 
-            builder.Property(x => x.Request)
-                .HasColumnName("request")
-                .HasMaxLength(1000);
+
             // Audit Properties
             builder.Property(x => x.CreatedDate)
                 .IsRequired();

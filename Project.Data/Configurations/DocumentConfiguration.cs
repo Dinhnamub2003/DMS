@@ -44,9 +44,7 @@ namespace Project.Data.Configurations
                 .HasConversion<int>()
                 .IsRequired();
 
-            builder.Property(x => x.Location)
-              .HasConversion<int>()
-              .IsRequired();
+
 
 
             
@@ -120,15 +118,7 @@ namespace Project.Data.Configurations
                 .OnDelete(DeleteBehavior.Cascade);
 
 
-            builder.HasMany(x => x.DocumentFeedbacks)
-                .WithOne(x => x.Document)
-                .HasForeignKey(x => x.DocumentId)
-                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasMany(x => x.DocumentHistories)
-                .WithOne(x => x.Document)
-                .HasForeignKey(x => x.DocumentId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(x => x.TrackingBook)
              .WithMany(x => x.Documents)

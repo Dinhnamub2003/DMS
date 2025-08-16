@@ -23,9 +23,9 @@ namespace Project.Business.Infrastructure
         IBaseRepository<Permission> PermissionRepository { get; }
         IBaseRepository<RolePermission> RolePermissionRepository { get; }
         IBaseRepository<UserPermission> UserPermissionRepository { get; }
-        IBaseRepository<DocumentFeedback> DocumentFeedbackRepository { get; }
+     
         IBaseRepository<DocumentShared> DocumentShareRepository { get; }
-        IBaseRepository<DocumentHistory> DocumentHistoryRepository { get; }
+
         IBaseRepository<Notification> NotificationRepository { get; }
 
         

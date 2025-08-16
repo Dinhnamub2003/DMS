@@ -177,18 +177,7 @@ namespace Project.Business.Infrastructure
         }
 
         // DocumentFeedback Repository
-        private IBaseRepository<DocumentFeedback>? _documentFeedbackRepository;
-        public IBaseRepository<DocumentFeedback> DocumentFeedbackRepository
-        {
-            get
-            {
-                if (_documentFeedbackRepository == null)
-                {
-                    _documentFeedbackRepository = new DocumentFeedbackRepository(_appDbContext);
-                }
-                return _documentFeedbackRepository;
-            }
-        }
+
 
         // DocumentShare Repository
         private IBaseRepository<DocumentShared>? _documentShareRepository;
@@ -234,21 +223,7 @@ namespace Project.Business.Infrastructure
 
 
 
-        // DocumentHistory Repository
-        private IBaseRepository<DocumentHistory>? _documentHistoryRepository;
-        public IBaseRepository<DocumentHistory> DocumentHistoryRepository
-        {
-            get
-            {
-                if (_notificationRepository == null)
-                    if (_documentHistoryRepository == null)
-                    {
-                        _notificationRepository = new NotificationRepository(_appDbContext);
-                        _documentHistoryRepository = new DocumentHistoryRepository(_appDbContext);
-                    }
-                return _documentHistoryRepository;
-            }
-        }
+
 
 
 

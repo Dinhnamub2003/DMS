@@ -25,14 +25,14 @@ namespace Project.Model.Model.DocumentModel
        
 
         public bool IsDeletable { get; set; } 
-        public string? Request { get; set; }
-        public string ?CreatedDate { get; set; }
-        public string? ModifiedDate { get; set; }
+
+        public string? CreatedDate { get; set; }
+       
         public DocumentGoViewModel? DocumentDetail { get; set; }
 
 
         //public List<DocumentFeedbackViewModel>? DocumentFeedbackView { get; set; }
-        public string? SharedByUserName { get; set; } 
+
         public List<DocumentShareDetailModel>? DocumentShareDetail { get; set; } 
 
     }

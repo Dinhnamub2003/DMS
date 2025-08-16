@@ -10,7 +10,8 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentTransferController(IDocumentTransferService documentTransferService, IPermissionService permissionService, ILogger<DocumentTransferController> logger) : ControllerBase
+    public class DocumentTransferController(IDocumentTransferService documentTransferService, IPermissionService permissionService, ILogger<DocumentTransferController> logger,
+        IDocumentShareService documentShareService) : ControllerBase
     {
         private int UserId
         {
@@ -120,6 +121,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully created document transfer {TransferId} for document {DocumentId} by user {UserId}", result.Data, model.DocumentId, UserId);
+            
                 return Ok(new { success = true, message = "Tạo công văn chuyển giao thành công", data = result.Data });
             }
             else

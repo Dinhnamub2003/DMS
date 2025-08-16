@@ -125,15 +125,7 @@ namespace Project.Data.Configurations
                 .HasForeignKey(up => up.ProvideUser)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasMany(e => e.DocumentProcesses)
-                .WithOne(ds => ds.User)
-                .HasForeignKey(ds => ds.CreatedBy)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasMany(e => e.DocumentFeedbacks)
-                .WithOne(ds => ds.User)
-                .HasForeignKey(ds => ds.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
+           
 
             // NEW: Relationships for OrganizationInvitation
             builder.HasMany(u => u.SentInvitations)

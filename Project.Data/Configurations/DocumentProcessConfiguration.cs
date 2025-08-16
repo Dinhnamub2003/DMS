@@ -18,7 +18,9 @@ namespace Project.Data.Configurations
                .HasConversion<string>()
                .HasMaxLength(50)
                .IsRequired();
-
+            builder.Property(x => x.Request)
+                    .HasColumnName("request")
+                    .HasMaxLength(1000);
 
             // Audit Properties
             builder.Property(x => x.CreatedDate)
@@ -47,10 +49,6 @@ namespace Project.Data.Configurations
              .OnDelete(DeleteBehavior.Cascade);
 
 
-            builder.HasOne(x => x.User)
-             .WithMany(x => x.DocumentProcesses)
-             .HasForeignKey(x => x.CreatedBy)
-             .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

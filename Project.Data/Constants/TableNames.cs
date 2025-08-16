@@ -25,9 +25,9 @@ namespace Project.Data.Constants
         internal const string Categories = "categories";
         internal const string Documents = "documents";
         internal const string DocumentProcess = "documents_process";
-        internal const string DocumentFeedbacks = "documents_feedback";
+
         internal const string DocumentShareds = "documents_shared";
-        internal const string DocumentHistory = "documents_history";
+
         internal const string FileUploads = "file_uploads";
         internal const string DocumentAction = "documents_action";
         internal const string OrganizationInvitations = "organization_invitations";

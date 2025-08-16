@@ -55,7 +55,6 @@ namespace Project.Service.Service.DocumentManager
                     Urgency = model.Urgency,
                     SymbolNumber = model.SymbolNumber,
                     Security = model.Security,
-                    Location = LocationType.Arrive,
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = model.ProcessingEndDate,
                     CategoryId = model.CategoryId,

@@ -173,7 +173,6 @@ namespace Project.Service.Service.DocumentTransferManager
                         Security = document.Security,
                         Type = document.Type,
                         SymbolNumber = document.SymbolNumber,
-                        Location = document.Location,
                         ProcessingContent = document.ProcessingContent,
                         ProcessingEndDate = document.ProcessingEndDate
                     }
@@ -231,7 +230,6 @@ namespace Project.Service.Service.DocumentTransferManager
                     Security = document.Security,
                     Type = DocumentType.IncommingDocument,
                     SymbolNumber = document.SymbolNumber,
-                    Location = LocationType.Arrive,
                     ProcessingContent = document.ProcessingContent,
                     ProcessingEndDate = document.ProcessingEndDate
                 };

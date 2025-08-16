@@ -9,17 +9,15 @@ namespace Project.Data.Enum
 {
     public enum ProcessStatus
     {
-        [Display(Name = "Đã duyệt")]
+        [Display(Name = "Trình lên")]
         Accepted = 1,
-        [Display(Name = "Hủy")]
+        [Display(Name = "Trả về")]
         Rejected = 2,
         [Display(Name = "Đã ký")]
-        Signed = 2,
-        [Display(Name = "Đã gửi")]
-        Sent = 3,
+        Signed = 3,
         [Display(Name = "Đã ban hành")]
         Publish = 4,
-        [Display(Name = "Đã gửi lại")]
-        SendBack = 6,
+        [Display(Name = "Ủy quyền")]
+        Assign = 5
     }
 }

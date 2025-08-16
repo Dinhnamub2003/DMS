@@ -25,7 +25,6 @@ namespace Project.Data.Entity
 
         public bool IsDeletable { get; set; } = false;
 
-        public string? Request { get; set; }
 
         // Navigation properties
         [ForeignKey("DocumentId")]

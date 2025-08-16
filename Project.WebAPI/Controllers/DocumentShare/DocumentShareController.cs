@@ -27,38 +27,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
         }
 
-        [HttpPost("send-request-feedback")]
-        public async Task<IActionResult> SendRequestFeedBack([FromBody] DocumentShareAddModel shareModel)
-        {
-            logger.LogInformation("Sending request feedback for document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SUBMIT_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            var result = await documentShareService.SendRequestFeedBack(shareModel, UserId);
-
-            if (result.IsSuccess)
-            {
-                logger.LogInformation("Successfully sent request feedback for document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
-                return Ok(new { success = true, message = "Chia sẻ công văn thành công." });
-            }
-            else
-            {
-                logger.LogWarning("Failed to send request feedback for document {DocumentId} by user {UserId}: {Error}", shareModel.DocumentId, UserId, result.Error);
-                return BadRequest(new { success = false, message = result.Error });
-            }
-        }
-
-
+      
 
         [HttpGet("list-shared-with-me")]
         public async Task<IActionResult> GetSharedWithUser([FromQuery] DocumentShareFilterModel filterModel)
@@ -212,69 +181,29 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
         }
 
-        [HttpPost("publish-document")]
-        public async Task<IActionResult> PublishDocument([FromBody] DocumentShareAddModel shareModel)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            var result = await documentShareService.PublishDocument(shareModel, UserId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Công văn đã được công bố." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
-        [HttpPost("forward-document")]
-        public async Task<IActionResult> ForwardDocument([FromBody] DocumentShareAddModel shareModel)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SUBMIT_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            var result = await documentShareService.ForwardDocument(shareModel, UserId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Chia sẻ công văn thành công." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
-        [HttpPost("send-back-document")]
-        public async Task<IActionResult> SendBackDocument([FromBody] DocumentShareAddModel model)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SUBMIT_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            var result = await documentShareService.SendBackDocument(model, UserId);
-            return result.IsSuccess
-                ? Ok(new { success = true, message = "Trả lại công văn thành công." })
-                : BadRequest(new { success = false, message = result.Error });
-        }
+        //[HttpPost("publish-document")]
+        //public async Task<IActionResult> PublishDocument([FromBody] DocumentShareAddModel shareModel)
+        //{
+        //    if (UserId <= 0)
+        //    {
+        //        return Unauthorized(new { success = false, message = "Unauthorized access" });
+        //    }
+        //    var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+        //    if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+        //    {
+        //        return StatusCode(StatusCodes.Status403Forbidden, new
+        //        {
+        //            success = false,
+        //            message = "Bạn không có quyền thực hiện chức năng này"
+        //        });
+        //    }
+        //    var result = await documentShareService.PublishDocument(shareModel, UserId);
+        //    return result.IsSuccess
+        //        ? Ok(new { success = true, message = "Công văn đã được công bố." })
+        //        : BadRequest(new { success = false, message = result.Error });
+        //}
+      
+        
 
         [HttpGet("list-document-by-status")]
         public async Task<IActionResult> GetListDocumentPending([FromQuery] DocumentShareFilterModel filter)
@@ -296,6 +225,49 @@ namespace Project.WebAPI.Controllers.DocumentShare
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
                 : BadRequest(new { success = false, message = result.Error });
+        }
+
+ 
+        [HttpPut("update-status/{documentId}")]
+        public async Task<IActionResult> UpdateDocumentShareStatus(int documentId)
+        {
+            logger.LogInformation("Updating document share status for document {DocumentId} by user {UserId}", documentId, UserId);
+            
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            try
+            {
+                // Gọi service để cập nhật trạng thái
+                var result = await documentShareService.UpdateDocumentShareStatus(UserId, documentId, DocumentShareStatus.Processing);
+
+                if (result.IsSuccess)
+                {
+                    logger.LogInformation("Successfully updated document share status for document {DocumentId} by user {UserId}", documentId, UserId);
+                    return Ok(new { 
+                        success = true, 
+                        message = "Cập nhật trạng thái document share thành công." 
+                    });
+                }
+                else
+                {
+                    logger.LogWarning("Failed to update document share status for document {DocumentId} by user {UserId}: {Error}", documentId, UserId, result.Error);
+                    return BadRequest(new { 
+                        success = false, 
+                        message = result.Error 
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error updating document share status for document {DocumentId} by user {UserId}", documentId, UserId);
+                return StatusCode(StatusCodes.Status500InternalServerError, new { 
+                    success = false, 
+                    message = "Đã xảy ra lỗi hệ thống khi cập nhật trạng thái document share." 
+                });
+            }
         }
 
     }

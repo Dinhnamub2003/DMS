@@ -1,4 +1,5 @@
 ﻿using Azure.Core;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FilterModel;
@@ -19,14 +20,18 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId);
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel model, int createdBy);
         Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId);
-        Task<Result<bool>> FinishDocument(int documentId);
+        Task<Result<bool>> FinishDocument(int documentId, int userId);
         Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created);
-        Task<Result<bool>> SendRequestFeedBack(DocumentShareAddModel model, int createdBy);
-        Task<Result<bool>> PublishDocument(DocumentShareAddModel model, int createdBy);
-        Task<Result<bool>> ForwardDocument(DocumentShareAddModel model, int createdBy);
+        //Task<Result<bool>> PublishDocument(int documentId, int createdBy);
+  
 
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId,DocumentShareFilterModel filter);
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
+
+ 
+        Task<Result<bool>> UpdateDocumentShareStatus(int userId, int documentId, DocumentShareStatus status);
+
+      
 
         //Task<Result<DocumentShareViewModel>> GetPosionDocumentShare(int documentId);
 

@@ -13,7 +13,7 @@ namespace Project.Data.Entity
     {
         [Required]
         public string Summary { get; set; }
-
+        public string? DocumentName { get; set; }
         public UrgencyLevel Urgency { get; set; }
         public SecurityLevel Security { get; set; }
         public DocumentType Type { get; set; }
@@ -23,9 +23,6 @@ namespace Project.Data.Entity
         public int WorkflowId {  get; set; }    
 
         public DocumentStatus Status { get; set; }
-
-
-        public LocationType Location  { get; set; }
 
         public string? SymbolNumber { get; set; }
 
@@ -51,9 +48,8 @@ namespace Project.Data.Entity
         public virtual TrackingBook? TrackingBook { get; set; }
 
         public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
-        public virtual ICollection<DocumentProcess> DocumentProcesses { get; set; } = new List<DocumentProcess>();
-        public virtual ICollection<DocumentFeedback> DocumentFeedbacks { get; set; } = new List<DocumentFeedback>();
-        public virtual ICollection<DocumentHistory> DocumentHistories { get; set; } = new List<DocumentHistory>();
+
+
 
         public virtual ICollection<DocumentShared> DocumentShared { get; set; } = new List<DocumentShared>();
         public virtual ICollection<FileUpload> FileUploads { get; set; } = new List<FileUpload>();

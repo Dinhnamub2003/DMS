@@ -18,8 +18,8 @@ using Project.Service.Service.ComponentReferenceTemplate;
 using Project.Service.Service.CronJob;
 using Project.Service.Service.CurrentNumberManager;
 using Project.Service.Service.DepartmentManager;
-using Project.Service.Service.DocumentFeedbackManager;
-using Project.Service.Service.DocumentHistoryManager;
+
+
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
@@ -239,10 +239,10 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IDocumentGoService, DocumentGoService>();
 builder.Services.AddScoped<IDocumentArriveService, DocumentArriveService>();
-builder.Services.AddScoped<IDocumentFeedbackService, DocumentFeedbackService>();
+
 builder.Services.AddScoped<IDocumentShareService, DocumentShareService>();
 builder.Services.AddScoped<IDocumentProcessService, DocumentProcessService>();
-builder.Services.AddScoped<IDocumentHistoryService, DocumentHistoryService>();
+
 builder.Services.AddScoped<IEncryptService, EncryptionService>();
 builder.Services.AddScoped<EncryptionService>();
 builder.Services.AddScoped<IFileService, FileService>();

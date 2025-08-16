@@ -755,8 +755,6 @@ namespace Project.Data.Data
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = DateTime.Now.AddDays(7),
                     ProcessingContent = "ProcessingContent Demo 1",
-
-                    Location = LocationType.Go,
                     SymbolNumber = "DOC-001",
                     CategoryId = 1,
                     DeptId = 1,
@@ -771,9 +769,7 @@ namespace Project.Data.Data
                     Security = SecurityLevel.Confidential,
                     Type = DocumentType.OutgoingDocument,
                     ProcessingContent = "ProcessingContent Demo 2",
-
                     ProcessingEndDate = DateTime.Now.AddDays(3),
-                    Location = LocationType.Arrive,
                     SymbolNumber = "DOC-002",
                     CategoryId = 2,
                     DeptId = 1,
