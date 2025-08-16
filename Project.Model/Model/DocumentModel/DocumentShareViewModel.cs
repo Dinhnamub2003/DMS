@@ -15,9 +15,9 @@ namespace Project.Model.Model.DocumentModel
         public int DocumentId { get; set; }
 
 
-        public string Status { get; set; }
+        public DocumentShareStatus? Status { get; set; }
 
-        public string Purpose { get; set; }
+        public SharePurpose? Purpose { get; set; }
 
         public bool IsViewable { get; set; } 
 

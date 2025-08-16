@@ -9,7 +9,7 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentShareDetailModel
     {
-        public List<string> SharedToUserNames { get; set; } = new();
+        public string? SharedToUserNames { get; set; } 
         public DocumentShareStatus Status { get; set; }
         public string? History { get; set; }
 

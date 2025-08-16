@@ -495,10 +495,8 @@ namespace Project.Service.Service.DocumentShareManager
                     var history = await GenerateHistoryStringAsync(ds.CreatedBy, ds.Purpose, ds.UserId);
                     shareDetails.Add(new DocumentShareDetailModel
                     {
-                        SharedToUserNames = new List<string>
-                        {
-                            userNames.FirstOrDefault(u => u.Id == ds.UserId)?.FullName ?? "Unknown"
-                        },
+                        SharedToUserNames = userNames.FirstOrDefault(u => u.Id == ds.UserId)?.FullName ?? "Unknown",
+                        // Update the line where the error occurs by converting the enum value to a string using the `ToString()` method.
                         Status = ds.Status,
                         History = history
                     });
@@ -638,10 +636,7 @@ namespace Project.Service.Service.DocumentShareManager
                     var history = await GenerateHistoryStringAsync(ds.CreatedBy, ds.Purpose, ds.UserId);
                     shareDetails.Add(new DocumentShareDetailModel
                     {
-                        SharedToUserNames = new List<string>
-                        {
-                            userNames.FirstOrDefault(u => u.Id == ds.UserId)?.FullName ?? "Unknown"
-                        },
+                        SharedToUserNames = userNames.FirstOrDefault(u => u.Id == ds.UserId)?.FullName ?? "Unknown",
                         Status = ds.Status,
                         History = history
                     });
