@@ -398,9 +398,9 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 1,
-                    Name = "Category A",
-                    Description = "Danh mục A - FPT University",
-                    Acronym = "CA",
+                    Name = "Báo cáo",
+                    Description = "Công văn dành cho việc báo cáo của cấp dưới lên cho lãnh đạo",
+                    Acronym = "BA",
                     Status = 1,
                     DeptId = 1, // ALPHA - FPT University
                     CreatedDate = now,
@@ -412,11 +412,11 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 2,
-                    Name = "Category B",
-                    Description = "Danh mục B - FPT University",
-                    Acronym = "CB",
+                    Name = "Hướng dẫn",
+                    Description = "Công văn hướng dẫn các nghiệp vụ trong tổ chức",
+                    Acronym = "HD",
                     Status = 1,
-                    DeptId = 2, // BETA - FPT University
+                    DeptId = 1, // BETA - FPT University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -426,11 +426,11 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 3,
-                    Name = "Category C",
-                    Description = "Danh mục C - FPT University",
-                    Acronym = "CC",
+                    Name = "Chỉ đạo",
+                    Description = "Công văn chỉ đạo làm công việc được giao trong tổ chức",
+                    Acronym = "CD",
                     Status = 1,
-                    DeptId = 3, // DELTA - FPT University
+                    DeptId = 1, // DELTA - FPT University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -448,9 +448,9 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 4,
-                    Name = "Category D",
-                    Description = "Danh mục D - Greenwich University",
-                    Acronym = "CD",
+                    Name = "Category A",
+                    Description = "Danh mục A - Greenwich University",
+                    Acronym = "CA",
                     Status = 1,
                     DeptId = 6, // ALPHA - Greenwich University
                     CreatedDate = now,
