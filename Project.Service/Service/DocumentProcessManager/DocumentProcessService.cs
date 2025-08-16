@@ -23,12 +23,14 @@ namespace Project.Service.Service.DocumentProcessManager
 {
     public class DocumentProcessService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentProcessService> logger) : IDocumentProcessService
     {
-        public  async Task<Result<bool>> AcceptDocument(int documentId, int created)
+        public  async Task<Result<bool>> AcceptDocument(int documentId, int created, string request)
         {
             logger.LogInformation("Starting to accept document {DocumentId} by user {CreatedBy}", documentId, created);
             try
             {
                 var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+               .Include(ds => ds.Document)
+               .Include(ds => ds.User)
                .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
 
                 if (documentShare == null)
@@ -39,22 +41,40 @@ namespace Project.Service.Service.DocumentProcessManager
                 {
                     return Result<bool>.Failure("Document is not in processing status");    
                 }
+
+                // Lấy thông tin người dùng
+                var currentUser = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == created)
+                    .Select(u => u.FullName)
+                    .FirstOrDefaultAsync() ?? "Unknown User";
+
                 var document = new DocumentProcess
                 {
                     DocumentName = documentShare.Document.DocumentName,
                     Status = Data.Enum.ProcessStatus.Accepted,
-                    ModifiedDate = DateTime.UtcNow,
+                    DocumentShareId = documentShare.Id,
+                    UserName = currentUser, // Người gửi (người accept)
+                    TargetName = documentShare.Document.DocumentName, // Tên document được accept
+                    Request = request, // Lý do/ghi chú
                     CreatedBy = created,
-                    DocumentShareId = documentShare.Id
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow
                 };
+
                 unitOfWork.DocumentProcessRepository.Add(document);
                 await unitOfWork.SaveChangesAsync();
-                logger.LogInformation("Successfully accepted document {DocumentId} by user {CreatedBy}", documentId, created);
+
+                // Tạo notification cho người tạo document
                 await notificationService.CreateNotificationAsync(
-                      created,
-                      NotificationType.DocumentReject,
-                      $"Công văn {document.DocumentName} đã bị từ chối.",
-                      created);
+                    documentShare.CreatedBy, // Gửi thông báo cho người tạo document
+                    NotificationType.DocumentAccept,
+                    $"Công văn {document.DocumentName} đã được chấp nhận bởi {currentUser}.",
+                    created,
+                    documentId,
+                    "Document"
+                );
+
+                logger.LogInformation("Successfully accepted document {DocumentId} by user {CreatedBy}", documentId, created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -64,47 +84,16 @@ namespace Project.Service.Service.DocumentProcessManager
             }
         }
 
-        
 
-        public async Task<Result<bool>> ProcessDocumentAsync(int documentId, int created, Project.Data.Enum.ProcessStatus status)
-        {
-            logger.LogInformation("Starting to process document {DocumentId} by user {CreatedBy} with status {Status}", documentId, created, status);
-            try
-            {
-                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
-               .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
-
-                if (documentShare == null)
-                {
-                    return Result<bool>.Failure("Not found document");
-                }
-                var document = new DocumentProcess
-                {
-                    Status = Data.Enum.ProcessStatus.Accepted,
-                    ModifiedDate = DateTime.UtcNow,
-                    CreatedBy = created,
-                    DocumentShareId = documentShare.Id
-
-                };
-                unitOfWork.DocumentProcessRepository.Add(document);
-                await unitOfWork.SaveChangesAsync();
-                logger.LogInformation("Successfully processed document {DocumentId} by user {CreatedBy} with status {Status}", documentId, created, status);
-                return Result<bool>.Success(true);
-            }
-            catch(Exception ex)
-            {
-                logger.LogError(ex, "Error processing document {DocumentId} by user {CreatedBy}", documentId, created);
-                return Result<bool>.Failure($"Lỗi: {ex.Message}");
-            }
-        }
-
-        public async Task<Result<bool>> RejectDocument(int documentId, int created)
+        public async Task<Result<bool>> RejectDocument(int documentId, int created, string request)
         {
             logger.LogInformation("Starting to reject document {DocumentId} by user {CreatedBy}", documentId, created);
             try
             {
 
                 var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                .Include(ds => ds.Document)
+                .Include(ds => ds.User)
                 .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
 
                 if (documentShare == null)
@@ -115,23 +104,40 @@ namespace Project.Service.Service.DocumentProcessManager
                 {
                     return Result<bool>.Failure("Document is not in processing status");
                 }
+
+                // Lấy thông tin người dùng
+                var currentUser = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == created)
+                    .Select(u => u.FullName)
+                    .FirstOrDefaultAsync() ?? "Unknown User";
+
                 var document = new DocumentProcess
                 {
                     DocumentName = documentShare.Document.DocumentName,
-                    Status = Data.Enum.ProcessStatus.Accepted,
-                    ModifiedDate = DateTime.UtcNow,
+                    Status = Data.Enum.ProcessStatus.Rejected,
+                    DocumentShareId = documentShare.Id,
+                    UserName = currentUser, // Người gửi (người reject)
+                    TargetName = documentShare.Document.DocumentName, // Tên document bị reject
+                    Request = request, // Lý do/ghi chú
                     CreatedBy = created,
-                    DocumentShareId = documentShare.Id
-
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow
                 };
+
                 unitOfWork.DocumentProcessRepository.Add(document);
                 await unitOfWork.SaveChangesAsync();
-                logger.LogInformation("Successfully rejected document {DocumentId} by user {CreatedBy}", documentId, created);
+
+                // Tạo notification cho người tạo document
                 await notificationService.CreateNotificationAsync(
-                   created,
-                   NotificationType.DocumentReject,
-                   $"Công văn {document.DocumentName} đã bị từ chối.",
-                   created);
+                    documentShare.CreatedBy, // Gửi thông báo cho người tạo document
+                    NotificationType.DocumentReject,
+                    $"Công văn {document.DocumentName} đã bị từ chối bởi {currentUser}.",
+                    created,
+                    documentId,
+                    "Document"
+                );
+
+                logger.LogInformation("Successfully rejected document {DocumentId} by user {CreatedBy}", documentId, created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)

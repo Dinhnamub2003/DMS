@@ -73,7 +73,7 @@ namespace Project.Service.Service.DocumentManager
                         ModifiedDate = DateTime.Now,
                         WorkflowId = model.WorkflowId,
                         Status = DocumentStatus.Create,
-                        DocumentName = model.Files.First().Name,
+                        DocumentName = GetFileNameWithoutExtension(model.Files.First().FileName),
                     };
 
                     unitOfWork.DocumentRepository.Add(document);
@@ -443,7 +443,21 @@ namespace Project.Service.Service.DocumentManager
         }
         
 
-        
+        private string GetFileNameWithoutExtension(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return string.Empty;
+
+            // Tìm vị trí dấu chấm cuối cùng (đuôi file)
+            var lastDotIndex = fileName.LastIndexOf('.');
+            
+            // Nếu không có dấu chấm hoặc dấu chấm ở đầu, trả về tên file gốc
+            if (lastDotIndex <= 0)
+                return fileName;
+
+            // Trả về phần tên file trước dấu chấm cuối cùng
+            return fileName.Substring(0, lastDotIndex);
+        }
 
       
     }

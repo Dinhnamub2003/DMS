@@ -11,10 +11,10 @@ namespace Project.Service.Service.DocumentProcessManager
 {
     public interface IDocumentProcessService
     {
-        Task<Result<bool>> ProcessDocumentAsync(int documentId, int created, Project.Data.Enum.ProcessStatus status);
 
-        Task<Result<bool>> AcceptDocument(int documentId, int created);
-        Task<Result<bool>> RejectDocument(int documentId, int created);
+
+        Task<Result<bool>> AcceptDocument(int documentId, int created, string request);
+        Task<Result<bool>> RejectDocument(int documentId, int created, string request);
        
 
 

@@ -15,9 +15,10 @@ namespace Project.Data.Configurations
 
             // Properties
             builder.Property(x => x.Status)
-               .HasConversion<string>()
+               .HasConversion<int>()
                .HasMaxLength(50)
                .IsRequired();
+
             builder.Property(x => x.Request)
                     .HasColumnName("request")
                     .HasMaxLength(1000);

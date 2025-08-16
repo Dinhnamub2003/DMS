@@ -9,17 +9,11 @@ namespace Project.Data.Enum
 {
     public enum SharePurpose
     {
-        [Display(Name = "Gửi yêu cầu xin ý kiến")]
-        RequestFeedback = 0,
         [Display(Name = "Trình công văn")]
         Submit = 1,
-        [Display(Name = "Trình ký")]
-        SubmitForSign = 2,
-        [Display(Name = "Chuyển xử lý")]
-        Forward = 3,
         [Display(Name = "Gửi lại")]
-        SendBack = 4,
+        SendBack = 2,
         [Display(Name = "Ban hành")]
-        Publish = 3,
+        Publish = 3
     }
 }

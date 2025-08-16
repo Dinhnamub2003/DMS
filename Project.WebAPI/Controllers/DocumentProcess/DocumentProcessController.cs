@@ -64,7 +64,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             var result = await documentShareService.SubmitDocument(shareModel, UserId);
             if(result.IsSuccess)
             {
-                var resultProcess = await documentProcessService.AcceptDocument((int)shareModel.DocumentId, UserId);
+                var resultProcess = await documentProcessService.AcceptDocument((int)shareModel.DocumentId, UserId, shareModel.Request);
                 if (resultProcess.IsSuccess)
                 {
                     await documentShareService.FinishDocument((int)shareModel.DocumentId, UserId);
@@ -140,7 +140,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             var result = await documentShareService.SendBackDocument(shareModel, UserId);
             if (result.IsSuccess)
             {
-                var resultProcess = await documentProcessService.RejectDocument((int)shareModel.DocumentId, UserId);
+                var resultProcess = await documentProcessService.RejectDocument((int)shareModel.DocumentId, UserId, shareModel.Request);
                 if (resultProcess.IsSuccess)
                 {
                     await documentShareService.FinishDocument((int)shareModel.DocumentId, UserId);

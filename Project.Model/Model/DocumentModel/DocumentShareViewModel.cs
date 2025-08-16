@@ -30,10 +30,10 @@ namespace Project.Model.Model.DocumentModel
        
         public DocumentGoViewModel? DocumentDetail { get; set; }
 
-
-        //public List<DocumentFeedbackViewModel>? DocumentFeedbackView { get; set; }
-
-        public List<DocumentShareDetailModel>? DocumentShareDetail { get; set; } 
+        /// <summary>
+        /// Lịch sử hoàn chỉnh của document (kết hợp từ DocumentShare và DocumentProcess)
+        /// </summary>
+        public List<DocumentHistoryModel>? DocumentHistory { get; set; }
 
     }
 }

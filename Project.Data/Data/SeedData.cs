@@ -35,7 +35,7 @@ namespace Project.Data.Data
             SeedEmailTemplates(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
             SeedDocumentShare(modelBuilder);
-
+            //SeedDocumentProcess(modelBuilder);
         }
 
 
@@ -61,22 +61,59 @@ namespace Project.Data.Data
                 {
                     Id = 1,
                     DocumentId = 1,
-                    UserId = 2,
+                    UserId = 1,
                     Status = DocumentShareStatus.Pending,
-                    Purpose = SharePurpose.Publish,
+                    Purpose = SharePurpose.Submit,
                     IsViewable = true,
                     IsEditable = true,
                     IsDeletable = true,
-                    CreatedBy = 1,
+                    CreatedBy = 7,
                     CreatedDate = DateTime.Now,
                     ModifiedDate = DateTime.Now,
                     ModifiedBy = 1,
                     DeleteAt = null,
                     IsDeleted = false
-                });
+                },
+            new DocumentShared
+            {
+                Id = 2,
+                DocumentId = 1,
+                UserId = 3,
+                Status = DocumentShareStatus.Pending,
+                Purpose = SharePurpose.Submit,
+                IsViewable = true,
+                IsEditable = true,
+                IsDeletable = true,
+                CreatedBy = 7,
+                CreatedDate = DateTime.Now,
+                ModifiedDate = DateTime.Now,
+                ModifiedBy = 1,
+                DeleteAt = null,
+                IsDeleted = false
+            });
         }
 
+        //public static void SeedDocumentProcess(ModelBuilder builder)
+        //{
+        //    builder.Entity<DocumentProcess>().HasData(
 
+        //        new DocumentProcess
+        //        {
+        //            Id = 1,
+        //            DocumentName ="Document A",
+        //            DocumentShareId = 1,
+        //            Request = "Xem lại trích yếu",
+        //            Status = ProcessStatus.Rejected,
+        //            TargetName ="Nguyễn Văn Trường",
+        //            UserName ="Nguyễn Văn Minh",
+        //            CreatedBy = 1,
+        //            CreatedDate = DateTime.Now,
+        //            ModifiedDate = DateTime.Now,
+        //            ModifiedBy = 1,
+        //            DeleteAt = null,
+        //            IsDeleted = false
+        //        });
+        //}
         public static void SeedPermissions(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Permission>().HasData(
@@ -759,7 +796,7 @@ namespace Project.Data.Data
                     CategoryId = 1,
                     DeptId = 1,
                     OrganizationId = 1,
-                    CreatedBy = 1
+                    CreatedBy = 7
                 },
                 new Document
                 {
@@ -774,7 +811,7 @@ namespace Project.Data.Data
                     CategoryId = 2,
                     DeptId = 1,
                     OrganizationId = 1,
-                    CreatedBy = 1
+                    CreatedBy = 7
                 }
             );
         }
