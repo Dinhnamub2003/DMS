@@ -29,7 +29,11 @@ namespace Project.Service.Service.OrganizationRoles
         //Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(int roleId, int organizationId);
 
         Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(string name, int organizationId);
-        Task<Result<List<UserRoleViewModel>>> GetUsersByOrganizationAsync(int organizationId);
+        Task<Result<List<UserRoleViewModel>>> GetUsersByOrganizationAsync(
+            int organizationId,
+            bool includeCurrentUser, // Tham số mới
+            int currentUserId,       // Tham số mới
+            string searchTerm = null);// Tham số mới
 
         // Permission queries
         Task<Result<List<PermissionViewModel>>> GetAllPermissionsAsync();

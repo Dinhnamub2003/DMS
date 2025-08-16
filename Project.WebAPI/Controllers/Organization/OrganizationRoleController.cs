@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.OrganizationRole;
 using Project.Service.Service.OrganizationRoles;
 using Project.Shared.Common;
-using System.Security.Claims;
+using System.Security.Claims; // Đảm bảo có using này
+using System.Linq; // Đảm bảo có using này
 
 namespace Project.WebAPI.Controllers.Organization
 {
@@ -22,9 +23,15 @@ namespace Project.WebAPI.Controllers.Organization
             _organizationRoleService = organizationRoleService;
         }
 
+        // Giữ lại phương thức GetCurrentUserId() này vì nó xử lý tốt hơn
+        // bằng cách kiểm tra nhiều loại claim và sử dụng TryParse.
         private int GetCurrentUserId()
         {
-            return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+                              User.FindFirst("UserId")?.Value ??
+                              User.FindFirst("sub")?.Value;
+
+            return int.TryParse(userIdClaim, out var userId) ? userId : 0;
         }
 
         #region Role Management
@@ -227,12 +234,16 @@ namespace Project.WebAPI.Controllers.Organization
         }
 
         /// <summary>
-        /// Lấy tất cả user trong tổ chức với thông tin role
+        /// Lấy danh sách user trong một tổ chức, có thể lọc và loại trừ user hiện tại.
         /// </summary>
         [HttpGet("organization/{organizationId}/users")]
-        public async Task<IActionResult> GetUsersByOrganization(int organizationId)
+        public async Task<IActionResult> GetUsersByOrganization(
+            int organizationId,
+            [FromQuery] bool includeCurrentUser = true,
+            [FromQuery] string searchTerm = null)
         {
-            var result = await _organizationRoleService.GetUsersByOrganizationAsync(organizationId);
+            int currentUserId = GetCurrentUserId();
+            var result = await _organizationRoleService.GetUsersByOrganizationAsync(organizationId, includeCurrentUser, currentUserId, searchTerm);
 
             if (result.IsSuccess)
                 return Ok(new { success = true, data = result.Data });

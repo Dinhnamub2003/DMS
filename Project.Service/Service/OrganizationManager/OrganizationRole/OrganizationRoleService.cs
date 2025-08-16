@@ -55,13 +55,6 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
-                //// 2. Kiểm tra tên role đã tồn tại chưa (trong cùng organization hoặc system roles)
-                //var existingRole = await _unitOfWork.AppRoleRepository.GetQuery()
-                //    .FirstOrDefaultAsync(r => r.Name == request.Name &&
-                //                            (r.OrganizationId == request.OrganizationId || r.OrganizationId == null) &&
-                //                            !r.IsDeleted);
-
-
                 // 2. Kiểm tra tên role đã tồn tại chưa (trong cùng organization hoặc system roles)
                 var existingRole = await _unitOfWork.AppRoleRepository.GetQuery()
                     .FirstOrDefaultAsync(r => r.Name == request.Name &&
@@ -154,9 +147,6 @@ namespace Project.Service.Service.OrganizationRoles
             }
         }
 
-
-
-
         public async Task<Result<bool>> UpdateCustomRoleAsync(int adminUserId, int roleId, UpdateCustomRoleRequest request)
         {
             try
@@ -242,8 +232,6 @@ namespace Project.Service.Service.OrganizationRoles
             }
         }
 
-
-
         public async Task<Result<bool>> DeleteCustomRoleAsync(int adminUserId, int roleId)
         {
             try
@@ -304,27 +292,18 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
-                // 4. Soft delete role
-                role.IsDeleted = true;
-                role.DeleteAt = DateTimeOffset.UtcNow;
-                role.ModifiedDate = DateTimeOffset.UtcNow;
-                role.ModifiedBy = adminUserId;
-
-                // 5. Soft delete role permissions
+                // 4. Xóa cứng role permissions trước
                 var rolePermissions = await _unitOfWork.RolePermissionRepository.GetQuery()
-                    .Where(rp => rp.RoleId == roleId && !rp.IsDeleted)
+                    .Where(rp => rp.RoleId == roleId)
                     .ToListAsync();
 
-                foreach (var rp in rolePermissions)
+                if (rolePermissions.Any())
                 {
-                    rp.IsDeleted = true;
-                    rp.DeleteAt = DateTimeOffset.UtcNow;
-                    rp.ModifiedDate = DateTimeOffset.UtcNow;
-                    rp.ModifiedBy = adminUserId;
+                    _unitOfWork.RolePermissionRepository.DeleteRange(rolePermissions);
                 }
 
-                _unitOfWork.AppRoleRepository.Update(role);
-                _unitOfWork.RolePermissionRepository.UpdateRange(rolePermissions);
+                // 5. Xóa cứng role
+                _unitOfWork.AppRoleRepository.Delete(role);
 
                 await _unitOfWork.SaveChangesAsync();
 
@@ -520,12 +499,12 @@ namespace Project.Service.Service.OrganizationRoles
                         .Include(u => u.Role)
                         .FirstOrDefaultAsync(u => u.Id == adminUserId && !u.IsDeleted);
 
-                    if (adminUser?.Role?.Name != "SuperAdmin")
+                    if (adminUser?.Role?.Name != "ORG_LEADER")
                     {
                         return new Result<bool>
                         {
                             IsSuccess = false,
-                            Error = "Chỉ SuperAdmin mới có thể chỉnh sửa system roles."
+                            Error = "Chỉ ORG_LEADER mới có thể chỉnh sửa system roles."
                         };
                     }
                 }
@@ -629,17 +608,17 @@ namespace Project.Service.Service.OrganizationRoles
                         .Include(u => u.Role)
                         .FirstOrDefaultAsync(u => u.Id == adminUserId && !u.IsDeleted);
 
-                    if (adminUser?.Role?.Name != "SuperAdmin")
+                    if (adminUser?.Role?.Name != "ORG_LEADER")
                     {
                         return new Result<bool>
                         {
                             IsSuccess = false,
-                            Error = "Chỉ SuperAdmin mới có thể chỉnh sửa system roles."
+                            Error = "Chỉ ORG_LEADER mới có thể chỉnh sửa system roles."
                         };
                     }
                 }
 
-                // 3. Tìm và xóa role permissions
+                // 3. Tìm và xóa cứng role permissions
                 var rolePermissionsToRemove = await _unitOfWork.RolePermissionRepository.GetQuery()
                     .Where(rp => rp.RoleId == roleId &&
                                 permissionIds.Contains(rp.PermissionId) &&
@@ -655,16 +634,8 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
-                // 4. Soft delete role permissions
-                foreach (var rolePermission in rolePermissionsToRemove)
-                {
-                    rolePermission.IsDeleted = true;
-                    rolePermission.DeleteAt = DateTimeOffset.UtcNow;
-                    rolePermission.ModifiedDate = DateTimeOffset.UtcNow;
-                    rolePermission.ModifiedBy = adminUserId;
-                }
-
-                _unitOfWork.RolePermissionRepository.UpdateRange(rolePermissionsToRemove);
+                // 4. Xóa cứng role permissions
+                _unitOfWork.RolePermissionRepository.DeleteRange(rolePermissionsToRemove);
                 await _unitOfWork.SaveChangesAsync();
 
                 _logger.LogInformation("Admin {AdminId} successfully removed {Count} permissions from role {RoleId}",
@@ -723,12 +694,12 @@ namespace Project.Service.Service.OrganizationRoles
                         .Include(u => u.Role)
                         .FirstOrDefaultAsync(u => u.Id == adminUserId && !u.IsDeleted);
 
-                    if (adminUser?.Role?.Name != "SuperAdmin")
+                    if (adminUser?.Role?.Name != "ORG_LEADER")
                     {
                         return new Result<bool>
                         {
                             IsSuccess = false,
-                            Error = "Chỉ SuperAdmin mới có thể chỉnh sửa system roles."
+                            Error = "Chỉ ORG_LEADER mới có thể chỉnh sửa system roles."
                         };
                     }
                 }
@@ -890,7 +861,7 @@ namespace Project.Service.Service.OrganizationRoles
                         .Include(u => u.Role)
                         .FirstOrDefaultAsync(u => u.Id == adminUserId && !u.IsDeleted);
 
-                    bool canAssignSystemRole = adminUser?.Role?.Name == "SuperAdmin" ||
+                    bool canAssignSystemRole = adminUser?.Role?.Name == "ORG_LEADER" ||
                                              (user.OrganizationId.HasValue &&
                                               IsOrganizationAdminRole(adminUser?.Role?.Name) &&
                                               adminUser?.OrganizationId == user.OrganizationId);
@@ -944,10 +915,6 @@ namespace Project.Service.Service.OrganizationRoles
             }
         }
 
-
-
-
-
         public async Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(string name, int organizationId)
         {
             try
@@ -969,32 +936,30 @@ namespace Project.Service.Service.OrganizationRoles
                 }
 
                 // 2. Lấy danh sách người dùng dựa trên RoleId và OrganizationId
-                // Tải dữ liệu vào bộ nhớ trước khi sắp xếp theo FullName được tính toán
                 var users = await _unitOfWork.AppUserRepository.GetQuery()
                     .Include(u => u.Role)
                     .Include(u => u.Organization)
-                    .Include(u => u.Department) // Thêm include cho Department
+                    .Include(u => u.Department)
                     .Where(u => u.RoleId == role.Id && u.OrganizationId == organizationId && !u.IsDeleted)
                     .Select(u => new UserRoleViewModel
                     {
                         UserId = u.Id,
-                        UserName = u.UserName, // Thêm UserName
+                        UserName = u.UserName,
                         FullName = $"{u.FirstName} {u.LastName}",
                         Email = u.Email,
-                        Avatar = u.Avatar, // Thêm Avatar
+                        Avatar = u.Avatar,
                         RoleId = u.RoleId,
-                        RoleName = u.Role != null ? u.Role.DisplayName ?? u.Role.Name : null, // null thay vì "N/A" nếu muốn
+                        RoleName = u.Role != null ? u.Role.DisplayName ?? u.Role.Name : null,
                         RoleDisplayName = u.Role != null ? u.Role.DisplayName : null,
                         OrganizationId = u.OrganizationId,
                         OrganizationName = u.Organization != null ? u.Organization.Name : null,
-                        DepartmentId = u.DeptId, // Lấy DeptId
-                        DepartmentName = u.Department != null ? u.Department.Name : null, // Lấy DepartmentName
-                        IsActive = u.Status == 1, // Giả định Status = 1 là active
-                        CreatedDate = u.CreatedDate // Thêm CreatedDate
+                        DepartmentId = u.DeptId,
+                        DepartmentName = u.Department != null ? u.Department.Name : null,
+                        IsActive = u.Status == 1,
+                        CreatedDate = u.CreatedDate
                     })
-                    .ToListAsync(); // Tải dữ liệu vào bộ nhớ
+                    .ToListAsync();
 
-                // Sắp xếp dữ liệu trong bộ nhớ
                 var sortedUsers = users.OrderBy(u => u.FullName).ToList();
 
                 _logger.LogInformation("Successfully retrieved {UserCount} users for role {RoleName} in organization {OrgId}",
@@ -1017,67 +982,38 @@ namespace Project.Service.Service.OrganizationRoles
             }
         }
 
-
-
-        //public async Task<Result<List<UserRoleViewModel>>> GetUsersByRoleAndOrganizationAsync(int roleId, int organizationId)
-        //{
-        //    try
-        //    {
-        //        // Tải dữ liệu vào bộ nhớ trước khi sắp xếp theo FullName được tính toán
-        //        var users = await _unitOfWork.AppUserRepository.GetQuery()
-        //            .Include(u => u.Role)
-        //            .Include(u => u.Organization)
-        //            .Include(u => u.Department) // Thêm include cho Department
-        //            .Where(u => u.RoleId == roleId && u.OrganizationId == organizationId && !u.IsDeleted)
-        //            .Select(u => new UserRoleViewModel
-        //            {
-        //                UserId = u.Id,
-        //                UserName = u.UserName, // Thêm UserName
-        //                FullName = $"{u.FirstName} {u.LastName}",
-        //                Email = u.Email,
-        //                Avatar = u.Avatar, // Thêm Avatar
-        //                RoleId = u.RoleId,
-        //                RoleName = u.Role != null ? u.Role.DisplayName ?? u.Role.Name : null, // null thay vì "N/A" nếu muốn
-        //                RoleDisplayName = u.Role != null ? u.Role.DisplayName : null,
-        //                OrganizationId = u.OrganizationId,
-        //                OrganizationName = u.Organization != null ? u.Organization.Name : null,
-        //                DepartmentId = u.DeptId, // Lấy DeptId
-        //                DepartmentName = u.Department != null ? u.Department.Name : null, // Lấy DepartmentName
-        //                IsActive = u.Status == 1, // Giả định Status = 1 là active
-        //                CreatedDate = u.CreatedDate // Thêm CreatedDate
-        //            })
-        //            .ToListAsync(); // Tải dữ liệu vào bộ nhớ
-
-        //        // Sắp xếp dữ liệu trong bộ nhớ
-        //        var sortedUsers = users.OrderBy(u => u.FullName).ToList();
-
-        //        return new Result<List<UserRoleViewModel>>
-        //        {
-        //            IsSuccess = true,
-        //            Data = sortedUsers
-        //        };
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error getting users by role {RoleId} and organization {OrgId}", roleId, organizationId);
-        //        return new Result<List<UserRoleViewModel>>
-        //        {
-        //            IsSuccess = false,
-        //            Error = $"Lỗi khi lấy danh sách user: {ex.Message}"
-        //        };
-        //    }
-        //}
-
-        public async Task<Result<List<UserRoleViewModel>>> GetUsersByOrganizationAsync(int organizationId)
+        public async Task<Result<List<UserRoleViewModel>>> GetUsersByOrganizationAsync(
+            int organizationId,
+            bool includeCurrentUser,
+            int currentUserId,
+            string searchTerm = null)
         {
             try
             {
-                // Tải dữ liệu vào bộ nhớ trước khi sắp xếp theo FullName được tính toán
-                var users = await _unitOfWork.AppUserRepository.GetQuery()
+                var query = _unitOfWork.AppUserRepository.GetQuery()
                     .Include(u => u.Role)
                     .Include(u => u.Organization)
-                    .Include(u => u.Department) // Thêm include cho Department
-                    .Where(u => u.OrganizationId == organizationId && !u.IsDeleted)
+                    .Include(u => u.Department)
+                    .Where(u => u.OrganizationId == organizationId && !u.IsDeleted);
+
+                // 1. Lọc theo includeCurrentUser
+                if (!includeCurrentUser)
+                {
+                    query = query.Where(u => u.Id != currentUserId);
+                }
+
+                // 2. Lọc theo searchTerm (UserName, Email, FullName)
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    var lowerSearchTerm = searchTerm.ToLower();
+                    query = query.Where(u =>
+                        u.UserName.ToLower().Contains(lowerSearchTerm) ||
+                        u.Email.ToLower().Contains(lowerSearchTerm) ||
+                        (u.FirstName + " " + u.LastName).ToLower().Contains(lowerSearchTerm)
+                    );
+                }
+
+                var users = await query
                     .Select(u => new UserRoleViewModel
                     {
                         UserId = u.Id,
@@ -1090,14 +1026,13 @@ namespace Project.Service.Service.OrganizationRoles
                         RoleDisplayName = u.Role != null ? u.Role.DisplayName : null,
                         OrganizationId = u.OrganizationId,
                         OrganizationName = u.Organization != null ? u.Organization.Name : null,
-                        DepartmentId = u.DeptId, // Lấy DeptId
-                        DepartmentName = u.Department != null ? u.Department.Name : null, // Lấy DepartmentName
+                        DepartmentId = u.DeptId,
+                        DepartmentName = u.Department != null ? u.Department.Name : null,
                         IsActive = u.Status == 1,
                         CreatedDate = u.CreatedDate
                     })
-                    .ToListAsync(); // Tải dữ liệu vào bộ nhớ
+                    .ToListAsync();
 
-                // Sắp xếp dữ liệu trong bộ nhớ
                 var sortedUsers = users.OrderBy(u => u.FullName).ToList();
 
                 return new Result<List<UserRoleViewModel>>
@@ -1116,8 +1051,6 @@ namespace Project.Service.Service.OrganizationRoles
                 };
             }
         }
-
-
 
         public async Task<Result<List<PermissionViewModel>>> GetAllPermissionsAsync()
         {
@@ -1169,7 +1102,7 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
-                // SuperAdmin có thể quản lý tất cả
+                // ORG_LEADER có thể quản lý tất cả
                 if (adminUser.Role?.Name == "ADMIN_ORG")
                 {
                     return new Result<bool>
@@ -1212,61 +1145,26 @@ namespace Project.Service.Service.OrganizationRoles
             var role = await _unitOfWork.AppRoleRepository.GetByIdAsync(roleId);
             if (role == null) return;
 
-            // Lấy tất cả các RolePermission hiện tại cho role này (bao gồm cả đã xóa mềm)
+            // 2. Xóa cứng tất cả role permissions hiện tại
             var currentRolePermissions = await _unitOfWork.RolePermissionRepository.GetQuery()
                 .Where(rp => rp.RoleId == roleId)
                 .ToListAsync();
 
-            // Tạo HashSet để tra cứu nhanh các permissionId mới
-            var newPermissionIds = new HashSet<int>(permissionIds ?? new List<int>());
-
-            var permissionsToUpdate = new List<RolePermission>();
-            var permissionsToAdd = new List<RolePermission>();
-
-            // Xử lý các permissions hiện có
-            foreach (var rp in currentRolePermissions)
+            if (currentRolePermissions.Any())
             {
-                if (newPermissionIds.Contains(rp.PermissionId))
-                {
-                    // Permission này có trong danh sách mới
-                    if (rp.IsDeleted)
-                    {
-                        // Kích hoạt lại nếu đang bị xóa mềm
-                        rp.IsDeleted = false;
-                        rp.DeleteAt = null; // Xóa thời gian xóa mềm
-                        rp.ModifiedDate = DateTimeOffset.UtcNow;
-                        rp.ModifiedBy = adminUserId;
-                        permissionsToUpdate.Add(rp);
-                    }
-                    // Nếu không bị xóa mềm, không cần làm gì (đã ở trạng thái đúng)
-
-                    // Loại bỏ khỏi newPermissionIds để chỉ còn lại các permission cần thêm mới hoàn toàn
-                    newPermissionIds.Remove(rp.PermissionId);
-                }
-                else
-                {
-                    // Permission này không có trong danh sách mới
-                    if (!rp.IsDeleted)
-                    {
-                        // Xóa mềm nếu đang hoạt động
-                        rp.IsDeleted = true;
-                        rp.DeleteAt = DateTimeOffset.UtcNow;
-                        rp.ModifiedDate = DateTimeOffset.UtcNow;
-                        rp.ModifiedBy = adminUserId;
-                        permissionsToUpdate.Add(rp);
-                    }
-                    // Nếu đã bị xóa mềm, không cần làm gì (đã ở trạng thái đúng)
-                }
+                _unitOfWork.RolePermissionRepository.DeleteRange(currentRolePermissions);
             }
 
-            // Thêm các permissions còn lại trong newPermissionIds (những cái chưa từng tồn tại hoặc không được xử lý ở trên)
-            if (newPermissionIds.Any())
+            // 3. Thêm permissions mới
+            if (permissionIds?.Any() == true)
             {
-                var validPermissionsToAdd = await _unitOfWork.PermissionRepository.GetQuery()
-                    .Where(p => newPermissionIds.Contains(p.Id) && !p.IsDeleted)
+                var validPermissions = await _unitOfWork.PermissionRepository.GetQuery()
+                    .Where(p => permissionIds.Contains(p.Id) && !p.IsDeleted)
                     .ToListAsync();
 
-                foreach (var permission in validPermissionsToAdd)
+                var permissionsToAdd = new List<RolePermission>();
+
+                foreach (var permission in validPermissions)
                 {
                     var rolePermission = new RolePermission
                     {
@@ -1282,19 +1180,13 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                     permissionsToAdd.Add(rolePermission);
                 }
-            }
 
-            // Thực hiện các thao tác thêm và cập nhật
-            if (permissionsToUpdate.Any())
-            {
-                _unitOfWork.RolePermissionRepository.UpdateRange(permissionsToUpdate);
+                if (permissionsToAdd.Any())
+                {
+                    _unitOfWork.RolePermissionRepository.AddRange(permissionsToAdd);
+                }
             }
-            if (permissionsToAdd.Any())
-            {
-                _unitOfWork.RolePermissionRepository.AddRange(permissionsToAdd);
-            }
-            // SaveChangesAsync sẽ được gọi ở hàm gọi bên ngoài (UpdateCustomRoleAsync hoặc UpdateRolePermissionsAsync)
+            // SaveChangesAsync sẽ được gọi ở hàm gọi bên ngoài
         }
-    
-}
+    }
 }

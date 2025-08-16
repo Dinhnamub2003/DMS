@@ -187,15 +187,18 @@ namespace Project.WebAPI.Controllers.Organization
         /// <param name="pageIndex">Trang hiện tại (mặc định: 1)</param>
         /// <param name="pageSize">Số lượng mỗi trang (mặc định: 20)</param>
         /// <returns>Danh sách lời mời</returns>
+        /// 0 là lấy tất cả, 1 đã gửi, 2 là nhận 
         [HttpGet("organizations/{organizationId}/GetInvitations")]
         public async Task<IActionResult> GetInvitations(
-            int organizationId,
-            [FromQuery] int pageIndex = 1,
-            [FromQuery] int pageSize = 20)
+      int organizationId,
+      [FromQuery] int pageIndex = 1,
+      [FromQuery] int pageSize = 20,
+      [FromQuery] int invitationType = 0) // Thêm tham số invitationType tại đây
         {
             try
             {
-                var result = await _organizationLinkService.GetInvitationsAsync(organizationId, pageIndex, pageSize);
+                // Truyền tham số invitationType xuống service
+                var result = await _organizationLinkService.GetInvitationsAsync(organizationId, pageIndex, pageSize, invitationType);
 
                 if (result.IsSuccess)
                 {
@@ -210,6 +213,7 @@ namespace Project.WebAPI.Controllers.Organization
                 return StatusCode(500, "Lỗi hệ thống khi lấy danh sách lời mời.");
             }
         }
+
 
         /// <summary>
         /// Lấy chi tiết lời mời
@@ -385,14 +389,13 @@ namespace Project.WebAPI.Controllers.Organization
         #endregion
 
         #region Linked Organizations Endpoints
-
         /// <summary>
         /// Lấy danh sách tổ chức liên kết với tổ chức của mình, bao gồm chi tiết phòng ban và chuyên viên.
-        /// Hỗ trợ tìm kiếm theo tên tổ chức, tên phòng ban hoặc tên chuyên viên.
+        /// Hỗ trợ tìm kiếm theo tên tổ chức, ID phòng ban hoặc tên chuyên viên.
         /// </summary>
         /// <param name="organizationId">ID của tổ chức hiện tại.</param>
         /// <param name="organizationSearchTerm">Từ khóa tìm kiếm theo tên tổ chức.</param>
-        /// <param name="departmentSearchTerm">Từ khóa tìm kiếm theo tên phòng ban.</param>
+        /// <param name="departmentIds">Danh sách các ID phòng ban để lọc. (Ví dụ: ?departmentIds=1&departmentIds=5)</param>
         /// <param name="roleSearchTerm">Từ khóa tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên.</param>
         /// <param name="pageIndex">Trang hiện tại.</param>
         /// <param name="pageSize">Số lượng mỗi trang.</param>
@@ -401,15 +404,15 @@ namespace Project.WebAPI.Controllers.Organization
         public async Task<IActionResult> GetDetailedLinkedOrganizations(
             int organizationId,
             [FromQuery] string organizationSearchTerm = "",
-            [FromQuery] string departmentSearchTerm = "",
-            [FromQuery] string roleSearchTerm = "",
+            [FromQuery] List<int> departmentIds = null, // Thay đổi từ string sang List<int>
+            [FromQuery] string nameSearch = "",
             [FromQuery] int pageIndex = 1,
             [FromQuery] int pageSize = 20)
         {
             try
             {
                 var result = await _organizationLinkService.GetDetailedLinkedOrganizationsAsync(
-                    organizationId, organizationSearchTerm, departmentSearchTerm, roleSearchTerm, pageIndex, pageSize);
+                    organizationId, organizationSearchTerm, departmentIds, nameSearch, pageIndex, pageSize); // Truyền departmentIds
 
                 if (result.IsSuccess)
                 {
@@ -426,25 +429,21 @@ namespace Project.WebAPI.Controllers.Organization
         }
 
         /// <summary>
-        /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản).
+        /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản), không phân trang.
         /// Hỗ trợ tìm kiếm theo tên tổ chức.
         /// </summary>
         /// <param name="organizationId">ID của tổ chức hiện tại.</param>
-        /// <param name="searchTerm">Từ khóa tìm kiếm (tên tổ chức).</param>
-        /// <param name="pageIndex">Trang hiện tại.</param>
-        /// <param name="pageSize">Số lượng mỗi trang.</param>
-        /// <returns>Danh sách các tổ chức liên kết.</returns>
+        /// <param name="searchTerm">Từ khóa tìm kiếm theo tên tổ chức.</param>
+        /// <returns>Danh sách các tổ chức liên kết dạng đơn giản.</returns>
         [HttpGet("get-list-organizations-linked/{organizationId}")]
         public async Task<IActionResult> GetSimpleLinkedOrganizations(
             int organizationId,
-            [FromQuery] string searchTerm = "",
-            [FromQuery] int pageIndex = 1,
-            [FromQuery] int pageSize = 20)
+            [FromQuery] string searchTerm = "") 
         {
             try
             {
                 var result = await _organizationLinkService.GetSimpleLinkedOrganizationsAsync(
-                    organizationId, searchTerm, pageIndex, pageSize);
+                    organizationId, searchTerm); 
 
                 if (result.IsSuccess)
                 {
