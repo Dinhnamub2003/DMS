@@ -364,48 +364,68 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
             }
         }
 
-        public async Task<ResponseModel<OrganizationInvitationListModel>> GetInvitationsAsync(int organizationId, int pageIndex = 1, int pageSize = 20)
+
+        public async Task<ResponseModel<OrganizationInvitationListModel>> GetInvitationsAsync(int organizationId, int pageIndex = 1, int pageSize = 20, int invitationType = 0)
         {
             try
             {
                 var skip = (pageIndex - 1) * pageSize;
 
-                // Lời mời đã gửi
-                var sentInvitations = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
-                    .Include(oi => oi.ReceiverOrganization)
-                    .Include(oi => oi.SenderUser)
-                    .Include(oi => oi.ReceiverUser)
-                    .Where(oi => oi.SenderOrganizationId == organizationId && !oi.IsDeleted)
-                    .OrderByDescending(oi => oi.InvitationDate)
-                    .Skip(skip)
-                    .Take(pageSize)
-                    .ToListAsync();
+                List<OrganizationInvitation> sentInvitations = new List<OrganizationInvitation>();
+                List<OrganizationInvitation> receivedInvitations = new List<OrganizationInvitation>();
 
-                // Lời mời đã nhận
-                var receivedInvitations = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
-                    .Include(oi => oi.SenderOrganization)
-                    .Include(oi => oi.SenderUser)
-                    .Include(oi => oi.ReceiverUser)
-                    .Where(oi => oi.ReceiverOrganizationId == organizationId && !oi.IsDeleted)
-                    .OrderByDescending(oi => oi.InvitationDate)
-                    .Skip(skip)
-                    .Take(pageSize)
-                    .ToListAsync();
+                long totalSent = 0;
+                long totalReceived = 0;
+                long pendingSent = 0;
+                long pendingReceived = 0;
+
+                // Lọc theo invitationType
+                if (invitationType == 0 || invitationType == 1) // Lấy tất cả hoặc chỉ lời mời đã gửi
+                {
+                    sentInvitations = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+                        .Include(oi => oi.ReceiverOrganization)
+                        .Include(oi => oi.SenderUser)
+                        .Include(oi => oi.ReceiverUser)
+                        .Where(oi => oi.SenderOrganizationId == organizationId && !oi.IsDeleted)
+                        .OrderByDescending(oi => oi.InvitationDate)
+                        .Skip(skip)
+                        .Take(pageSize)
+                        .ToListAsync();
+
+                    totalSent = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+                        .CountAsync(oi => oi.SenderOrganizationId == organizationId && !oi.IsDeleted);
+                    pendingSent = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+                        .CountAsync(oi => oi.SenderOrganizationId == organizationId &&
+                                         oi.Status == InvitationStatus.Pending && !oi.IsDeleted);
+                }
+
+                if (invitationType == 0 || invitationType == 2) // Lấy tất cả hoặc chỉ lời mời đã nhận
+                {
+                    receivedInvitations = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+                        .Include(oi => oi.SenderOrganization)
+                        .Include(oi => oi.SenderUser)
+                        .Include(oi => oi.ReceiverUser)
+                        .Where(oi => oi.ReceiverOrganizationId == organizationId && !oi.IsDeleted)
+                        .OrderByDescending(oi => oi.InvitationDate)
+                        .Skip(skip)
+                        .Take(pageSize)
+                        .ToListAsync();
+
+                    totalReceived = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+                        .CountAsync(oi => oi.ReceiverOrganizationId == organizationId && !oi.IsDeleted);
+                    pendingReceived = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+                        .CountAsync(oi => oi.ReceiverOrganizationId == organizationId &&
+                                         oi.Status == InvitationStatus.Pending && !oi.IsDeleted);
+                }
 
                 var result = new OrganizationInvitationListModel
                 {
                     SentInvitations = await MapToInvitationViewModelsAsync(sentInvitations),
                     ReceivedInvitations = await MapToInvitationViewModelsAsync(receivedInvitations),
-                    TotalSent = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
-                        .CountAsync(oi => oi.SenderOrganizationId == organizationId && !oi.IsDeleted),
-                    TotalReceived = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
-                        .CountAsync(oi => oi.ReceiverOrganizationId == organizationId && !oi.IsDeleted),
-                    PendingSent = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
-                        .CountAsync(oi => oi.SenderOrganizationId == organizationId &&
-                                         oi.Status == InvitationStatus.Pending && !oi.IsDeleted),
-                    PendingReceived = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
-                        .CountAsync(oi => oi.ReceiverOrganizationId == organizationId &&
-                                         oi.Status == InvitationStatus.Pending && !oi.IsDeleted)
+                    TotalSent = (int)totalSent,
+                    TotalReceived = (int)totalReceived,
+                    PendingSent = (int)pendingSent,
+                    PendingReceived = (int)pendingReceived
                 };
 
                 return ResponseModel<OrganizationInvitationListModel>.Success(result);
@@ -416,6 +436,60 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 return ResponseModel<OrganizationInvitationListModel>.Error($"Lỗi khi lấy danh sách lời mời: {ex.Message}");
             }
         }
+
+
+        //public async Task<ResponseModel<OrganizationInvitationListModel>> GetInvitationsAsync(int organizationId, int pageIndex = 1, int pageSize = 20)
+        //{
+        //    try
+        //    {
+        //        var skip = (pageIndex - 1) * pageSize;
+
+        //        // Lời mời đã gửi
+        //        var sentInvitations = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+        //            .Include(oi => oi.ReceiverOrganization)
+        //            .Include(oi => oi.SenderUser)
+        //            .Include(oi => oi.ReceiverUser)
+        //            .Where(oi => oi.SenderOrganizationId == organizationId && !oi.IsDeleted)
+        //            .OrderByDescending(oi => oi.InvitationDate)
+        //            .Skip(skip)
+        //            .Take(pageSize)
+        //            .ToListAsync();
+
+        //        // Lời mời đã nhận
+        //        var receivedInvitations = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+        //            .Include(oi => oi.SenderOrganization)
+        //            .Include(oi => oi.SenderUser)
+        //            .Include(oi => oi.ReceiverUser)
+        //            .Where(oi => oi.ReceiverOrganizationId == organizationId && !oi.IsDeleted)
+        //            .OrderByDescending(oi => oi.InvitationDate)
+        //            .Skip(skip)
+        //            .Take(pageSize)
+        //            .ToListAsync();
+
+        //        var result = new OrganizationInvitationListModel
+        //        {
+        //            SentInvitations = await MapToInvitationViewModelsAsync(sentInvitations),
+        //            ReceivedInvitations = await MapToInvitationViewModelsAsync(receivedInvitations),
+        //            TotalSent = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+        //                .CountAsync(oi => oi.SenderOrganizationId == organizationId && !oi.IsDeleted),
+        //            TotalReceived = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+        //                .CountAsync(oi => oi.ReceiverOrganizationId == organizationId && !oi.IsDeleted),
+        //            PendingSent = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+        //                .CountAsync(oi => oi.SenderOrganizationId == organizationId &&
+        //                                 oi.Status == InvitationStatus.Pending && !oi.IsDeleted),
+        //            PendingReceived = await _unitOfWork.OrganizationInvitationRepository.GetQuery()
+        //                .CountAsync(oi => oi.ReceiverOrganizationId == organizationId &&
+        //                                 oi.Status == InvitationStatus.Pending && !oi.IsDeleted)
+        //        };
+
+        //        return ResponseModel<OrganizationInvitationListModel>.Success(result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Error getting invitations for organization {OrgId}", organizationId);
+        //        return ResponseModel<OrganizationInvitationListModel>.Error($"Lỗi khi lấy danh sách lời mời: {ex.Message}");
+        //    }
+        //}
 
         public async Task<ResponseModel<OrganizationInvitationViewModel>> GetInvitationDetailAsync(int invitationId, int userId)
         {
@@ -1266,14 +1340,18 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 
 
 
+
         public async Task<ResponseModel<List<LinkedOrganizationDetailModel>>> GetDetailedLinkedOrganizationsAsync(
-    int organizationId,
-    string organizationSearchTerm = "", // Tham số tìm kiếm theo tên tổ chức
-    string departmentSearchTerm = "",    // Tham số tìm kiếm theo tên phòng ban
-    string roleSearchTerm = "",          // Tham số tìm kiếm theo Role DisplayName
-    int pageIndex = 1,
-    int pageSize = 20)
+            int organizationId,
+            string organizationSearchTerm = "", // Tham số tìm kiếm theo tên tổ chức
+            List<int> departmentIds = null,    // Tham số tìm kiếm theo danh sách ID phòng ban
+            string roleSearchTerm = "",          // Tham số tìm kiếm theo Fullname + Username + RoleDisplayName
+            int pageIndex = 1,
+            int pageSize = 20)
         {
+
+            //VU XUAN TRUONG ĐÃ SỬA  MERGE VÀO NHÉ
+
             try
             {
                 var skip = (pageIndex - 1) * pageSize;
@@ -1295,10 +1373,11 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 var linkedOrganizationsQuery = _unitOfWork.OrganizationRepository.GetQuery()
                     .Where(o => linkedOrgIds.Contains(o.Id) && !o.IsDeleted);
 
-                // Áp dụng tìm kiếm theo tên tổ chức (nếu có organizationSearchTerm)
+                // Áp dụng tìm kiếm theo tên tổ chức (nếu có organizationSearchTerm) - KHÔNG PHÂN BIỆT HOA THƯỜNG
                 if (!string.IsNullOrWhiteSpace(organizationSearchTerm))
                 {
-                    linkedOrganizationsQuery = linkedOrganizationsQuery.Where(o => o.Name.Contains(organizationSearchTerm));
+                    var lowerSearchTerm = organizationSearchTerm.ToLower();
+                    linkedOrganizationsQuery = linkedOrganizationsQuery.Where(o => o.Name.ToLower().Contains(lowerSearchTerm));
                 }
 
                 var linkedOrganizations = await linkedOrganizationsQuery
@@ -1322,10 +1401,10 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                     var departmentsQuery = _unitOfWork.DepartmentRepository.GetQuery()
                         .Where(d => d.OrganizationId == org.Id && !d.IsDeleted);
 
-                    // Áp dụng tìm kiếm theo tên phòng ban (nếu có departmentSearchTerm)
-                    if (!string.IsNullOrWhiteSpace(departmentSearchTerm))
+                    // Áp dụng tìm kiếm theo danh sách ID phòng ban (nếu có departmentIds)
+                    if (departmentIds != null && departmentIds.Any())
                     {
-                        departmentsQuery = departmentsQuery.Where(d => d.Name.Contains(departmentSearchTerm));
+                        departmentsQuery = departmentsQuery.Where(d => departmentIds.Contains(d.Id));
                     }
 
                     var departments = await departmentsQuery.ToListAsync();
@@ -1340,18 +1419,20 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                         };
 
                         // Lấy các người dùng trong phòng ban này
-                        // THAY ĐỔI: Khai báo usersQuery là IQueryable<AppUser>
                         IQueryable<AppUser> usersQuery = _unitOfWork.AppUserRepository.GetQuery()
                             .Where(u => u.OrganizationId == org.Id && u.DeptId == dept.Id && !u.IsDeleted)
                             .Include(u => u.Role); // Đảm bảo Role được tải
 
                         // Áp dụng tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên
-                        // (nếu có roleSearchTerm)
+                        // (nếu có roleSearchTerm) - KHÔNG PHÂN BIỆT HOA THƯỜNG
                         if (!string.IsNullOrWhiteSpace(roleSearchTerm))
                         {
-                            usersQuery = usersQuery.Where(u => (u.FirstName + " " + u.LastName).Contains(roleSearchTerm) ||
-                                                               u.UserName.Contains(roleSearchTerm) ||
-                                                               (u.RoleDisplayName != null && u.RoleDisplayName.Contains(roleSearchTerm)));
+                            var lowerRoleSearchTerm = roleSearchTerm.ToLower();
+                            usersQuery = usersQuery.Where(u =>
+                                (u.FirstName + " " + u.LastName).ToLower().Contains(lowerRoleSearchTerm) ||
+                                u.UserName.ToLower().Contains(lowerRoleSearchTerm) ||
+                                (u.RoleDisplayName != null && u.RoleDisplayName.ToLower().Contains(lowerRoleSearchTerm))
+                            );
                         }
 
                         var users = await usersQuery.ToListAsync();
@@ -1381,21 +1462,17 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         }
 
 
-
-
-
-
         /// <summary>
-        /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản).
+        /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản), không phân trang.
         /// Hỗ trợ tìm kiếm theo tên tổ chức.
         /// </summary>
-        public async Task<ResponseModel<List<SimpleOrganizationViewModel>>> GetSimpleLinkedOrganizationsAsync(int organizationId, string searchTerm = "", int pageIndex = 1, int pageSize = 20)
+        public async Task<ResponseModel<List<SimpleOrganizationViewModel>>> GetSimpleLinkedOrganizationsAsync(int organizationId, string searchTerm = "")
         {
+
+            //VU XUAN TRUONG ĐÃ SỬA  MERGE VÀO NHÉ
+
             try
             {
-                var skip = (pageIndex - 1) * pageSize;
-
-                // Lấy danh sách ID của các tổ chức đã liên kết
                 var linkedOrgIds = await _unitOfWork.OrganizationLinkRepository.GetQuery()
                     .Where(ol => (ol.Organization1Id == organizationId || ol.Organization2Id == organizationId) &&
                                  ol.Status == LinkStatus.Active &&
@@ -1408,11 +1485,9 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                     return ResponseModel<List<SimpleOrganizationViewModel>>.Success(new List<SimpleOrganizationViewModel>());
                 }
 
-                // Lấy thông tin các tổ chức liên kết
                 var organizationsQuery = _unitOfWork.OrganizationRepository.GetQuery()
                     .Where(o => linkedOrgIds.Contains(o.Id) && !o.IsDeleted);
 
-                // Áp dụng tìm kiếm theo tên tổ chức
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
                     organizationsQuery = organizationsQuery.Where(o => o.Name.Contains(searchTerm));
@@ -1420,14 +1495,11 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 
                 var organizations = await organizationsQuery
                     .OrderBy(o => o.Name)
-                    .Skip(skip)
-                    .Take(pageSize)
-                    .ToListAsync();
+                    .ToListAsync(); 
 
-                // Chuyển đổi sang SimpleOrganizationViewModel
                 var viewModels = organizations.Select(org => new SimpleOrganizationViewModel
                 {
-                    Id = org.Id.ToString(), // Chuyển đổi Id từ int sang string
+                    Id = org.Id.ToString(), 
                     Name = org.Name,
                 }).ToList();
 
@@ -1439,7 +1511,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
                 return ResponseModel<List<SimpleOrganizationViewModel>>.Error($"Lỗi khi lấy danh sách tổ chức liên kết: {ex.Message}");
             }
         }
-
+        
 
         /// <summary>
         /// Lấy danh sách các tổ chức chưa liên kết với tổ chức hiện tại và không phải là chính tổ chức đó.

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options; // Thêm dòng này
+using Microsoft.Extensions.Options;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Model.Model.UserModel.PermissionModel;
@@ -15,31 +15,31 @@ using Project.Service.Service.Notifications;
 
 namespace Project.Service.Service.Permissons
 {
-   
+
     public class PermissionService : IPermissionService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly ILogger<PermissionService> _logger;
         private readonly INotificationService _notificationService;
-        private readonly PermissionNotificationOptions _notificationOptions; // Thêm dòng này
+        private readonly PermissionNotificationOptions _notificationOptions;
 
         // Các role có quyền quản lý permission
         private readonly List<string> _adminRoles = new() { "ORG_LEADER", "ADMIN_ORG" };
-        
-            
+
+
         public PermissionService(
             IUnitOfWork unitOfWork,
             IMapper mapper,
             ILogger<PermissionService> logger,
             INotificationService notificationService,
-            IOptions<PermissionNotificationOptions> notificationOptions) // Thêm tham số này
+            IOptions<PermissionNotificationOptions> notificationOptions)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
             _notificationService = notificationService;
-            _notificationOptions = notificationOptions.Value; // Gán giá trị
+            _notificationOptions = notificationOptions.Value;
         }
 
         public async Task<Result<bool>> GrantTemporaryPermissionAsync(int adminUserId, int targetUserId, int permissionId, DateTime toDatetime, string reason = null)
@@ -76,8 +76,6 @@ namespace Project.Service.Service.Permissons
                 var existingPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
                     .FirstOrDefaultAsync(up => up.UserId == targetUserId &&
                                               up.PermissionId == permissionId &&
-                                              !up.IsDeleted &&
-                                              !up.IsExpired &&
                                               (up.IsForever ||
                                                up.FromDatetime <= currentDateTime &&
                                                 (up.ToDatetime == null || up.ToDatetime >= currentDateTime)));
@@ -130,7 +128,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    $"{_notificationOptions.BasePermissionUrl}/{permissionId}" // Sử dụng cấu hình
+                    $"{_notificationOptions.BasePermissionUrl}/{permissionId}"
                 );
 
                 // Gửi thông báo xác nhận cho admin
@@ -141,7 +139,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl // Sử dụng cấu hình
+                    _notificationOptions.GrantedByMePermissionsUrl
                 );
 
                 _logger.LogInformation("Admin {AdminId} successfully granted permission {PermissionId} to user {UserId} until {ExpiryDate}",
@@ -186,7 +184,6 @@ namespace Project.Service.Service.Permissons
                 var userPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
                     .FirstOrDefaultAsync(up => up.UserId == targetUserId &&
                                               up.PermissionId == permissionId &&
-                                              !up.IsDeleted &&
                                               !up.IsExpired);
 
                 if (userPermission == null)
@@ -198,14 +195,8 @@ namespace Project.Service.Service.Permissons
                     };
                 }
 
-                // 3. Đánh dấu expired và soft delete
-                userPermission.IsExpired = true;
-                userPermission.IsDeleted = true;
-                userPermission.DeleteAt = DateTimeOffset.UtcNow;
-                userPermission.ModifiedDate = DateTimeOffset.UtcNow;
-                userPermission.ModifiedBy = adminUserId;
-
-                _unitOfWork.UserPermissionRepository.Update(userPermission);
+                // 3. Xóa cứng user permission
+                _unitOfWork.UserPermissionRepository.Delete(userPermission);
                 await _unitOfWork.SaveChangesAsync();
 
                 // Lấy thông tin chi tiết để tạo thông báo
@@ -223,7 +214,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.MyPermissionsUrl // Sử dụng cấu hình
+                    _notificationOptions.MyPermissionsUrl
                 );
 
                 // Gửi thông báo xác nhận cho admin
@@ -234,7 +225,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl // Sử dụng cấu hình
+                    _notificationOptions.GrantedByMePermissionsUrl
                 );
 
                 _logger.LogInformation("Admin {AdminId} successfully revoked permission {PermissionId} from user {UserId}",
@@ -265,7 +256,7 @@ namespace Project.Service.Service.Permissons
                     .Include(up => up.Permission)
                     .Include(up => up.User)
                     .Include(up => up.ProvideUserNavigation)
-                    .Where(up => up.UserId == userId && !up.IsDeleted)
+                    .Where(up => up.UserId == userId)
                     .OrderByDescending(up => up.CreatedDate)
                     .ToListAsync();
 
@@ -277,7 +268,6 @@ namespace Project.Service.Service.Permissons
                     UserFullName = $"{up.User?.FirstName} {up.User?.LastName}",
                     UserEmail = up.User?.Email,
                     PermissionId = up.PermissionId,
-                    //PermissionCode = up.Permission?.Code,
                     PermissionName = up.Permission?.DisplayName,
                     PermissionDescription = up.Permission?.Description,
                     GrantedBy = up.ProvideUser,
@@ -285,7 +275,7 @@ namespace Project.Service.Service.Permissons
                     GrantedDate = up.FromDatetime,
                     ExpiryDate = up.ToDatetime,
                     IsForever = up.IsForever,
-                    IsActive = !up.IsDeleted && !up.IsExpired && IsPermissionValidNow(up)
+                    IsActive = !up.IsExpired && IsPermissionValidNow(up)
                 }).ToList();
 
                 return new Result<List<UserPermissionViewModel>>
@@ -319,8 +309,8 @@ namespace Project.Service.Service.Permissons
                     };
                 }
 
-                // Lấy quyền từ role của user (dùng PermissionName)
-                var rolePermissionNames = await _unitOfWork.RolePermissionRepository.GetQuery()
+                // Lấy quyền từ role của user
+                var rolePermissionCodes = await _unitOfWork.RolePermissionRepository.GetQuery()
                     .Where(rp => rp.RoleId == user.RoleId && !rp.IsDeleted)
                     .Select(rp => rp.PermissionName)
                     .ToListAsync();
@@ -329,7 +319,6 @@ namespace Project.Service.Service.Permissons
 
                 var userPermissionIds = await _unitOfWork.UserPermissionRepository.GetQuery()
                     .Where(up => up.UserId == userId &&
-                                !up.IsDeleted &&
                                 !up.IsExpired &&
                                 (up.IsForever ||
                                  up.FromDatetime <= currentDateTime &&
@@ -339,7 +328,7 @@ namespace Project.Service.Service.Permissons
 
                 // Lấy tất cả quyền trừ những quyền user đã có
                 var availablePermissions = await _unitOfWork.PermissionRepository.GetQuery()
-                    .Where(p => !rolePermissionNames.Contains(p.DisplayName) &&
+                    .Where(p => !rolePermissionCodes.Contains(p.Code) &&
                                !userPermissionIds.Contains(p.Id) &&
                                !p.IsDeleted)
                     .OrderBy(p => p.DisplayName)
@@ -370,7 +359,6 @@ namespace Project.Service.Service.Permissons
             }
         }
 
-
         public async Task<Result<bool>> CanGrantPermissionAsync(int adminUserId, int targetUserId, int permissionId)
         {
             try
@@ -398,7 +386,7 @@ namespace Project.Service.Service.Permissons
 
                 // 3. Kiểm tra target user
                 var targetUser = await GetUserWithRoleAsync(targetUserId);
-                if (targetUser == null || targetUser.IsDeleted)
+                if (targetUser == null)
                 {
                     return new Result<bool>
                     {
@@ -428,7 +416,7 @@ namespace Project.Service.Service.Permissons
                     };
                 }
 
-                // 6. Kiểm tra user đã có quyền này trong role chưa (dùng PermissionName)
+                // 6. Kiểm tra user đã có quyền này trong role chưa
                 var hasRolePermission = await _unitOfWork.RolePermissionRepository.GetQuery()
                     .AnyAsync(rp => rp.RoleId == targetUser.RoleId &&
                                    rp.PermissionName == permission.Code &&
@@ -470,8 +458,7 @@ namespace Project.Service.Service.Permissons
                     .Include(up => up.User)
                     .Include(up => up.Permission)
                     .Include(up => up.ProvideUserNavigation)
-                    .Where(up => !up.IsDeleted &&
-                                !up.IsExpired &&
+                    .Where(up => !up.IsExpired &&
                                 !up.IsForever &&
                                 up.ToDatetime != null &&
                                 up.ToDatetime <= expiryThreshold &&
@@ -487,7 +474,6 @@ namespace Project.Service.Service.Permissons
                     UserFullName = $"{up.User?.FirstName} {up.User?.LastName}",
                     UserEmail = up.User?.Email,
                     PermissionId = up.PermissionId,
-                    //PermissionCode = up.Permission?.Code,
                     PermissionName = up.Permission?.DisplayName,
                     PermissionDescription = up.Permission?.Description,
                     GrantedBy = up.ProvideUser,
@@ -495,7 +481,7 @@ namespace Project.Service.Service.Permissons
                     GrantedDate = up.FromDatetime,
                     ExpiryDate = up.ToDatetime,
                     IsForever = up.IsForever,
-                    IsActive = !up.IsDeleted && !up.IsExpired && IsPermissionValidNow(up)
+                    IsActive = !up.IsExpired && IsPermissionValidNow(up)
                 }).ToList();
 
                 return new Result<List<UserPermissionViewModel>>
@@ -537,7 +523,6 @@ namespace Project.Service.Service.Permissons
                 var userPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
                     .FirstOrDefaultAsync(up => up.UserId == targetUserId &&
                                               up.PermissionId == permissionId &&
-                                              !up.IsDeleted &&
                                               !up.IsExpired);
 
                 if (userPermission == null)
@@ -556,15 +541,6 @@ namespace Project.Service.Service.Permissons
                     {
                         IsSuccess = false,
                         Error = "Thời gian gia hạn phải lớn hơn thời gian hiện tại."
-                    };
-                }
-
-                if (userPermission.ToDatetime != null && newToDatetime <= userPermission.ToDatetime)
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Thời gian gia hạn phải lớn hơn thời gian hết hạn hiện tại."
                     };
                 }
 
@@ -597,7 +573,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.MyPermissionsUrl // Sử dụng cấu hình
+                    _notificationOptions.MyPermissionsUrl
                 );
 
                 // Gửi thông báo xác nhận cho admin
@@ -608,7 +584,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl // Sử dụng cấu hình
+                    _notificationOptions.GrantedByMePermissionsUrl
                 );
 
                 _logger.LogInformation("Admin {AdminId} successfully extended permission {PermissionId} for user {UserId} from {OldExpiry} to {NewExpiry}",
@@ -636,45 +612,37 @@ namespace Project.Service.Service.Permissons
             try
             {
                 var expiredPermissions = await _unitOfWork.UserPermissionRepository.GetQuery()
-                    .Include(up => up.User) // Thêm include để lấy thông tin user
-                    .Include(up => up.Permission) // Thêm include để lấy thông tin permission
-                    .Where(up => !up.IsDeleted &&
-                                !up.IsExpired &&
+                    .Include(up => up.User)
+                    .Include(up => up.Permission)
+                    .Where(up => !up.IsExpired &&
                                 !up.IsForever &&
                                 up.ToDatetime != null &&
                                 up.ToDatetime <= DateTime.Now)
                     .ToListAsync();
 
-                foreach (var permission in expiredPermissions)
-                {
-                    permission.IsExpired = true;
-                    permission.ModifiedDate = DateTimeOffset.UtcNow;
-                    // Không có ModifiedBy cho hành động tự động, có thể dùng một SystemUserId
-                }
-
+                // Xóa cứng các quyền hết hạn
                 if (expiredPermissions.Any())
                 {
-                    _unitOfWork.UserPermissionRepository.UpdateRange(expiredPermissions);
-                    await _unitOfWork.SaveChangesAsync();
-
-                    // Gửi thông báo cho từng người dùng có quyền hết hạn
                     foreach (var permission in expiredPermissions)
                     {
-                        var systemUserId = 0; // Hoặc một ID người dùng hệ thống cụ thể, ví dụ: từ cấu hình hoặc hằng số
+                        var systemUserId = 0;
                         var permissionDisplayName = permission.Permission?.DisplayName ?? "Không xác định";
                         await _notificationService.CreateNotificationAsync(
                             permission.UserId,
                             "PermissionExpired",
-                            $"Quyền '{permissionDisplayName}' của bạn đã hết hạn.",
-                            systemUserId, // Người tạo thông báo là hệ thống
+                            $"Quyền '{permissionDisplayName}' của bạn đã hết hạn và bị xóa khỏi hệ thống.",
+                            systemUserId,
                             permission.PermissionId,
                             "Permission",
-                            _notificationOptions.MyPermissionsUrl // Sử dụng cấu hình
+                            _notificationOptions.MyPermissionsUrl
                         );
                     }
+
+                    _unitOfWork.UserPermissionRepository.DeleteRange(expiredPermissions);
+                    await _unitOfWork.SaveChangesAsync();
                 }
 
-                _logger.LogInformation("Marked {Count} permissions as expired", expiredPermissions.Count);
+                _logger.LogInformation("Deleted {Count} expired permissions", expiredPermissions.Count);
 
                 return new Result<int>
                 {
@@ -684,11 +652,11 @@ namespace Project.Service.Service.Permissons
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error marking expired permissions");
+                _logger.LogError(ex, "Error deleting expired permissions");
                 return new Result<int>
                 {
                     IsSuccess = false,
-                    Error = $"Lỗi khi đánh dấu quyền hết hạn: {ex.Message}"
+                    Error = $"Lỗi khi xóa quyền hết hạn: {ex.Message}"
                 };
             }
         }
@@ -713,7 +681,6 @@ namespace Project.Service.Service.Permissons
                     UserFullName = $"{up.User?.FirstName} {up.User?.LastName}",
                     UserEmail = up.User?.Email,
                     PermissionId = up.PermissionId,
-                    //PermissionCode = up.Permission?.Code,
                     PermissionName = up.Permission?.DisplayName,
                     PermissionDescription = up.Permission?.Description,
                     GrantedBy = up.ProvideUser,
@@ -721,7 +688,7 @@ namespace Project.Service.Service.Permissons
                     GrantedDate = up.FromDatetime,
                     ExpiryDate = up.ToDatetime,
                     IsForever = up.IsForever,
-                    IsActive = !up.IsDeleted && !up.IsExpired && IsPermissionValidNow(up)
+                    IsActive = !up.IsExpired && IsPermissionValidNow(up)
                 }).ToList();
 
                 return new Result<List<UserPermissionViewModel>>
@@ -751,8 +718,7 @@ namespace Project.Service.Service.Permissons
                     .Include(up => up.User)
                     .Include(up => up.Permission)
                     .Include(up => up.ProvideUserNavigation)
-                    .Where(up => !up.IsDeleted &&
-                                !up.IsExpired &&
+                    .Where(up => !up.IsExpired &&
                                 (up.IsForever ||
                                  up.FromDatetime <= currentDateTime &&
                                   (up.ToDatetime == null || up.ToDatetime >= currentDateTime)))
@@ -767,7 +733,6 @@ namespace Project.Service.Service.Permissons
                     UserFullName = $"{up.User?.FirstName} {up.User?.LastName}",
                     UserEmail = up.User?.Email,
                     PermissionId = up.PermissionId,
-                    //PermissionCode = up.Permission?.Code,
                     PermissionName = up.Permission?.DisplayName,
                     PermissionDescription = up.Permission?.Description,
                     GrantedBy = up.ProvideUser,
@@ -795,13 +760,12 @@ namespace Project.Service.Service.Permissons
             }
         }
 
-
         public async Task<Result<bool>> HasPermissionAsync(int userId, string permissionCode)
         {
             try
             {
                 var user = await GetUserWithRoleAsync(userId);
-                if (user == null || user.IsDeleted)
+                if (user == null)
                 {
                     return new Result<bool>
                     {
@@ -823,7 +787,7 @@ namespace Project.Service.Service.Permissons
                     };
                 }
 
-                // Kiểm tra quyền từ role (dùng PermissionName so với DisplayName)
+                // Kiểm tra quyền từ role
                 var hasRolePermission = await _unitOfWork.RolePermissionRepository.GetQuery()
                     .AnyAsync(rp => rp.RoleId == user.RoleId &&
                                    rp.PermissionName == permission.Code &&
@@ -843,7 +807,6 @@ namespace Project.Service.Service.Permissons
                 var hasTemporaryPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
                     .AnyAsync(up => up.UserId == userId &&
                                    up.PermissionId == permission.Id &&
-                                   !up.IsDeleted &&
                                    !up.IsExpired &&
                                    (up.IsForever ||
                                     up.FromDatetime <= currentDateTime &&
@@ -866,12 +829,12 @@ namespace Project.Service.Service.Permissons
             }
         }
 
-        public async Task<Result<List<PermissionViewModel>>> GetUserAllPermissionsAsync(int userId )
+        public async Task<Result<List<PermissionViewModel>>> GetUserAllPermissionsAsync(int userId)
         {
             try
             {
                 var user = await GetUserWithRoleAsync(userId);
-                if (user == null || user.IsDeleted)
+                if (user == null)
                 {
                     return new Result<List<PermissionViewModel>>
                     {
@@ -880,16 +843,11 @@ namespace Project.Service.Service.Permissons
                     };
                 }
 
-                // Lấy quyền từ role (dùng PermissionName)
+                // Lấy quyền từ role
                 var rolePermissionNames = await _unitOfWork.RolePermissionRepository.GetQuery()
                     .Where(rp => rp.RoleId == user.RoleId && !rp.IsDeleted)
                     .Select(rp => rp.PermissionName)
                     .ToListAsync();
-
-                //var rolePermissionNames = await _unitOfWork.RolePermissionRepository.GetQuery()
-                //  .Where(rp => rp.RoleId ==  && !rp.IsDeleted)
-                //  .Select(rp => rp.PermissionName)
-                //  .ToListAsync();
 
                 var rolePermissions = await _unitOfWork.PermissionRepository.GetQuery()
                     .Where(p => rolePermissionNames.Contains(p.Code) && !p.IsDeleted)
@@ -900,7 +858,6 @@ namespace Project.Service.Service.Permissons
                 var temporaryPermissions = await _unitOfWork.UserPermissionRepository.GetQuery()
                     .Include(up => up.Permission)
                     .Where(up => up.UserId == userId &&
-                                !up.IsDeleted &&
                                 !up.IsExpired &&
                                 !up.Permission.IsDeleted &&
                                 (up.IsForever ||
@@ -940,7 +897,6 @@ namespace Project.Service.Service.Permissons
             }
         }
 
-
         #region Private Helper Methods
 
         private async Task<AppUser> GetUserWithRoleAsync(int userId)
@@ -967,7 +923,7 @@ namespace Project.Service.Service.Permissons
 
             return await _unitOfWork.RolePermissionRepository.GetQuery()
                 .AnyAsync(rp => rp.RoleId == user.RoleId &&
-                               rp.PermissionName == permission.Code && // Sử dụng Code thay vì DisplayName nếu Code là duy nhất và dùng để kiểm tra quyền
+                               rp.PermissionName == permission.Code &&
                                !rp.IsDeleted);
         }
 
@@ -978,7 +934,6 @@ namespace Project.Service.Service.Permissons
             return await _unitOfWork.UserPermissionRepository.GetQuery()
                 .AnyAsync(up => up.UserId == userId &&
                                up.PermissionId == permissionId &&
-                               !up.IsDeleted &&
                                !up.IsExpired &&
                                (up.IsForever ||
                                 up.FromDatetime <= currentDateTime &&
@@ -992,7 +947,7 @@ namespace Project.Service.Service.Permissons
 
             var rolePermissionCodes = await _unitOfWork.RolePermissionRepository.GetQuery()
                 .Where(rp => rp.RoleId == user.RoleId && !rp.IsDeleted)
-                .Select(rp => rp.PermissionName) // Giả định PermissionName lưu Code của quyền
+                .Select(rp => rp.PermissionName)
                 .ToListAsync();
 
             return await _unitOfWork.PermissionRepository.GetQuery()
@@ -1007,7 +962,6 @@ namespace Project.Service.Service.Permissons
 
             return await _unitOfWork.UserPermissionRepository.GetQuery()
                 .Where(up => up.UserId == userId &&
-                            !up.IsDeleted &&
                             !up.IsExpired &&
                             (up.IsForever ||
                              up.FromDatetime <= currentDateTime &&
@@ -1030,7 +984,7 @@ namespace Project.Service.Service.Permissons
 
         private async Task<bool> IsValidExpiryDateAsync(DateTime? expiryDate, int maxDaysFromNow = 365)
         {
-            if (expiryDate == null) return true; // Forever permission
+            if (expiryDate == null) return true;
             var maxExpiryDate = DateTime.Now.AddDays(maxDaysFromNow);
             return expiryDate > DateTime.Now && expiryDate <= maxExpiryDate;
         }
@@ -1059,7 +1013,7 @@ namespace Project.Service.Service.Permissons
         /// </summary>
         private bool IsPermissionValidNow(UserPermission permission)
         {
-            if (permission.IsDeleted || permission.IsExpired) return false;
+            if (permission.IsExpired) return false;
             if (permission.IsForever) return true;
 
             var now = DateTime.Now;
@@ -1082,7 +1036,6 @@ namespace Project.Service.Service.Permissons
         /// </summary>
         private string GetPermissionStatus(UserPermission permission)
         {
-            if (permission.IsDeleted) return "Đã thu hồi";
             if (permission.IsExpired) return "Hết hạn";
             if (!IsPermissionValidNow(permission)) return "Chưa có hiệu lực";
 
@@ -1100,7 +1053,7 @@ namespace Project.Service.Service.Permissons
         private async Task<bool> CanUserReceivePermissionAsync(int userId, int permissionId)
         {
             var user = await GetUserWithRoleAsync(userId);
-            if (user == null || user.IsDeleted) return false;
+            if (user == null) return false;
 
             // Không gán quyền cho admin roles
             if (IsAdminRole(user.Role?.Name)) return false;
@@ -1155,7 +1108,7 @@ namespace Project.Service.Service.Permissons
         private int? CalculateDaysRemaining(UserPermission permission)
         {
             if (permission.IsForever || permission.ToDatetime == null) return null;
-            if (permission.IsExpired || permission.IsDeleted) return 0;
+            if (permission.IsExpired) return 0;
 
             var daysRemaining = (permission.ToDatetime.Value - DateTime.Now).Days;
             return Math.Max(0, daysRemaining);
@@ -1167,7 +1120,7 @@ namespace Project.Service.Service.Permissons
         private bool IsPermissionExpiringSoon(UserPermission permission, int warningDays = 7)
         {
             if (permission.IsForever || permission.ToDatetime == null) return false;
-            if (permission.IsExpired || permission.IsDeleted) return false;
+            if (permission.IsExpired) return false;
 
             var daysRemaining = CalculateDaysRemaining(permission);
             return daysRemaining.HasValue && daysRemaining.Value <= warningDays;

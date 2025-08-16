@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 
 namespace Project.Model.Model.OrganizationModel.OrganizationInvitationModel
 {
+
+
     public class LinkedOrganizationDetailModel
     {
         public int Id { get; set; }
@@ -33,4 +35,5 @@ namespace Project.Model.Model.OrganizationModel.OrganizationInvitationModel
         public string Id { get; set; }
         public string Name { get; set; }
     }
+
 }

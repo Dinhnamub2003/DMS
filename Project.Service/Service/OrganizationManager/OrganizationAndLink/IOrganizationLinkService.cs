@@ -43,8 +43,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         /// <param name="pageIndex">Trang hiện tại</param>
         /// <param name="pageSize">Số lượng mỗi trang</param>
         /// <returns>Danh sách lời mời</returns>
-        Task<ResponseModel<OrganizationInvitationListModel>> GetInvitationsAsync(int organizationId, int pageIndex = 1, int pageSize = 20);
-
+        Task<ResponseModel<OrganizationInvitationListModel>> GetInvitationsAsync(int organizationId, int pageIndex = 1, int pageSize = 20, int invitationType = 0);
         /// <summary>
         /// Lấy chi tiết lời mời
         /// </summary>
@@ -173,7 +172,15 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         /// <param name="pageIndex">Trang hiện tại.</param>
         /// <param name="pageSize">Số lượng mỗi trang.</param>
         /// <returns>Danh sách các tổ chức liên kết với chi tiết.</returns>
-        Task<ResponseModel<List<LinkedOrganizationDetailModel>>> GetDetailedLinkedOrganizationsAsync(int organizationId, string organizationSearchTerm = "", string departmentSearchTerm = "", string roleSearchTerm = "", int pageIndex = 1, int pageSize = 20);
+      Task<ResponseModel<List<LinkedOrganizationDetailModel>>> GetDetailedLinkedOrganizationsAsync(
+         int organizationId,
+         string organizationSearchTerm = "", // Tham số tìm kiếm theo tên tổ chức
+         List<int> departmentIds = null,    // Tham số tìm kiếm theo danh sách ID phòng ban
+         string roleSearchTerm = "",          // Tham số tìm kiếm theo Fullname + Username + RoleDisplayName
+         int pageIndex = 1,
+         int pageSize = 20);
+
+
 
         /// <summary>
         /// Lấy danh sách tổ chức liên kết với tổ chức của mình (dạng đơn giản).
@@ -184,8 +191,7 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
         /// <param name="pageIndex">Trang hiện tại.</param>
         /// <param name="pageSize">Số lượng mỗi trang.</param>
         /// <returns>Danh sách các tổ chức liên kết.</returns>
-        Task<ResponseModel<List<SimpleOrganizationViewModel>>> GetSimpleLinkedOrganizationsAsync(int organizationId, string searchTerm = "", int pageIndex = 1, int pageSize = 20);
-
+        Task<ResponseModel<List<SimpleOrganizationViewModel>>> GetSimpleLinkedOrganizationsAsync(int organizationId, string searchTerm = "");
         /// <summary>
         /// Lấy danh sách các tổ chức chưa liên kết với tổ chức hiện tại và không phải là chính tổ chức đó.
         /// Cũng loại trừ các tổ chức có lời mời đang chờ xử lý.
