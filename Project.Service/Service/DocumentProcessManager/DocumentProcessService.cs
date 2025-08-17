@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.EntityFrameworkCore;
@@ -23,130 +24,111 @@ namespace Project.Service.Service.DocumentProcessManager
 {
     public class DocumentProcessService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentProcessService> logger) : IDocumentProcessService
     {
-        public  async Task<Result<bool>> AcceptDocument(int documentId, int created, string request)
+        public async Task<Result<bool>> InsertDocumentProcess(DocumentProcessAddModel model)
         {
-            logger.LogInformation("Starting to accept document {DocumentId} by user {CreatedBy}", documentId, created);
+            logger.LogInformation("Starting to insert document process by user {CreatedBy}", model.CreatedBy);
+            
             try
             {
-                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
-               .Include(ds => ds.Document)
-               .Include(ds => ds.User)
-               .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
-
-                if (documentShare == null)
+                // Lấy thông tin người dùng từ UserNameId và TargetNameId trong 1 lần truy vấn
+                var userIds = new List<int> { model.UserNameId };
+                if (model.TargetNameId.HasValue)
                 {
-                    return Result<bool>.Failure("Not found document");
-                }
-                if(documentShare.Status != Data.Enum.DocumentShareStatus.Processing)
-                {
-                    return Result<bool>.Failure("Document is not in processing status");    
+                    userIds.Add(model.TargetNameId.Value);
                 }
 
-                // Lấy thông tin người dùng
-                var currentUser = await unitOfWork.AppUserRepository.GetQuery()
-                    .Where(u => u.Id == created)
-                    .Select(u => u.FullName)
-                    .FirstOrDefaultAsync() ?? "Unknown User";
+                var users = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => userIds.Contains(u.Id))
+                    .Select(u => new { u.Id, u.FullName })
+                    .ToListAsync();
 
-                var document = new DocumentProcess
+                var userName = users.FirstOrDefault(u => u.Id == model.UserNameId)?.FullName;
+                if (string.IsNullOrEmpty(userName))
                 {
-                    DocumentName = documentShare.Document.DocumentName,
-                    Status = Data.Enum.ProcessStatus.Accepted,
-                    DocumentShareId = documentShare.Id,
-                    UserName = currentUser, // Người gửi (người accept)
-                    TargetName = documentShare.Document.DocumentName, // Tên document được accept
-                    Request = request, // Lý do/ghi chú
-                    CreatedBy = created,
+                    return Result<bool>.Failure("Không tìm thấy người dùng với UserNameId");
+                }
+
+                var targetName = model.TargetNameId.HasValue 
+                    ? users.FirstOrDefault(u => u.Id == model.TargetNameId.Value)?.FullName ?? null
+                    : null;
+
+                // Tạo document process mới
+                var documentProcess = new DocumentProcess
+                {
+                    DocumentName = model.DocumentName,
+                    Status = model.Status,
+                    UserName = userName,
+                    TargetName = targetName,
+                    Request = model.Request,
+                    DocumentShareId = model.DocumentShareId,
+                    CreatedBy = model.CreatedBy,
                     CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow
+                    ModifiedDate = DateTime.UtcNow,
+                    IsDeleted = false
                 };
 
-                unitOfWork.DocumentProcessRepository.Add(document);
+                // Thêm vào database
+                unitOfWork.DocumentProcessRepository.Add(documentProcess);
                 await unitOfWork.SaveChangesAsync();
 
-                // Tạo notification cho người tạo document
-                await notificationService.CreateNotificationAsync(
-                    documentShare.CreatedBy, // Gửi thông báo cho người tạo document
-                    NotificationType.DocumentAccept,
-                    $"Công văn {document.DocumentName} đã được chấp nhận bởi {currentUser}.",
-                    created,
-                    documentId,
-                    "Document"
-                );
+                logger.LogInformation("Successfully inserted document process {ProcessId} with UserName: {UserName}, TargetName: {TargetName}", 
+                    documentProcess.Id, userName, targetName ?? "N/A");
 
-                logger.LogInformation("Successfully accepted document {DocumentId} by user {CreatedBy}", documentId, created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error accepting document {DocumentId} by user {CreatedBy}", documentId, created);
-                return Result<bool>.Failure($"Lỗi: {ex.Message}");
+                logger.LogError(ex, "Error inserting document process");
+                return Result<bool>.Failure($"Lỗi khi thêm document process: {ex.Message}");
             }
         }
 
-
-        public async Task<Result<bool>> RejectDocument(int documentId, int created, string request)
+        public async Task<Result<bool>> UpdateDocumentProcess(DocumentProcessUpdateModel model)
         {
-            logger.LogInformation("Starting to reject document {DocumentId} by user {CreatedBy}", documentId, created);
+            logger.LogInformation("Starting to update document process for DocumentShareId: {DocumentShareId}", model.DocumentShareId);
+            
             try
             {
+                // Join với DocumentShare và where bằng DocumentShareId để lấy ra bản ghi
+                var existingProcess = await unitOfWork.DocumentProcessRepository.GetQuery()
+                    .Where(dp => dp.DocumentShareId == model.DocumentShareId && 
+                                 !dp.IsDeleted)
+                    .FirstOrDefaultAsync();
 
-                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
-                .Include(ds => ds.Document)
-                .Include(ds => ds.User)
-                .FirstOrDefaultAsync(x => x.DocumentId == documentId && x.UserId == created);
-
-                if (documentShare == null)
+                if (existingProcess == null)
                 {
-                    return Result<bool>.Failure("Not found document");
-                }
-                if (documentShare.Status != Data.Enum.DocumentShareStatus.Processing)
-                {
-                    return Result<bool>.Failure("Document is not in processing status");
+                    return Result<bool>.Failure("Không tìm thấy document process để cập nhật");
                 }
 
-                // Lấy thông tin người dùng
-                var currentUser = await unitOfWork.AppUserRepository.GetQuery()
-                    .Where(u => u.Id == created)
-                    .Select(u => u.FullName)
-                    .FirstOrDefaultAsync() ?? "Unknown User";
+                var fullname = await unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == model.TargetNameId).Select(u => u.FullName)
+                    .FirstOrDefaultAsync();
 
-                var document = new DocumentProcess
+                // Cập nhật các trường
+                existingProcess.Status = model.Status;
+                existingProcess.TargetName = fullname;
+
+                if (!string.IsNullOrEmpty(model.Request))
                 {
-                    DocumentName = documentShare.Document.DocumentName,
-                    Status = Data.Enum.ProcessStatus.Rejected,
-                    DocumentShareId = documentShare.Id,
-                    UserName = currentUser, // Người gửi (người reject)
-                    TargetName = documentShare.Document.DocumentName, // Tên document bị reject
-                    Request = request, // Lý do/ghi chú
-                    CreatedBy = created,
-                    CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow
-                };
+                    existingProcess.Request = model.Request;
+                }
 
-                unitOfWork.DocumentProcessRepository.Add(document);
+                // Cập nhật thời gian sửa đổi
+                existingProcess.ModifiedDate = DateTime.UtcNow;
+
+                // Lưu thay đổi
+                unitOfWork.DocumentProcessRepository.Update(existingProcess);
                 await unitOfWork.SaveChangesAsync();
 
-                // Tạo notification cho người tạo document
-                await notificationService.CreateNotificationAsync(
-                    documentShare.CreatedBy, // Gửi thông báo cho người tạo document
-                    NotificationType.DocumentReject,
-                    $"Công văn {document.DocumentName} đã bị từ chối bởi {currentUser}.",
-                    created,
-                    documentId,
-                    "Document"
-                );
+                logger.LogInformation("Successfully updated document process for DocumentShareId: {DocumentShareId}", model.DocumentShareId);
 
-                logger.LogInformation("Successfully rejected document {DocumentId} by user {CreatedBy}", documentId, created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error rejecting document {DocumentId} by user {CreatedBy}", documentId, created);
-                return Result<bool>.Failure($"Lỗi: {ex.Message}");
+                logger.LogError(ex, "Error updating document process for DocumentShareId: {DocumentShareId}", model.DocumentShareId);
+                return Result<bool>.Failure($"Lỗi khi cập nhật document process: {ex.Message}");
             }
         }
-
-       
     }
 }

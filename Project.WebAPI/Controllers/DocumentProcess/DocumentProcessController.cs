@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.WorkflowModel;
@@ -39,11 +40,11 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "You don't have this permisison to do this action"
-                });
+               return StatusCode(StatusCodes.Status403Forbidden, new
+               {
+                   success = false,
+                   message = "You don't have this permisison to do this action"
+               });
             }
 
             var documentId = (long) shareModel.DocumentId;
@@ -64,10 +65,16 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             var result = await documentShareService.SubmitDocument(shareModel, UserId);
             if(result.IsSuccess)
             {
-                var resultProcess = await documentProcessService.AcceptDocument((int)shareModel.DocumentId, UserId, shareModel.Request);
+                var updateModel = new DocumentProcessUpdateModel
+                {
+                    DocumentShareId = shareModel.Id,
+                    Status = Data.Enum.ProcessStatus.Accepted,
+                    TargetNameId = shareModel.Model.First().UserId
+                };
+                var resultProcess = await documentProcessService.UpdateDocumentProcess(updateModel);
                 if (resultProcess.IsSuccess)
                 {
-                    await documentShareService.FinishDocument((int)shareModel.DocumentId, UserId);
+                    await documentShareService.FinishDocument((int)shareModel.Id);
                 }
                 else
                 {
@@ -120,16 +127,11 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             if (!processResult.IsSuccess)
             {
                 return BadRequest(new { success = false, message = processResult.Error });
-            }
-            var resultData = processResult.Data;
-            if (resultData.taskKey == null) 
-            {
-                return BadRequest(new { success = false, message = "This role didn’t participate in the process" });
-            }
-
+            };
+            var userId = (int)(processResult?.Data?.ProcessUser);
             var model = new ResultAddShareModel 
             { 
-                UserId = (int) (processResult?.Data?.ProcessUser), 
+                UserId = userId, 
                 IsViewable = true, 
                 IsEditable = true, 
                 IsDeletable = true 
@@ -140,10 +142,17 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             var result = await documentShareService.SendBackDocument(shareModel, UserId);
             if (result.IsSuccess)
             {
-                var resultProcess = await documentProcessService.RejectDocument((int)shareModel.DocumentId, UserId, shareModel.Request);
+                var updateModel = new DocumentProcessUpdateModel
+                {
+                    DocumentShareId = shareModel.Id,
+                    Status = Data.Enum.ProcessStatus.Rejected,
+                    TargetNameId = userId,
+                    Request = shareModel.Request
+                };
+                var resultProcess = await documentProcessService.UpdateDocumentProcess(updateModel);
                 if (resultProcess.IsSuccess)
                 {
-                    await documentShareService.FinishDocument((int)shareModel.DocumentId, UserId);
+                    await documentShareService.FinishDocument((int)shareModel.Id);
                 }
                 else
                 {

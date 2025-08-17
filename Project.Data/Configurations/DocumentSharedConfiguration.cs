@@ -22,10 +22,6 @@ namespace Project.Data.Configurations
                 .HasConversion<int>()
                 .IsRequired();
 
-            builder.Property(x => x.Purpose)
-                .HasConversion<int>()
-                .IsRequired();
-
             builder.Property(x => x.IsViewable)
                 .IsRequired();
 

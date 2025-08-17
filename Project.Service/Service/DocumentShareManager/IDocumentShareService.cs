@@ -16,24 +16,23 @@ namespace Project.Service.Service.DocumentShareManager
     public interface IDocumentShareService
     {
         Task<Result<bool>> SubmitDocument( DocumentShareAddModel model, int createdBy);
-        Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel model, int userId);
-        Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId);
-        Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel model, int createdBy);
-        Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId);
-        Task<Result<bool>> FinishDocument(int documentId, int userId);
-        Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created);
-        //Task<Result<bool>> PublishDocument(int documentId, int createdBy);
-  
 
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel model, int userId);
+        
+        Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId);
+        
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel model, int createdBy);
+        
+        Task<Result<DocumentShareViewModel>> GetDetailSharedDocumentByMe(int createdBy, int documentId);
+
+        Task<Result<bool>> FinishDocument(int documentShareId);
+
+        Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created);
+  
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId,DocumentShareFilterModel filter);
+        
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
 
- 
-        Task<Result<bool>> UpdateDocumentShareStatus(int userId, int documentId, DocumentShareStatus status);
-
-      
-
-        //Task<Result<DocumentShareViewModel>> GetPosionDocumentShare(int documentId);
-
+        Task<Result<bool>> UpdateStatusToProcessing(int userId, int documentId);
     }
 }

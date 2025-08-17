@@ -7,13 +7,18 @@ namespace Project.Data.Entity
 {
     public class DocumentProcess : EntityAuditBase<int>
     {
-        [Required]
-        public ProcessStatus Status { get; set; }
+        public ProcessStatus? Status { get; set; }
+
         public string? DocumentName { get; set; }
-        public int? DocumentShareId { get; set; }
+        
         public string UserName { get; set; } // CreatedBy
+
         public string?  TargetName { get; set; } // UserId
+
         public string? Request { get; set; }
+
+        public int DocumentShareId { get; set; }
+
         [ForeignKey("DocumentShareId")]
         public virtual DocumentShared? DocumentShare { get; set; }
 

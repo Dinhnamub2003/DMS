@@ -329,6 +329,7 @@ namespace Project.Service.Service.DocumentManager
                     var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
                     return Result<bool>.Failure(errors);
                 }
+                
                 // 2. Lấy document hiện tại
                 var existingDocument = await unitOfWork.DocumentRepository.GetQuery()
                     .Include(d => d.FileUploads)
@@ -337,21 +338,27 @@ namespace Project.Service.Service.DocumentManager
                 {
                     return Result<bool>.Failure("Không tìm thấy công văn.");
                 }
-                var allFilesInDb = existingDocument.FileUploads.Where(f => !f.IsDeleted).ToList();
 
-                // 3. Xác định file cần xóa
-                var filesToDelete = allFilesInDb
-                  .Where(f => document.FileUploadUpdate.Contains(f.Id))
-                  .Select(f => f.Path)
-                  .ToList();
-
-                foreach (var file in filesToDelete)
+                if(document.FileUploadUpdate != null && document.FileUploadUpdate.Count > 0)
                 {
-                    // Xóa file trên Azure và trong DB
-                    var deleteResult = await fileService.DeleteMultipleFilesFromBlobAsync(filesToDelete, userId);
-                    if (!deleteResult.IsSuccess)
-                        logger.LogWarning("Could not delete blob {BlobName}: {Error}", file, deleteResult.Errors.FirstOrDefault());
+                    
+                    var allFilesInDb = existingDocument.FileUploads.Where(f => !f.IsDeleted).ToList();
+
+                    // 3. Xác định file cần xóa
+                    var filesToDelete = allFilesInDb
+                      .Where(f => document.FileUploadUpdate.Contains(f.Id))
+                      .Select(f => f.Path)
+                      .ToList();
+
+                    foreach (var file in filesToDelete)
+                    {
+                        // Xóa file trên Azure và trong DB
+                        var deleteResult = await fileService.DeleteMultipleFilesFromBlobAsync(filesToDelete, userId);
+                        if (!deleteResult.IsSuccess)
+                            logger.LogWarning("Could not delete blob {BlobName}: {Error}", file, deleteResult.Errors.FirstOrDefault());
+                    }
                 }
+                
                 // 4. Cập nhật thông tin
                 existingDocument.Summary = document.Summary;
                 existingDocument.ProcessingContent = document.ProcessingContent;

@@ -35,7 +35,8 @@ namespace Project.Service.Service.DocumentShareManager
        ILogger<DocumentShareService> logger,
        INotificationService notificationService,
        IFileService fileService,
-       IDocumentStatusManager documentStatusManager) : IDocumentShareService
+       IDocumentStatusManager documentStatusManager,
+       IDocumentProcessService documentProcessService) : IDocumentShareService
 
     {
 
@@ -44,21 +45,36 @@ namespace Project.Service.Service.DocumentShareManager
             logger.LogInformation("Starting to submit document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
             try
             {
-                var sharedList = model.Model.Select(result => new DocumentShared
+                // Chỉ add 1 document share
+                var documentShare = new DocumentShared
                 {
                     DocumentId = model.DocumentId,
+                    UserId = model.Model.First().UserId, // Lấy user đầu tiên
+                    Status = DocumentShareStatus.Pending, // Để trạng thái Pending
+                    IsViewable = model.Model.First().IsViewable,
+                    IsEditable = model.Model.First().IsEditable,
+                    IsDeletable = model.Model.First().IsDeletable,
                     CreatedBy = created,
-                    UserId = result.UserId,
-                    IsViewable = result.IsViewable,
-                    IsEditable = result.IsEditable,
-                    IsDeletable = result.IsDeletable,
-                    Purpose = SharePurpose.Submit,
-                    CreatedDate = DateTime.Now,
-                    Status = DocumentShareStatus.Pending,
-                }).ToList();
+                    ModifiedDate = DateTime.Now,
+                    CreatedDate = DateTime.Now
+                };
 
-                unitOfWork.DocumentShareRepository.AddRange(sharedList);
+                unitOfWork.DocumentShareRepository.Add(documentShare);
                 await unitOfWork.SaveChangesAsync();
+
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .Where(d => d.Id == model.DocumentId)
+                    .Select(d => d.DocumentName)
+                    .FirstOrDefaultAsync();
+                var documentProcessModel = new DocumentProcessAddModel
+                {
+                    DocumentName = document,
+                    UserNameId = model.Model.First().UserId,
+                    CreatedBy = created,
+                    DocumentShareId = documentShare.Id
+                };
+                await documentProcessService.InsertDocumentProcess(documentProcessModel);
+
                 // Update status of document
                 await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 // Create notification
@@ -70,7 +86,8 @@ namespace Project.Service.Service.DocumentShareManager
                     model.DocumentId,
                     "Document"
                 );
-                logger.LogInformation("Successfully submitted document {DocumentId} to {UserCount} users by user {CreatedBy}", model.DocumentId, sharedList.Count, created);
+
+                logger.LogInformation("Successfully submitted document {DocumentId} and created document process by user {CreatedBy}", model.DocumentId, created);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -78,53 +95,46 @@ namespace Project.Service.Service.DocumentShareManager
                 logger.LogError(ex, "Error submitting document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
                 return Result<bool>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
-
         }
 
-        public async Task<Result<bool>> FinishDocument(int documentId, int userId)
+        public async Task<Result<bool>> FinishDocument(int documentShareId)
         {
-            logger.LogInformation("Starting to finish document {DocumentId} for user {UserId}", documentId, userId);
+            logger.LogInformation("Starting to finish document share {DocumentShareId}", documentShareId);
             try
             {
-                // Tìm tất cả DocumentShare có cùng DocumentId và UserId
-                var documentShares = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .Include(d => d.Document)
-                    .Include(d => d.User)
-                    .Where(d => d.DocumentId == documentId && d.UserId == userId && !d.IsDeleted)
-                    .ToListAsync();
+                // Tìm DocumentShare theo Id
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                    .Where(d => d.Id == documentShareId)
+                    .FirstOrDefaultAsync();
 
-                if (!documentShares.Any())
+                if (documentShare == null)
                 {
-                    logger.LogWarning("No document shares found for DocumentId: {DocumentId}, UserId: {UserId}", documentId, userId);
-                    return Result<bool>.Failure($"Không tìm thấy công văn chia sẻ cho người dùng");
+                    logger.LogWarning("Document share not found for Id: {DocumentShareId}", documentShareId);
+                    return Result<bool>.Failure($"Không tìm thấy công văn chia sẻ");
                 }
 
                 // Kiểm tra xem có thể finish không (chỉ finish khi đang ở trạng thái Processing)
-                var processingShares = documentShares.Where(d => d.Status == DocumentShareStatus.Processing).ToList();
-                if (!processingShares.Any())
+                if (documentShare.Status != DocumentShareStatus.Processing)
                 {
-                    logger.LogWarning("No document shares in Processing status for DocumentId: {DocumentId}, UserId: {UserId}", documentId, userId);
+                    logger.LogWarning("Document share is not in Processing status. Current status: {CurrentStatus}, Id: {DocumentShareId}", 
+                        documentShare.Status, documentShareId);
                     return Result<bool>.Failure($"Không thể hoàn thành công văn khi không ở trạng thái xử lý");
                 }
 
-                // Cập nhật trạng thái tất cả DocumentShare đang Processing
-                foreach (var share in processingShares)
-                {
-                    share.Status = DocumentShareStatus.Finished;
-                    share.ModifiedDate = DateTime.Now;
-                    unitOfWork.DocumentShareRepository.Update(share);
-                }
+                // Cập nhật trạng thái thành Finished
+                documentShare.Status = DocumentShareStatus.Finished;
+                documentShare.ModifiedDate = DateTime.Now;
+                unitOfWork.DocumentShareRepository.Update(documentShare);
 
                 // Lưu thay đổi
                 await unitOfWork.SaveChangesAsync();
 
-                logger.LogInformation("Successfully finished {Count} document shares for DocumentId: {DocumentId}, UserId: {UserId}", 
-                    processingShares.Count, documentId, userId);
+                logger.LogInformation("Successfully finished document share {DocumentShareId}", documentShareId);
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error finishing document {DocumentId} for user {UserId}", documentId, userId);
+                logger.LogError(ex, "Error finishing document share {DocumentShareId}", documentShareId);
                 return Result<bool>.Failure($"Lỗi khi hoàn thành công văn: {ex.Message}");
             }
         }
@@ -133,21 +143,35 @@ namespace Project.Service.Service.DocumentShareManager
         {
             try
             {
-                var sharedList = model.Model.Select(resusult => new DocumentShared
+                var documentShare = new DocumentShared
                 {
                     DocumentId = model.DocumentId,
+                    UserId = model.Model.First().UserId, // Lấy user đầu tiên
+                    Status = DocumentShareStatus.Pending, // Để trạng thái Pending
+                    IsViewable = model.Model.First().IsViewable,
+                    IsEditable = model.Model.First().IsEditable,
+                    IsDeletable = model.Model.First().IsDeletable,
                     CreatedBy = created,
-                    UserId = resusult.UserId,
-                    IsViewable = resusult.IsViewable,
-                    IsEditable = resusult.IsEditable,
-                    IsDeletable = resusult.IsDeletable,
-                    Purpose = SharePurpose.SendBack,
-                    CreatedDate = DateTime.Now,
-                    Status = DocumentShareStatus.Pending
-                }).ToList();
+                    ModifiedDate = DateTime.Now,
+                    CreatedDate = DateTime.Now
+                };
 
-                unitOfWork.DocumentShareRepository.AddRange(sharedList);
+                unitOfWork.DocumentShareRepository.Add(documentShare);
                 await unitOfWork.SaveChangesAsync();
+
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .Where(d => d.Id == model.DocumentId)
+                    .Select(d => d.DocumentName)
+                    .FirstOrDefaultAsync();
+                var documentProcessModel = new DocumentProcessAddModel
+                {
+                    DocumentName = document,
+                    UserNameId = model.Model.First().UserId,
+                    CreatedBy = created,
+                    DocumentShareId = documentShare.Id
+                };
+                await documentProcessService.InsertDocumentProcess(documentProcessModel);
+
                 await notificationService.CreateNotificationAsync(
                     created,
                     NotificationType.DocumentSendBack,
@@ -177,7 +201,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(ds => ds.User)
                     .Where(ds => !ds.IsDeleted);
 
-                var filterSummary = filter.Summary?.Trim();
+               var filterSummary = filter.Summary?.Trim();
                 if (filter.Status != 0)
                 {
                     query = query.Where(ds => ds.Status == filter.Status);
@@ -209,6 +233,7 @@ namespace Project.Service.Service.DocumentShareManager
                      .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
 
                 var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+
 
                 return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
             }
@@ -273,79 +298,56 @@ namespace Project.Service.Service.DocumentShareManager
             {
                 var completeHistory = new List<DocumentHistoryModel>();
 
-                // 1. Lấy lịch sử từ DocumentShare
-                var documentShares = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .Include(ds => ds.User)
-                    .Include(ds => ds.Document)
-                    .Where(ds => ds.DocumentId == documentId && !ds.IsDeleted)
-                    .OrderBy(ds => ds.CreatedDate)
+                // Left join từ DocumentShare sang DocumentProcess theo DocumentId
+                var documentProcesses = await unitOfWork.DocumentShareRepository.GetQuery()
+                    .GroupJoin(
+                        unitOfWork.DocumentProcessRepository.GetQuery(),
+                        ds => ds.Id,
+                        dp => dp.DocumentShareId,
+                        (ds, dps) => new { DocumentShare = ds, DocumentProcesses = dps }
+                    )
+                    .SelectMany(
+                        x => x.DocumentProcesses.DefaultIfEmpty(),
+                        (x, dp) => new { DocumentShare = x.DocumentShare, DocumentProcess = dp }
+                    )
+                    .Where(x => x.DocumentShare.DocumentId == documentId && !x.DocumentShare.IsDeleted)
+                    .OrderBy(x => x.DocumentShare.CreatedDate)
                     .ToListAsync();
 
-                foreach (var share in documentShares)
+                foreach (var item in documentProcesses)
                 {
-                    var senderName = await unitOfWork.AppUserRepository.GetQuery()
-                        .Where(u => u.Id == share.CreatedBy)
-                        .Select(u => u.FullName)
-                        .FirstOrDefaultAsync() ?? "Unknown User";
+                    // Thêm thông tin từ DocumentShare
+                    var shareStatus = item.DocumentShare.Status;
 
-                    var receiverName = share.User?.FullName ?? "Unknown User";
-
-                    var purposeText = share.Purpose switch
+                    string processActionText = null;
+                    if (item.DocumentProcess.Status != null)
                     {
-                        SharePurpose.Submit => "trình công văn",
-                        SharePurpose.SendBack => "gửi lại",
-                        SharePurpose.Publish => "ban hành",
-                        _ => "chia sẻ"
-                    };
+                        var processText = item.DocumentProcess.Status switch
+                        {
+                            ProcessStatus.Accepted => "Đã trình công văn lên",
+                            ProcessStatus.Rejected => "Đã trả công văn về",
+                            //ProcessStatus.Signed => "Đã ký công văn",
+                            ProcessStatus.Publish => "Đã ban hành công văn",
+                            ProcessStatus.Assign => "Đã ủy quyền cho",
+                        };
+                        processActionText = $"{processText} {item.DocumentProcess.TargetName}";
+                    }
 
-                    completeHistory.Add(new DocumentHistoryModel
+                    string request = null;
+                    if(item.DocumentProcess.Request != null)
                     {
-                        Action = $"{senderName} {purposeText} {receiverName}",
-                        Status = share.Status,
-                        Date = share.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss"),
-                        Request = null,
-                        UserName = senderName,
-                        TargetName = receiverName
-                    });
-                }
-
-                // 2. Lấy lịch sử từ DocumentProcess
-                var documentProcesses = await unitOfWork.DocumentProcessRepository.GetQuery()
-                    .Include(dp => dp.DocumentShare)
-                    .Where(dp => dp.DocumentShare.DocumentId == documentId && !dp.IsDeleted)
-                    .OrderBy(dp => dp.CreatedDate)
-                    .ToListAsync();
-
-                foreach (var process in documentProcesses)
-                {
-                    var processText = process.Status switch
-                    {
-                        ProcessStatus.Accepted => "đã chấp nhận",
-                        ProcessStatus.Rejected => "đã từ chối",
-                        ProcessStatus.Signed => "đã ký",
-                        ProcessStatus.Publish => "đã ban hành",
-                        ProcessStatus.Assign => "đã ủy quyền",
-                        _ => "đã xử lý"
-                    };
-
-                    // Sử dụng UserName (người gửi) và TargetName (người nhận) từ DocumentProcess
-                    var senderName = process.UserName ?? "Unknown User";
-                    var receiverName = process.TargetName ?? "Unknown User";
-
-                    var actionText = $"{senderName} {processText}";
-                    if (!string.IsNullOrEmpty(process.Request))
-                    {
-                        actionText += $" - Lý do: {process.Request}";
+                        request = item.DocumentProcess.Request.ToString();
                     }
 
                     completeHistory.Add(new DocumentHistoryModel
                     {
-                        Action = actionText,
-                        Status = DocumentShareStatus.Processing, // Sử dụng trạng thái mặc định cho Process
-                        Date = process.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss"),
-                        Request = process.Request,
-                        UserName = senderName,
-                        TargetName = receiverName
+                       
+                        Status = item.DocumentShare.Status,
+                        Date = item.DocumentShare.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss"),
+                        Action = processActionText,
+                        Request = request,
+                        UserName = item.DocumentProcess.UserName,
+                        TargetName = item.DocumentProcess.TargetName
                     });
                 }
 
@@ -539,6 +541,7 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi khi lấy danh sách: {ex.Message}");
             }
         }
+        
         public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId)
         {
             logger.LogInformation("Getting shared document {DocumentId} for user {UserId}", documentId, userId);
@@ -549,7 +552,13 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
                     .Include(d => d.Document.Category)
-                    .Where(ds => (ds.User.Id == userId || ds.CreatedBy == userId) && ds.Document.Id == documentId &&(ds.IsViewable == true && ds.IsEditable == true))
+                    .Where(ds =>
+                        (ds.User.Id == userId || ds.CreatedBy == userId)
+                        && ds.Document.Id == documentId
+                        && ds.IsViewable == true
+                        && ds.IsEditable == true
+                    )
+                    .OrderByDescending(ds => ds.Id)
                     .ToListAsync();
 
                 if (sharedList.Count == 0)
@@ -558,20 +567,8 @@ namespace Project.Service.Service.DocumentShareManager
                 var firstShared = sharedList.First();
 
                 // Tự động cập nhật trạng thái từ Pending sang Processing cho người nhận
-                var pendingShares = sharedList.Where(ds => ds.UserId == userId && ds.Status == DocumentShareStatus.Pending).ToList();
-                foreach (var pendingShare in pendingShares)
-                {
-                    pendingShare.Status = DocumentShareStatus.Processing;
-                    pendingShare.ModifiedDate = DateTime.Now;
-                    unitOfWork.DocumentShareRepository.Update(pendingShare);
-                }
-
-                // Lưu thay đổi trạng thái
-                if (pendingShares.Any())
-                {
-                    await unitOfWork.SaveChangesAsync();
-                    logger.LogInformation("Auto-updated {Count} document shares from Pending to Processing for user {UserId}", pendingShares.Count, userId);
-                }
+                // Logic này đã được chuyển thành API riêng: UpdateDocumentShareStatusFromPendingToProcessing
+                // Có thể gọi API này nếu cần thiết
 
                 // Lấy lịch sử hoàn chỉnh
                 var completeHistory = await GenerateCompleteHistoryAsync(documentId, userId);
@@ -626,51 +623,42 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
- 
-        public async Task<Result<bool>> UpdateDocumentShareStatus(int userId, int documentId, DocumentShareStatus status)
+        public async Task<Result<bool>> UpdateStatusToProcessing(int userId, int sharedId)
         {
-            logger.LogInformation("Starting to update document share status. UserId: {UserId}, DocumentId: {DocumentId}, NewStatus: {Status}", userId, documentId, status);
+            logger.LogInformation("Starting to update document share status from Pending to Processing. UserId: {UserId}", userId);
             
             try
             {
-                // Kiểm tra xem có document share nào được tạo bởi user này và có documentId này không
-                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
-                    .FirstOrDefaultAsync(ds => ds.UserId == userId && ds.DocumentId == documentId);
+                // Tìm tất cả document shares có trạng thái Pending cho user và document cụ thể
+                var pendingShares = await unitOfWork.DocumentShareRepository.GetQuery()
+                    .Where(ds => ds.Id == sharedId && ds.Status == DocumentShareStatus.Pending)
+                    .ToListAsync();
 
-                if (documentShare == null)
+                if (!pendingShares.Any())
                 {
-                    logger.LogWarning("Document share not found for UserId: {UserId}, DocumentId: {DocumentId}", userId, documentId);
-                    return Result<bool>.Failure("Không tìm thấy document share để cập nhật");
+                    logger.LogWarning("No pending document shares found for UserId: {UserId}", userId);
+                    return Result<bool>.Failure("Không tìm thấy document share nào ở trạng thái Pending để cập nhật");
                 }
 
-                // Kiểm tra xem trạng thái hiện tại có phải là Pending không
-                if (documentShare.Status != DocumentShareStatus.Pending)
+                // Cập nhật trạng thái từ Pending sang Processing
+                foreach (var pendingShare in pendingShares)
                 {
-                    logger.LogWarning("Document share status is not Pending. Current status: {CurrentStatus}, DocumentId: {DocumentId}", documentShare.Status, documentId);
-                    return Result<bool>.Failure("Chỉ có thể cập nhật trạng thái khi document share đang ở trạng thái Pending");
+                    pendingShare.Status = DocumentShareStatus.Processing;
+                    pendingShare.ModifiedDate = DateTime.Now;
+                    unitOfWork.DocumentShareRepository.Update(pendingShare);
                 }
 
-                // Kiểm tra xem trạng thái mới có phải là Processing không
-                if (status != DocumentShareStatus.Processing)
-                {
-                    logger.LogWarning("New status must be Processing. Provided status: {Status}, DocumentId: {DocumentId}", status, documentId);
-                    return Result<bool>.Failure("Chỉ có thể chuyển trạng thái về Processing");
-                }
-
-                // Cập nhật trạng thái
-                documentShare.Status = status;
-                documentShare.ModifiedDate = DateTime.Now;
-
-                // Lưu thay đổi
-                unitOfWork.DocumentShareRepository.Update(documentShare);
+                // Lưu thay đổi trạng thái
                 await unitOfWork.SaveChangesAsync();
-
-                logger.LogInformation("Successfully updated document share status. UserId: {UserId}, DocumentId: {DocumentId}, NewStatus: {Status}", userId, documentId, status);
+                
+                logger.LogInformation("Successfully updated {Count} document shares from Pending to Processing for UserId: {UserId}", 
+                    pendingShares.Count, userId);
+                
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error updating document share status. UserId: {UserId}, DocumentId: {DocumentId}, NewStatus: {Status}", userId, documentId, status);
+                logger.LogError(ex, "Error updating document share status from Pending to Processing. UserId: {UserId}", userId);
                 return Result<bool>.Failure($"Lỗi khi cập nhật trạng thái document share: {ex.Message}");
             }
         }

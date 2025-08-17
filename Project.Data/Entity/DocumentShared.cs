@@ -17,8 +17,6 @@ namespace Project.Data.Entity
 
         public DocumentShareStatus Status { get; set; } 
 
-        public SharePurpose Purpose { get; set; }
-
         public bool IsViewable { get; set; } = true;
 
         public bool IsEditable { get; set; } = false;

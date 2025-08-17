@@ -204,5 +204,40 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 : BadRequest(new { success = false, message = result.Error });
         }
 
+        [HttpPut("update-status-to-processing/{sharedId}")]
+        public async Task<IActionResult> UpdateStatusToProcessing(int sharedId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            // Kiểm tra quyền VIEW_DOCUMENT
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
+
+            logger.LogInformation("User {UserId} is updating document share status to Processing", UserId);
+
+            var result = await documentShareService.UpdateStatusToProcessing(UserId, sharedId);
+            
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully updated document share status to Processing for user {UserId}", UserId);
+                return Ok(new { success = true, message = "Cập nhật trạng thái thành công." });
+            }
+            else
+            {
+                logger.LogWarning("Failed to update document share status to Processing for user {UserId}: {Error}", UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
+        }
+
     }
 }

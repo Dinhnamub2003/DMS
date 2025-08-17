@@ -11,12 +11,7 @@ namespace Project.Service.Service.DocumentProcessManager
 {
     public interface IDocumentProcessService
     {
-
-
-        Task<Result<bool>> AcceptDocument(int documentId, int created, string request);
-        Task<Result<bool>> RejectDocument(int documentId, int created, string request);
-       
-
-
+        Task<Result<bool>> InsertDocumentProcess(DocumentProcessAddModel model);
+        Task<Result<bool>> UpdateDocumentProcess(DocumentProcessUpdateModel model);
     }
 }

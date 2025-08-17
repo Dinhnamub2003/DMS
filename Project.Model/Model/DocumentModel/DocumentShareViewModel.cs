@@ -12,12 +12,9 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentShareViewModel
     {
-        public int DocumentId { get; set; }
-
+        public int Id { get; set; }
 
         public DocumentShareStatus? Status { get; set; }
-
-        public SharePurpose? Purpose { get; set; }
 
         public bool IsViewable { get; set; } 
 

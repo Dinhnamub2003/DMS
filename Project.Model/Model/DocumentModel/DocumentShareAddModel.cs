@@ -9,6 +9,8 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentShareAddModel 
     {
+        public int Id { get; set; }
+
         public int? DocumentId { get; set; }
 
         public long? WorkflowId { get; set; }
@@ -17,7 +19,5 @@ namespace Project.Model.Model.DocumentModel
 
         public List<ResultAddShareModel> Model { get; set; } = new List<ResultAddShareModel>();
         public string? Request { get; set; }
-
-        //public int WorkFlowId { get; set; }
     }
 }
