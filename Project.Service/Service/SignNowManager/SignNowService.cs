@@ -31,7 +31,7 @@ namespace Project.Service.Service.SignNowManager
         private readonly IDocumentStatusManager _documentStatusManager;
 
         private readonly string _baseUrl;
-        private readonly string redirect_uri;
+        private readonly string redirect_url;
         private readonly string webhook_url;
 
         private DateTime _accessTokenExpiration;
@@ -52,7 +52,7 @@ namespace Project.Service.Service.SignNowManager
             _documentStatusManager = documentStatusManager;
             var signNowConfig = configuration.GetSection("SignNow");
             _baseUrl = signNowConfig["BaseUrl"];
-            redirect_uri = signNowConfig["RedirectUri"];
+            redirect_url = signNowConfig["RedirectUri"];
             webhook_url = signNowConfig["WebhookUrl"];
 
             
@@ -214,7 +214,7 @@ namespace Project.Service.Service.SignNowManager
 
 
 
-        public async Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(string documentSignNowId, int createdBy)
+        public async Task<Result<SignNowEmbeddedLinkModel>> GetEmbeddedLinkAsync(int documentId, string documentSignNowId, int createdBy)
         {
             try
             {
@@ -223,7 +223,7 @@ namespace Project.Service.Service.SignNowManager
                     return Result<SignNowEmbeddedLinkModel>.Failure($"Error when get access token: {tokenResult.Errors}");
 
                 var accessToken = tokenResult.Data;
-
+                var  redirect_uri = $"{redirect_url}/{documentId}/{documentSignNowId}";
 
                 var requestBody = new
                 {

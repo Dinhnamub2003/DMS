@@ -190,7 +190,7 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId, DocumentShareFilterModel filter)
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId , DocumentShareFilterModel filter)
         {
             try
             {
@@ -218,14 +218,14 @@ namespace Project.Service.Service.DocumentShareManager
                 if (filter.Category.HasValue)
                     query = query.Where(x => x.Document.CategoryId == filter.Category);
 
-                if (filter.DocumentType != 0)
+                if (filter.DocumentType != null)
                     query = query.Where(x => x.Document.Type == filter.DocumentType);
 
-                if ( filter.CreatedBy != null)
+                if (filter.CreatedBy != null)
                     query = query.Where(x => x.Document.CreatedBy == filter.CreatedBy);
                 else
                 {
-                    query= query.Where(x => x.UserId == userId);
+                    query = query.Where(x => x.UserId == userId);
                 }
 
                 var projectedQuery = query
