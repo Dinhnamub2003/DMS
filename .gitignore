@@ -1,3 +1,5 @@
+# Do not commit real environment secrets
+.env
 ########################################
 # Build results
 ########################################
