@@ -91,7 +91,6 @@ wwwroot/node_modules/
 **/docker-compose.override.yml
 **/.dockerignore
 docker-compose.override.yml
-docker-compose.*
 .docker/
 *.dockerfile
 *.containerbuild/
