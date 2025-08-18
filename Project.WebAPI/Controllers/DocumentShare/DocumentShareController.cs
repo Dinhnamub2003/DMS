@@ -237,10 +237,6 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 logger.LogWarning("Failed to update document share status to Processing for user {UserId}: {Error}", UserId, result.Error);
                 return BadRequest(new { success = false, message = result.Error });
             }
-            var result = await documentShareService.GetListDocumentByStatusAsync(UserId, filter);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
-                : BadRequest(new { success = false, message = result.Error });
         }
 
     }

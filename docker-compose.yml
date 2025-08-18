@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dms_sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+  webapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dms_webapi
+    depends_on:
+      - sqlserver
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=${DEFAULT_CONNECTION}
+      - JWT__ValidAudience=${JWT_AUDIENCE}
+      - JWT__ValidIssuer=${JWT_ISSUER}
+      - JWT__Secret=${JWT_SECRET}
+      - Cors__AllowedOrigins__0=${CORS_ORIGIN_0}
+      - Cors__AllowedOrigins__1=${CORS_ORIGIN_1}
+    ports:
+      - "5045:5045"
+    volumes:
+      - ./Project.WebAPI/Tools:/app/Tools:ro
+
+volumes:
+  sqlserver_data:
+
+
