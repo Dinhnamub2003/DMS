@@ -1342,121 +1342,101 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 
 
         public async Task<ResponseModel<List<LinkedOrganizationDetailModel>>> GetDetailedLinkedOrganizationsAsync(
-            int organizationId,
-            string organizationSearchTerm = "", // Tham số tìm kiếm theo tên tổ chức
-            List<int> departmentIds = null,    // Tham số tìm kiếm theo danh sách ID phòng ban
-            string roleSearchTerm = "",          // Tham số tìm kiếm theo Fullname + Username + RoleDisplayName
-            int pageIndex = 1,
-            int pageSize = 20)
+            List<int> organizationIds,
+            string departmentName = "",
+            string nameSearch = "",
+            int limit = 5)
         {
-
-            //VU XUAN TRUONG ĐÃ SỬA  MERGE VÀO NHÉ
-
             try
             {
-                var skip = (pageIndex - 1) * pageSize;
 
-                // Lấy danh sách ID của các tổ chức đã liên kết (tổ chức khác với organizationId)
-                var linkedOrgIds = await _unitOfWork.OrganizationLinkRepository.GetQuery()
-                    .Where(ol => (ol.Organization1Id == organizationId || ol.Organization2Id == organizationId) &&
-                                 ol.Status == LinkStatus.Active &&
-                                 !ol.IsDeleted)
-                    .Select(ol => ol.Organization1Id == organizationId ? ol.Organization2Id : ol.Organization1Id)
+                // Bước 1: Lấy limit organizations trước
+                var limitedOrganizations = await _unitOfWork.OrganizationRepository.GetQuery()
+                    .Where(org => organizationIds.Contains(org.Id) && !org.IsDeleted)
+                    .OrderBy(org => org.Name)
+                    .Take(limit)
                     .ToListAsync();
 
-                if (!linkedOrgIds.Any())
+                if (!limitedOrganizations.Any())
                 {
                     return ResponseModel<List<LinkedOrganizationDetailModel>>.Success(new List<LinkedOrganizationDetailModel>());
                 }
 
-                // Lấy thông tin chi tiết của các tổ chức liên kết
-                var linkedOrganizationsQuery = _unitOfWork.OrganizationRepository.GetQuery()
-                    .Where(o => linkedOrgIds.Contains(o.Id) && !o.IsDeleted);
+                // Bước 2: Query departments và users cho các organizations đã limit
+                var orgIds = limitedOrganizations.Select(org => org.Id).ToList();
+                
+                var query = _unitOfWork.OrganizationRepository.GetQuery()
+                    .Where(org => orgIds.Contains(org.Id) && !org.IsDeleted)
+                    .SelectMany(org => 
+                        _unitOfWork.DepartmentRepository.GetQuery()
+                            .Where(dept => dept.OrganizationId == org.Id && !dept.IsDeleted)
+                            .SelectMany(dept => 
+                                _unitOfWork.AppUserRepository.GetQuery()
+                                    .Where(user => user.OrganizationId == org.Id && user.DeptId == dept.Id && !user.IsDeleted)
+                                    .Include(user => user.Role) // Include Role để lấy thông tin vai trò
+                                    .Select(user => new
+                                    {
+                                        Organization = org,
+                                        Department = dept,
+                                        User = user
+                                    })
+                            )
+                    );
 
-                // Áp dụng tìm kiếm theo tên tổ chức (nếu có organizationSearchTerm) - KHÔNG PHÂN BIỆT HOA THƯỜNG
-                if (!string.IsNullOrWhiteSpace(organizationSearchTerm))
+                // Áp dụng filter theo tên phòng ban
+                if (!string.IsNullOrWhiteSpace(departmentName))
                 {
-                    var lowerSearchTerm = organizationSearchTerm.ToLower();
-                    linkedOrganizationsQuery = linkedOrganizationsQuery.Where(o => o.Name.ToLower().Contains(lowerSearchTerm));
+                    var lowerDepartmentName = departmentName.ToLower();
+                    query = query.Where(x => x.Department.Name.ToLower().Contains(lowerDepartmentName));
                 }
 
-                var linkedOrganizations = await linkedOrganizationsQuery
-                    .OrderBy(o => o.Name)
-                    .Skip(skip)
-                    .Take(pageSize)
+                // Áp dụng filter theo tên người dùng
+                if (!string.IsNullOrWhiteSpace(nameSearch))
+                {
+                    var lowerNameSearch = nameSearch.ToLower();
+                    query = query.Where(x => 
+                        (x.User.FirstName + " " + x.User.LastName).ToLower().Contains(lowerNameSearch) ||
+                        x.User.UserName.ToLower().Contains(lowerNameSearch) ||
+                        (x.User.RoleDisplayName != null && x.User.RoleDisplayName.ToLower().Contains(lowerNameSearch))
+                    );
+                }
+
+                // Lấy dữ liệu đã được filter
+                var rawData = await query
+                    .OrderBy(x => x.Organization.Name)
+                    .ThenBy(x => x.Department.Name)
+                    .ThenBy(x => x.User.FirstName)
                     .ToListAsync();
 
-                var resultList = new List<LinkedOrganizationDetailModel>();
-
-                foreach (var org in linkedOrganizations)
-                {
-                    var orgDetailModel = new LinkedOrganizationDetailModel
+                // Nhóm dữ liệu theo tổ chức và phòng ban
+                var groupedData = rawData
+                    .GroupBy(x => new { x.Organization.Id, x.Organization.Name })
+                    .Select(orgGroup => new LinkedOrganizationDetailModel
                     {
-                        Id = org.Id,
-                        Name = org.Name,
-                        Departments = new List<DepartmentDetailModel>()
-                    };
-
-                    // Lấy các phòng ban của tổ chức này
-                    var departmentsQuery = _unitOfWork.DepartmentRepository.GetQuery()
-                        .Where(d => d.OrganizationId == org.Id && !d.IsDeleted);
-
-                    // Áp dụng tìm kiếm theo danh sách ID phòng ban (nếu có departmentIds)
-                    if (departmentIds != null && departmentIds.Any())
-                    {
-                        departmentsQuery = departmentsQuery.Where(d => departmentIds.Contains(d.Id));
-                    }
-
-                    var departments = await departmentsQuery.ToListAsync();
-
-                    foreach (var dept in departments)
-                    {
-                        var deptDetailModel = new DepartmentDetailModel
-                        {
-                            Id = dept.Id,
-                            Name = dept.Name,
-                            Users = new List<UserDetailModel>()
-                        };
-
-                        // Lấy các người dùng trong phòng ban này
-                        IQueryable<AppUser> usersQuery = _unitOfWork.AppUserRepository.GetQuery()
-                            .Where(u => u.OrganizationId == org.Id && u.DeptId == dept.Id && !u.IsDeleted)
-                            .Include(u => u.Role); // Đảm bảo Role được tải
-
-                        // Áp dụng tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên
-                        // (nếu có roleSearchTerm) - KHÔNG PHÂN BIỆT HOA THƯỜNG
-                        if (!string.IsNullOrWhiteSpace(roleSearchTerm))
-                        {
-                            var lowerRoleSearchTerm = roleSearchTerm.ToLower();
-                            usersQuery = usersQuery.Where(u =>
-                                (u.FirstName + " " + u.LastName).ToLower().Contains(lowerRoleSearchTerm) ||
-                                u.UserName.ToLower().Contains(lowerRoleSearchTerm) ||
-                                (u.RoleDisplayName != null && u.RoleDisplayName.ToLower().Contains(lowerRoleSearchTerm))
-                            );
-                        }
-
-                        var users = await usersQuery.ToListAsync();
-
-                        foreach (var user in users)
-                        {
-                            deptDetailModel.Users.Add(new UserDetailModel
+                        Id = orgGroup.Key.Id,
+                        Name = orgGroup.Key.Name,
+                        Departments = orgGroup
+                            .GroupBy(x => new { x.Department.Id, x.Department.Name })
+                            .Select(deptGroup => new DepartmentDetailModel
                             {
-                                Id = user.Id,
-                                FullName = $"{user.FirstName} {user.LastName}",
-                                Username = user.UserName,
-                                Position = user.RoleDisplayName
-                            });
-                        }
-                        orgDetailModel.Departments.Add(deptDetailModel);
-                    }
-                    resultList.Add(orgDetailModel);
-                }
+                                Id = deptGroup.Key.Id,
+                                Name = deptGroup.Key.Name,
+                                Users = deptGroup.Select(x => new UserDetailModel
+                                {
+                                    Id = x.User.Id,
+                                    FullName = $"{x.User.FirstName} {x.User.LastName}",
+                                    Username = x.User.UserName,
+                                    Position = x.User.RoleDisplayName
+                                }).ToList()
+                            }).ToList()
+                    })
+                    .ToList();
 
-                return ResponseModel<List<LinkedOrganizationDetailModel>>.Success(resultList);
+                return ResponseModel<List<LinkedOrganizationDetailModel>>.Success(groupedData);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting detailed linked organizations for organization {OrgId}", organizationId);
+                _logger.LogError(ex, "Error getting detailed linked organizations for organizations {OrgIds}", string.Join(",", organizationIds));
                 return ResponseModel<List<LinkedOrganizationDetailModel>>.Error($"Lỗi khi lấy danh sách tổ chức liên kết chi tiết: {ex.Message}");
             }
         }

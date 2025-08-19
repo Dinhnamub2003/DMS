@@ -162,23 +162,20 @@ namespace Project.Service.Service.OrganizationManager.OrganizationAndLink
 
         #region Linked Organizations
         /// <summary>
-        /// Lấy danh sách tổ chức liên kết với tổ chức của mình, bao gồm chi tiết phòng ban và chuyên viên.
-        /// Hỗ trợ tìm kiếm theo tên tổ chức, tên phòng ban hoặc tên chuyên viên.
+        /// Lấy danh sách tổ chức liên kết với danh sách tổ chức được chỉ định, bao gồm chi tiết phòng ban và chuyên viên.
+        /// Hỗ trợ tìm kiếm theo tên phòng ban và tên chuyên viên.
         /// </summary>
-        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
-        /// <param name="organizationSearchTerm">Từ khóa tìm kiếm theo tên tổ chức.</param>
-        /// <param name="departmentSearchTerm">Từ khóa tìm kiếm theo tên phòng ban.</param>
-        /// <param name="roleSearchTerm">Từ khóa tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên.</param>
+        /// <param name="organizationIds">Danh sách ID của các tổ chức cần tìm kiếm.</param>
+        /// <param name="departmentName">Từ khóa tìm kiếm theo tên phòng ban.</param>
+        /// <param name="nameSearch">Từ khóa tìm kiếm theo tên chuyên viên.</param>
         /// <param name="pageIndex">Trang hiện tại.</param>
         /// <param name="pageSize">Số lượng mỗi trang.</param>
         /// <returns>Danh sách các tổ chức liên kết với chi tiết.</returns>
       Task<ResponseModel<List<LinkedOrganizationDetailModel>>> GetDetailedLinkedOrganizationsAsync(
-         int organizationId,
-         string organizationSearchTerm = "", // Tham số tìm kiếm theo tên tổ chức
-         List<int> departmentIds = null,    // Tham số tìm kiếm theo danh sách ID phòng ban
-         string roleSearchTerm = "",          // Tham số tìm kiếm theo Fullname + Username + RoleDisplayName
-         int pageIndex = 1,
-         int pageSize = 20);
+         List<int> organizationIds,
+         string departmentName = "",
+         string nameSearch = "",
+         int limit = 5);
 
 
 
