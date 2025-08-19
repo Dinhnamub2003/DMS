@@ -409,13 +409,13 @@ namespace Project.Service.Service.DocumentManager
         }
 
 
-        public async Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filter, int created)
+        public async Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filter)
         {
-            logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", created, filter.PageIndex, filter.PageSize);
+            logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", filter.CreatedBy, filter.PageIndex, filter.PageSize);
             try
             {
                 var query = unitOfWork.DocumentRepository
-                                .GetQuery(d => d.CreatedBy == created && d.Type == DocumentType.OutgoingDocument);
+                                .GetQuery(d => d.CreatedBy == filter.CreatedBy );
 
                 if (!string.IsNullOrWhiteSpace(filter.Summary))
                     query = query.Where(x => x.Summary.Contains(filter.Summary));
@@ -430,7 +430,8 @@ namespace Project.Service.Service.DocumentManager
                     query = query.Where(x => x.CategoryId == filter.Category);
                 if(filter.Status.HasValue)
                     query = query.Where(x => x.Status == filter.Status);
-
+                if (filter.Type.HasValue)
+                    query = query.Where(x => x.Type == filter.Type);
 
                 // Project to ViewModel BEFORE paging
                 var projectedQuery = query
@@ -439,12 +440,12 @@ namespace Project.Service.Service.DocumentManager
 
                 var paginatedResult = await PaginatedList<DocumentGoViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
 
-                logger.LogInformation("Successfully searched documents for user {CreatedBy}, found {Count} results", created, paginatedResult.Count);
+                logger.LogInformation("Successfully searched documents for user {CreatedBy}, found {Count} results", filter.CreatedBy, paginatedResult.Count);
                 return Result<PaginatedList<DocumentGoViewModel>>.Success(paginatedResult);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error getting documents created by user {CreatedBy}", created);
+                logger.LogError(ex, "Error getting documents created by user {CreatedBy}", filter.CreatedBy);
                 return Result<PaginatedList<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
         }

@@ -22,7 +22,7 @@ namespace Project.Service.Service.SignNowManager
         Task<Result<bool>> CheckExistSignature(string signNowDocumentId, int createdBy);
         Task<Result<SignDocument>> GetSignDocumentInDatabase(string documentSignNowId);
         Task<Result<string>> CheckSignatureAndDownloadAsync(string signNowDocumentId , int createdBy);
-        Task<Result<(byte[] encryptedContent, string fileName)>> DownloadEncryptedDocumentFromSignNow(string signNowDocumentID, int fileId, int created);
+     
 
     }
 }

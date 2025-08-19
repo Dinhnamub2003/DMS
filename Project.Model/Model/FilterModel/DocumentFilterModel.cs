@@ -17,5 +17,7 @@ namespace Project.Model.Model.FilterModel
         public int PageSize { get; set; } = 10;
         public int? Category { get; set; }
         public DocumentStatus? Status { get; set; }
+        public DocumentType? Type { get; set; }
+        public int? CreatedBy { get; set; }
     }
 }

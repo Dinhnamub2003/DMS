@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Project.Data.Entity;
+using Project.Model.Model.DocumentModel;
 using Project.Model.Model.SignDocumentModel;
+using Project.Service.Service.DocumentProcessManager;
+using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Permissons;
 using Project.Service.Service.SignNowManager;
 using System.Security.Claims;
@@ -11,7 +14,7 @@ namespace Project.WebAPI.Controllers.SignNow
 {
     [ApiController]
     [Route("/api/[controller]")]
-    public class SignNowController(ISignNowService signNowService, IPermissionService permissionService) : ControllerBase
+    public class SignNowController(ISignNowService signNowService,IPermissionService permissionService, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService) : ControllerBase
     {
         private int UserId
         {
@@ -104,6 +107,34 @@ namespace Project.WebAPI.Controllers.SignNow
                 });
             }
             var result = await signNowService.CheckSignatureAndDownloadAsync(documentSignNowId, UserId);
+            if (result.IsSuccess)
+            {
+                var document = await signNowService.GetSignDocumentInDatabase(documentSignNowId);
+                if (!document.IsSuccess)
+                    return BadRequest(new { success = false, message = document.Error });
+                var documentShare = await documentShareService.GetSharedDocumentById(document.Data.DocumentId, UserId);
+                if (!documentShare.IsSuccess)
+                    return NotFound(new { success = false, message = documentShare.Error });
+                var updateModel = new DocumentProcessUpdateModel
+                {
+                    DocumentShareId = documentShare.Data.Id,
+                    Status = Data.Enum.ProcessStatus.Signed,
+                    TargetNameId = document.Data.CreatedBy
+                };
+                var resultProcess = await documentProcessService.UpdateDocumentProcess(updateModel);
+                if (resultProcess.IsSuccess)
+                {
+                    await documentShareService.FinishDocument(documentShare.Data.Id);
+                }
+                else
+                {
+                    return BadRequest(new { success = false, message = resultProcess.Error });
+                }
+            }
+            else
+            {
+                return BadRequest(new { success = false, message = result.Error });
+            }
             return result.IsSuccess
                 ? Ok(new { success = true, message = result.Data })
                 : BadRequest(new { success = false, message = result.Error });

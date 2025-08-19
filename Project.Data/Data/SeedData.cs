@@ -1,12 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Project.Data.Entity;
 using Project.Data.Enum;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Project.Data.Data
 {
@@ -37,6 +38,7 @@ namespace Project.Data.Data
             SeedDocumentShare(modelBuilder);
             SeedOrganizationLinks(modelBuilder);
             //SeedDocumentProcess(modelBuilder);
+            SeedAccountSignNow(modelBuilder);
         }
 
 
@@ -147,7 +149,7 @@ namespace Project.Data.Data
                 new Permission { Id = 3, Code = "EDIT_DOCUMENT", DisplayName = "Chỉnh sửa văn bản", Description = "Quyền chỉnh sửa văn bản" },
                 new Permission { Id = 4, Code = "DELETE_DOCUMENT", DisplayName = "Xóa văn bản", Description = "Quyền xóa văn bản" },
                 new Permission { Id = 5, Code = "SUBMIT_DOCUMENT", DisplayName = "Trình văn bản lên cấp cao hơn", Description = "Quyền trình văn bản lên cấp cao hơn" },
-                new Permission { Id = 6, Code = "PROCESS_DOCUMENT", DisplayName = "Phê duyệt văn bản", Description = "Quyền phê duyệt văn bản" },
+                new Permission { Id = 6, Code = "PROCESS_DOCUMENT", DisplayName = "Xử lý văn bản", Description = "Quyền Xử lý văn bản" },
                 new Permission { Id = 7, Code = "SIGN_FINAL_DOCUMENT", DisplayName = "Ký chính văn bản", Description = "Quyền ký chính văn bản" },
                 new Permission { Id = 8, Code = "SIGN_DOCUMENT", DisplayName = "Ký phụ văn bản", Description = "Quyền ký phụ văn bản" },
                 new Permission { Id = 9, Code = "PUBLISH_DOCUMENT", DisplayName = "Ban hành, gửi văn bản", Description = "Quyền ban hành, gửi văn bản" },
@@ -215,7 +217,8 @@ namespace Project.Data.Data
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" }
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
             });
 
             // DOC_OFFICER (Role ID: 4)
@@ -1290,7 +1293,26 @@ namespace Project.Data.Data
 
 
 
-
+        private static void SeedAccountSignNow(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<SignNowAccount>().HasData(
+              new SignNowAccount
+              {
+                  Id = 1, // ID duy nhất cho bản ghi liên kết
+                 UserName = "namqdhe176026@fpt.edu.vn",
+                 Password = "Nam@18092003",
+                 AuthorizationCode = "MDYxMTczNjY5MDU2YjA0ZmI3OGQ0ZTdlYzQzMjc4ZjU6MmIyMmI5ZmZlYjdhMDY3ZmE1ODVmYTRiOTg0N2ZjZWI=",
+                 CreatedBy = 1,
+                 OrganizationId = 1,
+                 CreatedDate = DateTimeOffset.UtcNow,
+                 ModifiedDate = DateTimeOffset.UtcNow,
+                 DeleteAt = null,
+                 IsDeleted = false,
+                 ModifiedBy = 1
+              }
+             
+          );
+        }
 
     }
 }

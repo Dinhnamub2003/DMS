@@ -17,7 +17,7 @@ namespace Project.Service.Service.DocumentManager
     public interface IDocumentGoService
     {
         Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId);
-        Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filterModel, int created);
+        Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filterModel);
         Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId);
         Task<Result<bool>> DeleteDocument(int documentId,int userId);
         Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);

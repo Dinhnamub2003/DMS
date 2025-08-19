@@ -7,13 +7,17 @@ using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FileUploadModel;
+using Project.Model.Model.StamModel;
 using Project.Service.Service.EncryptManager;
 using Project.Shared.Common;
 using System;
 using System.IO;
 using System.Net.Mime;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
+
+
 
 namespace Project.Service.Service.FileUploadManager
 {
@@ -475,6 +479,65 @@ namespace Project.Service.Service.FileUploadManager
             }
         }
 
+        public async Task<Result<bool>> UpdateEncryptedBlobFileByIdAsync(int fileId, byte[] newEncryptedContent, string newFileName)
+        {
+            if (newEncryptedContent == null || newEncryptedContent.Length == 0)
+                return Result<bool>.Failure("New file content is empty.");
+
+            if (string.IsNullOrWhiteSpace(newFileName))
+                return Result<bool>.Failure("New file name is required.");
+
+            try
+            {
+                // Lấy thông tin file từ DB
+                var fileEntity = await _unitOfWork.FileUploadRepository.GetQuery(f => f.Id == fileId && !f.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (fileEntity == null)
+                    return Result<bool>.Failure("File record not found in database.");
+
+                var oldBlobName = fileEntity.Path;
+                var newBlobName = newFileName;
+
+                // Nếu tên file thay đổi, cần tạo blob mới và xóa blob cũ
+                if (!string.Equals(oldBlobName, newBlobName, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Tạo blob mới với tên file mới
+                    var newBlobClient = _containerClient.GetBlobClient(newBlobName);
+                    using var stream = new MemoryStream(newEncryptedContent);
+                    await newBlobClient.UploadAsync(stream, overwrite: true);
+
+                    // Xóa blob cũ nếu tạo thành công
+                    var oldBlobClient = _containerClient.GetBlobClient(oldBlobName);
+                    if (await oldBlobClient.ExistsAsync())
+                    {
+                        await oldBlobClient.DeleteAsync();
+                    }
+
+                    // Cập nhật tên file trong database
+                    fileEntity.Path = newBlobName;
+
+                    _unitOfWork.FileUploadRepository.Update(fileEntity);
+                    await _unitOfWork.SaveChangesAsync();
+
+                    Console.WriteLine($"[DEBUG] File renamed in Azure Blob: {oldBlobName} -> {newBlobName}");
+                }
+                else
+                {
+                    // Tên file không thay đổi, chỉ cập nhật nội dung
+                    var blobClient = _containerClient.GetBlobClient(oldBlobName);
+                    using var stream = new MemoryStream(newEncryptedContent);
+                    await blobClient.UploadAsync(stream, overwrite: true);
+                }
+
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Error updating encrypted file with new name: {ex.Message}");
+            }
+        }
+
       
      
 
@@ -623,7 +686,7 @@ namespace Project.Service.Service.FileUploadManager
                 // 2. Upload bản giải mã vào Blob Storage tạm
                 var tempBlobName = $"decrypted/{fileName}";
                 var blobClient = _containerClient.GetBlobClient(tempBlobName);
-
+            
                 using (var ms = new MemoryStream(originalBytes))
                 {
                     await blobClient.UploadAsync(ms, overwrite: true);
@@ -642,6 +705,6 @@ namespace Project.Service.Service.FileUploadManager
                 throw new Exception("Lỗi khi tạo SAS URL cho file giải mã", ex);
             }
         }
-
+      
     }
 }

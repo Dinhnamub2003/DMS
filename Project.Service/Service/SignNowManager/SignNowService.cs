@@ -29,6 +29,7 @@ namespace Project.Service.Service.SignNowManager
         private readonly IFileService _fileService;
         private readonly IEncryptService _encryptService;
         private readonly IDocumentStatusManager _documentStatusManager;
+        private readonly IDocumentConversionService _documentConversionService;
 
         private readonly string _baseUrl;
         private readonly string redirect_url;
@@ -43,13 +44,15 @@ namespace Project.Service.Service.SignNowManager
             HttpClient httpClient,
             IFileService fileService,
             IEncryptService encryptService,
-            IDocumentStatusManager documentStatusManager)
+            IDocumentStatusManager documentStatusManager,
+            IDocumentConversionService documentConversionService)
         {
             _unitOfWork = unitOfWork;
             _httpClient = httpClient;
             _fileService = fileService;
             _encryptService = encryptService;
             _documentStatusManager = documentStatusManager;
+            _documentConversionService = documentConversionService;
             var signNowConfig = configuration.GetSection("SignNow");
             _baseUrl = signNowConfig["BaseUrl"];
             redirect_url = signNowConfig["RedirectUri"];
@@ -295,12 +298,36 @@ namespace Project.Service.Service.SignNowManager
                 // Get response
                 var fileBytes = await response.Content.ReadAsByteArrayAsync();
 
+                // Check exist signature TRƯỚC KHI download và convert
+                var existSignature = await GetSignatureDocumentSignNow(signNowDocumentID, createdBy);
+                if (!existSignature.IsSuccess)
+                {
+                    return Result<string>.Failure("Document has not been signed yet");
+                }
+
                 //Get existing file 
                 var existingFile = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
                 if (existingFile == null)
                     return Result<string>.Failure("File not found.");
 
+                // Convert sang PDF nếu cần thiết
+                var convertedFileBytes = await ConvertToPdfIfNeededAsync(fileBytes, existingFile);
+                if (!convertedFileBytes.IsSuccess)
+                {
+                    return Result<string>.Failure($"Error converting file to PDF: {convertedFileBytes.Error}");
+                }
 
+                // Cập nhật tên file nếu đã convert sang PDF
+                string newFileName = existingFile.Path;
+
+                    var originalExtension = Path.GetExtension(existingFile.Path);
+                    if (originalExtension.Equals(".doc", StringComparison.OrdinalIgnoreCase) || 
+                        originalExtension.Equals(".docx", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Thay đổi extension từ .doc/.docx thành .pdf
+                        newFileName = Path.ChangeExtension(existingFile.Path, ".pdf");
+                    }
+                
 
                 // Dùng lại key CŨ từ database để giữ đồng bộ
                 byte[] contentToSave;
@@ -310,44 +337,46 @@ namespace Project.Service.Service.SignNowManager
                     if (string.IsNullOrEmpty(existingFile.EncryptedKey))
                         return Result<string>.Failure("File encryption key not found.");
 
-                    // Encrypt file
+                    // Encrypt file đã convert
                     var keyBytes = _encryptService.StringToKey(existingFile.EncryptedKey);
-                    var encryptedBase64 = _encryptService.EncryptToBase64(fileBytes, keyBytes);
+                    var encryptedBase64 = _encryptService.EncryptToBase64(convertedFileBytes.Data, keyBytes);
                     contentToSave = Encoding.UTF8.GetBytes(encryptedBase64);
                 }
                 else
                 {
                     // Không mã hóa
-                    contentToSave = fileBytes;
+                    contentToSave = convertedFileBytes.Data;
                 }
 
-
-                // Check exist signature
-                var existSignature = await GetSignatureDocumentSignNow(signNowDocumentID, createdBy);
-                if (existSignature.IsSuccess)
+                // Cập nhật file vào Azure Blob và database (bao gồm tên file mới)
+                var updateFile = await _fileService.UpdateEncryptedBlobFileByIdAsync(fileId, contentToSave, newFileName);
+                if (updateFile.IsSuccess == false)
                 {
-                    //Try update
-                    var updateFile = await _fileService.UpdateEncryptedBlobFileByIdAsync(fileId, contentToSave);
-                    if (updateFile.IsSuccess == false)
-                    {
-                        return Result<string>.Failure($"Error when update file: {updateFile.Error}");
-                    }
-                    var documentStore = await _unitOfWork.SignDocumentRepository.GetQuery(d => d.SingNowDocumentId == signNowDocumentID).FirstOrDefaultAsync();
-                    if(documentStore == null)
-                    {
-                        return Result<string>.Failure($"Document not found in database:");
-                    }
-                    documentStore.Status = "Đã ký";
-                    documentStore.ModifiedDate = DateTime.Now;
-                    _unitOfWork.SignDocumentRepository.Update(documentStore);
-                    existingFile.ModifiedDate = DateTime.UtcNow;
-                    _unitOfWork.FileUploadRepository.Update(existingFile);
-                    // Update status document
-                    await _documentStatusManager.UpdateStatusDocument(documentSignNow.DocumentId, DocumentStatus.Published);
-                    await _unitOfWork.SaveChangesAsync();
+                    return Result<string>.Failure($"Error when update file: {updateFile.Error}");
+                }
+
+                Console.WriteLine($"[DEBUG] File updated successfully in Azure Blob with new name: {newFileName}");
+
+                // Cập nhật trạng thái trong database
+                var documentStore = await _unitOfWork.SignDocumentRepository.GetQuery(d => d.SingNowDocumentId == signNowDocumentID).FirstOrDefaultAsync();
+                if(documentStore == null)
+                {
+                    return Result<string>.Failure($"Document not found in database:");
                 }
                 
-                return Result<string>.Success($"Upload file successful:");
+                documentStore.Status = "Đã ký";
+                documentStore.ModifiedDate = DateTime.Now;
+                _unitOfWork.SignDocumentRepository.Update(documentStore);
+                
+                existingFile.ModifiedDate = DateTime.UtcNow;
+                existingFile.EncryptedFileName = newFileName;
+                _unitOfWork.FileUploadRepository.Update(existingFile);
+                
+                // Update status document
+                await _documentStatusManager.UpdateStatusDocument(documentSignNow.DocumentId, DocumentStatus.Signed);
+                await _unitOfWork.SaveChangesAsync();
+                
+                return Result<string>.Success($"Upload file successful: File converted to PDF and updated in system");
             }
             catch(Exception ex)
             {
@@ -427,64 +456,59 @@ namespace Project.Service.Service.SignNowManager
             }
         }
 
-        public async Task<Result<(byte[] encryptedContent, string fileName)>> DownloadEncryptedDocumentFromSignNow(string signNowDocumentID, int fileId, int createdBy)
+       
+
+        /// <summary>
+        /// Convert file sang PDF nếu cần thiết trước khi upload vào hệ thống
+        /// </summary>
+        private async Task<Result<byte[]>> ConvertToPdfIfNeededAsync(byte[] fileBytes, FileUpload existingFile)
         {
             try
             {
-                // Get access token
-                var tokenResult = await GetAccessToken(createdBy);
-                if (!tokenResult.IsSuccess)
-                    return Result<(byte[], string)>.Failure($"Error when get access token: {tokenResult.Errors}");
-
-                var accessToken = tokenResult.Data;
-                
-                // Get existing file for metadata
-                var existingFile = await _unitOfWork.FileUploadRepository.GetByIdAsync(fileId);
-                if (existingFile == null)
-                    return Result<(byte[], string)>.Failure("File not found.");
-
-                // Download from SignNow
-                var requestUrl = $"{_baseUrl}/document/{signNowDocumentID}/download?type=collapsed";
-                var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-
-                var response = await _httpClient.SendAsync(request);
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    return Result<(byte[], string)>.Failure($"Failed to download document from SignNow. Status: {response.StatusCode}, Content: {errorContent}");
-                }
-
-                // Get response
-                var fileBytes = await response.Content.ReadAsByteArrayAsync();
-
-                // Encrypt file to base64 (để nhất quán với cách lưu ban đầu)
-                var key = _encryptService.GenerateKey();
-                var encryptedBase64 = _encryptService.EncryptToBase64(fileBytes, key);
-                var encryptedBytes = Encoding.UTF8.GetBytes(encryptedBase64);
-
-                // Giải mã tên file gốc để có metadata
-                string fileName = "signed-document.pdf.enc";
+                // Lấy tên file gốc
+                string originalFileName = "signed-document";
                 if (!string.IsNullOrEmpty(existingFile.EncryptedFileName))
                 {
                     try
                     {
                         var originalKey = _encryptService.StringToKey(existingFile.EncryptedKey);
                         var fileNameBytes = _encryptService.DecryptFromBase64(existingFile.EncryptedFileName, originalKey);
-                        var originalFileName = Encoding.UTF8.GetString(fileNameBytes);
-                        fileName = $"signed_{originalFileName}.enc";
+                        originalFileName = Encoding.UTF8.GetString(fileNameBytes);
                     }
                     catch
                     {
-                        fileName = "signed-document.enc";
+                        originalFileName = "signed-document";
                     }
                 }
 
-                return Result<(byte[], string)>.Success((encryptedBytes, fileName));
+                // Kiểm tra xem có cần convert sang PDF không
+                if (!_documentConversionService.NeedsConversion(originalFileName))
+                {
+                    // Không cần convert, trả về file gốc
+                    return Result<byte[]>.Success(fileBytes);
+                }
+
+                // Lấy content type từ extension
+                var extension = Path.GetExtension(originalFileName).ToLowerInvariant();
+                string contentType = extension switch
+                {
+                    ".doc" => "application/msword",
+                    ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    _ => "application/octet-stream"
+                };
+
+                // Convert sang PDF
+                var conversionResult = await _documentConversionService.ConvertToPdfAsync(fileBytes, originalFileName, contentType);
+                if (!conversionResult.IsSuccess)
+                {
+                    return Result<byte[]>.Failure($"Failed to convert {originalFileName} to PDF: {conversionResult.Error}");
+                }
+
+                return Result<byte[]>.Success(conversionResult.Data);
             }
             catch (Exception ex)
             {
-                return Result<(byte[], string)>.Failure($"Error when download encrypted document: {ex.Message}");
+                return Result<byte[]>.Failure($"Error in ConvertToPdfIfNeededAsync: {ex.Message}");
             }
         }
 

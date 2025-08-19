@@ -1,5 +1,6 @@
 ﻿using Azure.Storage.Blobs;
 using Microsoft.AspNetCore.Mvc;
+using Project.Model.Model.StamModel;
 using Project.Service.Service.FileUploadManager;
 using System.Security.Claims;
 
@@ -7,7 +8,7 @@ namespace Project.WebAPI.Controllers.File
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class FileController(IFileService fileService) : ControllerBase
+    public class FileController(IFileService fileService, IStampFileService stampFileService) : ControllerBase
     {
         private int UserId
         {
@@ -140,6 +141,27 @@ namespace Project.WebAPI.Controllers.File
                         }
                     })
                     : BadRequest(new { success = false, message = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = $"Server error: {ex.Message}" });
+            }
+        }
+
+        [HttpPost("files/stamp-text-overwrite")]
+        public async Task<IActionResult> StampTextOverwrite([FromBody] StampRequest req)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            try
+            {
+                if (req == null || req.Stamps == null || req.Stamps.Count == 0)
+                    return BadRequest("No stamps.");
+                var result = await stampFileService.StampTextAndOverwriteAsync(req);
+                if (!result.IsSuccess) return BadRequest(new { success = false, message = result.Errors });
+                return Ok(new { success = true });
             }
             catch (Exception ex)
             {

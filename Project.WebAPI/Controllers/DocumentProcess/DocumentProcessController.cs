@@ -37,15 +37,15 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-               return StatusCode(StatusCodes.Status403Forbidden, new
-               {
-                   success = false,
-                   message = "You don't have this permisison to do this action"
-               });
-            }
+            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
+            //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            //{
+            //   return StatusCode(StatusCodes.Status403Forbidden, new
+            //   {
+            //       success = false,
+            //       message = "You don't have this permisison to do this action"
+            //   });
+            //}
 
             var documentId = (long) shareModel.DocumentId;
             var processUser = shareModel.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? -1;

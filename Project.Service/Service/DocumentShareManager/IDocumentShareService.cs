@@ -29,7 +29,7 @@ namespace Project.Service.Service.DocumentShareManager
 
         Task<Result<bool>> SendBackDocument(DocumentShareAddModel model, int created);
   
-        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId,DocumentShareFilterModel filter);
+        Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(DocumentShareFilterModel filter);
         
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
 
