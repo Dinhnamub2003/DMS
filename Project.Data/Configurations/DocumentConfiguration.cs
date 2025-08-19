@@ -57,6 +57,10 @@ namespace Project.Data.Configurations
             builder.Property(x => x.WorkflowId)
                   .IsRequired();
 
+            builder.Property(x => x.DocumentName)
+                  .IsRequired(false)
+                  .HasMaxLength(255);
+
 
 
             // Foreign Keys
@@ -68,6 +72,9 @@ namespace Project.Data.Configurations
 
             builder.Property(x => x.OrganizationId)
                 .IsRequired();
+
+            builder.Property(x => x.DocumentTransferId)
+                .IsRequired(false);
 
             // Audit Properties
             builder.Property(x => x.CreatedDate)
@@ -109,23 +116,16 @@ namespace Project.Data.Configurations
                 .HasForeignKey(x => x.OrganizationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(x => x.DocumentTransfer)
+                .WithMany(x => x.Documents)
+                .HasForeignKey(x => x.DocumentTransferId)
+                .OnDelete(DeleteBehavior.SetNull);
+
 
             builder.HasMany(x => x.FileUploads)
                 .WithOne(x => x.Document)
                 .HasForeignKey(x => x.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-
-
-
-            builder.HasOne(x => x.TrackingBook)
-                     .WithMany(x => x.Documents)
-                     .HasForeignKey(x => x.TrackingBookId)
-                     .OnDelete(DeleteBehavior.Restrict); 
-
-
-
-
         }
     }
 }

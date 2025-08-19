@@ -37,6 +37,10 @@ namespace Project.Data.Configurations
             builder.Property(x => x.OrganizationSenderId)
             .IsRequired();
 
+            builder.Property(x => x.SymbolNumber)
+                .IsRequired(false)
+                .HasMaxLength(100);
+
 
             // Audit Properties
             builder.Property(x => x.CreatedDate)
@@ -57,6 +61,15 @@ namespace Project.Data.Configurations
 
 
             builder.HasIndex(x => x.CreatedDate);
+            builder.HasIndex(x => x.OrganizationId);
+            builder.HasIndex(x => x.OrganizationSenderId);
+            builder.HasIndex(x => x.Status);
+
+            // Relationships
+            builder.HasMany(x => x.Documents)
+                .WithOne(x => x.DocumentTransfer)
+                .HasForeignKey(x => x.DocumentTransferId)
+                .OnDelete(DeleteBehavior.SetNull);
 
 
             

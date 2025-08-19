@@ -26,33 +26,23 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ArriveDate)
                 .IsRequired(false);
 
-            builder.Property(x => x.NumberVersion)
-                .IsRequired()
-                .HasDefaultValue(1);
+
 
             builder.Property(x => x.NumberPage)
                 .IsRequired()
                 .HasDefaultValue(1);
 
+            builder.Property(x => x.ArriveNumber)
+                .IsRequired();
+
             builder.Property(x => x.Signer)
                 .IsRequired(false)
                 .HasMaxLength(255);
+            builder.Property(x => x.ReceiversInfor)
+            .IsRequired(false)
+            .HasMaxLength(500);
 
-            builder.Property(x => x.Organizations)
-                .IsRequired(false)
-                .HasMaxLength(500);
-
-            builder.Property(x => x.Departments)
-                .IsRequired(false)
-                .HasMaxLength(300);
-
-            builder.Property(x => x.Receivers)
-                .IsRequired(false)
-                .HasMaxLength(500);
-
-            builder.Property(x => x.ReferenceTemplate)
-                .IsRequired(false)
-                .HasMaxLength(500);
+     
 
             // Audit Properties
             builder.Property(x => x.CreatedDate)
@@ -81,7 +71,7 @@ namespace Project.Data.Configurations
 
             // Relationships
             builder.HasOne(x => x.Document)
-                .WithMany()
+                .WithMany(x => x.DocumentTrackingBooks)
                 .HasForeignKey(x => x.DocumentId)
                 .OnDelete(DeleteBehavior.Restrict);
 

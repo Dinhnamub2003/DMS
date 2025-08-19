@@ -20,6 +20,25 @@ namespace Project.Data.Configurations
             builder.Property(x => x.Status)
                 .IsRequired();
 
+            builder.Property(x => x.Type)
+                .HasConversion<int>()
+                .IsRequired();
+
+            builder.Property(x => x.StartNumber)
+                .IsRequired();
+
+            builder.Property(x => x.DisplayOrderNumber)
+                .IsRequired();
+
+            builder.Property(x => x.ResetBook)
+                .IsRequired();
+
+            builder.Property(x => x.StartDate)
+                .IsRequired();
+
+            builder.Property(x => x.EndDate)
+                .IsRequired();
+
             // Audit Properties
             builder.Property(x => x.CreatedDate)
                 .IsRequired();
@@ -74,6 +93,18 @@ namespace Project.Data.Configurations
                 .WithOne(x => x.TrackingBook)
                 .HasForeignKey(x => x.TrackingBookId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(x => x.DocumentTrackingBooks)
+                .WithOne(x => x.TrackingBook)
+                .HasForeignKey(x => x.TrackingBookId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(x => x.TrackingBookNumbers)
+                .WithOne(x => x.TrackingBook)
+                .HasForeignKey(x => x.TrackingBookId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
         }
     }
 }

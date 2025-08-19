@@ -911,38 +911,38 @@ namespace Project.Service.Service.TrackingBookManager
             }
         }
 
-        public async Task<Result<bool>> StoreDocumentToTrackingBook(int trackingBookId, int documentID)
-        {
-            try
-            {
-                var trackingBook = _unitOfWork.TrackingBookRepository.GetQuery()
-                    .Where(tb => tb.Id == trackingBookId && !tb.IsDeleted)
-                    .FirstOrDefault();
-                if (trackingBook == null)
-                {
-                    return Result<bool>.Failure("Không tìm thấy sổ theo dõi hoặc đã bị xóa.");
-                }
-                var document =  await _unitOfWork.DocumentRepository.GetByIdAsync(documentID);
-                if (document == null)
-                {
-                    return Result<bool>.Failure("Không tìm thấy tài liệu.");
-                }
-                document.TrackingBookId = trackingBookId;
-                _unitOfWork.DocumentRepository.Update(document);
+        //public async Task<Result<bool>> StoreDocumentToTrackingBook(int trackingBookId, int documentID)
+        //{
+        //    try
+        //    {
+        //        var trackingBook = _unitOfWork.TrackingBookRepository.GetQuery()
+        //            .Where(tb => tb.Id == trackingBookId && !tb.IsDeleted)
+        //            .FirstOrDefault();
+        //        if (trackingBook == null)
+        //        {
+        //            return Result<bool>.Failure("Không tìm thấy sổ theo dõi hoặc đã bị xóa.");
+        //        }
+        //        var document =  await _unitOfWork.DocumentRepository.GetByIdAsync(documentID);
+        //        if (document == null)
+        //        {
+        //            return Result<bool>.Failure("Không tìm thấy tài liệu.");
+        //        }
+        //        document.TrackingBookId = trackingBookId;
+        //        _unitOfWork.DocumentRepository.Update(document);
 
-                var saveResult = _unitOfWork.SaveChangesAsync();
+        //        var saveResult = _unitOfWork.SaveChangesAsync();
 
-                if (saveResult.Result == 0)
-                {
-                    return Result<bool>.Failure("Không thể lưu tài liệu vào sổ theo dõi.");
-                }
-                return Result<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Có lỗi xảy ra khi lưu tài liệu vào sổ theo dõi: {ex.Message}");
-            }
-        }
+        //        if (saveResult.Result == 0)
+        //        {
+        //            return Result<bool>.Failure("Không thể lưu tài liệu vào sổ theo dõi.");
+        //        }
+        //        return Result<bool>.Success(true);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Result<bool>.Failure($"Có lỗi xảy ra khi lưu tài liệu vào sổ theo dõi: {ex.Message}");
+        //    }
+        //}
 
         public async Task<Result<byte[]>> ExportDocumentsToExcelAsync(int trackingBookId, int organizationId, DateTime fromDate, DateTime toDate)
         {
@@ -969,10 +969,8 @@ namespace Project.Service.Service.TrackingBookManager
                         dtb.DocumentId,
                         dtb.TrackingBookId,
                         dtb.PublishDate,
-                        dtb.NumberVersion,
                         dtb.NumberPage,
                         dtb.Signer,
-                        dtb.ReferenceTemplate,
                         dtb.CreatedDate,
                         dtb.ModifiedDate,
                         // Lấy thông tin Document cơ bản
@@ -1115,12 +1113,10 @@ namespace Project.Service.Service.TrackingBookManager
                         ws.Cell(dataRow, idxStatus).Value = entry.DocumentStatus.ToString();
                         ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate;
                         ws.Cell(dataRow, idxSigner).Value = entry.Signer ?? string.Empty;
-                        ws.Cell(dataRow, idxVersion).Value = entry.NumberVersion;
                         ws.Cell(dataRow, idxPages).Value = entry.NumberPage;
                         ws.Cell(dataRow, idxOrganizations).Value = organizationsStr;
                         ws.Cell(dataRow, idxDepartments).Value = departmentsStr;
                         ws.Cell(dataRow, idxReceivers).Value = receiversStr;
-                        ws.Cell(dataRow, idxReferenceTemplate).Value = entry.ReferenceTemplate ?? string.Empty;
                         ws.Cell(dataRow, idxDocumentCreated).Value = entry.DocumentCreatedDate.LocalDateTime;
                         ws.Cell(dataRow, idxDocumentModified).Value = entry.DocumentModifiedDate.LocalDateTime;
                         ws.Cell(dataRow, idxProcessingEndDate).Value = entry.DocumentProcessingEndDate;

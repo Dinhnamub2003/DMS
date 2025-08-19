@@ -334,42 +334,42 @@ namespace Project.WebAPI.Controllers.TrackingBook
             });
         }
 
-        [HttpPut("store-document-to-trackingbook")]
-        public async Task<IActionResult> StoreDocumentToTrackingBook([FromQuery] int documentId, [FromQuery] int trackingBookId)
-        {
-            if (UserId <= 0)
-            {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
-            }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _trackingBookService.StoreDocumentToTrackingBook(documentId,trackingBookId);
-            if (result.IsSuccess)
-            {
-                return Ok(new
-                {
-                    success = true,
-                    message = "Lưu tài liệu vào sổ theo dõi thành công",
-                    data = result.Data
-                });
-            }
-            return BadRequest(new
-            {
-                success = false,
-                message = result.Error
-            });
-        }
+        //[HttpPut("store-document-to-trackingbook")]
+        //public async Task<IActionResult> StoreDocumentToTrackingBook([FromQuery] int documentId, [FromQuery] int trackingBookId)
+        //{
+        //    if (UserId <= 0)
+        //    {
+        //        return Unauthorized(new { success = false, message = "Unauthorized access" });
+        //    }
+        //    var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
+        //    if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+        //    {
+        //        return StatusCode(StatusCodes.Status403Forbidden, new
+        //        {
+        //            success = false,
+        //            message = "Bạn không có quyền thực hiện chức năng này"
+        //        });
+        //    }
+        //    if (!ModelState.IsValid)
+        //    {
+        //        return BadRequest(ModelState);
+        //    }
+        //    var result = await _trackingBookService.StoreDocumentToTrackingBook(documentId,trackingBookId);
+        //    if (result.IsSuccess)
+        //    {
+        //        return Ok(new
+        //        {
+        //            success = true,
+        //            message = "Lưu tài liệu vào sổ theo dõi thành công",
+        //            data = result.Data
+        //        });
+        //    }
+        //    return BadRequest(new
+        //    {
+        //        success = false,
+        //        message = result.Error
+        //    });
+        //}
 
         [HttpGet("{trackingBookId}/export")]
         public async Task<IActionResult> ExportTrackingBookDocuments(

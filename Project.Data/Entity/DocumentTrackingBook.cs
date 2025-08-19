@@ -13,18 +13,17 @@ namespace Project.Data.Entity
         public int TrackingBookId { get; set; }
         public DateTime? PublishDate { get; set; }
         public DateTime? ArriveDate { get; set; }
-        public int NumberVersion { get; set; }
-        public int NumberPage { get; set; }
-        public string Signer { get; set; }
-        public string[]? Organizations { get; set; } = Array.Empty<string>();
-       
-        public string[]? Departments { get; set; } = Array.Empty<string>();
-        public string[]? Receivers { get; set; } = Array.Empty<string>();
-        public string ReferenceTemplate { get; set; }
+        public int? NumberPage { get; set; }
+        public string? Signer { get; set; }
+        public int? ArriveNumber { get; set; }
+        public string? TemplateReferenceNumber { get; set; }
+        public NumberingType? NumberingType { get; set; }
+        public string? ReceiversInfor { get; set; }
+        public string? SymbolNumber { get; set; }
         [ForeignKey("DocumentId")]
-        public virtual Document Document { get; set; }
+        public virtual Document? Document { get; set; }
         [ForeignKey("TrackingBookId")]
-        public virtual TrackingBook TrackingBook { get; set; }
+        public virtual TrackingBook? TrackingBook { get; set; }
 
     }
 }

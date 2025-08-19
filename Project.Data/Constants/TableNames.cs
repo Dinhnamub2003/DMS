@@ -40,6 +40,7 @@ namespace Project.Data.Constants
         internal const string ReferenceTemplates = "reference_templates";
         internal const string ComponentReferenceTemplate = "component_reference_template";
         internal const string TrackingBookCategories = "tracking_book_categories";
+        internal const string TrackingBookNumbers = "tracking_book_numbers";
         internal const string Administrators = "administrators";
         internal const string Followers = "followers";
         internal const string OrganizationRole = "organization_roles";

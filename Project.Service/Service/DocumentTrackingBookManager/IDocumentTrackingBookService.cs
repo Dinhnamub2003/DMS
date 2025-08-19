@@ -7,8 +7,8 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 {
     public interface IDocumentTrackingBookService
     {
-        Task<Result<DocumentTrackingBookViewModel>> CreateDocumentTrackingBook(DocumentTrackingBookAddModel documentTrackingBook);
-        Task<Result<DocumentTrackingBookViewModel>> GetDocumentTrackingBookById(int Id);
+        //Task<Result<DocumentTrackingBookViewModel>> CreateDocumentTrackingBook(DocumentTrackingBookAddModel documentTrackingBook);
+        //Task<Result<DocumentTrackingBookViewModel>> GetDocumentTrackingBookById(int Id);
 
         //Task<Result<DocumentTrackingBook>> StoreDocument
     }

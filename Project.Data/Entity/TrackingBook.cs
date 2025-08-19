@@ -36,6 +36,7 @@ namespace Project.Data.Entity
         public virtual ICollection<Administrator> Administrators { get; set; } = new List<Administrator>();
         public virtual ICollection<Follower> Followers { get; set; } = new List<Follower>();
         public virtual ICollection<TrackingBookCategory> TrackingBookCategories { get; set; } = new List<TrackingBookCategory>();
-        public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
+
+        public virtual ICollection<TrackingBookNumber> TrackingBookNumbers { get; set; } = new List<TrackingBookNumber>();
     }
 }

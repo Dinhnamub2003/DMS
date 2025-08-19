@@ -14,7 +14,7 @@ namespace Project.Service.Service.TrackingBookManager
 {
     public interface ITrackingBookService
     {
-        Task<Result<bool>> StoreDocumentToTrackingBook(int trackingBookId, int documentID);
+        //Task<Result<bool>> StoreDocumentToTrackingBook(int trackingBookId, int documentID);
         Task<Result<TrackingBookViewModel>> GetTrackingBookByIdAsync(int trackingBookId);
         Task<Result<TrackingBookViewModel>> AddIncomingTrackingBookAsync(IncomingTrackingBookAddModel trackingBookAdd);
         Task<Result<TrackingBookViewModel>> AddOutcomingTrackingBookAsync(OutcomingTrackingBookAddModel trackingBookAdd);

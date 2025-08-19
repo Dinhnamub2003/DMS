@@ -29,7 +29,7 @@ namespace Project.Data.Entity
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
         public int OrganizationId { get; set; }
-        public int? TrackingBookId { get; set; }
+   
         public int? DocumentTransferId { get; set; }
 
         // Navigation Properties
@@ -44,8 +44,6 @@ namespace Project.Data.Entity
 
         [ForeignKey("CreatedBy")]
         public virtual AppUser User { get; set; }
-        [ForeignKey("TrackingBookId")]
-        public virtual TrackingBook? TrackingBook { get; set; }
         [ForeignKey("DocumentTransferId")]
         public virtual DocumentTransfer? DocumentTransfer { get; set; }
         public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
