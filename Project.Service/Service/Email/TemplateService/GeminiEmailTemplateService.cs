@@ -50,7 +50,7 @@ Bạn là chuyên gia thiết kế email template HTML. Hãy tạo một email t
 
 **Yêu cầu kỹ thuật:**
 1. Tạo HTML template responsive, tương thích với các email client
-2. Sử dụng inline CSS để đảm bảo hiển thị đúng
+2. Sử dụng CSS chuyên nghiệp đẹp lung linh để đảm bảo hiển thị đúng
 3. Thay thế các giá trị động bằng placeholder theo format {{{{placeholder_key}}}}
 4. Thiết kế giao diện chuyên nghiệp, dễ đọc
 5. Bao gồm header, body, footer hợp lý
@@ -74,7 +74,7 @@ Bạn là chuyên gia thiết kế email template HTML. Hãy tạo một email t
   ""designNotes"": ""Ghi chú về thiết kế""
 }}
 
-Hãy tạo template sáng tạo, chuyên nghiệp và phù hợp với mục đích sử dụng.";
+Hãy tạo template sáng tạo,đẹp, màu sắc, không bị đơn giản quá ,chuyên nghiệp và phù hợp với mục đích sử dụng.";
 
                 var response = await CallGeminiAPI(prompt);
                 return ParseGeminiResponse(response);

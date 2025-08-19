@@ -20,6 +20,8 @@ using Project.Model.Model.TrackingBookCategoryModel;
 using Project.Model.Model.AdministratorModel;
 using Project.Model.Model.FollowerModel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ClosedXML.Excel;
+using System.IO;
 
 namespace Project.Service.Service.TrackingBookManager
 {
@@ -939,6 +941,251 @@ namespace Project.Service.Service.TrackingBookManager
             catch (Exception ex)
             {
                 return Result<bool>.Failure($"Có lỗi xảy ra khi lưu tài liệu vào sổ theo dõi: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<byte[]>> ExportDocumentsToExcelAsync(int trackingBookId, int organizationId, DateTime fromDate, DateTime toDate)
+        {
+            try
+            {
+                var trackingBook = await _unitOfWork.TrackingBookRepository.GetQuery()
+                    .Where(tb => tb.Id == trackingBookId && !tb.IsDeleted)
+                    .FirstOrDefaultAsync();
+                if (trackingBook == null)
+                {
+                    return Result<byte[]>.Failure("Không tìm thấy sổ theo dõi hoặc đã bị xóa.");
+                }
+
+                // Lấy các bản ghi DocumentTrackingBook với projection để tránh lỗi JSON parsing
+                var query = _unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                    .Where(dtb => dtb.TrackingBookId == trackingBookId
+                                  && !dtb.IsDeleted
+                                  && dtb.Document.OrganizationId == organizationId
+                                  && dtb.PublishDate >= fromDate
+                                  && dtb.PublishDate <= toDate)
+                    .Select(dtb => new
+                    {
+                        dtb.Id,
+                        dtb.DocumentId,
+                        dtb.TrackingBookId,
+                        dtb.PublishDate,
+                        dtb.NumberVersion,
+                        dtb.NumberPage,
+                        dtb.Signer,
+                        dtb.ReferenceTemplate,
+                        dtb.CreatedDate,
+                        dtb.ModifiedDate,
+                        // Lấy thông tin Document cơ bản
+                        DocumentSummary = dtb.Document.Summary,
+                        DocumentSymbol = dtb.Document.SymbolNumber,
+                        DocumentUrgency = dtb.Document.Urgency,
+                        DocumentSecurity = dtb.Document.Security,
+                        DocumentType = dtb.Document.Type,
+                        DocumentStatus = dtb.Document.Status,
+                        DocumentLocation = dtb.Document.Location,
+                        DocumentProcessingEndDate = dtb.Document.ProcessingEndDate,
+                        DocumentProcessingContent = dtb.Document.ProcessingContent,
+                        DocumentWorkflowId = dtb.Document.WorkflowId,
+                        DocumentCreatedDate = dtb.Document.CreatedDate,
+                        DocumentModifiedDate = dtb.Document.ModifiedDate,
+                        // Lấy thông tin navigation
+                        CategoryName = dtb.Document.Category.Name,
+                        DepartmentName = dtb.Document.Department.Name,
+                        OrganizationName = dtb.Document.Organization.Name,
+                        CreatorFirstName = dtb.Document.User.FirstName,
+                        CreatorLastName = dtb.Document.User.LastName,
+                        CreatorEmail = dtb.Document.User.Email
+                    })
+                    .OrderBy(x => x.PublishDate);
+
+                var entries = await query.ToListAsync();
+
+                // Lấy thêm thông tin file và các collection khác một cách riêng biệt
+                var documentIds = entries.Select(e => e.DocumentId).ToList();
+                var documents = await _unitOfWork.DocumentRepository.GetQuery()
+                    .Where(d => documentIds.Contains(d.Id))
+                    .Include(d => d.FileUploads)
+                    .Include(d => d.DocumentProcesses)
+                    .Include(d => d.DocumentFeedbacks)
+                    .Include(d => d.DocumentHistories)
+                    .Include(d => d.DocumentShared)
+                    .ToListAsync();
+
+                var documentDict = documents.ToDictionary(d => d.Id);
+                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
+
+                using (var workbook = new XLWorkbook())
+                {
+                    var ws = workbook.Worksheets.Add("TrackingBook");
+
+                    // Title and filter info
+                    var title = $"Báo cáo sổ công văn: {trackingBook.Name} ({trackingBook.Type})";
+                    ws.Cell(1, 1).Value = title;
+                    int totalTitleCols = 40;
+                    ws.Range(1, 1, 1, totalTitleCols).Merge().Style
+                        .Font.SetBold().Font.SetFontSize(16)
+                        .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+
+                    var filterInfo = $"Tổ chức: {organization?.Name ?? organizationId.ToString()} | Khoảng thời gian: {fromDate:dd/MM/yyyy} - {toDate:dd/MM/yyyy}";
+                    ws.Cell(2, 1).Value = filterInfo;
+                    ws.Range(2, 1, 2, totalTitleCols).Merge().Style
+                        .Font.SetItalic()
+                        .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+
+                    int headerRow = 4;
+                    int col = 1;
+                    // Headers
+                    int idxStt = col; ws.Cell(headerRow, col++).Value = "STT";
+                    int idxDtbId = col; ws.Cell(headerRow, col++).Value = "DocumentTrackingBookId";
+                    int idxTrackingBookId = col; ws.Cell(headerRow, col++).Value = "TrackingBookId";
+                    int idxTrackingBookName = col; ws.Cell(headerRow, col++).Value = "TrackingBookName";
+                    int idxDocId = col; ws.Cell(headerRow, col++).Value = "DocumentId";
+                    int idxSymbol = col; ws.Cell(headerRow, col++).Value = "SymbolNumber";
+                    int idxSummary = col; ws.Cell(headerRow, col++).Value = "Summary";
+                    int idxCategory = col; ws.Cell(headerRow, col++).Value = "Category";
+                    int idxDepartment = col; ws.Cell(headerRow, col++).Value = "Department";
+                    int idxOrganization = col; ws.Cell(headerRow, col++).Value = "Organization";
+                    int idxUrgency = col; ws.Cell(headerRow, col++).Value = "Urgency";
+                    int idxSecurity = col; ws.Cell(headerRow, col++).Value = "Security";
+                    int idxType = col; ws.Cell(headerRow, col++).Value = "Type";
+                    int idxStatus = col; ws.Cell(headerRow, col++).Value = "Status";
+                    int idxLocation = col; ws.Cell(headerRow, col++).Value = "Location";
+                    int idxPublishDate = col; ws.Cell(headerRow, col++).Value = "PublishDate";
+                    int idxSigner = col; ws.Cell(headerRow, col++).Value = "Signer";
+                    int idxVersion = col; ws.Cell(headerRow, col++).Value = "Version";
+                    int idxPages = col; ws.Cell(headerRow, col++).Value = "Pages";
+                    int idxOrganizations = col; ws.Cell(headerRow, col++).Value = "Organizations";
+                    int idxDepartments = col; ws.Cell(headerRow, col++).Value = "Departments";
+                    int idxReceivers = col; ws.Cell(headerRow, col++).Value = "Receivers";
+                    int idxReferenceTemplate = col; ws.Cell(headerRow, col++).Value = "ReferenceTemplate";
+                    int idxDocumentCreated = col; ws.Cell(headerRow, col++).Value = "DocumentCreated";
+                    int idxDocumentModified = col; ws.Cell(headerRow, col++).Value = "DocumentModified";
+                    int idxProcessingEndDate = col; ws.Cell(headerRow, col++).Value = "ProcessingEndDate";
+                    int idxProcessingContent = col; ws.Cell(headerRow, col++).Value = "ProcessingContent";
+                    int idxWorkflowId = col; ws.Cell(headerRow, col++).Value = "WorkflowId";
+                    int idxCreatorName = col; ws.Cell(headerRow, col++).Value = "CreatedBy";
+                    int idxCreatorEmail = col; ws.Cell(headerRow, col++).Value = "CreatorEmail";
+                    int idxFileCount = col; ws.Cell(headerRow, col++).Value = "FileCount";
+                    int idxTotalFileSize = col; ws.Cell(headerRow, col++).Value = "TotalFileSizeMB";
+                    int idxFileVersions = col; ws.Cell(headerRow, col++).Value = "FileVersions";
+                    int idxFilePaths = col; ws.Cell(headerRow, col++).Value = "FilePaths";
+                    int idxFeedbackCount = col; ws.Cell(headerRow, col++).Value = "FeedbackCount";
+                    int idxProcessCount = col; ws.Cell(headerRow, col++).Value = "ProcessCount";
+                    int idxHistoryCount = col; ws.Cell(headerRow, col++).Value = "HistoryCount";
+                    int idxShareCount = col; ws.Cell(headerRow, col++).Value = "ShareCount";
+                    int totalColumns = col - 1;
+
+                    // Style header
+                    var headerRange = ws.Range(headerRow, 1, headerRow, totalColumns);
+                    headerRange.Style.Font.SetBold();
+                    headerRange.Style.Fill.SetBackgroundColor(XLColor.LightGray);
+                    headerRange.Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+                    headerRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    headerRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+                    // Data rows
+                    int dataRow = headerRow + 1;
+                    int index = 1;
+                    foreach (var entry in entries)
+                    {
+                        var docWithDetails = documentDict.GetValueOrDefault(entry.DocumentId);
+                        
+                        var creatorName = !string.IsNullOrEmpty(entry.CreatorFirstName) && !string.IsNullOrEmpty(entry.CreatorLastName) 
+                            ? ($"{entry.CreatorFirstName} {entry.CreatorLastName}") : string.Empty;
+                        var creatorEmail = entry.CreatorEmail ?? string.Empty;
+                        
+                        // Các trường array sẽ để trống vì đã loại bỏ khỏi query
+                        string organizationsStr = "N/A";
+                        string departmentsStr = "N/A";
+                        string receiversStr = "N/A";
+                        
+                        var fileCount = docWithDetails?.FileUploads?.Count ?? 0;
+                        var totalFileSizeMb = docWithDetails?.FileUploads != null ? Math.Round(docWithDetails.FileUploads.Sum(f => (double)f.FileSize) / (1024.0 * 1024.0), 2) : 0.0;
+                        var fileVersions = docWithDetails?.FileUploads != null ? string.Join(", ", docWithDetails.FileUploads.Select(f => f.Version)) : string.Empty;
+                        var filePaths = docWithDetails?.FileUploads != null ? string.Join("; ", docWithDetails.FileUploads.Select(f => f.Path)) : string.Empty;
+                        var feedbackCount = docWithDetails?.DocumentFeedbacks?.Count ?? 0;
+                        var processCount = docWithDetails?.DocumentProcesses?.Count ?? 0;
+                        var historyCount = docWithDetails?.DocumentHistories?.Count ?? 0;
+                        var shareCount = docWithDetails?.DocumentShared?.Count ?? 0;
+
+                        ws.Cell(dataRow, idxStt).Value = index++;
+                        ws.Cell(dataRow, idxDtbId).Value = entry.Id;
+                        ws.Cell(dataRow, idxTrackingBookId).Value = entry.TrackingBookId;
+                        ws.Cell(dataRow, idxTrackingBookName).Value = trackingBook.Name ?? string.Empty;
+                        ws.Cell(dataRow, idxDocId).Value = entry.DocumentId;
+                        ws.Cell(dataRow, idxSymbol).Value = entry.DocumentSymbol ?? string.Empty;
+                        ws.Cell(dataRow, idxSummary).Value = entry.DocumentSummary ?? string.Empty;
+                        ws.Cell(dataRow, idxCategory).Value = entry.CategoryName ?? string.Empty;
+                        ws.Cell(dataRow, idxDepartment).Value = entry.DepartmentName ?? string.Empty;
+                        ws.Cell(dataRow, idxOrganization).Value = entry.OrganizationName ?? string.Empty;
+                        ws.Cell(dataRow, idxUrgency).Value = entry.DocumentUrgency.ToString();
+                        ws.Cell(dataRow, idxSecurity).Value = entry.DocumentSecurity.ToString();
+                        ws.Cell(dataRow, idxType).Value = entry.DocumentType.ToString();
+                        ws.Cell(dataRow, idxStatus).Value = entry.DocumentStatus.ToString();
+                        ws.Cell(dataRow, idxLocation).Value = entry.DocumentLocation.ToString();
+                        ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate;
+                        ws.Cell(dataRow, idxSigner).Value = entry.Signer ?? string.Empty;
+                        ws.Cell(dataRow, idxVersion).Value = entry.NumberVersion;
+                        ws.Cell(dataRow, idxPages).Value = entry.NumberPage;
+                        ws.Cell(dataRow, idxOrganizations).Value = organizationsStr;
+                        ws.Cell(dataRow, idxDepartments).Value = departmentsStr;
+                        ws.Cell(dataRow, idxReceivers).Value = receiversStr;
+                        ws.Cell(dataRow, idxReferenceTemplate).Value = entry.ReferenceTemplate ?? string.Empty;
+                        ws.Cell(dataRow, idxDocumentCreated).Value = entry.DocumentCreatedDate.LocalDateTime;
+                        ws.Cell(dataRow, idxDocumentModified).Value = entry.DocumentModifiedDate.LocalDateTime;
+                        ws.Cell(dataRow, idxProcessingEndDate).Value = entry.DocumentProcessingEndDate;
+                        ws.Cell(dataRow, idxProcessingContent).Value = entry.DocumentProcessingContent ?? string.Empty;
+                        ws.Cell(dataRow, idxWorkflowId).Value = entry.DocumentWorkflowId;
+                        ws.Cell(dataRow, idxCreatorName).Value = creatorName;
+                        ws.Cell(dataRow, idxCreatorEmail).Value = creatorEmail;
+                        ws.Cell(dataRow, idxFileCount).Value = fileCount;
+                        ws.Cell(dataRow, idxTotalFileSize).Value = totalFileSizeMb;
+                        ws.Cell(dataRow, idxFileVersions).Value = fileVersions;
+                        ws.Cell(dataRow, idxFilePaths).Value = filePaths;
+                        ws.Cell(dataRow, idxFeedbackCount).Value = feedbackCount;
+                        ws.Cell(dataRow, idxProcessCount).Value = processCount;
+                        ws.Cell(dataRow, idxHistoryCount).Value = historyCount;
+                        ws.Cell(dataRow, idxShareCount).Value = shareCount;
+                        dataRow++;
+                    }
+
+                    // Formats
+                    ws.Column(idxPublishDate).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+                    ws.Column(idxDocumentCreated).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+                    ws.Column(idxDocumentModified).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+                    ws.Column(idxProcessingEndDate).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+                    ws.Column(idxTotalFileSize).Style.NumberFormat.Format = "0.00";
+
+                    // Wrap text for long columns
+                    ws.Column(idxSummary).Style.Alignment.WrapText = true;
+                    ws.Column(idxOrganizations).Style.Alignment.WrapText = true;
+                    ws.Column(idxDepartments).Style.Alignment.WrapText = true;
+                    ws.Column(idxReceivers).Style.Alignment.WrapText = true;
+                    ws.Column(idxProcessingContent).Style.Alignment.WrapText = true;
+                    ws.Column(idxFilePaths).Style.Alignment.WrapText = true;
+
+                    // Auto filter and freeze panes
+                    ws.Range(headerRow, 1, dataRow - 1, totalColumns).SetAutoFilter();
+                    ws.SheetView.FreezeRows(headerRow);
+
+                    // Borders for data
+                    var dataRange = ws.Range(headerRow, 1, dataRow - 1, totalColumns);
+                    dataRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    dataRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+                    ws.Columns().AdjustToContents();
+
+                    using (var stream = new MemoryStream())
+                    {
+                        workbook.SaveAs(stream);
+                        var bytes = stream.ToArray();
+                        return Result<byte[]>.Success(bytes);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Result<byte[]>.Failure($"Có lỗi xảy ra khi xuất Excel: {ex.Message}");
             }
         }
     }

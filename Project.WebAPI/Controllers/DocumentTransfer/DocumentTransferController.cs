@@ -107,15 +107,15 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
-                });
-            }
+            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            //{
+            //    return StatusCode(StatusCodes.Status403Forbidden, new
+            //    {
+            //        success = false,
+            //        message = "Bạn không có quyền thực hiện chức năng này"
+            //    });
+            //}
             var result = await documentTransferService.CreateDocumentTransferAsync(model, UserId);
             if (result.IsSuccess)
             {

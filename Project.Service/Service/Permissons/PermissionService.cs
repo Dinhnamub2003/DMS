@@ -131,16 +131,16 @@ namespace Project.Service.Service.Permissons
                     $"{_notificationOptions.BasePermissionUrl}/{permissionId}"
                 );
 
-                // Gửi thông báo xác nhận cho admin
-                await _notificationService.CreateNotificationAsync(
-                    adminUserId,
-                    "PermissionGrantedConfirmation",
-                    $"Bạn đã cấp quyền '{permissionDisplayName}' cho {targetUserFullName} đến ngày {toDatetime:dd/MM/yyyy HH:mm}.",
-                    adminUserId,
-                    permissionId,
-                    "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl
-                );
+                //// Gửi thông báo xác nhận cho admin
+                //await _notificationService.CreateNotificationAsync(
+                //    adminUserId,
+                //    "PermissionGrantedConfirmation",
+                //    $"Bạn đã cấp quyền '{permissionDisplayName}' cho {targetUserFullName} đến ngày {toDatetime:dd/MM/yyyy HH:mm}.",
+                //    adminUserId,
+                //    permissionId,
+                //    "Permission",
+                //    _notificationOptions.GrantedByMePermissionsUrl
+                //);
 
                 _logger.LogInformation("Admin {AdminId} successfully granted permission {PermissionId} to user {UserId} until {ExpiryDate}",
                     adminUserId, permissionId, targetUserId, toDatetime.ToString("dd/MM/yyyy HH:mm"));
