@@ -141,14 +141,16 @@ namespace Project.Data.Data
                 new Permission { Id = 12, Code = "EDIT_DOC_BOOK", DisplayName = "Chỉnh sửa sổ công", Description = "Quyền chỉnh sửa sổ công văn" },
                 new Permission { Id = 13, Code = "FOLLOW_DOC_BOOK", DisplayName = "Theo dõi sổ công văn", Description = "Quyền theo dõi sổ công văn" },
                 new Permission { Id = 14, Code = "WRITE_DOC_BOOK", DisplayName = "Ghi văn bản vào sổ công văn", Description = "Quyền ghi văn bản vào sổ công văn" },
-                new Permission { Id = 15, Code = "CREATE_WORKFLOW", DisplayName = "Tạo mới luồng xử lý", Description = "Quyền tạo mới luồng xử lý" },
-                new Permission { Id = 16, Code = "EDIT_WORKFLOW", DisplayName = "Chỉnh sửa luồng xử lý", Description = "Quyền chỉnh sửa luồng xử lý" },
-                new Permission { Id = 17, Code = "VIEW_WORKFLOW", DisplayName = "Xem luồng xử lý", Description = "Quyền xem luồng xử lý" },
-                new Permission { Id = 18, Code = "DELETE_WORKFLOW", DisplayName = "Xóa luồng xử lý", Description = "Quyền xóa luồng xử lý" },
-                new Permission { Id = 19, Code = "APPLY_WORKFLOW", DisplayName = "Thực thi luồng xử lý", Description = "Quyền thực thi luồng xử lý" },
-                new Permission { Id = 20, Code = "DELEGATE_PROCESS", DisplayName = "Ủy quyền cho người dưới mình một cấp", Description = "Quyền ủy quyền cho người dưới mình một cấp" },
-                new Permission { Id = 21, Code = "INVITE_ORGANIZATION", DisplayName = "Cho phép mời đơn vị khác liên kết", Description = "Quyền cho phép mời đơn vị khác liên kết" },
-                new Permission { Id = 22, Code = "ACCEPT_INVITE", DisplayName = "Chấp nhận yêu cầu liên kết đơn vị", Description = "Quyền chấp nhận yêu cầu liên kết đơn vị" }
+                new Permission { Id = 15, Code = "VIEW_WORKFLOW", DisplayName = "Xem luồng quy trình", Description = "Quyền xem luồng quy trình" },
+                new Permission { Id = 16, Code = "APPLY_WORKFLOW", DisplayName = "Triển khai luồng quy trình", Description = "Quyền triển khai luồng quy trình" }, 
+                new Permission { Id = 17, Code = "EDIT_WORKFLOW", DisplayName = "Chỉnh sửa luồng quy trình", Description = "Quyền chỉnh sửa luồng quy trình" },
+                new Permission { Id = 18, Code = "DELETE_WORKFLOW", DisplayName = "Xóa luồng quy trình", Description = "Quyền xóa luồng quy trình" },
+                new Permission { Id = 19, Code = "CREATE_BPMN", DisplayName = "Tạo mới biểu đồ quy trình", Description = "Quyền tạo mới biểu đồ quy trình" },
+                new Permission { Id = 20, Code = "EDIT_BPMN", DisplayName = "Chỉnh sửa biểu đồ quy trình", Description = "Quyền chỉnh sửa biểu đồ quy trình" },
+                new Permission { Id = 21, Code = "DELETE_BPMN", DisplayName = "Xóa biểu đồ quy trình", Description = "Quyền xóa biểu đồ quy trình" },
+                new Permission { Id = 22, Code = "DELEGATE_PROCESS", DisplayName = "Ủy quyền cho người dưới mình một cấp", Description = "Quyền ủy quyền cho người dưới mình một cấp" },
+                new Permission { Id = 23, Code = "INVITE_ORGANIZATION", DisplayName = "Cho phép mời đơn vị khác liên kết", Description = "Quyền cho phép mời đơn vị khác liên kết" },
+                new Permission { Id = 24, Code = "ACCEPT_INVITE", DisplayName = "Chấp nhận yêu cầu liên kết đơn vị", Description = "Quyền chấp nhận yêu cầu liên kết đơn vị" }
             );
         }
 
