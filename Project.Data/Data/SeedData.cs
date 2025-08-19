@@ -1,12 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Project.Data.Entity;
 using Project.Data.Enum;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Project.Data.Data
 {
@@ -37,16 +38,15 @@ namespace Project.Data.Data
             SeedDocumentShare(modelBuilder);
             SeedOrganizationLinks(modelBuilder);
             //SeedDocumentProcess(modelBuilder);
+            SeedAccountSignNow(modelBuilder);
         }
 
 
         public static void SeedRoles(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<AppRole>().HasData(
-
-                
                 // FPT University Roles
-                new AppRole { Id = 1, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị", OrganizationId = 1 ,IsCustom = true},
+                new AppRole { Id = 1, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị", OrganizationId = 1, IsCustom = true },
                 new AppRole { Id = 2, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban", OrganizationId = 1, IsCustom = true },
                 new AppRole { Id = 3, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên", OrganizationId = 1, IsCustom = true },
                 new AppRole { Id = 4, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư", OrganizationId = 1, IsCustom = true },
@@ -57,22 +57,7 @@ namespace Project.Data.Data
                 new AppRole { Id = 7, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban", OrganizationId = 2, IsCustom = true },
                 new AppRole { Id = 8, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên", OrganizationId = 2, IsCustom = true },
                 new AppRole { Id = 9, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư", OrganizationId = 2, IsCustom = true },
-                new AppRole { Id = 10, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 2, IsCustom = true },
-
-                // Fpt Polytechnic Roles
-                new AppRole { Id = 11, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị", OrganizationId = 3, IsCustom = true },
-                new AppRole { Id = 12, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban", OrganizationId = 3, IsCustom = true },
-                new AppRole { Id = 13, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên", OrganizationId = 3, IsCustom = true },
-                new AppRole { Id = 14, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư", OrganizationId = 3, IsCustom = true },
-                new AppRole { Id = 15, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 3, IsCustom = true }
-
-
-                  
-
-              
-
-
-
+                new AppRole { Id = 10, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 2, IsCustom = true }
             );
         }
 
@@ -147,7 +132,7 @@ namespace Project.Data.Data
                 new Permission { Id = 3, Code = "EDIT_DOCUMENT", DisplayName = "Chỉnh sửa văn bản", Description = "Quyền chỉnh sửa văn bản" },
                 new Permission { Id = 4, Code = "DELETE_DOCUMENT", DisplayName = "Xóa văn bản", Description = "Quyền xóa văn bản" },
                 new Permission { Id = 5, Code = "SUBMIT_DOCUMENT", DisplayName = "Trình văn bản lên cấp cao hơn", Description = "Quyền trình văn bản lên cấp cao hơn" },
-                new Permission { Id = 6, Code = "PROCESS_DOCUMENT", DisplayName = "Phê duyệt văn bản", Description = "Quyền phê duyệt văn bản" },
+                new Permission { Id = 6, Code = "PROCESS_DOCUMENT", DisplayName = "Xử lý văn bản", Description = "Quyền Xử lý văn bản" },
                 new Permission { Id = 7, Code = "SIGN_FINAL_DOCUMENT", DisplayName = "Ký chính văn bản", Description = "Quyền ký chính văn bản" },
                 new Permission { Id = 8, Code = "SIGN_DOCUMENT", DisplayName = "Ký phụ văn bản", Description = "Quyền ký phụ văn bản" },
                 new Permission { Id = 9, Code = "PUBLISH_DOCUMENT", DisplayName = "Ban hành, gửi văn bản", Description = "Quyền ban hành, gửi văn bản" },
@@ -215,7 +200,8 @@ namespace Project.Data.Data
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" }
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
             });
 
             // DOC_OFFICER (Role ID: 4)
@@ -232,8 +218,6 @@ namespace Project.Data.Data
 
 
             ///======================================================================================
-            
-
 
             // Greenwich University (Organization 2)
             // ORG_LEADER (Role ID: 6)
@@ -270,7 +254,8 @@ namespace Project.Data.Data
                 new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" }
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
             });
 
             // DOC_OFFICER (Role ID: 9)
@@ -281,65 +266,6 @@ namespace Project.Data.Data
                 new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
                 new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
                 new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
-            });
-
-
-
-
-
-
-
-            ///======================================================================================
-
-
-
-
-            // Fpt Polytechnic (Organization 3)
-            // ORG_LEADER (Role ID: 11)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "ORG_LEADER", PermissionId = 22, PermissionName = "ACCEPT_INVITE" }
-            });
-
-            // DEPT_LEADER (Role ID: 12)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "DEPT_LEADER", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" }
-            });
-
-            // DOC_HANDLER (Role ID: 13)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 13, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 13, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 13, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 13, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 13, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" }
-            });
-
-            // DOC_OFFICER (Role ID: 14)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 14, RoleName = "DOC_OFFICER", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 14, RoleName = "DOC_OFFICER", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 14, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 14, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 14, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
             });
 
 
@@ -355,34 +281,22 @@ namespace Project.Data.Data
         {
             modelBuilder.Entity<Organization>().HasData(
                 new Organization { Id = 1, Name = "FPT University", Description = "Đại học FPT", Status = 1 },
-                new Organization { Id = 2, Name = "Greenwich University", Description = "Đại học Greenwich", Status = 1 },
-                new Organization { Id = 3, Name = "Fpt Polytechnic", Description = "Cao đẳng FPT", Status = 1 }
+                new Organization { Id = 2, Name = "Greenwich University", Description = "Đại học Greenwich", Status = 1 }
             );
         }
 
         private static void SeedDepartments(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Department>().HasData(
-                // FPT University Departments
+                // FPT University Departments (3 phòng ban)
                 new Department { Id = 1, Name = "ALPHA", Description = "Phòng ban ALPHA - FPT", Status = 1, OrganizationId = 1 },
                 new Department { Id = 2, Name = "BETA", Description = "Phòng ban BETA - FPT", Status = 1, OrganizationId = 1 },
                 new Department { Id = 3, Name = "DELTA", Description = "Phòng ban DELTA - FPT", Status = 1, OrganizationId = 1 },
-                new Department { Id = 4, Name = "EPSILON", Description = "Phòng ban EPSILON - FPT", Status = 1, OrganizationId = 1 },
-                new Department { Id = 5, Name = "GAMMA", Description = "Phòng ban GAMMA", Status = 1, OrganizationId = 1 },
 
-                // Greenwich University Departments
-                new Department { Id = 6, Name = "ALPHA", Description = "Phòng ban ALPHA - Greenwich", Status = 1, OrganizationId = 2 },
-                new Department { Id = 7, Name = "BETA", Description = "Phòng ban BETA - Greenwich", Status = 1, OrganizationId = 2 },
-                new Department { Id = 8, Name = "DELTA", Description = "Phòng ban DELTA- Greenwich", Status = 1, OrganizationId = 2 },
-                new Department { Id = 9, Name = "EPSILON", Description = "Phòng ban EPSILON - Greenwich", Status = 1, OrganizationId = 2 },
-                new Department { Id = 10, Name = "GAMMA", Description = "Phòng ban GAMMA - Greenwich", Status = 1, OrganizationId = 2 },
-
-                // Fpt Polytechnic Departments
-                new Department { Id = 11, Name = "ALPHA", Description = "Phòng ban ALPHA - Fpt Polytechnic", Status = 1, OrganizationId = 3 },
-                new Department { Id = 12, Name = "BETA", Description = "Phòng ban BETA - Fpt Polytechnic", Status = 1, OrganizationId = 3 },
-                new Department { Id = 13, Name = "DELTA", Description = "Phòng ban DELTA - Fpt Polytechnic", Status = 1, OrganizationId = 3 },
-                new Department { Id = 14, Name = "EPSILON", Description = "Phòng ban EPSILON - Fpt Polytechnic", Status = 1, OrganizationId = 3 },
-                new Department { Id = 15, Name = "GAMMA", Description = "Phòng ban GAMMA - Fpt Polytechnic", Status = 1, OrganizationId = 3 }
+                // Greenwich University Departments (3 phòng ban)
+                new Department { Id = 4, Name = "ALPHA", Description = "Phòng ban ALPHA - Greenwich", Status = 1, OrganizationId = 2 },
+                new Department { Id = 5, Name = "BETA", Description = "Phòng ban BETA - Greenwich", Status = 1, OrganizationId = 2 },
+                new Department { Id = 6, Name = "DELTA", Description = "Phòng ban DELTA - Greenwich", Status = 1, OrganizationId = 2 }
             );
         }
 
@@ -392,13 +306,13 @@ namespace Project.Data.Data
             var systemUserId = 1;
 
             modelBuilder.Entity<Category>().HasData(
-                // FPT University Categories
+                // FPT University Categories (3 category chuẩn công văn)
                 new Category
                 {
                     Id = 1,
-                    Name = "Báo cáo",
-                    Description = "Công văn dành cho việc báo cáo của cấp dưới lên cho lãnh đạo",
-                    Acronym = "BA",
+                    Name = "Công văn đến",
+                    Description = "Công văn từ cơ quan cấp trên hoặc đơn vị khác gửi đến",
+                    Acronym = "CVĐ",
                     Status = 1,
                     DeptId = 1, // ALPHA - FPT University
                     CreatedDate = now,
@@ -410,11 +324,11 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 2,
-                    Name = "Hướng dẫn",
-                    Description = "Công văn hướng dẫn các nghiệp vụ trong tổ chức",
-                    Acronym = "HD",
+                    Name = "Công văn đi",
+                    Description = "Công văn do đơn vị soạn thảo và gửi đi",
+                    Acronym = "CVD",
                     Status = 1,
-                    DeptId = 1, // BETA - FPT University
+                    DeptId = 2, // BETA - FPT University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -424,11 +338,11 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 3,
-                    Name = "Chỉ đạo",
-                    Description = "Công văn chỉ đạo làm công việc được giao trong tổ chức",
-                    Acronym = "CD",
+                    Name = "Báo cáo",
+                    Description = "Báo cáo định kỳ hoặc đột xuất của các phòng ban",
+                    Acronym = "BC",
                     Status = 1,
-                    DeptId = 1, // DELTA - FPT University
+                    DeptId = 3, // DELTA - FPT University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -436,21 +350,15 @@ namespace Project.Data.Data
                     IsDeleted = false
                 },
 
-
-
-
-                ///=================================================================
-
-
-                // Greenwich University Categories
+                // Greenwich University Categories (3 category chuẩn công văn)
                 new Category
                 {
                     Id = 4,
-                    Name = "Category A",
-                    Description = "Danh mục A - Greenwich University",
-                    Acronym = "CA",
+                    Name = "Công văn đến",
+                    Description = "Công văn từ cơ quan cấp trên hoặc đơn vị khác gửi đến",
+                    Acronym = "CVĐ",
                     Status = 1,
-                    DeptId = 6, // ALPHA - Greenwich University
+                    DeptId = 4, // ALPHA - Greenwich University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -460,46 +368,25 @@ namespace Project.Data.Data
                 new Category
                 {
                     Id = 5,
-                    Name = "Category E",
-                    Description = "Danh mục E - Greenwich University",
-                    Acronym = "CE",
+                    Name = "Công văn đi",
+                    Description = "Công văn do đơn vị soạn thảo và gửi đi",
+                    Acronym = "CVD",
                     Status = 1,
-                    DeptId = 7, // BETA - Greenwich University
+                    DeptId = 5, // BETA - Greenwich University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
                     ModifiedBy = systemUserId,
                     IsDeleted = false
                 },
-
-
-
-                ///=================================================================
-                
-
-                // Fpt Polytechnic Categories
                 new Category
                 {
                     Id = 6,
-                    Name = "Category F",
-                    Description = "Danh mục F - Fpt Polytechnic",
-                    Acronym = "CF",
+                    Name = "Báo cáo",
+                    Description = "Báo cáo định kỳ hoặc đột xuất của các phòng ban",
+                    Acronym = "BC",
                     Status = 1,
-                    DeptId = 11, // ALPHA - Fpt Polytechnic
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                },
-                new Category
-                {
-                    Id = 7,
-                    Name = "Category G",
-                    Description = "Danh mục G - Fpt Polytechnic",
-                    Acronym = "CG",
-                    Status = 1,
-                    DeptId = 12, // BETA - Fpt Polytechnic
+                    DeptId = 6, // DELTA - Greenwich University
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
@@ -535,7 +422,7 @@ namespace Project.Data.Data
                 EmailConfirmed = true,
                 PasswordHash = hashedPassword,
                 FirstName = "Nguyễn Văn",
-                LastName = "Minh",
+                LastName = "An",
                 Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                 Dob = new DateTime(1975, 3, 15),
                 Gender = true,
@@ -554,21 +441,22 @@ namespace Project.Data.Data
                 ConcurrencyStamp = Guid.NewGuid().ToString()
             });
 
-            // DEPT_LEADERS for FPT University
-            string[] deptNames = { "ALPHA", "BETA", "DELTA", "EPSILON", "GAMMA" };
-            for (int i = 0; i < 5; i++)
+            // DEPT_LEADERS for FPT University (3 phòng ban)
+            string[] fptDeptNames = { "ALPHA", "BETA", "DELTA" };
+            string[] fptDeptLeaderNames = { "Bình", "Cường", "Dũng" };
+            for (int i = 0; i < 3; i++)
             {
                 users.Add(new AppUser
                 {
                     Id = userId++,
-                    UserName = $"dept.leader.{deptNames[i].ToLower()}.fpt",
-                    NormalizedUserName = $"DEPT.LEADER.{deptNames[i]}.FPT",
-                    Email = $"dept.leader.{deptNames[i].ToLower()}@fpt.edu.vn",
-                    NormalizedEmail = $"DEPT.LEADER.{deptNames[i]}@FPT.EDU.VN",
+                    UserName = $"dept.leader.{fptDeptNames[i].ToLower()}.fpt",
+                    NormalizedUserName = $"DEPT.LEADER.{fptDeptNames[i]}.FPT",
+                    Email = $"dept.leader.{fptDeptNames[i].ToLower()}@fpt.edu.vn",
+                    NormalizedEmail = $"DEPT.LEADER.{fptDeptNames[i]}@FPT.EDU.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
                     FirstName = "Trần Văn",
-                    LastName = $"{deptNames[i]}",
+                    LastName = fptDeptLeaderNames[i],
                     Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                     Dob = new DateTime(1978 + i, 3, 15),
                     Gender = i % 2 == 0,
@@ -588,22 +476,24 @@ namespace Project.Data.Data
                 });
             }
 
-            // DOC_HANDLERS for FPT University (2 per department)
-            for (int dept = 0; dept < 5; dept++)
+            // DOC_HANDLERS for FPT University (2 per department = 6 users)
+            string[] fptHandlerNames = { "Hương", "Lan", "Mai", "Nga", "Oanh", "Phương" };
+            int handlerIndex = 0;
+            for (int dept = 0; dept < 3; dept++)
             {
                 for (int handler = 0; handler < 2; handler++)
                 {
                     users.Add(new AppUser
                     {
                         Id = userId++,
-                        UserName = $"handler.{deptNames[dept].ToLower()}.{handler + 1}.fpt",
-                        NormalizedUserName = $"HANDLER.{deptNames[dept]}.{handler + 1}.FPT",
-                        Email = $"handler.{deptNames[dept].ToLower()}.{handler + 1}@fpt.edu.vn",
-                        NormalizedEmail = $"HANDLER.{deptNames[dept]}.{handler + 1}@FPT.EDU.VN",
+                        UserName = $"handler.{fptDeptNames[dept].ToLower()}.{handler + 1}.fpt",
+                        NormalizedUserName = $"HANDLER.{fptDeptNames[dept]}.{handler + 1}.FPT",
+                        Email = $"handler.{fptDeptNames[dept].ToLower()}.{handler + 1}@fpt.edu.vn",
+                        NormalizedEmail = $"HANDLER.{fptDeptNames[dept]}.{handler + 1}@FPT.EDU.VN",
                         EmailConfirmed = true,
                         PasswordHash = hashedPassword,
                         FirstName = "Lê Thị",
-                        LastName = $"{deptNames[dept]}{handler + 1}",
+                        LastName = fptHandlerNames[handlerIndex++],
                         Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                         Dob = new DateTime(1985 + handler, dept + 1, 15),
                         Gender = handler % 2 == 1,
@@ -624,7 +514,7 @@ namespace Project.Data.Data
                 }
             }
 
-            // DOC_OFFICERS for FPT University (1 per organization)
+            // DOC_OFFICER for FPT University
             users.Add(new AppUser
             {
                 Id = userId++,
@@ -635,7 +525,7 @@ namespace Project.Data.Data
                 EmailConfirmed = true,
                 PasswordHash = hashedPassword,
                 FirstName = "Phạm Văn",
-                LastName = "Tài",
+                LastName = "Thành",
                 Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                 Dob = new DateTime(1980, 5, 20),
                 Gender = true,
@@ -672,13 +562,13 @@ namespace Project.Data.Data
                 EmailConfirmed = true,
                 PasswordHash = hashedPassword,
                 FirstName = "Hoàng Văn",
-                LastName = "Đức",
+                LastName = "Minh",
                 Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                 Dob = new DateTime(1973, 8, 10),
                 Gender = true,
                 Status = 1,
                 OrganizationId = 2,
-                DeptId = 6,
+                DeptId = 4, // ALPHA - Greenwich
                 RoleId = 6,
                 PhoneNumber = "0901234590",
                 PhoneNumberConfirmed = true,
@@ -691,26 +581,28 @@ namespace Project.Data.Data
                 ConcurrencyStamp = Guid.NewGuid().ToString()
             });
 
-            // DEPT_LEADERS for Greenwich University
-            for (int i = 0; i < 5; i++)
+            // DEPT_LEADERS for Greenwich University (3 phòng ban)
+            string[] greenwichDeptNames = { "ALPHA", "BETA", "DELTA" };
+            string[] greenwichDeptLeaderNames = { "Hà", "Khang", "Linh" };
+            for (int i = 0; i < 3; i++)
             {
                 users.Add(new AppUser
                 {
                     Id = userId++,
-                    UserName = $"dept.leader.{deptNames[i].ToLower()}.greenwich",
-                    NormalizedUserName = $"DEPT.LEADER.{deptNames[i]}.GREENWICH",
-                    Email = $"dept.leader.{deptNames[i].ToLower()}@greenwich.edu.vn",
-                    NormalizedEmail = $"DEPT.LEADER.{deptNames[i]}@GREENWICH.EDU.VN",
+                    UserName = $"dept.leader.{greenwichDeptNames[i].ToLower()}.greenwich",
+                    NormalizedUserName = $"DEPT.LEADER.{greenwichDeptNames[i]}.GREENWICH",
+                    Email = $"dept.leader.{greenwichDeptNames[i].ToLower()}@greenwich.edu.vn",
+                    NormalizedEmail = $"DEPT.LEADER.{greenwichDeptNames[i]}@GREENWICH.EDU.VN",
                     EmailConfirmed = true,
                     PasswordHash = hashedPassword,
                     FirstName = "Vũ Thị",
-                    LastName = $"{deptNames[i]}",
+                    LastName = greenwichDeptLeaderNames[i],
                     Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                     Dob = new DateTime(1979 + i, 4, 20),
                     Gender = i % 2 == 1,
                     Status = 1,
                     OrganizationId = 2,
-                    DeptId = i + 6,
+                    DeptId = i + 4, // 4, 5, 6
                     RoleId = 7,
                     PhoneNumber = $"090123459{1 + i}",
                     PhoneNumberConfirmed = true,
@@ -724,28 +616,30 @@ namespace Project.Data.Data
                 });
             }
 
-            // DOC_HANDLERS for Greenwich University (2 per department)
-            for (int dept = 0; dept < 5; dept++)
+            // DOC_HANDLERS for Greenwich University (2 per department = 6 users)
+            string[] greenwichHandlerNames = { "Quân", "Rồng", "Sơn", "Tâm", "Uyên", "Vân" };
+            int greenwichHandlerIndex = 0;
+            for (int dept = 0; dept < 3; dept++)
             {
                 for (int handler = 0; handler < 2; handler++)
                 {
                     users.Add(new AppUser
                     {
                         Id = userId++,
-                        UserName = $"handler.{deptNames[dept].ToLower()}.{handler + 1}.greenwich",
-                        NormalizedUserName = $"HANDLER.{deptNames[dept]}.{handler + 1}.GREENWICH",
-                        Email = $"handler.{deptNames[dept].ToLower()}.{handler + 1}@greenwich.edu.vn",
-                        NormalizedEmail = $"HANDLER.{deptNames[dept]}.{handler + 1}@GREENWICH.EDU.VN",
+                        UserName = $"handler.{greenwichDeptNames[dept].ToLower()}.{handler + 1}.greenwich",
+                        NormalizedUserName = $"HANDLER.{greenwichDeptNames[dept]}.{handler + 1}.GREENWICH",
+                        Email = $"handler.{greenwichDeptNames[dept].ToLower()}.{handler + 1}@greenwich.edu.vn",
+                        NormalizedEmail = $"HANDLER.{greenwichDeptNames[dept]}.{handler + 1}@GREENWICH.EDU.VN",
                         EmailConfirmed = true,
                         PasswordHash = hashedPassword,
                         FirstName = "Đặng Văn",
-                        LastName = $"{deptNames[dept]}{handler + 1}",
+                        LastName = greenwichHandlerNames[greenwichHandlerIndex++],
                         Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                         Dob = new DateTime(1986 + handler, dept + 2, 10),
                         Gender = handler % 2 == 0,
                         Status = 1,
                         OrganizationId = 2,
-                        DeptId = dept + 6,
+                        DeptId = dept + 4, // 4, 5, 6
                         RoleId = 8,
                         PhoneNumber = $"09012346{00 + dept * 2 + handler}",
                         PhoneNumberConfirmed = true,
@@ -771,13 +665,13 @@ namespace Project.Data.Data
                 EmailConfirmed = true,
                 PasswordHash = hashedPassword,
                 FirstName = "Cao Thị",
-                LastName = "Lan",
+                LastName = "Hương",
                 Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
                 Dob = new DateTime(1982, 7, 15),
                 Gender = false,
                 Status = 1,
                 OrganizationId = 2,
-                DeptId = 6,
+                DeptId = 4, // ALPHA - Greenwich
                 RoleId = 9,
                 PhoneNumber = "0901234610",
                 PhoneNumberConfirmed = true,
@@ -793,139 +687,7 @@ namespace Project.Data.Data
 
 
 
-            ///=================================================================
 
-
-
-            // Fpt Polytechnic Users
-            // ORG_LEADER
-            users.Add(new AppUser
-            {
-                Id = userId++,
-                UserName = "org.leader.poly",
-                NormalizedUserName = "ORG.LEADER.POLY",
-                Email = "org.leader@poly.edu.vn",
-                NormalizedEmail = "ORG.LEADER@POLY.EDU.VN",
-                EmailConfirmed = true,
-                PasswordHash = hashedPassword,
-                FirstName = "Bùi Văn",
-                LastName = "Hùng",
-                Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
-                Dob = new DateTime(1976, 12, 5),
-                Gender = true,
-                Status = 1,
-                OrganizationId = 3,
-                DeptId = 11,
-                RoleId = 11,
-                PhoneNumber = "0901234620",
-                PhoneNumberConfirmed = true,
-                CreatedDate = createdDate,
-                ModifiedDate = createdDate,
-                CreatedBy = 1,
-                ModifiedBy = 1,
-                IsDeleted = false,
-                SecurityStamp = Guid.NewGuid().ToString(),
-                ConcurrencyStamp = Guid.NewGuid().ToString()
-            });
-
-            // DEPT_LEADERS for Fpt Polytechnic
-            for (int i = 0; i < 5; i++)
-            {
-                users.Add(new AppUser
-                {
-                    Id = userId++,
-                    UserName = $"dept.leader.{deptNames[i].ToLower()}.poly",
-                    NormalizedUserName = $"DEPT.LEADER.{deptNames[i]}.POLY",
-                    Email = $"dept.leader.{deptNames[i].ToLower()}@poly.edu.vn",
-                    NormalizedEmail = $"DEPT.LEADER.{deptNames[i]}@POLY.EDU.VN",
-                    EmailConfirmed = true,
-                    PasswordHash = hashedPassword,
-                    FirstName = "Đinh Văn",
-                    LastName = $"{deptNames[i]}",
-                    Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
-                    Dob = new DateTime(1980 + i, 6, 25),
-                    Gender = i % 2 == 0,
-                    Status = 1,
-                    OrganizationId = 3,
-                    DeptId = i + 11,
-                    RoleId = 12,
-                    PhoneNumber = $"090123462{1 + i}",
-                    PhoneNumberConfirmed = true,
-                    CreatedDate = createdDate,
-                    ModifiedDate = createdDate,
-                    CreatedBy = 1,
-                    ModifiedBy = 1,
-                    IsDeleted = false,
-                    SecurityStamp = Guid.NewGuid().ToString(),
-                    ConcurrencyStamp = Guid.NewGuid().ToString()
-                });
-            }
-
-            // DOC_HANDLERS for Fpt Polytechnic (2 per department)
-            for (int dept = 0; dept < 5; dept++)
-            {
-                for (int handler = 0; handler < 2; handler++)
-                {
-                    users.Add(new AppUser
-                    {
-                        Id = userId++,
-                        UserName = $"handler.{deptNames[dept].ToLower()}.{handler + 1}.poly",
-                        NormalizedUserName = $"HANDLER.{deptNames[dept]}.{handler + 1}.POLY",
-                        Email = $"handler.{deptNames[dept].ToLower()}.{handler + 1}@poly.edu.vn",
-                        NormalizedEmail = $"HANDLER.{deptNames[dept]}.{handler + 1}@POLY.EDU.VN",
-                        EmailConfirmed = true,
-                        PasswordHash = hashedPassword,
-                        FirstName = "Tô Thị",
-                        LastName = $"{deptNames[dept]}{handler + 1}",
-                        Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
-                        Dob = new DateTime(1987 + handler, dept + 3, 5),
-                        Gender = handler % 2 == 1,
-                        Status = 1,
-                        OrganizationId = 3,
-                        DeptId = dept + 11,
-                        RoleId = 13,
-                        PhoneNumber = $"09012463{0 + dept * 2 + handler}",
-                        PhoneNumberConfirmed = true,
-                        CreatedDate = createdDate,
-                        ModifiedDate = createdDate,
-                        CreatedBy = 1,
-                        ModifiedBy = 1,
-                        IsDeleted = false,
-                        SecurityStamp = Guid.NewGuid().ToString(),
-                        ConcurrencyStamp = Guid.NewGuid().ToString()
-                    });
-                }
-            }
-
-            // DOC_OFFICER for Fpt Polytechnic
-            users.Add(new AppUser
-            {
-                Id = userId++,
-                UserName = "doc.officer.poly",
-                NormalizedUserName = "DOC.OFFICER.POLY",
-                Email = "doc.officer@poly.edu.vn",
-                NormalizedEmail = "DOC.OFFICER@POLY.EDU.VN",
-                EmailConfirmed = true,
-                PasswordHash = hashedPassword,
-                FirstName = "Lý Văn",
-                LastName = "Nam",
-                Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
-                Dob = new DateTime(1983, 9, 30),
-                Gender = true,
-                Status = 1,
-                OrganizationId = 3,
-                DeptId = 11,
-                RoleId = 14,
-                PhoneNumber = "0901234640",
-                PhoneNumberConfirmed = true,
-                CreatedDate = createdDate,
-                ModifiedDate = createdDate,
-                CreatedBy = 1,
-                ModifiedBy = 1,
-                IsDeleted = false,
-                SecurityStamp = Guid.NewGuid().ToString(),
-                ConcurrencyStamp = Guid.NewGuid().ToString()
-            });
 
             modelBuilder.Entity<AppUser>().HasData(users);
         }
@@ -943,7 +705,6 @@ namespace Project.Data.Data
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = DateTime.Now.AddDays(7),
                     ProcessingContent = "ProcessingContent Demo 1 - FPT University",
-                    SymbolNumber = "FPT-DOC-001",
                     CategoryId = 1,
                     DeptId = 1,
                     OrganizationId = 1,
@@ -958,7 +719,6 @@ namespace Project.Data.Data
                     Type = DocumentType.OutgoingDocument,
                     ProcessingContent = "ProcessingContent Demo 2 - FPT University",
                     ProcessingEndDate = DateTime.Now.AddDays(3),
-                    SymbolNumber = "FPT-DOC-002",
                     CategoryId = 2,
                     DeptId = 2,
                     OrganizationId = 1,
@@ -975,28 +735,10 @@ namespace Project.Data.Data
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = DateTime.Now.AddDays(5),
                     ProcessingContent = "ProcessingContent Demo 3 - Greenwich University",
-                    SymbolNumber = "GRW-DOC-001",
                     CategoryId = 4,
-                    DeptId = 6,
+                    DeptId = 4, // ALPHA - Greenwich
                     OrganizationId = 2,
                     CreatedBy = 18 // ORG_LEADER of Greenwich
-                },
-
-                // Fpt Polytechnic Documents
-                new Document
-                {
-                    Id = 4,
-                    Summary = "Document D - Fpt Polytechnic",
-                    Urgency = UrgencyLevel.Urgent,
-                    Security = SecurityLevel.Secret,
-                    Type = DocumentType.OutgoingDocument,
-                    ProcessingEndDate = DateTime.Now.AddDays(2),
-                    ProcessingContent = "ProcessingContent Demo 4 - Fpt Polytechnic",
-                    SymbolNumber = "POLY-DOC-001",
-                    CategoryId = 6,
-                    DeptId = 11,
-                    OrganizationId = 3,
-                    CreatedBy = 35 // ORG_LEADER of Fpt Polytechnic
                 }
             );
         }
@@ -1222,26 +964,6 @@ namespace Project.Data.Data
                     CreatedBy = 18,
                     ModifiedBy = 18,
                     IsDeleted = false
-                },
-
-                // Fpt Polytechnic Tracking Books
-                new TrackingBook
-                {
-                    Id = 4,
-                    Name = "Sổ công văn đến năm 2025 - Fpt Polytechnic",
-                    Status = TrackingBookStatus.Active,
-                    Type = TrackingBookType.IncomingTrackingBook,
-                    StartNumber = 1,
-                    DisplayOrderNumber = 1,
-                    ResetBook = false,
-                    StartDate = new DateTime(2025, 1, 1),
-                    EndDate = new DateTime(2025, 12, 31),
-                    OrganizationId = 3,
-                    CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow,
-                    CreatedBy = 35,
-                    ModifiedBy = 35,
-                    IsDeleted = false
                 }
             );
         }
@@ -1269,28 +991,32 @@ namespace Project.Data.Data
                     ModifiedBy = systemUserId,
                     IsDeleted = false,
                     DeleteAt = null
-                },
-                new OrganizationLink
-                {
-                    Id = 2, // ID duy nhất cho bản ghi liên kết
-                    Organization1Id = 1, // FPT University
-                    Organization2Id = 3, // FPT Polytechnic
-                    LinkDate = now,
-                    Status = LinkStatus.Active, // Trạng thái Active
-                    TerminatedDate = null,
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false,
-                    DeleteAt = null
                 }
             );
         }
 
 
 
-
+        private static void SeedAccountSignNow(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<SignNowAccount>().HasData(
+              new SignNowAccount
+              {
+                  Id = 1, // ID duy nhất cho bản ghi liên kết
+                 UserName = "namqdhe176026@fpt.edu.vn",
+                 Password = "Nam@18092003",
+                 AuthorizationCode = "MDYxMTczNjY5MDU2YjA0ZmI3OGQ0ZTdlYzQzMjc4ZjU6MmIyMmI5ZmZlYjdhMDY3ZmE1ODVmYTRiOTg0N2ZjZWI=",
+                 CreatedBy = 1,
+                 OrganizationId = 1,
+                 CreatedDate = DateTimeOffset.UtcNow,
+                 ModifiedDate = DateTimeOffset.UtcNow,
+                 DeleteAt = null,
+                 IsDeleted = false,
+                 ModifiedBy = 1
+              }
+             
+          );
+        }
 
     }
 }

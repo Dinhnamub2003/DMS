@@ -54,11 +54,13 @@ namespace Project.Service.Service.DocumentTransferManager
                     {
                         CreatedBy = createdBy,
                         CreatedDate = DateTime.Now,
+                        ModifiedDate = DateTime.Now,
                         OrganizationId = orgId,
                         DocumentId = documentTransfer.DocumentId,
                         Status = DocumentTransferStatus.Pending,
                         UserIds = userIds.Any() ? string.Join(",", userIds) : null,
                         DepartmentIds = departmentIds.Any() ? string.Join(",", departmentIds) : null,
+                        OrganizationSenderId = documentTransfer.OrganizationSenderId,
                     };
                     unitOfWork.DocumentTransferRepository.Add(document);
                     documentTransfers.Add(document);
@@ -172,7 +174,7 @@ namespace Project.Service.Service.DocumentTransferManager
                         Urgency = document.Urgency,
                         Security = document.Security,
                         Type = document.Type,
-                        SymbolNumber = document.SymbolNumber,
+
                         ProcessingContent = document.ProcessingContent,
                         ProcessingEndDate = document.ProcessingEndDate
                     }
@@ -229,7 +231,6 @@ namespace Project.Service.Service.DocumentTransferManager
                     Urgency = document.Urgency,
                     Security = document.Security,
                     Type = DocumentType.IncommingDocument,
-                    SymbolNumber = document.SymbolNumber,
                     ProcessingContent = document.ProcessingContent,
                     ProcessingEndDate = document.ProcessingEndDate
                 };

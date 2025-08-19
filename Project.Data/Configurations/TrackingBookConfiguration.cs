@@ -33,6 +33,8 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ModifiedBy)
                 .IsRequired();
 
+            
+
             // Soft Delete Properties
             builder.Property(x => x.IsDeleted)
                 .HasDefaultValue(false);

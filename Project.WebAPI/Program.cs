@@ -264,10 +264,10 @@ builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<ISignNowService, SignNowService>();
 builder.Services.AddScoped<IWorkflowService, WorkflowService>();
 builder.Services.AddScoped<IAuthApiService, AuthApiService>();
-
+builder.Services.AddScoped<IDocumentConversionService, DocumentConversionService>();
 
 builder.Services.AddScoped<IOrganizationRoleService, OrganizationRoleService>();
-
+builder.Services.AddScoped<IStampFileService, StampFileService>();
 builder.Services.AddScoped<IComponentReferenceTemplateService, ComponentReferenceTemplateService>();
 builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateService>();
 builder.Services.AddScoped<IAuthService, AuthService>();

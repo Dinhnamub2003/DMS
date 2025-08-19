@@ -36,6 +36,7 @@ namespace Project.Data.Constants
         internal const string SignNowAccounts = "sign_now_accounts";
         internal const string DocumentTransfers = "document_transfers";
         internal const string TrackingBooks = "tracking_books";
+        internal const string DocumentTrackingBooks = "document_tracking_books";
         internal const string ReferenceTemplates = "reference_templates";
         internal const string ComponentReferenceTemplate = "component_reference_template";
         internal const string TrackingBookCategories = "tracking_book_categories";
@@ -54,8 +55,9 @@ namespace Project.Data.Constants
 
 
         //Email Table
-        public const string EmailRequestQueues = "EmailRequestQueue";
-        public const string EmailTemplates = "EmailTemplate";
+        internal const   string EmailRequestQueues = "email_request_queue";
+        internal const string EmailTemplates = "email_template";
+
 
     }
 }

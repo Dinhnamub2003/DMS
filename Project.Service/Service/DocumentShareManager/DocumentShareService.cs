@@ -190,22 +190,28 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(int userId , DocumentShareFilterModel filter)
+        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(DocumentShareFilterModel filter)
         {
             try
             {
+                var latestIdsQuery = unitOfWork.DocumentShareRepository.GetQuery(ds => ds.UserId == filter.UserId)
+                    .GroupBy(ds => ds.DocumentId)                              
+                    .Select(g => g.OrderByDescending(x => x.Id)
+                                  .Select(x => x.Id)
+                                  .FirstOrDefault());
+
+
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
                     .Include(ds => ds.Document)
-                    .ThenInclude(d => d.FileUploads)
-                    .Include(d => d.Document.Category)
+                        .ThenInclude(d => d.FileUploads)
+                    .Include(ds => ds.Document.Category)
                     .Include(ds => ds.User)
-                    .Where(ds => !ds.IsDeleted);
+                    .Where(ds => latestIdsQuery.Contains(ds.Id) && ds.UserId == filter.UserId);
 
-               var filterSummary = filter.Summary?.Trim();
-                if (filter.Status != 0)
-                {
+                var filterSummary = filter.Summary?.Trim();
+                if (filter.Status != null)
                     query = query.Where(ds => ds.Status == filter.Status);
-                }
+
                 if (!string.IsNullOrWhiteSpace(filterSummary))
                     query = query.Where(x => x.Document.Summary.Contains(filterSummary));
 
@@ -221,19 +227,13 @@ namespace Project.Service.Service.DocumentShareManager
                 if (filter.DocumentType != null)
                     query = query.Where(x => x.Document.Type == filter.DocumentType);
 
-                if (filter.CreatedBy != null)
-                    query = query.Where(x => x.Document.CreatedBy == filter.CreatedBy);
-                else
-                {
-                    query = query.Where(x => x.UserId == userId);
-                }
 
                 var projectedQuery = query
-                     .OrderByDescending(x => x.CreatedDate)
-                     .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
+                    .OrderByDescending(x => x.Id)
+                    .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
 
-                var paginatedResult = await PaginatedList<DocumentShareViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
-
+                var paginatedResult = await PaginatedList<DocumentShareViewModel>
+                    .CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
 
                 return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
             }
@@ -311,7 +311,7 @@ namespace Project.Service.Service.DocumentShareManager
                         (x, dp) => new { DocumentShare = x.DocumentShare, DocumentProcess = dp }
                     )
                     .Where(x => x.DocumentShare.DocumentId == documentId && !x.DocumentShare.IsDeleted)
-                    .OrderBy(x => x.DocumentShare.CreatedDate)
+                    .OrderByDescending(x => x.DocumentProcess.Id)
                     .ToListAsync();
 
                 foreach (var item in documentProcesses)

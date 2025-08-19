@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Project.Data.Entity;
 using Project.Model.Model.FileUploadModel;
+using Project.Model.Model.StamModel;
 using Project.Service.Service.EncryptManager;
 using Project.Shared.Common;
 using System;
@@ -24,8 +25,10 @@ namespace Project.Service.Service.FileUploadManager
         Task<Result<bool>> DeleteFileFromBlobAsync(string blobName, int userId);
         Task<Result<bool>> DeleteMultipleFilesFromBlobAsync(List<string> blobNames, int userId);
         Task<Result<bool>> UpdateEncryptedBlobFileByIdAsync(int fileId, byte[] newEncryptedContent);
+        Task<Result<bool>> UpdateEncryptedBlobFileByIdAsync(int fileId, byte[] newEncryptedContent, string newFileName);
         Task<Result<string>> GenerateFilePreviewUrlAsync(int fileId);
         Task<Result<string>> GenerateBlobSasUrlTempAsync(IFormFile file);
+        
 
     }
 }
