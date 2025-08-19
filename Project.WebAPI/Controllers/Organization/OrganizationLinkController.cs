@@ -390,29 +390,41 @@ namespace Project.WebAPI.Controllers.Organization
 
         #region Linked Organizations Endpoints
         /// <summary>
-        /// Lấy danh sách tổ chức liên kết với tổ chức của mình, bao gồm chi tiết phòng ban và chuyên viên.
-        /// Hỗ trợ tìm kiếm theo tên tổ chức, ID phòng ban hoặc tên chuyên viên.
+        /// Lấy danh sách tổ chức liên kết với danh sách tổ chức được chỉ định, bao gồm chi tiết phòng ban và chuyên viên.
+        /// Hỗ trợ tìm kiếm theo tên phòng ban và tên chuyên viên.
         /// </summary>
-        /// <param name="organizationId">ID của tổ chức hiện tại.</param>
-        /// <param name="organizationSearchTerm">Từ khóa tìm kiếm theo tên tổ chức.</param>
-        /// <param name="departmentIds">Danh sách các ID phòng ban để lọc. (Ví dụ: ?departmentIds=1&departmentIds=5)</param>
-        /// <param name="roleSearchTerm">Từ khóa tìm kiếm theo tên đầy đủ, username, hoặc tên hiển thị vai trò của chuyên viên.</param>
-        /// <param name="pageIndex">Trang hiện tại.</param>
-        /// <param name="pageSize">Số lượng mỗi trang.</param>
+        /// <param name="organizationIds">Danh sách ID của các tổ chức cần tìm kiếm.</param>
+        /// <param name="departmentName">Từ khóa tìm kiếm theo tên phòng ban.</param>
+        /// <param name="nameSearch">Từ khóa tìm kiếm theo tên chuyên viên.</param>
+        /// <param name="limit">Số lượng tổ chức tối đa trả về.</param>
         /// <returns>Danh sách các tổ chức liên kết với chi tiết.</returns>
-        [HttpGet("get-list-organizations-detailed-linked/{organizationId}")]
+        [HttpGet("get-list-organizations-detailed-linked")]
         public async Task<IActionResult> GetDetailedLinkedOrganizations(
-            int organizationId,
-            [FromQuery] string organizationSearchTerm = "",
-            [FromQuery] List<int> departmentIds = null, // Thay đổi từ string sang List<int>
+            [FromQuery] string organizationIds = "",
+            [FromQuery] string departmentName = "",
             [FromQuery] string nameSearch = "",
-            [FromQuery] int pageIndex = 1,
-            [FromQuery] int pageSize = 20)
+            [FromQuery] int limit = 10)
         {
             try
             {
+                // Parse organizationIds từ string thành List<int>
+                var orgIdsList = new List<int>();
+                if (!string.IsNullOrWhiteSpace(organizationIds))
+                {
+                    orgIdsList = organizationIds.Split(',')
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Select(id => int.TryParse(id.Trim(), out var parsedId) ? parsedId : 0)
+                        .Where(id => id > 0)
+                        .ToList();
+                }
+
+                if (!orgIdsList.Any())
+                {
+                    return BadRequest(new { success = false, message = "Vui lòng cung cấp ít nhất một organization ID hợp lệ" });
+                }
+
                 var result = await _organizationLinkService.GetDetailedLinkedOrganizationsAsync(
-                    organizationId, organizationSearchTerm, departmentIds, nameSearch, pageIndex, pageSize); // Truyền departmentIds
+                    orgIdsList, departmentName, nameSearch, limit);
 
                 if (result.IsSuccess)
                 {
@@ -423,7 +435,7 @@ namespace Project.WebAPI.Controllers.Organization
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in GetDetailedLinkedOrganizations endpoint for organization {OrganizationId}", organizationId);
+                _logger.LogError(ex, "Error in GetDetailedLinkedOrganizations endpoint for organizations {OrganizationIds}", string.Join(",", organizationIds));
                 return StatusCode(500, "Lỗi hệ thống khi lấy danh sách tổ chức liên kết chi tiết.");
             }
         }
