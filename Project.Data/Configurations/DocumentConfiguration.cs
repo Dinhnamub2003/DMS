@@ -20,9 +20,7 @@ namespace Project.Data.Configurations
                .IsRequired(false);
 
 
-            // Properties
-            builder.Property(x => x.SymbolNumber)
-                .IsRequired();
+        
 
 
             builder.Property(x => x.ProcessingContent)
@@ -121,9 +119,9 @@ namespace Project.Data.Configurations
 
 
             builder.HasOne(x => x.TrackingBook)
-             .WithMany(x => x.Documents)
-             .HasForeignKey(x => x.TrackingBookId)
-             .OnDelete(DeleteBehavior.Restrict); 
+                     .WithMany(x => x.Documents)
+                     .HasForeignKey(x => x.TrackingBookId)
+                     .OnDelete(DeleteBehavior.Restrict); 
 
 
 

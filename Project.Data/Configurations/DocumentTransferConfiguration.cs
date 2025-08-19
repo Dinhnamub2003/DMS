@@ -34,6 +34,8 @@ namespace Project.Data.Configurations
 
             builder.Property(x => x.OrganizationId)
                 .IsRequired();
+            builder.Property(x => x.OrganizationSenderId)
+            .IsRequired();
 
 
             // Audit Properties

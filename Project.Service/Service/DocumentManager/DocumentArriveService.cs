@@ -53,7 +53,6 @@ namespace Project.Service.Service.DocumentManager
                     Summary = model.Summary,
                     ProcessingContent = model.ProcessingContent,
                     Urgency = model.Urgency,
-                    SymbolNumber = model.SymbolNumber,
                     Security = model.Security,
                     Type = DocumentType.IncommingDocument,
                     ProcessingEndDate = model.ProcessingEndDate,

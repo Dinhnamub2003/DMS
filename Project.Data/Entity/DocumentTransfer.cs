@@ -14,6 +14,8 @@ namespace Project.Data.Entity
         public string? DepartmentIds { get; set; }
         public int DocumentId { get; set; }
         public DocumentTransferStatus Status { get; set; }
-        public string? UserIds { get; set; } 
+        public string? UserIds { get; set; }
+        public int OrganizationSenderId { get; set; }
+        public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
     }
 }

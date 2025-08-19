@@ -73,7 +73,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     documentId = dtb.DocumentId,
                     trackingBookId = dtb.TrackingBookId,
-                    publishDate = dtb.PublishDate,
+                    publishDate = (DateTime)dtb.PublishDate,
                     numberVersion = dtb.NumberVersion,
                     numberPage = dtb.NumberPage,
                     signer = dtb.Signer,
@@ -108,7 +108,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     Id = doctb.Id,
                     documentId = doctb.DocumentId,
                     trackingBookId = doctb.TrackingBookId,
-                    publishDate = doctb.PublishDate,
+                    publishDate = (DateTime)doctb.PublishDate,
                     numberVersion = doctb.NumberVersion,
                     numberPage = doctb.NumberPage,
                     signer = doctb.Signer,

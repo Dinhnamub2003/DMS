@@ -62,8 +62,6 @@ namespace Project.Service.Service.DocumentManager
                         Summary = model.Summary,
                         ProcessingContent = model.ProcessingContent,
                         Urgency = model.Urgency,
-                        SymbolNumber = "",
-                        Security = SecurityLevel.Normal,
                         Type = DocumentType.OutgoingDocument,
                         ProcessingEndDate = model.ProcessingEndDate,
                         CategoryId = model.CategoryId,
@@ -358,11 +356,16 @@ namespace Project.Service.Service.DocumentManager
                             logger.LogWarning("Could not delete blob {BlobName}: {Error}", file, deleteResult.Errors.FirstOrDefault());
                     }
                 }
+                if(document.Security == null)
+                {
+                    return Result<bool>.Failure("Security không được bỏ trống");
+                }
                 
                 // 4. Cập nhật thông tin
                 existingDocument.Summary = document.Summary;
                 existingDocument.ProcessingContent = document.ProcessingContent;
                 existingDocument.Urgency = document.Urgency;
+                existingDocument.Security = (SecurityLevel)document.Security;
                 existingDocument.ProcessingEndDate = document.ProcessingEndDate;
                 existingDocument.CategoryId = document.CategoryId;
                 existingDocument.DeptId = document.DeptId;
