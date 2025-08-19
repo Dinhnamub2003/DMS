@@ -12,14 +12,10 @@ using Project.Shared.Common;
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
-    public class DocumentTrackingBookService : IDocumentTrackingBookService
+    public class DocumentTrackingBookService(IUnitOfWork unitOfWork) : IDocumentTrackingBookService
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-        public DocumentTrackingBookService(IUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
         public async Task<Result<DocumentTrackingBookViewModel>> CreateDocumentTrackingBook(DocumentTrackingBookAddModel documentTrackingBook)
         {
             try

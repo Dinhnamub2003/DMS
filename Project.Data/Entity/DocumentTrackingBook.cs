@@ -17,6 +17,7 @@ namespace Project.Data.Entity
         public int NumberPage { get; set; }
         public string Signer { get; set; }
         public string[]? Organizations { get; set; } = Array.Empty<string>();
+       
         public string[]? Departments { get; set; } = Array.Empty<string>();
         public string[]? Receivers { get; set; } = Array.Empty<string>();
         public string ReferenceTemplate { get; set; }

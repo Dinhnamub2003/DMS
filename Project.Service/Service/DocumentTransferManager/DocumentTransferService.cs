@@ -1,11 +1,17 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Word;
+using Google.Apis.Logging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Project.Business.Infrastructure;
+using Project.Common.Helper;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.EmailModel;
 using Project.Service.Service.DocumentManager;
+using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.UserManager;
 using Project.Shared.Common;
@@ -18,8 +24,10 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DocumentTransferManager
 {
-    public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager) : IDocumentTransferService
+    public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
+        IConfiguration configure, IEmailTemplateService emailTemplateService) : IDocumentTransferService
     {
+
         public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
         {
             logger.LogInformation("Starting to create document transfer for document {DocumentId} by user {CreatedBy}", documentTransfer.DocumentId, createdBy);
@@ -38,6 +46,14 @@ namespace Project.Service.Service.DocumentTransferManager
                 if (documentTransfer.OrganizationIds == null || !documentTransfer.OrganizationIds.Any())
                 {
                     return Result<List<DocumentTransfer>>.Failure("No organization IDs provided");
+                }
+                // Get document details for email content
+                var documentDetails = await unitOfWork.DocumentRepository
+                    .GetQuery(d => d.Id == documentTransfer.DocumentId)
+                    .FirstOrDefaultAsync();
+                if (documentDetails == null)
+                {
+                    return Result<List<DocumentTransfer>>.Failure("Document not found");
                 }
                 var documentTransfers = new List<DocumentTransfer>();
                 foreach (var orgId in documentTransfer.OrganizationIds)
@@ -75,6 +91,59 @@ namespace Project.Service.Service.DocumentTransferManager
                         $"Đã tạo công văn chuyển giao với ID {document.Id}",
                         document.CreatedBy
                     );
+                    // Send emails for this organization
+                    try
+                    {
+                        var recipientUsers = new List<AppUser>();
+                        // Specific users selected for this organization
+                        if (userIds.Any())
+                        {
+                            var userIdInts = userIds
+                                .Select(id => int.TryParse(id, out var parsed) ? parsed : (int?)null)
+                                .Where(i => i.HasValue)
+                                .Select(i => i!.Value)
+                                .ToList();
+                            if (userIdInts.Count > 0)
+                            {
+                                var specificUsers = await unitOfWork.AppUserRepository
+                                    .GetQuery(u => userIdInts.Contains(u.Id) && u.OrganizationId == orgId)
+                                    .Include(u => u.Organization)
+                                    .ToListAsync();
+                                recipientUsers.AddRange(specificUsers);
+                            }
+                        }
+                        // All users in selected departments for this organization
+                        if (departmentIds.Any())
+                        {
+                            var deptIdInts = departmentIds
+                                .Select(id => int.TryParse(id, out var parsed) ? parsed : (int?)null)
+                                .Where(i => i.HasValue)
+                                .Select(i => i!.Value)
+                                .ToList();
+                            if (deptIdInts.Count > 0)
+                            {
+                                var deptUsers = await unitOfWork.AppUserRepository
+                                    .GetQuery(u => u.OrganizationId == orgId && deptIdInts.Contains(u.DeptId ?? 0))
+                                    .Include(u => u.Organization)
+                                    .ToListAsync();
+                                recipientUsers.AddRange(deptUsers);
+                            }
+                        }
+                        // Distinct by user Id and ensure email exists
+                        var distinctRecipients = recipientUsers
+                            .GroupBy(u => u.Id)
+                            .Select(g => g.First())
+                            .Where(u => !string.IsNullOrWhiteSpace(u.Email))
+                            .ToList();
+                        foreach (var recipient in distinctRecipients)
+                        {
+                            await SendDocumentTransferEmailAsync(user, documentDetails, recipient);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Error sending document transfer emails for organization {OrgId} and document {DocumentId}", orgId, documentTransfer.DocumentId);
+                    }
                 }
                 await unitOfWork.SaveChangesAsync();
                 return Result<List<DocumentTransfer>>.Success(documentTransfers);
@@ -87,7 +156,59 @@ namespace Project.Service.Service.DocumentTransferManager
             }
         }
 
-      
+        private async Task SendDocumentTransferEmailAsync(AppUser senderUser, Document documentDetails, AppUser recipient)
+        {
+            try
+            {
+                // Lấy template email
+                var templateDetailsResponse = await emailTemplateService.GetTemplateByKeywordAsync("DOCUMENT_TRANSFER_EMAIL");
+                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
+                {
+                    logger.LogError("Failed to retrieve email template 'DOCUMENT_TRANSFER_EMAIL'. Error: {Error}", templateDetailsResponse.Message);
+                    return; // Không thể gửi email nếu không có template
+                }
+                var templateDetails = templateDetailsResponse.Data;
+
+                var additionalParams = new Dictionary<string, object>
+          {
+              { "SenderName", senderUser.FullName },
+              { "SenderOrganizationName", senderUser.Organization?.Name ?? "N/A" }, // Đảm bảo có kiểm tra null
+              { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary : documentDetails.DocumentName },
+              { "DocumentLink", $"{configure["App:BaseUrl"]}/documents/{documentDetails.Id}" },
+              { "RecipientName", recipient.FullName },
+              { "RecipientEmail", recipient.Email }
+          };
+
+                var emailRequest = new EmailRequestDto
+                {
+                    TemplateKeyword = "DOCUMENT_TRANSFER_EMAIL",
+                    Parameters = EmailTemplateParameterBuilder.BuildParameters(
+                        new { Sender = senderUser, Document = documentDetails, Recipient = recipient }, // Truyền đối tượng ẩn danh
+                        templateDetails.AvailablePlaceholders,
+                        additionalParams
+                    ),
+                    OverrideToList = recipient.Email
+                };
+
+                var emailResponse = await emailTemplateService.SendEmailAsync(emailRequest);
+                if (!emailResponse.IsSuccess)
+                {
+                    logger.LogError("Failed to queue document transfer email for recipient {RecipientEmail}. Error: {Error}",
+                        recipient.Email, emailResponse.Message);
+                }
+                else
+                {
+                    logger.LogInformation("Successfully queued document transfer email for recipient {RecipientEmail} for document {DocumentId}",
+                        recipient.Email, documentDetails.Id);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error sending document transfer email to {RecipientEmail} for document {DocumentId}",
+                    recipient.Email, documentDetails.Id);
+            }
+        }
+
 
         public async Task<Result<List<DocumentTransfer>>> GetDocumentTransfersCreatedAsync(int created, int pageSize, int pageIndex)
         {
@@ -154,9 +275,11 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<DocumentTransferViewModel>.Failure("Document not found for the given document transfer ID");
                 }
-                List<int> UserIds = documentTransfer.UserIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(id => int.Parse(id.Trim()))
-                    .ToList();
+                List<int> UserIds = string.IsNullOrWhiteSpace(documentTransfer.UserIds)
+                    ? new List<int>()
+                    : documentTransfer.UserIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(id => int.Parse(id.Trim()))
+                        .ToList();
                 // Map Document to DocumentTransferViewModel
                 var documentTransferViewModel = new DocumentTransferViewModel
                 {

@@ -977,12 +977,10 @@ namespace Project.Service.Service.TrackingBookManager
                         dtb.ModifiedDate,
                         // Lấy thông tin Document cơ bản
                         DocumentSummary = dtb.Document.Summary,
-                        DocumentSymbol = dtb.Document.SymbolNumber,
                         DocumentUrgency = dtb.Document.Urgency,
                         DocumentSecurity = dtb.Document.Security,
                         DocumentType = dtb.Document.Type,
                         DocumentStatus = dtb.Document.Status,
-                        DocumentLocation = dtb.Document.Location,
                         DocumentProcessingEndDate = dtb.Document.ProcessingEndDate,
                         DocumentProcessingContent = dtb.Document.ProcessingContent,
                         DocumentWorkflowId = dtb.Document.WorkflowId,
@@ -1005,9 +1003,6 @@ namespace Project.Service.Service.TrackingBookManager
                 var documents = await _unitOfWork.DocumentRepository.GetQuery()
                     .Where(d => documentIds.Contains(d.Id))
                     .Include(d => d.FileUploads)
-                    .Include(d => d.DocumentProcesses)
-                    .Include(d => d.DocumentFeedbacks)
-                    .Include(d => d.DocumentHistories)
                     .Include(d => d.DocumentShared)
                     .ToListAsync();
 
@@ -1103,9 +1098,6 @@ namespace Project.Service.Service.TrackingBookManager
                         var totalFileSizeMb = docWithDetails?.FileUploads != null ? Math.Round(docWithDetails.FileUploads.Sum(f => (double)f.FileSize) / (1024.0 * 1024.0), 2) : 0.0;
                         var fileVersions = docWithDetails?.FileUploads != null ? string.Join(", ", docWithDetails.FileUploads.Select(f => f.Version)) : string.Empty;
                         var filePaths = docWithDetails?.FileUploads != null ? string.Join("; ", docWithDetails.FileUploads.Select(f => f.Path)) : string.Empty;
-                        var feedbackCount = docWithDetails?.DocumentFeedbacks?.Count ?? 0;
-                        var processCount = docWithDetails?.DocumentProcesses?.Count ?? 0;
-                        var historyCount = docWithDetails?.DocumentHistories?.Count ?? 0;
                         var shareCount = docWithDetails?.DocumentShared?.Count ?? 0;
 
                         ws.Cell(dataRow, idxStt).Value = index++;
@@ -1113,7 +1105,6 @@ namespace Project.Service.Service.TrackingBookManager
                         ws.Cell(dataRow, idxTrackingBookId).Value = entry.TrackingBookId;
                         ws.Cell(dataRow, idxTrackingBookName).Value = trackingBook.Name ?? string.Empty;
                         ws.Cell(dataRow, idxDocId).Value = entry.DocumentId;
-                        ws.Cell(dataRow, idxSymbol).Value = entry.DocumentSymbol ?? string.Empty;
                         ws.Cell(dataRow, idxSummary).Value = entry.DocumentSummary ?? string.Empty;
                         ws.Cell(dataRow, idxCategory).Value = entry.CategoryName ?? string.Empty;
                         ws.Cell(dataRow, idxDepartment).Value = entry.DepartmentName ?? string.Empty;
@@ -1122,7 +1113,6 @@ namespace Project.Service.Service.TrackingBookManager
                         ws.Cell(dataRow, idxSecurity).Value = entry.DocumentSecurity.ToString();
                         ws.Cell(dataRow, idxType).Value = entry.DocumentType.ToString();
                         ws.Cell(dataRow, idxStatus).Value = entry.DocumentStatus.ToString();
-                        ws.Cell(dataRow, idxLocation).Value = entry.DocumentLocation.ToString();
                         ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate;
                         ws.Cell(dataRow, idxSigner).Value = entry.Signer ?? string.Empty;
                         ws.Cell(dataRow, idxVersion).Value = entry.NumberVersion;
@@ -1142,9 +1132,6 @@ namespace Project.Service.Service.TrackingBookManager
                         ws.Cell(dataRow, idxTotalFileSize).Value = totalFileSizeMb;
                         ws.Cell(dataRow, idxFileVersions).Value = fileVersions;
                         ws.Cell(dataRow, idxFilePaths).Value = filePaths;
-                        ws.Cell(dataRow, idxFeedbackCount).Value = feedbackCount;
-                        ws.Cell(dataRow, idxProcessCount).Value = processCount;
-                        ws.Cell(dataRow, idxHistoryCount).Value = historyCount;
                         ws.Cell(dataRow, idxShareCount).Value = shareCount;
                         dataRow++;
                     }
