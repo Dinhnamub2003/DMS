@@ -24,7 +24,7 @@ namespace Project.Service.Service.CronJob
         {
             _serviceProvider = serviceProvider;
             _logger = logger;
-            _intervalSeconds = configuration.GetValue<int>("Email:QueueProcessIntervalSeconds", 60);
+            _intervalSeconds = configuration.GetValue<int>("Email:QueueProcessIntervalSeconds", 15);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)

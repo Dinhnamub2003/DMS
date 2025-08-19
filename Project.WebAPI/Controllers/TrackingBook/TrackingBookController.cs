@@ -370,6 +370,45 @@ namespace Project.WebAPI.Controllers.TrackingBook
                 message = result.Error
             });
         }
+
+        [HttpGet("{trackingBookId}/export")]
+        public async Task<IActionResult> ExportTrackingBookDocuments(
+            [FromRoute] int trackingBookId,
+            [FromQuery][Required] int organizationId,
+            [FromQuery][Required] DateTime fromDate,
+            [FromQuery][Required] DateTime toDate)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOC_BOOK");
+            //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            //{
+            //    return StatusCode(StatusCodes.Status403Forbidden, new
+            //    {
+            //        success = false,
+            //        message = "Bạn không có quyền thực hiện chức năng này"
+            //    });
+            //}
+            if (trackingBookId <= 0 || organizationId <= 0)
+            {
+                return BadRequest(new { success = false, message = "Tham số không hợp lệ" });
+            }
+            if (fromDate > toDate)
+            {
+                return BadRequest(new { success = false, message = "fromDate phải nhỏ hơn hoặc bằng toDate" });
+            }
+
+            var result = await _trackingBookService.ExportDocumentsToExcelAsync(trackingBookId, organizationId, fromDate, toDate);
+            if (!result.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = result.Error });
+            }
+
+            var fileName = $"trackingbook_{trackingBookId}_{DateTime.UtcNow:yyyyMMddHHmmss}.xlsx";
+            return File(result.Data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+        }
     }
     public class ChangeStatusRequest
     {
