@@ -32,6 +32,23 @@ namespace Project.Business.Infrastructure
                 return _appRoleRepository;
             }
         }
+
+
+
+
+        private IBaseRepository<TrackingBookNumber>? _trackingBookNumberRepository;
+        public IBaseRepository<TrackingBookNumber> TrackingBookNumberRepository
+        {
+            get
+            {
+                if (_trackingBookNumberRepository == null)
+                {
+                    _trackingBookNumberRepository = new TrackingBookNumberRepository(_appDbContext);
+                }
+                return _trackingBookNumberRepository;
+            }
+        }
+
         
 
 

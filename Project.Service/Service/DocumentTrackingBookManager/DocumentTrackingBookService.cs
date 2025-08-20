@@ -120,5 +120,22 @@ namespace Project.Service.Service.DocumentTrackingBookManager
         //    }
         //}
 
+        public async Task<Result<int>> CountByTrackingBookIdAsync(int trackingBookId)
+        {
+            try
+            {
+                var count = await unitOfWork.DocumentTrackingBookRepository
+                    .GetQuery()
+                    .Where(dtb => dtb.TrackingBookId == trackingBookId && !dtb.IsDeleted)
+                    .CountAsync();
+
+                return Result<int>.Success(count);
+            }
+            catch (Exception ex)
+            {
+                return Result<int>.Failure($"Lỗi khi đếm DocumentTrackingBooks: {ex.Message}");
+            }
+        }
+
     }
 }

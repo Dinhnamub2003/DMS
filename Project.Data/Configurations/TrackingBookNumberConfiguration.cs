@@ -27,6 +27,9 @@ namespace Project.Data.Configurations
             builder.Property(x => x.Number)
                 .IsRequired();
 
+            builder.Property(x => x.UserId)
+              .IsRequired();
+
             // Audit Properties
             builder.Property(x => x.CreatedDate)
                 .IsRequired();
