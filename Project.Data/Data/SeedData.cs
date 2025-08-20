@@ -127,14 +127,16 @@ namespace Project.Data.Data
         public static void SeedPermissions(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Permission>().HasData(
-                new Permission { Id = 1, Code = "CREATE_DOCUMENT", DisplayName = "Tạo mới văn bản", Description = "Quyền tạo mới văn bản" },
-                new Permission { Id = 2, Code = "VIEW_DOCUMENT", DisplayName = "Xem văn bản", Description = "Quyền xem văn bản" },
-                new Permission { Id = 3, Code = "EDIT_DOCUMENT", DisplayName = "Chỉnh sửa văn bản", Description = "Quyền chỉnh sửa văn bản" },
+                new Permission { Id = 1, Code = "CREATE_INCOMING_DOCUMENT", DisplayName = "Tạo mới văn bản đến", Description = "Quyền tạo mới văn bản đến" },
+                new Permission { Id = 2, Code = "VIEW_INCOMING_DOCUMENT", DisplayName = "Xem văn bản đến", Description = "Quyền xem văn bản đến" },
+                new Permission { Id = 3, Code = "EDIT_INCOMING_DOCUMENT", DisplayName = "Chỉnh sửa văn bản đến", Description = "Quyền chỉnh sửa văn bản đến" },
+                new Permission { Id = 26, Code = "CREATE_OUTGOING_DOCUMENT", DisplayName = "Tạo mới văn bản đi", Description = "Quyền tạo mới văn bản đi" },
+                new Permission { Id = 27, Code = "VIEW_OUTGOING_DOCUMENT", DisplayName = "Xem văn bản đi", Description = "Quyền xem văn bản đi" },
+                new Permission { Id = 28, Code = "EDIT_OUTGOING_DOCUMENT", DisplayName = "Chỉnh sửa văn bản đi", Description = "Quyền chỉnh sửa văn bản đi" },
                 new Permission { Id = 4, Code = "DELETE_DOCUMENT", DisplayName = "Xóa văn bản", Description = "Quyền xóa văn bản" },
                 new Permission { Id = 5, Code = "SUBMIT_DOCUMENT", DisplayName = "Trình văn bản lên cấp cao hơn", Description = "Quyền trình văn bản lên cấp cao hơn" },
                 new Permission { Id = 6, Code = "PROCESS_DOCUMENT", DisplayName = "Xử lý văn bản", Description = "Quyền Xử lý văn bản" },
                 new Permission { Id = 7, Code = "SIGN_FINAL_DOCUMENT", DisplayName = "Ký chính văn bản", Description = "Quyền ký chính văn bản" },
-                new Permission { Id = 8, Code = "SIGN_DOCUMENT", DisplayName = "Ký phụ văn bản", Description = "Quyền ký phụ văn bản" },
                 new Permission { Id = 9, Code = "PUBLISH_DOCUMENT", DisplayName = "Ban hành, gửi văn bản", Description = "Quyền ban hành, gửi văn bản" },
                 new Permission { Id = 10, Code = "CREATE_DOC_BOOK", DisplayName = "Tạo sổ công văn", Description = "Quyền tạo sổ công văn" },
                 new Permission { Id = 11, Code = "VIEW_DOC_BOOK", DisplayName = "Xem sổ công văn", Description = "Quyền xem sổ công văn" },
@@ -172,9 +174,12 @@ namespace Project.Data.Data
             // ORG_LEADER (Role ID: 1)
             rolePermissions.AddRange(new[]
             {
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 26, PermissionName = "CREATE_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 27, PermissionName = "VIEW_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 28, PermissionName = "EDIT_OUTGOING_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
@@ -187,9 +192,12 @@ namespace Project.Data.Data
             // DEPT_LEADER (Role ID: 2)
             rolePermissions.AddRange(new[]
             {
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 26, PermissionName = "CREATE_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 27, PermissionName = "VIEW_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 28, PermissionName = "EDIT_OUTGOING_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
@@ -199,9 +207,12 @@ namespace Project.Data.Data
             // DOC_HANDLER (Role ID: 3)
             rolePermissions.AddRange(new[]
             {
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 26, PermissionName = "CREATE_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 27, PermissionName = "VIEW_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 28, PermissionName = "EDIT_OUTGOING_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
@@ -226,9 +237,12 @@ namespace Project.Data.Data
             // ORG_LEADER (Role ID: 6)
             rolePermissions.AddRange(new[]
             {
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 26, PermissionName = "CREATE_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 27, PermissionName = "VIEW_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 28, PermissionName = "EDIT_OUTGOING_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
@@ -241,9 +255,12 @@ namespace Project.Data.Data
             // DEPT_LEADER (Role ID: 7)
             rolePermissions.AddRange(new[]
             {
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 26, PermissionName = "CREATE_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 27, PermissionName = "VIEW_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 28, PermissionName = "EDIT_OUTGOING_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
@@ -253,9 +270,12 @@ namespace Project.Data.Data
             // DOC_HANDLER (Role ID: 8)
             rolePermissions.AddRange(new[]
             {
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_INCOMING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 26, PermissionName = "CREATE_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 27, PermissionName = "VIEW_OUTGOING_DOCUMENT" },
+                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 28, PermissionName = "EDIT_OUTGOING_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
                 new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
