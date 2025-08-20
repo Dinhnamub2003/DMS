@@ -158,14 +158,24 @@ namespace Project.Service.Service.TrackingBookNumberManager
                     return Result<bool>.Failure("Tổ chức của bạn không có sổ công văn này.");
                 }
 
-                var exists = await _unitOfWork.TrackingBookNumberRepository.GetQuery()
-                    .AnyAsync(x => !x.IsDeleted &&
+                var trackingNumber = await _unitOfWork.TrackingBookNumberRepository.GetQuery()
+                    .FirstOrDefaultAsync(x => !x.IsDeleted &&
                                   x.UserId == userId &&
                                   x.TrackingBookId == trackingBookId &&
                                   x.Number == number &&
                                   x.Status == NumberStatus.Pending);
 
-                return Result<bool>.Success(exists);
+                if (trackingNumber != null)
+                {
+                    // Cập nhật trạng thái thành Used
+                    trackingNumber.Status = NumberStatus.Used;
+                    trackingNumber.ModifiedDate = DateTimeOffset.UtcNow;
+                    _unitOfWork.TrackingBookNumberRepository.Update(trackingNumber);
+                    await _unitOfWork.SaveChangesAsync();
+                    return Result<bool>.Success(true);
+                }
+
+                return Result<bool>.Success(false);
             }
             catch (Exception ex)
             {
