@@ -52,8 +52,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 unitOfWork.DocumentTrackingBookRepository.Add(documentTrackingBook);
                 await unitOfWork.SaveChangesAsync();
                 
-                if (documentTrackingBook.Id != 0)
-                {
+
                     await notificationService.CreateNotificationAsync(
                         model.CreatedBy,
                         NotificationType.DocumentUpdate,
@@ -66,9 +65,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     await documentStatusManager.UpdateStatusDocument(document.Id, DocumentStatus.SaveTrackingBook);
                     await unitOfWork.SaveChangesAsync();
                     return Result<DocumentTrackingBook>.Success(documentTrackingBook);
-                }
 
-                return Result<DocumentTrackingBook>.Failure("Failed when store document go inti tracking book");
             }
             catch (Exception ex)
             {

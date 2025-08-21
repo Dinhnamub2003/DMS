@@ -3,6 +3,7 @@ using Project.Service.Service.ReferenceTemplateManager;
 using Project.Model.Model.ReferenceTemplateModel;
 using Project.Service.Service.Permissons;
 using System.Security.Claims;
+using Project.Service.Service.TrackingBookNumberManager;
 
 namespace Project.WebAPI.Controllers.TrackingBook
 {
@@ -10,7 +11,7 @@ namespace Project.WebAPI.Controllers.TrackingBook
     [Route("api/[controller]")]
     public class ReferenceTemplateController(
         IReferenceTemplateService referenceTemplateService, 
-        IPermissionService permissionService) : ControllerBase
+        IPermissionService permissionService, ITrackingBookNumberService service) : ControllerBase
     {
         private int UserId
         {
@@ -33,7 +34,7 @@ namespace Project.WebAPI.Controllers.TrackingBook
         [HttpPost("generate-reference-number")]
         public async Task<IActionResult> GenerateReferenceNumberByDocument(
             [FromQuery] int documentId, 
-            [FromQuery] int sequenceNumber, 
+            [FromQuery] int trackingBookId, 
             [FromQuery] int templateId)
         {
             // Kiểm tra authentication
@@ -45,7 +46,7 @@ namespace Project.WebAPI.Controllers.TrackingBook
                     message = "Unauthorized"
                 });
             }
-
+            var sequenceNumber = await service.ReassignMinExpiredNumberAsync(trackingBookId, UserId);
             // Kiểm tra permission
             var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
@@ -67,7 +68,7 @@ namespace Project.WebAPI.Controllers.TrackingBook
                 });
             }
 
-            if (sequenceNumber <= 0)
+            if (sequenceNumber.Data <= 0)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, new
                 {
@@ -90,7 +91,7 @@ namespace Project.WebAPI.Controllers.TrackingBook
                 // Gọi service để sinh số thứ tự
                 var result = await referenceTemplateService.GenerateReferenceNumberByDocumentAsync(
                     documentId, 
-                    sequenceNumber, 
+                    sequenceNumber.Data, 
                     templateId);
 
                 if (result.IsSuccess)
