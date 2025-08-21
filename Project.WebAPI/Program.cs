@@ -256,6 +256,7 @@ builder.Services.AddScoped<IFollowerService, FollowerService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IDocumentTrackingBookService, DocumentTrackingBookService>();
+builder.Services.AddScoped<Project.Service.Service.TrackingBookNumberManager.ITrackingBookNumberService, Project.Service.Service.TrackingBookNumberManager.TrackingBookNumberService>();
 builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddScoped<IOrganizationLinkService, OrganizationLinkService>();
 builder.Services.AddScoped<IDocumentTransferService, DocumentTransferService>();
@@ -278,6 +279,7 @@ builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotific
 builder.Services.AddHostedService<CronJobService>();
 builder.Services.AddHostedService<TokenCleanupService>();
 builder.Services.AddHostedService<EmailQueueBackgroundService>();
+builder.Services.AddHostedService<Project.Service.Service.CronJob.TrackingBookNumberExpireService>();
 // 🔥 Đăng ký Middleware
 builder.Services.AddScoped<ExceptionHandlingMiddleware>();
 
