@@ -16,6 +16,8 @@ namespace Project.Model.Model.DocumentModel
         public DocumentTransferStatus Status { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public int CreatedBy { get; set; }
+        public string? Signer { get; set; }
+        public string? ValueReferenceNumber { get; set; }
 
         public Document Document { get; set; } = new Document();
     }

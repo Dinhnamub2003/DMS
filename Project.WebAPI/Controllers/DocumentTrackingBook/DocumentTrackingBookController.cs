@@ -1,71 +1,123 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Model.Model.DocumentTrackingBookModel;
-
+using Project.Service.Service.ReferenceTemplateManager;
+using System.Security.Claims;
+using Project.Service.Service.Permissons;
 namespace Project.WebAPI.Controllers.Doc
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DocumentTrackingBookController : ControllerBase
+    public class DocumentTrackingBookController(
+        IDocumentTrackingBookService documentTrackingBookService, 
+        IPermissionService permissionService) : ControllerBase
     {
-        private readonly IDocumentTrackingBookService _documentTrackingBookService;
 
-        public DocumentTrackingBookController(IDocumentTrackingBookService documentTrackingBookService)
+        private int UserId
         {
-            _documentTrackingBookService = documentTrackingBookService;
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
         }
+    
 
-        //[HttpPost]
-        //public async Task<IActionResult> AddDocumentTrackingBook([FromBody] DocumentTrackingBookAddModel administratorAdd)
-        //{
-        //    var result = await _documentTrackingBookService.CreateDocumentTrackingBook(administratorAdd);
+        [HttpPost("store-document-go-into-tracking-book")]
+        public async Task<IActionResult> StoreDocumentGoIntoTrackingBook([FromForm] DocumentTrackingBookAddModel model)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to publish document"
+                });
+            }
+            if (model.DocumentId <= 0 || model.TrackingBookId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document or tracking book id"
+                });
+            }
 
-        //    if (result.IsSuccess)
-        //    {
-        //        return Ok(new
-        //        {
-        //            success = true,
-        //            message = "Add successfully",
-        //            data = result.Data
-        //        });
-        //    }
+            var result = await documentTrackingBookService.StoreDocumentGoIntoTrackingBook(model);
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Store document go into tracking book successfully",
+                    data = result.Data.DocumentId
+                });
+            }
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
+        
+        [HttpPut("update-document-tracking-book")]
+        public async Task<IActionResult> UpdateDocumentTrackingBook([FromBody] DocumentTrackingBookUpdateModel model)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
 
-        //    return BadRequest(new
-        //    {
-        //        success = false,
-        //        message = result.Error
-        //    });
-        //}
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to publish document"
+                });
+            }
 
-        //[HttpGet("{id}")]
-        //public async Task<IActionResult> GetDocumentTrackingBookById([FromRoute] int id)
-        //{
-        //    if (id <= 0)
-        //    {
-        //        return BadRequest(new
-        //        {
-        //            success = false,
-        //            message = "Id invalid"
-        //        });
-        //    }
+            if (model == null || model.DocumentId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document id"
+                });
+            }
 
-        //    var result = await _documentTrackingBookService.GetDocumentTrackingBookById(id);
+            var result = await documentTrackingBookService.UpdateDocumentTrackingBook(model);
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Update document tracking book successfully",
+                    data = result.Data
+                });
+            }
 
-        //    if (result.IsSuccess)
-        //    {
-        //        return Ok(new
-        //        {
-        //            success = true,
-        //            message = "Get document trackingbook successfully",
-        //            data = result.Data
-        //        });
-        //    }
-
-        //    return BadRequest(new
-        //    {
-        //        success = false,
-        //        message = result.Error
-        //    });
-        //}
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
+       
+        
     }
 }

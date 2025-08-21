@@ -40,113 +40,84 @@ namespace Project.Service.Service.ReferenceTemplateManager
 
             return initials.ToString();
         }
-        public async Task<Result<bool>> UpdateReferenceTemplateAsync(int trackingBookId, ReferenceTemplateUpdateModel referenceTemplateUpdate)
+
+  
+
+        /// <summary>
+        /// Sinh mẫu số ký hiệu theo Document trong DocumentShare thay vì theo DocumentTrackingBook
+        /// </summary>
+        /// <param name="documentId">ID của document</param>
+        /// <param name="sequenceNumber">Số thứ tự sẽ được thay thế vào [stt]</param>
+        /// <param name="templateId">ID của mẫu template muốn sử dụng</param>
+        /// <returns>Kết quả sinh số thứ tự</returns>
+        public async Task<Result<string>> GenerateReferenceNumberByDocumentAsync(int documentId, int sequenceNumber, int templateId)
         {
             try
             {
-                if (trackingBookId <= 0)
+                if (documentId <= 0)
                 {
-                    return Result<bool>.Failure("ID sổ theo dõi không hợp lệ.");
+                    return Result<string>.Failure("ID document không hợp lệ.");
                 }
 
-                if (referenceTemplateUpdate == null)
+                if (templateId <= 0)
                 {
-                    return Result<bool>.Failure("Dữ liệu cập nhật mẫu tham chiếu không hợp lệ.");
+                    return Result<string>.Failure("ID template không hợp lệ.");
                 }
 
-                if (string.IsNullOrWhiteSpace(referenceTemplateUpdate.TemplateReferenceNumber))
+                // Lấy thông tin document từ DocumentShare
+                var document = await _unitOfWork.DocumentRepository.GetQuery()
+                    .Where(d => d.Id == documentId && !d.IsDeleted)
+                    .Include(d => d.Organization)
+                    .Include(d => d.Category)
+                    .Include(d => d.Department)
+                    .FirstOrDefaultAsync();
+
+                if (document == null)
                 {
-                    return Result<bool>.Failure("Mẫu số tham chiếu không được để trống.");
+                    return Result<string>.Failure("Không tìm thấy document.");
                 }
 
+                // Lấy template theo templateId được chỉ định
                 var rt = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
-                    .Where(r => r.TrackingBookId == trackingBookId && !r.IsDeleted)
+                    .Where(r => r.Id == templateId && !r.IsDeleted)
                     .FirstOrDefaultAsync();
 
                 if (rt == null)
                 {
-                    return Result<bool>.Failure("Không tìm thấy mẫu tham chiếu cho sổ theo dõi này.");
+                    return Result<string>.Failure("Không tìm thấy mẫu template được chỉ định.");
                 }
 
-                var trackingBook = await _unitOfWork.TrackingBookRepository.GetQuery()
-                    .Where(t => t.Id == trackingBookId && !t.IsDeleted)
-                    .Include(t => t.TrackingBookCategories)
-                    .FirstOrDefaultAsync();
+                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(document.OrganizationId);
 
-                if (trackingBook == null)
-                {
-                    return Result<bool>.Failure("Không tìm thấy sổ theo dõi.");
-                }
-                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(trackingBook.OrganizationId);
-
-                var trackingBookCategories = new List<TrackingBookCategoryViewModel>();
+                // Lấy categories từ document
                 var categoryAcronyms = new List<string>();
+                if (document.Category != null && !string.IsNullOrWhiteSpace(document.Category.Name))
+                {
+                    try
+                    {
+                        var categoryAcronym = document.Category.Name.Split(' ')
+                            .Where(word => !string.IsNullOrWhiteSpace(word))
+                            .Select(word => word.Substring(0, 1).ToUpper())
+                            .Aggregate((current, next) => current + next);
+                        categoryAcronyms.Add(categoryAcronym);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log error nếu cần
+                    }
+                }
 
                 string referenceTemplate = rt.TemplateReferenceNumber;
                 string valueReferenceTemplate = referenceTemplate;
 
-                if (trackingBookCategories != null && trackingBookCategories.Count > 0)
+                // Xử lý sinh số thứ tự theo DocumentShare
+                if (referenceTemplate.Contains("[stt]"))
                 {
-                    foreach (var category in trackingBookCategories)
-                    {
-                        try
-                        {
-                            if (!string.IsNullOrWhiteSpace(category.CategoryName))
-                            {
-                                var categoryAcronym = category.CategoryName.Split(' ')
-                                    .Where(word => !string.IsNullOrWhiteSpace(word))
-                                    .Select(word => word.Substring(0, 1).ToUpper())
-                                    .Aggregate((current, next) => current + next);
-                                categoryAcronyms.Add(categoryAcronym);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            continue;
-                        }
-                    }
+                    // Sử dụng số thứ tự được truyền vào
+                    valueReferenceTemplate = valueReferenceTemplate.Replace("[stt]", sequenceNumber.ToString());
                 }
-                if (referenceTemplateUpdate.NumberingType == NumberingType.NumberingByRegister)
-                {
-                    if (referenceTemplateUpdate.NumberingType == rt.NumberingType)
-                    {
-                        var no = 0;
-                        if (referenceTemplate.Contains("[stt]") && rt.NumberingType != referenceTemplateUpdate.NumberingType)
-                        {
-                            if (referenceTemplateUpdate.NumberingType == NumberingType.NumberingByRegister)
-                            {
-                                var noMaxTrackingBook = await _unitOfWork.TrackingBookRepository.GetQuery()
-                                    .Where(x => x.Id == trackingBookId)
-                                    .OrderByDescending(x => x.CreatedDate)
-                                    .Select(x => x.DisplayOrderNumber)
-                                    .FirstOrDefaultAsync();
-                                no = noMaxTrackingBook;
-                            }
-                            else
-                            {
-                                var categories = trackingBook.TrackingBookCategories;
-                                if (categories != null)
-                                {
-                                    foreach (var category in categories)
-                                    {
-                                        var currentNumber = await _unitOfWork.TrackingBookCategoryRepository.GetQuery()
-                                            .Where(x => x.CategoryId == category.CategoryId &&
-                                                       x.TrackingBook.OrganizationId == trackingBook.OrganizationId)
-                                            .OrderByDescending(x => x.CurrentNumber)
-                                            .Select(x => x.CurrentNumber)
-                                            .FirstOrDefaultAsync();
 
-                                        if (currentNumber > no)
-                                        {
-                                            no = currentNumber;
-                                        }
-                                    }
-                                }
-                            }
-                            valueReferenceTemplate = valueReferenceTemplate.Replace("[stt]", no.ToString());
-                        }
-                    }
-                }
+                // Xử lý các placeholder khác
                 if (referenceTemplate.Contains("[hinhthucvanban]"))
                 {
                     string categoryValue = string.Join("/", categoryAcronyms);
@@ -167,37 +138,28 @@ namespace Project.Service.Service.ReferenceTemplateManager
                         valueReferenceTemplate = valueReferenceTemplate.Replace("[donvi]", orgInitials);
                     }
                 }
-                rt.TemplateReferenceNumber = referenceTemplateUpdate.TemplateReferenceNumber;
-                rt.ValueReferenceNumber = valueReferenceTemplate;
-                rt.NumberingType = referenceTemplateUpdate.NumberingType;
-                rt.ModifiedDate = DateTimeOffset.UtcNow;
 
-                _unitOfWork.ReferenceTemplateRepository.Update(rt);
-
-                var saveResult = await _unitOfWork.SaveChangesAsync();
-                if (saveResult == 0)
-                {
-                    return Result<bool>.Failure("Không thể cập nhật mẫu tham chiếu vào cơ sở dữ liệu.");
-                }
-
-                return Result<bool>.Success(true);
+                // Lưu ValueReferenceNumber vào DocumentTrackingBook nếu cần
+                // Hoặc có thể trả về giá trị đã sinh để client xử lý
+                return Result<string>.Success(valueReferenceTemplate);
             }
             catch (ArgumentException argEx)
             {
-                return Result<bool>.Failure($"Tham số không hợp lệ: {argEx.Message}");
+                return Result<string>.Failure($"Tham số không hợp lệ: {argEx.Message}");
             }
             catch (InvalidOperationException invEx)
             {
-                return Result<bool>.Failure($"Thao tác không hợp lệ: {invEx.Message}");
+                return Result<string>.Failure($"Thao tác không hợp lệ: {invEx.Message}");
             }
             catch (DbUpdateException dbEx)
             {
-                return Result<bool>.Failure($"Lỗi cơ sở dữ liệu khi cập nhật mẫu tham chiếu: {dbEx.InnerException?.Message ?? dbEx.Message}");
+                return Result<string>.Failure($"Lỗi cơ sở dữ liệu: {dbEx.InnerException?.Message ?? dbEx.Message}");
             }
             catch (Exception ex)
             {
-                return Result<bool>.Failure($"Có lỗi xảy ra khi cập nhật mẫu tham chiếu: {ex.Message}");
+                return Result<string>.Failure($"Có lỗi xảy ra khi sinh số thứ tự: {ex.Message}");
             }
         }
     }
 }
+

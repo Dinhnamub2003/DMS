@@ -81,7 +81,7 @@ namespace Project.Service.Service.DocumentShareManager
                 await notificationService.CreateNotificationAsync(
                     created,
                     NotificationType.DocumentSubmit,
-                    $"Công văn {model.DocumentId} đã được chia sẻ với bạn.",
+                    $"Công văn {documentProcessModel.DocumentName} đã được chia sẻ với bạn.",
                     created,
                     model.DocumentId,
                     "Document"

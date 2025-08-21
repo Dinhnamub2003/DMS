@@ -15,14 +15,57 @@ namespace Project.Data.Entity
 
         [Required]
         public NumberingType NumberingType { get; set; }
-
-        [Required]
-        [StringLength(255)]
-        public string ValueReferenceNumber { get; set; }
-        // Foreign Keys
-        public int TrackingBookId { get; set; }
-
-        [ForeignKey("TrackingBookId")]
-        public virtual TrackingBook TrackingBook { get; set; }
+        
+        // Loại bỏ ValueReferenceNumber - sẽ được lưu trong DocumentTrackingBook
+        // Loại bỏ DocumentTrackingBookId - template có thể dùng cho nhiều document
+        
+        // Navigation property để liên kết với DocumentTrackingBook
+        public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
+        
+        /*
+        SQL INSERT mới cho ReferenceTemplate (không còn DocumentTrackingBookId):
+        
+        INSERT INTO ReferenceTemplate (
+            TemplateReferenceNumber,
+            NumberingType,
+            CreatedDate,
+            ModifiedDate,
+            CreatedBy,
+            ModifiedBy,
+            IsDeleted
+        ) VALUES (
+            '[stt]/[nam]/[hinhthucvanban]-[donvi]',
+            1, -- NumberingType.NumberingByRegister
+            GETDATE(),
+            GETDATE(),
+            1, -- CreatedBy
+            1, -- ModifiedBy
+            0  -- IsDeleted
+        );
+        
+        SQL INSERT cho DocumentTrackingBook với ReferenceTemplateId:
+        
+        INSERT INTO DocumentTrackingBook (
+            DocumentId,
+            TrackingBookId,
+            ReferenceTemplateId,
+            ValueReferenceNumber,
+            CreatedDate,
+            ModifiedDate,
+            CreatedBy,
+            ModifiedBy,
+            IsDeleted
+        ) VALUES (
+            123, -- DocumentId
+            1,   -- TrackingBookId
+            1,   -- ReferenceTemplateId
+            '5/2024/CVD-BTC', -- ValueReferenceNumber (đã được sinh)
+            GETDATE(),
+            GETDATE(),
+            1,   -- CreatedBy
+            1,   -- ModifiedBy
+            0    -- IsDeleted
+        );
+        */
     }
 }

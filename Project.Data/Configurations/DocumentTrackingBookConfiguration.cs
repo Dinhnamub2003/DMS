@@ -29,18 +29,26 @@ namespace Project.Data.Configurations
 
 
             builder.Property(x => x.NumberPage)
-                .IsRequired()
+                .IsRequired(false)
                 .HasDefaultValue(1);
 
             builder.Property(x => x.ArriveNumber)
-                .IsRequired();
+                .IsRequired(false);
 
             builder.Property(x => x.Signer)
                 .IsRequired(false)
                 .HasMaxLength(255);
+                
+            builder.Property(x => x.ValueReferenceNumber)
+                .IsRequired(false)
+                .HasMaxLength(500);
+                
+            builder.Property(x => x.ReferenceTemplateId)
+                .IsRequired(false);
+                
             builder.Property(x => x.ReceiversInfor)
-            .IsRequired(false)
-            .HasMaxLength(500);
+                .IsRequired(false)
+                .HasMaxLength(500);
 
      
 

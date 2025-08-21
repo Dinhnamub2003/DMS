@@ -41,6 +41,10 @@ namespace Project.Data.Configurations
                 .IsRequired(false)
                 .HasMaxLength(100);
 
+            builder.Property(x => x.Signer)
+                .IsRequired(false)
+                .HasMaxLength(200);
+
 
             // Audit Properties
             builder.Property(x => x.CreatedDate)

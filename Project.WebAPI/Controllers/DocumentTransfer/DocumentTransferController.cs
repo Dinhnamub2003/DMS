@@ -29,7 +29,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -57,7 +57,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -79,7 +79,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new

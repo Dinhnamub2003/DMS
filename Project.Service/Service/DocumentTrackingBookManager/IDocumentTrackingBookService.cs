@@ -1,15 +1,16 @@
 ﻿using Project.Data.Entity;
-using Project.Shared.Common;
+using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
+using Project.Shared.Common;
 
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
     public interface IDocumentTrackingBookService
     {
-        //Task<Result<DocumentTrackingBookViewModel>> CreateDocumentTrackingBook(DocumentTrackingBookAddModel documentTrackingBook);
-        //Task<Result<DocumentTrackingBookViewModel>> GetDocumentTrackingBookById(int Id);
 
-        //Task<Result<DocumentTrackingBook>> StoreDocument
+        Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model);
+        Task<Result<bool>> UpdateDocumentTrackingBook(DocumentTrackingBookUpdateModel model);
+        
     }
 }

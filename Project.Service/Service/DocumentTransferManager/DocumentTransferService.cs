@@ -55,6 +55,14 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<List<DocumentTransfer>>.Failure("Document not found");
                 }
+                // Lấy người ký (Signer) từ bảng SignDocument. Ưu tiên bản ghi do chính createdBy tạo; nếu không có thì lấy bản ghi mới nhất theo CreatedDate
+                var signDocument = await unitOfWork.SignDocumentRepository
+                    .GetQuery(sd => sd.DocumentId == documentTransfer.DocumentId)
+                    .Include(sd => sd.User)
+                    .OrderByDescending(sd => sd.CreatedDate)
+                    .FirstOrDefaultAsync();
+                var signerName = signDocument?.User?.FullName ?? "unknown";
+                
                 var documentTransfers = new List<DocumentTransfer>();
                 foreach (var orgId in documentTransfer.OrganizationIds)
                 {
@@ -77,6 +85,7 @@ namespace Project.Service.Service.DocumentTransferManager
                         UserIds = userIds.Any() ? string.Join(",", userIds) : null,
                         DepartmentIds = departmentIds.Any() ? string.Join(",", departmentIds) : null,
                         OrganizationSenderId = documentTransfer.OrganizationSenderId,
+                        Signer = signerName,
                     };
                     unitOfWork.DocumentTransferRepository.Add(document);
                     documentTransfers.Add(document);
@@ -84,6 +93,10 @@ namespace Project.Service.Service.DocumentTransferManager
                     logger.LogInformation("Successfully created document transfer {TransferId} for document {DocumentId} by user {CreatedBy}", document.Id, documentTransfer.DocumentId, createdBy);
                     //Update status
                     await documentStatusManager.UpdateStatusDocument(documentTransfer.DocumentId, DocumentStatus.Published);
+                    // Update document transfer id in document
+                    documentDetails.DocumentTransferId = document.Id;
+                    unitOfWork.DocumentRepository.Update(documentDetails);
+                    await unitOfWork.SaveChangesAsync();
                     // Create notification
                     await notificationService.CreateNotificationAsync(
                         document.CreatedBy,
@@ -275,6 +288,12 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<DocumentTransferViewModel>.Failure("Document not found for the given document transfer ID");
                 }
+
+                // Lấy ValueReferenceNumber từ DocumentTrackingBook theo documentId
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentTransfer.DocumentId && !dtb.IsDeleted)
+                    .FirstOrDefaultAsync();
+                var valueReferenceNumber = documentTrackingBook?.ValueReferenceNumber;
+
                 List<int> UserIds = string.IsNullOrWhiteSpace(documentTransfer.UserIds)
                     ? new List<int>()
                     : documentTransfer.UserIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -289,6 +308,8 @@ namespace Project.Service.Service.DocumentTransferManager
                     OrganizationId = documentTransfer.OrganizationId,
                     Status = documentTransfer.Status,
                     UserIds = UserIds,
+                    Signer = documentTransfer.Signer,
+                    ValueReferenceNumber = valueReferenceNumber,
                     Document = new Document
                     {
                         Id = document.Id,
@@ -297,7 +318,6 @@ namespace Project.Service.Service.DocumentTransferManager
                         Urgency = document.Urgency,
                         Security = document.Security,
                         Type = document.Type,
-
                         ProcessingContent = document.ProcessingContent,
                         ProcessingEndDate = document.ProcessingEndDate
                     }

@@ -73,10 +73,7 @@ namespace Project.Data.Configurations
                 .HasForeignKey(x => x.OrganizationId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasMany(x => x.ReferenceTemplates)
-                .WithOne(x => x.TrackingBook)
-                .HasForeignKey(x => x.TrackingBookId)
-                .OnDelete(DeleteBehavior.Cascade);
+           
 
 
             builder.HasMany(x => x.Followers)

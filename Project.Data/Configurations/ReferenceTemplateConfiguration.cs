@@ -17,10 +17,8 @@ namespace Project.Data.Configurations
                 .IsRequired();
             builder.Property(x => x.TemplateReferenceNumber)
                 .IsRequired();
-            // Foreign Keys
-            builder.Property(x => x.TrackingBookId)
-                .IsRequired();
-
+            // Loại bỏ ValueReferenceNumber và DocumentTrackingBookId - không còn cần thiết
+            
             // Audit Properties
             builder.Property(x => x.CreatedDate)
                 .IsRequired();
@@ -38,15 +36,14 @@ namespace Project.Data.Configurations
             builder.Property(x => x.IsDeleted)
                 .HasDefaultValue(false);
 
-            // Indexes
-            builder.HasIndex(x => new { x.TrackingBookId, x.NumberingType });
+            // Indexes - Cập nhật để chỉ còn NumberingType
             builder.HasIndex(x => x.NumberingType);
-            builder.HasIndex(x => x.TrackingBookId);
+            builder.HasIndex(x => x.CreatedDate);
 
-            // Relationships
-            builder.HasOne(x => x.TrackingBook)
-                .WithMany(x => x.ReferenceTemplates)
-                .HasForeignKey(x => x.TrackingBookId)
+            // Relationships - Cập nhật để liên kết với DocumentTrackingBook (1:N)
+            builder.HasMany(x => x.DocumentTrackingBooks)
+                .WithOne(x => x.ReferenceTemplate)
+                .HasForeignKey(x => x.ReferenceTemplateId)
                 .OnDelete(DeleteBehavior.Restrict);
 
         }

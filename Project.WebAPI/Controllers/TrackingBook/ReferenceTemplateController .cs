@@ -1,60 +1,127 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.ReferenceTemplateManager;
 using Project.Model.Model.ReferenceTemplateModel;
+using Project.Service.Service.Permissons;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.TrackingBook
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ReferenceTemplateController : ControllerBase
+    public class ReferenceTemplateController(
+        IReferenceTemplateService referenceTemplateService, 
+        IPermissionService permissionService) : ControllerBase
     {
-        private readonly IReferenceTemplateService _referenceTemplateService;
-
-        public ReferenceTemplateController(IReferenceTemplateService referenceTemplateService)
+        private int UserId
         {
-            _referenceTemplateService = referenceTemplateService;
+            get
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(claim, out int id) ? id : 0;
+            }
         }
 
-        [HttpPut("tracking-book/{trackingBookId}")]
-        public async Task<IActionResult> UpdateReferenceTemplate(
-            [FromRoute] int trackingBookId,
-            [FromBody] ReferenceTemplateUpdateModel referenceTemplateUpdate)
+    
+
+        /// <summary>
+        /// Sinh mẫu số ký hiệu cho document theo template được chọn
+        /// </summary>
+        /// <param name="documentId">ID của document</param>
+        /// <param name="sequenceNumber">Số thứ tự sẽ được thay thế vào [stt]</param>
+        /// <param name="templateId">ID của mẫu template muốn sử dụng</param>
+        /// <returns>Kết quả sinh số thứ tự</returns>
+        [HttpPost("generate-reference-number")]
+        public async Task<IActionResult> GenerateReferenceNumberByDocument(
+            [FromQuery] int documentId, 
+            [FromQuery] int sequenceNumber, 
+            [FromQuery] int templateId)
         {
-            if (trackingBookId <= 0)
+            // Kiểm tra authentication
+            if (UserId <= 0)
             {
-                return BadRequest(new
+                return StatusCode(StatusCodes.Status401Unauthorized, new
                 {
                     success = false,
-                    message = "ID sổ theo dõi không hợp lệ"
+                    message = "Unauthorized"
                 });
             }
 
-            if (!ModelState.IsValid)
+            // Kiểm tra permission
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
-                return BadRequest(new
+                return StatusCode(StatusCodes.Status403Forbidden, new
                 {
                     success = false,
-                    message = "Dữ liệu đầu vào không hợp lệ",
-                    errors = ModelState
+                    message = "You don't have permission to generate reference number"
                 });
             }
 
-            var result = await _referenceTemplateService.UpdateReferenceTemplateAsync(trackingBookId, referenceTemplateUpdate);
-
-            if (result.IsSuccess)
+            // Validation đầu vào
+            if (documentId <= 0)
             {
-                return Ok(new
+                return StatusCode(StatusCodes.Status400BadRequest, new
                 {
-                    success = true,
-                    message = "Cập nhật mẫu tham chiếu thành công"
+                    success = false,
+                    message = "Document ID không hợp lệ"
                 });
             }
 
-            return BadRequest(new
+            if (sequenceNumber <= 0)
             {
-                success = false,
-                message = result.Error
-            });
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Số thứ tự phải lớn hơn 0"
+                });
+            }
+
+            if (templateId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Template ID không hợp lệ"
+                });
+            }
+
+            try
+            {
+                // Gọi service để sinh số thứ tự
+                var result = await referenceTemplateService.GenerateReferenceNumberByDocumentAsync(
+                    documentId, 
+                    sequenceNumber, 
+                    templateId);
+
+                if (result.IsSuccess)
+                {
+                    return StatusCode(StatusCodes.Status200OK, new
+                    {
+                        success = true,
+                        message = "Sinh số thứ tự thành công",
+                        data = new
+                        {
+
+                            generatedReferenceNumber = result.Data
+                        }
+                    });
+                }
+
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = result.Error
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    success = false,
+                    message = "Có lỗi xảy ra khi sinh số thứ tự",
+                    error = ex.Message
+                });
+            }
         }
     }
 }

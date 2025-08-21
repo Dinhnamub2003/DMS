@@ -104,6 +104,8 @@ namespace Project.Service.Service.DocumentManager
                     document.Id,
                     "Document"
                 );
+
+
                 logger.LogInformation("Successfully added document {DocumentId} for user {UserId}", document.Id, userId);
                 return Result<Document>.Success(document);
             }
@@ -151,7 +153,9 @@ namespace Project.Service.Service.DocumentManager
                 CreatedBy = userId
             };
 
-            unitOfWork.FileUploadRepository.Add(fileUpload);
+                unitOfWork.FileUploadRepository.Add(fileUpload);
+                await unitOfWork.SaveChangesAsync();
+
         }
         public async Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId)
         {
@@ -179,7 +183,9 @@ namespace Project.Service.Service.DocumentManager
                 CreatedBy = userId
             };
 
-            unitOfWork.FileUploadRepository.Add(fileUpload);
+                unitOfWork.FileUploadRepository.Add(fileUpload);
+                await unitOfWork.SaveChangesAsync();
+  
         }
 
 
@@ -224,14 +230,16 @@ namespace Project.Service.Service.DocumentManager
                 unitOfWork.DocumentRepository.Update(document);
                 await unitOfWork.SaveChangesAsync();
 
+  
                 await notificationService.CreateNotificationAsync(
-                    document.CreatedBy,
-                    NotificationType.DocumentDelete,
-                    $"Công văn đã bị xóa: {document.Summary}",
-                    document.CreatedBy,
-                    document.Id,
-                    "Document"
-                );
+                        document.CreatedBy,
+                        NotificationType.DocumentDelete,
+                        $"Công văn đã bị xóa: {document.Summary}",
+                        document.CreatedBy,
+                        document.Id,
+                        "Document"
+                    );
+
                 logger.LogInformation("Successfully deleted document {DocumentId}", documentId);
                 return Result<bool>.Success(true);
             }
@@ -261,6 +269,8 @@ namespace Project.Service.Service.DocumentManager
                     return Result<DocumentGoViewModel>.Failure($"Không tìm thấy công văn {documentId}");
 
                 }
+
+                    
                 var fileUploadViewModels = new List<FileUploadViewModel>();
                 foreach (var file in document.FileUploads)
                 {
@@ -300,6 +310,7 @@ namespace Project.Service.Service.DocumentManager
 
                 var documentViewModel = mapper.Map<DocumentGoViewModel>(document);
                 documentViewModel.FileUploads = fileUploadViewModels;
+
 
               
                 logger.LogInformation("Successfully retrieved document {DocumentId}", documentId);
@@ -393,6 +404,8 @@ namespace Project.Service.Service.DocumentManager
 
                 await unitOfWork.SaveChangesAsync();
 
+            if(existingDocument.Id != 0)
+            {
                 await notificationService.CreateNotificationAsync(
                     userId,
                     NotificationType.DocumentUpdate,
@@ -401,6 +414,8 @@ namespace Project.Service.Service.DocumentManager
                     existingDocument.Id,
                     "Document"
                 );
+                await unitOfWork.SaveChangesAsync();
+               }
                 logger.LogInformation("Successfully updated document {DocumentId} for user {UserId}", document.Id, userId);
                 return Result<bool>.Success(true);
             }

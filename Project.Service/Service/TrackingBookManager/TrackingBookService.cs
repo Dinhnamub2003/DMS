@@ -189,106 +189,10 @@ namespace Project.Service.Service.TrackingBookManager
 
                 if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
                 {
-                    string referenceTemplate = trackingBookAdd.ReferenceTemplate?.TemplateReferenceNumber ?? "";
-                    string valueReferenceTemplate = referenceTemplate;
-
-                    if (!string.IsNullOrWhiteSpace(referenceTemplate))
-                    {
-                        int no = 0;
-                        var categories = trackingBookAdd.TrackingBookCategories ?? new int[0];
-                        var categoryAcronyms = new List<string>();
-
-                        for (int i = 0; i < categories.Length; i++)
-                        {
-                            var category = await _unitOfWork.CategoryRepository.GetQuery()
-                                 .Where(x => x.Id == categories[i])
-                                 .Select(x => x.Acronym)
-                                 .FirstOrDefaultAsync();
-                            if (category != null)
-                            {
-                                categoryAcronyms.Add(category);
-                            }
-
-                            var currentNumber = await _unitOfWork.TrackingBookCategoryRepository.GetQuery()
-                                     .Where(x => x.CategoryId == categories[i] && x.TrackingBook.OrganizationId == trackingBook.OrganizationId)
-                                     .OrderByDescending(x => x.CurrentNumber)
-                                     .Select(x => x.CurrentNumber)
-                                     .FirstOrDefaultAsync();
-
-                            var trackingBookCategory = new TrackingBookCategory
-                            {
-                                CategoryId = categories[i],
-                                TrackingBookId = trackingBookId,
-                                CurrentNumber = currentNumber + 1,
-                            };
-                            _unitOfWork.TrackingBookCategoryRepository.Add(trackingBookCategory);
-                            await _unitOfWork.SaveChangesAsync();
-
-                            var cateTemp = await _unitOfWork.CategoryRepository.GetByIdAsync(categories[i]);
-                            var trackingBookCategoryView = new TrackingBookCategoryViewModel
-                            {
-                                Id = trackingBookCategory.Id,
-                                CategoryId = trackingBookCategory.CategoryId,
-                                TrackingBookId = trackingBookCategory.TrackingBookId,
-                                CurrentNumber = trackingBookCategory.CurrentNumber,
-                                CategoryName = cateTemp?.Name ?? "Chưa xác định",
-                                TrackingBookName = trackingBook.Name
-                            };
-                            trackingBookCategories.Add(trackingBookCategoryView);
-
-                            if (currentNumber + 1 > no)
-                            {
-                                no = currentNumber + 1;
-                            }
-                        }
-                        trackingBookView.TrackingBookCategories = trackingBookCategories;
-
-                        if (referenceTemplate.Contains("[hinhthucvanban]"))
-                        {
-                            string categoryValue = string.Join("/", categoryAcronyms);
-                            valueReferenceTemplate = valueReferenceTemplate.Replace("[hinhthucvanban]", categoryValue);
-                        }
-                        if (referenceTemplate.Contains("[stt]"))
-                        {
-                            if (trackingBookAdd.ReferenceTemplate?.NumberingType == NumberingType.NumberingByRegister)
-                            {
-                                var noMaxTrackingBook = await _unitOfWork.TrackingBookRepository.GetQuery().Where(t => t.Type == TrackingBookType.OutcomingTrackingBook && t.OrganizationId == trackingBook.OrganizationId && !t.IsDeleted && t.EndDate >= DateTime.UtcNow)
-                                    .OrderByDescending(t => t.DisplayOrderNumber)
-                                    .Select(t => t.DisplayOrderNumber)
-                                    .FirstOrDefaultAsync();
-                                no = noMaxTrackingBook;
-                            }
-                            valueReferenceTemplate = valueReferenceTemplate.Replace("[stt]", no.ToString());
-                        }
-                        if (referenceTemplate.Contains("[nam]"))
-                        {
-                            var year = DateTime.UtcNow.Year;
-                            valueReferenceTemplate = valueReferenceTemplate.Replace("[nam]", year.ToString());
-                        }
-                        if (referenceTemplate.Contains("[donvi]"))
-                        {
-                            if (organization != null)
-                            {
-                                string orgInitials = GetInitials(organization.Name);
-                                valueReferenceTemplate = valueReferenceTemplate.Replace("[donvi]", orgInitials);
-                            }
-                        }
-                    }
-
-                    var newReferenceTemplate = new ReferenceTemplate
-                    {
-                        TrackingBookId = trackingBook.Id,
-                        TemplateReferenceNumber = trackingBookAdd.ReferenceTemplate?.TemplateReferenceNumber ?? "",
-                        ValueReferenceNumber = valueReferenceTemplate,
-                        NumberingType = trackingBookAdd.ReferenceTemplate?.NumberingType == NumberingType.NumberingByRegister ? NumberingType.NumberingByRegister : NumberingType.NumberingByRegisterAndDocumentType,
-                        CreatedDate = DateTimeOffset.UtcNow
-                    };
-                    _unitOfWork.ReferenceTemplateRepository.Add(newReferenceTemplate);
-                    await _unitOfWork.SaveChangesAsync();
-                    trackingBookView.TemplateReference = newReferenceTemplate.ValueReferenceNumber;
-                }
-                else
-                {
+                    // Xóa logic tạo ReferenceTemplate vì không còn liên kết trực tiếp với TrackingBook
+                    // ReferenceTemplate sẽ được tạo riêng khi có DocumentTrackingBook
+                    
+                    // Tạo TrackingBookCategory cho OutcomingTrackingBook
                     var categories = trackingBookAdd.TrackingBookCategories ?? new int[0];
                     for (int i = 0; i < categories.Length; i++)
                     {
@@ -306,7 +210,20 @@ namespace Project.Service.Service.TrackingBookManager
                         };
                         _unitOfWork.TrackingBookCategoryRepository.Add(trackingBookCategory);
                         await _unitOfWork.SaveChangesAsync();
+
+                        var cateTemp = await _unitOfWork.CategoryRepository.GetByIdAsync(categories[i]);
+                        var trackingBookCategoryView = new TrackingBookCategoryViewModel
+                        {
+                            Id = trackingBookCategory.Id,
+                            CategoryId = trackingBookCategory.CategoryId,
+                            TrackingBookId = trackingBookCategory.TrackingBookId,
+                            CurrentNumber = trackingBookCategory.CurrentNumber,
+                            CategoryName = cateTemp?.Name ?? "Chưa xác định",
+                            TrackingBookName = trackingBook.Name
+                        };
+                        trackingBookCategories.Add(trackingBookCategoryView);
                     }
+                    trackingBookView.TrackingBookCategories = trackingBookCategories;
                 }
 
                 return Result<TrackingBookViewModel>.Success(trackingBookView);
@@ -643,11 +560,8 @@ namespace Project.Service.Service.TrackingBookManager
                     };
                     if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
                     {
-                        var rf = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
-                            .Where(rt => rt.TrackingBookId == trackingBook.Id)
-                            .FirstOrDefaultAsync();
-
-                        trackingBookView.TemplateReference = rf?.ValueReferenceNumber;
+                        // Không còn ReferenceTemplate trực tiếp với TrackingBook
+                        trackingBookView.TemplateReference = null;
                     }
                     else
                     {
@@ -799,11 +713,8 @@ namespace Project.Service.Service.TrackingBookManager
                 };
                 if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
                 {
-                    var rf = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
-                        .Where(rt => rt.TrackingBookId == trackingBook.Id)
-                        .FirstOrDefaultAsync();
-
-                    trackingBookView.TemplateReference = rf?.ValueReferenceNumber;
+                    // Không còn ReferenceTemplate trực tiếp với TrackingBook
+                    trackingBookView.TemplateReference = null;
                 }
                 else
                 {
