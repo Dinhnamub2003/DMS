@@ -12,12 +12,21 @@ namespace Project.Data.Configurations
             builder.ToTable(TableNames.ReferenceTemplates);
 
             builder.HasKey(x => x.Id);
+            
             // Properties
             builder.Property(x => x.NumberingType)
-                .IsRequired();
+                .IsRequired()
+                .HasConversion<int>();
+                
             builder.Property(x => x.TemplateReferenceNumber)
+                .IsRequired()
+                .HasMaxLength(255);
+            builder.Property(x => x.ValueReferenceNumber)
+                          .IsRequired()
+                          .HasMaxLength(255);
+            // Foreign Key Properties
+            builder.Property(x => x.TrackingBookId)
                 .IsRequired();
-            // Loại bỏ ValueReferenceNumber và DocumentTrackingBookId - không còn cần thiết
             
             // Audit Properties
             builder.Property(x => x.CreatedDate)
@@ -38,13 +47,23 @@ namespace Project.Data.Configurations
 
             // Indexes - Cập nhật để chỉ còn NumberingType
             builder.HasIndex(x => x.NumberingType);
+            builder.HasIndex(x => x.TrackingBookId);
+            builder.HasIndex(x => new { x.TrackingBookId, x.NumberingType });
             builder.HasIndex(x => x.CreatedDate);
+            builder.HasIndex(x => x.ModifiedDate);
 
-            // Relationships - Cập nhật để liên kết với DocumentTrackingBook (1:N)
+            // Relationships
+            // 1. TrackingBook relationship (n-1: nhiều ReferenceTemplate thuộc về 1 TrackingBook)
+            builder.HasOne(x => x.TrackingBook)
+                .WithMany() // TrackingBook không có navigation property cho ReferenceTemplate
+                .HasForeignKey(x => x.TrackingBookId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // 2. DocumentTrackingBook relationship (1:N - 1 ReferenceTemplate có thể được sử dụng bởi nhiều DocumentTrackingBook)
             builder.HasMany(x => x.DocumentTrackingBooks)
                 .WithOne(x => x.ReferenceTemplate)
                 .HasForeignKey(x => x.ReferenceTemplateId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
 
         }
     }

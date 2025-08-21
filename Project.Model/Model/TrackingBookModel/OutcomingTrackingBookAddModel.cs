@@ -24,5 +24,6 @@ namespace Project.Model.Model.TrackingBookModel
         public int[] Administrators { get; set; }
         public int[] Followers { get; set; }
         public int[] TrackingBookCategories { get; set; }
+        public ReferenceTemplateUpdateModel ReferenceTemplate { get; set; }
     }
 }

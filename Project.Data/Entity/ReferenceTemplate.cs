@@ -9,19 +9,29 @@ namespace Project.Data.Entity
 {
     public class ReferenceTemplate : EntityAuditBase<int>
     {
+  
+   
         [Required]
         [StringLength(255)]
         public string TemplateReferenceNumber { get; set; }
 
         [Required]
         public NumberingType NumberingType { get; set; }
-        
-        // Loại bỏ ValueReferenceNumber - sẽ được lưu trong DocumentTrackingBook
-        // Loại bỏ DocumentTrackingBookId - template có thể dùng cho nhiều document
-        
-        // Navigation property để liên kết với DocumentTrackingBook
+
+        [Required]
+        [StringLength(255)]
+        public string ValueReferenceNumber { get; set; }
+        // Foreign Keys
+        public int TrackingBookId { get; set; }
+
+        [ForeignKey("TrackingBookId")]
+        public virtual TrackingBook TrackingBook { get; set; }
+
+
         public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
-        
+
+
+
         /*
         SQL INSERT mới cho ReferenceTemplate (không còn DocumentTrackingBookId):
         

@@ -19,7 +19,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
     public class DocumentTrackingBookService(IUnitOfWork unitOfWork, INotificationService notificationService, IDocumentStatusManager documentStatusManager) : IDocumentTrackingBookService
     {
       
-        public async Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model)
+        public async Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model, int userId)
         {
             try
             {
@@ -40,10 +40,10 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     DocumentId = model.DocumentId,
                     TrackingBookId = model.TrackingBookId,
-                    CreatedBy = model.CreatedBy,
+                    CreatedBy = userId,
                     CreatedDate = DateTime.Now,
                     IsDeleted = false,
-                    ModifiedBy = model.CreatedBy,
+                    ModifiedBy = userId,
                     ModifiedDate = DateTime.Now,
                     NumberPage = model.NumberPage,
                     Signer = document?.DocumentTransfer?.Signer
@@ -54,10 +54,10 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 
 
                     await notificationService.CreateNotificationAsync(
-                        model.CreatedBy,
+                        userId,
                         NotificationType.DocumentUpdate,
                         $"Công văn đã được cập nhật: {document.DocumentName}",
-                        model.CreatedBy,
+                        userId,
                         document.Id,
                         "Document"
                     );

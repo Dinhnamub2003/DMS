@@ -52,7 +52,7 @@ namespace Project.WebAPI.Controllers.Doc
                 });
             }
 
-            var result = await documentTrackingBookService.StoreDocumentGoIntoTrackingBook(model);
+            var result = await documentTrackingBookService.StoreDocumentGoIntoTrackingBook(model, UserId);
             if (result.IsSuccess)
             {
                 return StatusCode(StatusCodes.Status200OK, new

@@ -31,11 +31,11 @@ namespace Project.Data.Entity
 
         [ForeignKey("OrganizationId")]
         public virtual Organization Organization { get; set; }
-        public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
+        public virtual ICollection<ReferenceTemplate> ReferenceTemplates { get; set; } = new List<ReferenceTemplate>();
         public virtual ICollection<Administrator> Administrators { get; set; } = new List<Administrator>();
         public virtual ICollection<Follower> Followers { get; set; } = new List<Follower>();
         public virtual ICollection<TrackingBookCategory> TrackingBookCategories { get; set; } = new List<TrackingBookCategory>();
-
+        public virtual ICollection<DocumentTrackingBook> DocumentTrackingBooks { get; set; } = new List<DocumentTrackingBook>();
         public virtual ICollection<TrackingBookNumber> TrackingBookNumbers { get; set; } = new List<TrackingBookNumber>();
     }
 }

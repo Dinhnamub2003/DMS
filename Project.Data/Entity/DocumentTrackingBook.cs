@@ -26,6 +26,7 @@ namespace Project.Data.Entity
         public virtual Document? Document { get; set; }
         [ForeignKey("TrackingBookId")]
         public virtual TrackingBook? TrackingBook { get; set; }
+
         [ForeignKey("ReferenceTemplateId")]
         public virtual ReferenceTemplate? ReferenceTemplate { get; set; }
     }
