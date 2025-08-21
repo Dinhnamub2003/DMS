@@ -117,7 +117,50 @@ namespace Project.WebAPI.Controllers.Doc
                 message = result.Error
             });
         }
-       
+        [HttpPost("store-document-arrive-into-tracking-book")]
+        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to publish document"
+                });
+            }
+            if (documentId <= 0 || trackingBook <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document id"
+                });
+            }
+            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(documentId, trackingBook, UserId);
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Store document arrive into tracking book successfully",
+                    data = result.Data
+                });
+            }
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
         
     }
 }

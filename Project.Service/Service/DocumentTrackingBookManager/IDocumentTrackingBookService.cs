@@ -17,5 +17,6 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
         //Task<Result<DocumentTrackingBook>> StoreDocument
 		Task<Result<int>> CountByTrackingBookIdAsync(int trackingBookId);
+        Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId);
     }
 }

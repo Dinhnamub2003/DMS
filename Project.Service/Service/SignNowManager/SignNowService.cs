@@ -543,5 +543,39 @@ namespace Project.Service.Service.SignNowManager
                 return Task.FromResult(Result<bool>.Failure($"Error when connect to SignNow: {ex.Message}"));
             }
         }
+
+        /// <summary>
+        /// Lấy tên người ký từ bảng SignDocument theo DocumentId
+        /// </summary>
+        /// <param name="documentId">ID của document</param>
+        /// <returns>Tên người ký</returns>
+        public async Task<Result<string>> GetSignerNameByDocumentIdAsync(int documentId)
+        {
+            try
+            {
+                var signDocument = await _unitOfWork.SignDocumentRepository
+                    .GetQuery()
+                    .Where(sd => sd.DocumentId == documentId && !sd.IsDeleted)
+                    .Include(sd => sd.User)
+                    .FirstOrDefaultAsync();
+
+                if (signDocument == null)
+                {
+                    return Result<string>.Failure("Không tìm thấy thông tin ký cho document này.");
+                }
+
+                if (signDocument.User == null)
+                {
+                    return Result<string>.Failure("Không tìm thấy thông tin người ký.");
+                }
+
+                var signerName = $"{signDocument.User.FirstName} {signDocument.User.LastName}".Trim();
+                return Result<string>.Success(signerName);
+            }
+            catch (Exception ex)
+            {
+                return Result<string>.Failure($"Lỗi khi lấy tên người ký: {ex.Message}");
+            }
+        }
     }
 }

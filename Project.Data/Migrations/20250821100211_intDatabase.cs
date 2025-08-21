@@ -44,6 +44,9 @@ namespace Project.Data.Migrations
                     DocumentId = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     UserIds = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OrganizationSenderId = table.Column<int>(type: "int", nullable: false),
+                    SymbolNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Signer = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -57,7 +60,7 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "EmailRequestQueue",
+                name: "email_request_queue",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -78,11 +81,11 @@ namespace Project.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EmailRequestQueue", x => x.Id);
+                    table.PrimaryKey("PK_email_request_queue", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "EmailTemplate",
+                name: "email_template",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -106,7 +109,7 @@ namespace Project.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EmailTemplate", x => x.Id);
+                    table.PrimaryKey("PK_email_template", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -149,6 +152,26 @@ namespace Project.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_permission", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "reference_templates",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TemplateReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    NumberingType = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_reference_templates", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -444,15 +467,16 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "reference_templates",
+                name: "tracking_book_numbers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    TemplateReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    NumberingType = table.Column<int>(type: "int", nullable: false),
-                    ValueReferenceNumber = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    ExpriedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: true),
+                    Number = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -462,13 +486,13 @@ namespace Project.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_reference_templates", x => x.Id);
+                    table.PrimaryKey("PK_tracking_book_numbers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_reference_templates_tracking_books_TrackingBookId",
+                        name: "FK_tracking_book_numbers_tracking_books_TrackingBookId",
                         column: x => x.TrackingBookId,
                         principalTable: "tracking_books",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -543,6 +567,7 @@ namespace Project.Data.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Summary = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DocumentName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     Urgency = table.Column<int>(type: "int", nullable: false),
                     Security = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
@@ -550,12 +575,10 @@ namespace Project.Data.Migrations
                     ProcessingContent = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     WorkflowId = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    Location = table.Column<int>(type: "int", nullable: false),
-                    SymbolNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CategoryId = table.Column<int>(type: "int", nullable: false),
                     DeptId = table.Column<int>(type: "int", nullable: false),
                     OrganizationId = table.Column<int>(type: "int", nullable: false),
-                    TrackingBookId = table.Column<int>(type: "int", nullable: true),
+                    DocumentTransferId = table.Column<int>(type: "int", nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -579,15 +602,15 @@ namespace Project.Data.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
+                        name: "FK_documents_document_transfers_DocumentTransferId",
+                        column: x => x.DocumentTransferId,
+                        principalTable: "document_transfers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
                         name: "FK_documents_organizations_OrganizationId",
                         column: x => x.OrganizationId,
                         principalTable: "organizations",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_documents_tracking_books_TrackingBookId",
-                        column: x => x.TrackingBookId,
-                        principalTable: "tracking_books",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -850,14 +873,21 @@ namespace Project.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "documents_feedback",
+                name: "document_tracking_books",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Content = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    UserId = table.Column<int>(type: "int", nullable: false),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
+                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
+                    PublishDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ArriveDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    NumberPage = table.Column<int>(type: "int", nullable: true, defaultValue: 1),
+                    Signer = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    ArriveNumber = table.Column<int>(type: "int", nullable: true),
+                    ValueReferenceNumber = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ReferenceTemplateId = table.Column<int>(type: "int", nullable: true),
+                    ReceiversInfor = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -867,47 +897,25 @@ namespace Project.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_documents_feedback", x => x.Id);
+                    table.PrimaryKey("PK_document_tracking_books", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_documents_feedback_documents_DocumentId",
+                        name: "FK_document_tracking_books_documents_DocumentId",
                         column: x => x.DocumentId,
                         principalTable: "documents",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_documents_feedback_user_UserId",
-                        column: x => x.UserId,
-                        principalTable: "user",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "documents_history",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ActionId = table.Column<int>(type: "int", nullable: false),
-                    DocumentId = table.Column<int>(type: "int", nullable: false),
-                    CreatedByName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    ToSomebody = table.Column<string>(type: "NVARCHAR(MAX)", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_documents_history", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_documents_history_documents_DocumentId",
-                        column: x => x.DocumentId,
-                        principalTable: "documents",
+                        name: "FK_document_tracking_books_reference_templates_ReferenceTemplateId",
+                        column: x => x.ReferenceTemplateId,
+                        principalTable: "reference_templates",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_document_tracking_books_tracking_books_TrackingBookId",
+                        column: x => x.TrackingBookId,
+                        principalTable: "tracking_books",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -919,11 +927,9 @@ namespace Project.Data.Migrations
                     DocumentId = table.Column<int>(type: "int", nullable: true),
                     UserId = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    Purpose = table.Column<int>(type: "int", nullable: false),
                     IsViewable = table.Column<bool>(type: "bit", nullable: false),
                     IsEditable = table.Column<bool>(type: "bit", nullable: false),
                     IsDeletable = table.Column<bool>(type: "bit", nullable: false),
-                    request = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -946,46 +952,6 @@ namespace Project.Data.Migrations
                         principalTable: "user",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DocumentTrackingBooks",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    DocumentId = table.Column<int>(type: "int", nullable: false),
-                    TrackingBookId = table.Column<int>(type: "int", nullable: false),
-                    PublishDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    NumberVersion = table.Column<int>(type: "int", nullable: false),
-                    NumberPage = table.Column<int>(type: "int", nullable: false),
-                    Signer = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Organizations = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Departments = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Receivers = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ReferenceTemplate = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    ModifiedBy = table.Column<int>(type: "int", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    DeleteAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DocumentTrackingBooks", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DocumentTrackingBooks_documents_DocumentId",
-                        column: x => x.DocumentId,
-                        principalTable: "documents",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_DocumentTrackingBooks_tracking_books_TrackingBookId",
-                        column: x => x.TrackingBookId,
-                        principalTable: "tracking_books",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1106,9 +1072,13 @@ namespace Project.Data.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    DocumentId = table.Column<int>(type: "int", nullable: true),
-                    DocumentShareId = table.Column<int>(type: "int", nullable: true),
+                    Status = table.Column<int>(type: "int", maxLength: 50, nullable: true),
+                    DocumentName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TargetName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    request = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    DocumentShareId = table.Column<int>(type: "int", nullable: false),
+                    AppUserId = table.Column<int>(type: "int", nullable: true),
                     CreatedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
@@ -1120,22 +1090,16 @@ namespace Project.Data.Migrations
                 {
                     table.PrimaryKey("PK_documents_process", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_documents_process_documents_DocumentId",
-                        column: x => x.DocumentId,
-                        principalTable: "documents",
-                        principalColumn: "Id");
-                    table.ForeignKey(
                         name: "FK_documents_process_documents_shared_DocumentShareId",
                         column: x => x.DocumentShareId,
                         principalTable: "documents_shared",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_documents_process_user_CreatedBy",
-                        column: x => x.CreatedBy,
+                        name: "FK_documents_process_user_AppUserId",
+                        column: x => x.AppUserId,
                         principalTable: "user",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.InsertData(
@@ -1154,8 +1118,8 @@ namespace Project.Data.Migrations
                 columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "Description", "ModifiedBy", "ModifiedDate", "Name", "Status" },
                 values: new object[,]
                 {
-                    { 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Tổ chức A", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Organization A", 1 },
-                    { 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Tổ chức B", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Organization B", 1 }
+                    { 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Đại học FPT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "FPT University", 1 },
+                    { 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Đại học Greenwich", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Greenwich University", 1 }
                 });
 
             migrationBuilder.InsertData(
@@ -1168,7 +1132,7 @@ namespace Project.Data.Migrations
                     { 3, "EDIT_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chỉnh sửa văn bản", "Chỉnh sửa văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 4, "DELETE_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền xóa văn bản", "Xóa văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 5, "SUBMIT_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền trình văn bản lên cấp cao hơn", "Trình văn bản lên cấp cao hơn", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 6, "PROCESS_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền phê duyệt văn bản", "Phê duyệt văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 6, "PROCESS_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền Xử lý văn bản", "Xử lý văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 7, "SIGN_FINAL_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền ký chính văn bản", "Ký chính văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 8, "SIGN_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền ký phụ văn bản", "Ký phụ văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 9, "PUBLISH_DOCUMENT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền ban hành, gửi văn bản", "Ban hành, gửi văn bản", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
@@ -1177,51 +1141,79 @@ namespace Project.Data.Migrations
                     { 12, "EDIT_DOC_BOOK", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chỉnh sửa sổ công văn", "Chỉnh sửa sổ công", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 13, "FOLLOW_DOC_BOOK", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền theo dõi sổ công văn", "Theo dõi sổ công văn", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
                     { 14, "WRITE_DOC_BOOK", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền ghi văn bản vào sổ công văn", "Ghi văn bản vào sổ công văn", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 15, "CREATE_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền tạo mới luồng xử lý", "Tạo mới luồng xử lý", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 16, "EDIT_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chỉnh sửa luồng xử lý", "Chỉnh sửa luồng xử lý", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 17, "VIEW_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền xem luồng xử lý", "Xem luồng xử lý", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 18, "DELETE_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền xóa luồng xử lý", "Xóa luồng xử lý", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 19, "APPLY_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền thực thi luồng xử lý", "Thực thi luồng xử lý", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 20, "DELEGATE_PROCESS", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền ủy quyền cho người dưới mình một cấp", "Ủy quyền cho người dưới mình một cấp", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 21, "INVITE_ORGANIZATION", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền cho phép mời đơn vị khác liên kết", "Cho phép mời đơn vị khác liên kết", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
-                    { 22, "ACCEPT_INVITE", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chấp nhận yêu cầu liên kết đơn vị", "Chấp nhận yêu cầu liên kết đơn vị", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) }
+                    { 15, "VIEW_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền xem luồng quy trình", "Xem luồng quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 16, "APPLY_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền triển khai luồng quy trình", "Triển khai luồng quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 17, "EDIT_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chỉnh sửa luồng quy trình", "Chỉnh sửa luồng quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 18, "DELETE_WORKFLOW", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền xóa luồng quy trình", "Xóa luồng quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 19, "CREATE_BPMN", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền tạo mới biểu đồ quy trình", "Tạo mới biểu đồ quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 20, "EDIT_BPMN", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chỉnh sửa biểu đồ quy trình", "Chỉnh sửa biểu đồ quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 21, "DELETE_BPMN", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền xóa biểu đồ quy trình", "Xóa biểu đồ quy trình", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 22, "DELEGATE_PROCESS", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền ủy quyền cho người dưới mình một cấp", "Ủy quyền cho người dưới mình một cấp", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 23, "INVITE_ORGANIZATION", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền cho phép mời đơn vị khác liên kết", "Cho phép mời đơn vị khác liên kết", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) },
+                    { 24, "ACCEPT_INVITE", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Quyền chấp nhận yêu cầu liên kết đơn vị", "Chấp nhận yêu cầu liên kết đơn vị", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)) }
                 });
+
+            migrationBuilder.InsertData(
+                table: "sign_now_accounts",
+                columns: new[] { "Id", "AuthorizationCode", "CreatedBy", "CreatedDate", "DeleteAt", "ModifiedBy", "ModifiedDate", "OrganizationId", "Password", "UserName" },
+                values: new object[] { 1, "MDYxMTczNjY5MDU2YjA0ZmI3OGQ0ZTdlYzQzMjc4ZjU6MmIyMmI5ZmZlYjdhMDY3ZmE1ODVmYTRiOTg0N2ZjZWI=", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 533, DateTimeKind.Unspecified).AddTicks(88), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 533, DateTimeKind.Unspecified).AddTicks(89), new TimeSpan(0, 0, 0, 0, 0)), 1, "Nam@18092003", "namqdhe176026@fpt.edu.vn" });
 
             migrationBuilder.InsertData(
                 table: "departments",
                 columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "Description", "ModifiedBy", "ModifiedDate", "Name", "OrganizationId", "Status" },
                 values: new object[,]
                 {
-                    { 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban A", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Department A", 1, 1 },
-                    { 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban B", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Department B", 1, 1 },
-                    { 3, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban C", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "Department C", 2, 1 }
+                    { 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban ALPHA - FPT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ALPHA", 1, 1 },
+                    { 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban BETA - FPT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "BETA", 1, 1 },
+                    { 3, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban DELTA - FPT", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DELTA", 1, 1 },
+                    { 4, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban ALPHA - Greenwich", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ALPHA", 2, 1 },
+                    { 5, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban BETA - Greenwich", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "BETA", 2, 1 },
+                    { 6, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Phòng ban DELTA - Greenwich", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DELTA", 2, 1 }
                 });
 
             migrationBuilder.InsertData(
+                table: "organization_links",
+                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "LinkDate", "ModifiedBy", "ModifiedDate", "Organization1Id", "Organization2Id", "TerminatedDate" },
+                values: new object[] { 1, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9797), new TimeSpan(0, 0, 0, 0, 0)), null, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9797), new TimeSpan(0, 0, 0, 0, 0)), 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9797), new TimeSpan(0, 0, 0, 0, 0)), 1, 2, null });
+
+            migrationBuilder.InsertData(
                 table: "role",
-                columns: new[] { "Id", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "Description", "DisplayName", "ModifiedBy", "ModifiedDate", "Name", "NormalizedName", "OrganizationId" },
+                columns: new[] { "Id", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "Description", "DisplayName", "IsCustom", "ModifiedBy", "ModifiedDate", "Name", "NormalizedName", "OrganizationId" },
                 values: new object[,]
                 {
-                    { 1, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Trưởng đơn vị", "Trưởng đơn vị", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ORG_LEADER", null, 1 },
-                    { 3, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Trưởng phòng ban", "Trưởng phòng ban", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DEPT_LEADER", null, 1 },
-                    { 6, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Chuyên viên", "Chuyên viên", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DOC_HANDLER", null, 1 },
-                    { 7, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Văn thư", "Văn thư", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DOC_OFFICER", null, 1 },
-                    { 8, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Admin đơn vị", "Admin đơn vị", 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN_ORG", null, 1 }
+                    { 1, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Trưởng đơn vị", "Trưởng đơn vị", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ORG_LEADER", null, 1 },
+                    { 2, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Trưởng phòng ban", "Trưởng phòng ban", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DEPT_LEADER", null, 1 },
+                    { 3, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Chuyên viên", "Chuyên viên", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DOC_HANDLER", null, 1 },
+                    { 4, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Văn thư", "Văn thư", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DOC_OFFICER", null, 1 },
+                    { 5, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Admin đơn vị", "Admin đơn vị", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN_ORG", null, 1 },
+                    { 6, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Trưởng đơn vị", "Trưởng đơn vị", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ORG_LEADER", null, 2 },
+                    { 7, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Trưởng phòng ban", "Trưởng phòng ban", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DEPT_LEADER", null, 2 },
+                    { 8, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Chuyên viên", "Chuyên viên", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DOC_HANDLER", null, 2 },
+                    { 9, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Văn thư", "Văn thư", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "DOC_OFFICER", null, 2 },
+                    { 10, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Admin đơn vị", "Admin đơn vị", true, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "ADMIN_ORG", null, 2 }
                 });
 
             migrationBuilder.InsertData(
                 table: "tracking_books",
                 columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DisplayOrderNumber", "EndDate", "ModifiedBy", "ModifiedDate", "Name", "OrganizationId", "ResetBook", "StartDate", "StartNumber", "Status", "Type" },
-                values: new object[] { 1, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7921), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(2025, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7932), new TimeSpan(0, 0, 0, 0, 0)), "Sổ công văn đến năm 2025", 1, false, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 2, 1 });
+                values: new object[,]
+                {
+                    { 1, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9531), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(2025, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9557), new TimeSpan(0, 0, 0, 0, 0)), "Sổ công văn đến năm 2025 - FPT University", 1, false, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 2, 1 },
+                    { 2, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9563), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(2025, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9564), new TimeSpan(0, 0, 0, 0, 0)), "Sổ công văn đi năm 2025 - FPT University", 1, false, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 2, 2 },
+                    { 3, 18, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9569), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(2025, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), 18, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9570), new TimeSpan(0, 0, 0, 0, 0)), "Sổ công văn đến năm 2025 - Greenwich University", 2, false, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 2, 1 }
+                });
 
             migrationBuilder.InsertData(
                 table: "categories",
                 columns: new[] { "Id", "Acronym", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Description", "ModifiedBy", "ModifiedDate", "Name", "Status" },
                 values: new object[,]
                 {
-                    { 1, "CA", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7707), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục A", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7707), new TimeSpan(0, 0, 0, 0, 0)), "Category A", 1 },
-                    { 2, "CB", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7707), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Danh mục B", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7707), new TimeSpan(0, 0, 0, 0, 0)), "Category B", 1 },
-                    { 3, "CC", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7707), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "Danh mục C", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(7707), new TimeSpan(0, 0, 0, 0, 0)), "Category C", 1 }
+                    { 1, "CVĐ", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "Công văn từ cơ quan cấp trên hoặc đơn vị khác gửi đến", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), "Công văn đến", 1 },
+                    { 2, "CVD", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "Công văn do đơn vị soạn thảo và gửi đi", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), "Công văn đi", 1 },
+                    { 3, "BC", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "Báo cáo định kỳ hoặc đột xuất của các phòng ban", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), "Báo cáo", 1 },
+                    { 4, "CVĐ", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "Công văn từ cơ quan cấp trên hoặc đơn vị khác gửi đến", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), "Công văn đến", 1 },
+                    { 5, "CVD", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "Công văn do đơn vị soạn thảo và gửi đi", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), "Công văn đi", 1 },
+                    { 6, "BC", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "Báo cáo định kỳ hoặc đột xuất của các phòng ban", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9106), new TimeSpan(0, 0, 0, 0, 0)), "Báo cáo", 1 }
                 });
 
             migrationBuilder.InsertData(
@@ -1239,23 +1231,52 @@ namespace Project.Data.Migrations
                     { 8, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 20, "DELEGATE_PROCESS", 1, "ORG_LEADER" },
                     { 9, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 21, "INVITE_ORGANIZATION", 1, "ORG_LEADER" },
                     { 10, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 22, "ACCEPT_INVITE", 1, "ORG_LEADER" },
-                    { 17, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 18, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 19, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 20, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 21, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 22, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 6, "PROCESS_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 23, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 8, "SIGN_DOCUMENT", 3, "DEPT_LEADER" },
-                    { 34, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 6, "DOC_HANDLER" },
-                    { 35, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 6, "DOC_HANDLER" },
-                    { 36, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 6, "DOC_HANDLER" },
-                    { 37, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 6, "DOC_HANDLER" },
-                    { 38, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 6, "DOC_HANDLER" },
-                    { 39, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 9, "PUBLISH_DOCUMENT", 7, "DOC_OFFICER" },
-                    { 40, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 10, "CREATE_DOC_BOOK", 7, "DOC_OFFICER" },
-                    { 41, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 11, "VIEW_DOC_BOOK", 7, "DOC_OFFICER" },
-                    { 42, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 12, "EDIT_DOC_BOOK", 7, "DOC_OFFICER" },
-                    { 43, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 14, "WRITE_DOC_BOOK", 7, "DOC_OFFICER" }
+                    { 11, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 12, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 13, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 14, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 15, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 16, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 6, "PROCESS_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 17, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 8, "SIGN_DOCUMENT", 2, "DEPT_LEADER" },
+                    { 18, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 3, "DOC_HANDLER" },
+                    { 19, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 3, "DOC_HANDLER" },
+                    { 20, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 3, "DOC_HANDLER" },
+                    { 21, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 3, "DOC_HANDLER" },
+                    { 22, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 3, "DOC_HANDLER" },
+                    { 23, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 6, "PROCESS_DOCUMENT", 3, "DOC_HANDLER" },
+                    { 24, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 9, "PUBLISH_DOCUMENT", 4, "DOC_OFFICER" },
+                    { 25, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 10, "CREATE_DOC_BOOK", 4, "DOC_OFFICER" },
+                    { 26, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 11, "VIEW_DOC_BOOK", 4, "DOC_OFFICER" },
+                    { 27, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 12, "EDIT_DOC_BOOK", 4, "DOC_OFFICER" },
+                    { 28, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 14, "WRITE_DOC_BOOK", 4, "DOC_OFFICER" },
+                    { 29, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 6, "ORG_LEADER" },
+                    { 30, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 6, "ORG_LEADER" },
+                    { 31, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 6, "ORG_LEADER" },
+                    { 32, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 6, "ORG_LEADER" },
+                    { 33, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 6, "ORG_LEADER" },
+                    { 34, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 6, "PROCESS_DOCUMENT", 6, "ORG_LEADER" },
+                    { 35, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 7, "SIGN_FINAL_DOCUMENT", 6, "ORG_LEADER" },
+                    { 36, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 20, "DELEGATE_PROCESS", 6, "ORG_LEADER" },
+                    { 37, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 21, "INVITE_ORGANIZATION", 6, "ORG_LEADER" },
+                    { 38, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 22, "ACCEPT_INVITE", 6, "ORG_LEADER" },
+                    { 39, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 40, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 41, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 42, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 43, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 44, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 6, "PROCESS_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 45, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 8, "SIGN_DOCUMENT", 7, "DEPT_LEADER" },
+                    { 46, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "CREATE_DOCUMENT", 8, "DOC_HANDLER" },
+                    { 47, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "VIEW_DOCUMENT", 8, "DOC_HANDLER" },
+                    { 48, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 3, "EDIT_DOCUMENT", 8, "DOC_HANDLER" },
+                    { 49, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 4, "DELETE_DOCUMENT", 8, "DOC_HANDLER" },
+                    { 50, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 5, "SUBMIT_DOCUMENT", 8, "DOC_HANDLER" },
+                    { 51, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 6, "PROCESS_DOCUMENT", 8, "DOC_HANDLER" },
+                    { 52, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 9, "PUBLISH_DOCUMENT", 9, "DOC_OFFICER" },
+                    { 53, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 10, "CREATE_DOC_BOOK", 9, "DOC_OFFICER" },
+                    { 54, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 11, "VIEW_DOC_BOOK", 9, "DOC_OFFICER" },
+                    { 55, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 12, "EDIT_DOC_BOOK", 9, "DOC_OFFICER" },
+                    { 56, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 14, "WRITE_DOC_BOOK", 9, "DOC_OFFICER" }
                 });
 
             migrationBuilder.InsertData(
@@ -1263,93 +1284,122 @@ namespace Project.Data.Migrations
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
                 values: new object[,]
                 {
-                    { 1, 0, "https://via.placeholder.com/150/1.jpg", "0cf6f3d9-1b0c-4ea3-9071-17ba1d5b06df", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "truongkunnn1@gmail.com", true, "Nguyễn Văn", true, "Minh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "TRUONGKUNNN1@GMAIL.COM", "TRUONG.DONVI", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234567", true, 1, "0d181555-f0c7-4852-ab83-f5299f44aa31", 1, false, "truong.donvi" },
-                    { 2, 0, "https://via.placeholder.com/150/17.jpg", "946d87c7-bebe-4660-ac30-0cd36d8c85ce", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1977, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "kibyhunter99@gmail.com", true, "Nguyễn Văn", true, "Trường", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "KIBYHUNTER99@GMAIL.COM", "TRUONG.DONVI2", 2, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234554", true, 1, "0646f809-0a71-4fa2-a03a-975b8cd52fc0", 1, false, "truong.donvi2" },
-                    { 3, 0, "https://via.placeholder.com/150/3.jpg", "8ffade26-0f5c-4001-9a5b-481c6bea83f7", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1978, 11, 8, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.a@company.vn", true, "Lê Văn", true, "Đức", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.A@COMPANY.VN", "TRUONG.PHONGBAN.A", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234569", true, 3, "eafce867-285a-453b-bf62-2afc7dc1b70f", 1, false, "truong.phongban.a" }
+                    { 1, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "5859048d-0a1a-45f6-a88c-9752459b5031", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1975, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "truongkunnn1@gmail.com", true, "Nguyễn Văn", true, "An", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "TRUONGKUNNN1@GMAIL.COM", "ORG.LEADER.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234567", true, 1, "a63cda5c-206e-487e-90ca-dc45ca44328d", 1, false, "org.leader.fpt" },
+                    { 2, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "b6e64596-c7a3-4690-8ec9-e2005f2f3b80", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1978, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept.leader.alpha@fpt.edu.vn", true, "Trần Văn", true, "Bình", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DEPT.LEADER.ALPHA@FPT.EDU.VN", "DEPT.LEADER.ALPHA.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234568", true, 2, "008a560a-fc97-418f-addd-69417ef9132b", 1, false, "dept.leader.alpha.fpt" }
                 });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 4, 0, "https://via.placeholder.com/150/4.jpg", "0bd18940-17f6-4c45-bdf3-c3fe3f3fe59a", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1982, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.b@company.vn", true, "Phạm Thị", "Lan", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.B@COMPANY.VN", "TRUONG.PHONGBAN.B", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234570", true, 3, "38f13062-cce2-4889-88f5-caa8edeb7854", 1, false, "truong.phongban.b" });
+                values: new object[] { 3, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "f6483110-1206-43a1-8bbb-120f14813b85", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1979, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept.leader.beta@fpt.edu.vn", true, "Trần Văn", "Cường", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DEPT.LEADER.BETA@FPT.EDU.VN", "DEPT.LEADER.BETA.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234569", true, 2, "83d125f6-818a-4cda-afc3-35cc85e7ab12", 1, false, "dept.leader.beta.fpt" });
+
+            migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
+                values: new object[] { 4, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "f854fb4b-80c8-46ad-becb-1bb7138083b1", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1980, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept.leader.delta@fpt.edu.vn", true, "Trần Văn", true, "Dũng", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DEPT.LEADER.DELTA@FPT.EDU.VN", "DEPT.LEADER.DELTA.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "09012345610", true, 2, "70070904-52a8-42d8-b5c7-ce9505ab37c1", 1, false, "dept.leader.delta.fpt" });
+
+            migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
+                values: new object[] { 5, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "55582608-f6db-48ea-b8bd-f1d81c8b1313", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1985, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.alpha.1@fpt.edu.vn", true, "Lê Thị", "Hương", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.ALPHA.1@FPT.EDU.VN", "HANDLER.ALPHA.1.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234570", true, 3, "a5c0d708-69a7-4a94-a9b7-708973efe158", 1, false, "handler.alpha.1.fpt" });
+
+            migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
+                values: new object[] { 6, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "fb31c5df-0e66-48d9-ac56-1e318319476b", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1986, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.alpha.2@fpt.edu.vn", true, "Lê Thị", true, "Lan", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.ALPHA.2@FPT.EDU.VN", "HANDLER.ALPHA.2.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234571", true, 3, "1a2b4872-5da5-4f7d-97db-c095b051c5c0", 1, false, "handler.alpha.2.fpt" });
+
+            migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
+                values: new object[] { 7, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "7249573f-bdf7-4f2f-bf6c-0baad5ce37d3", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1985, 2, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.beta.1@fpt.edu.vn", true, "Lê Thị", "Mai", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.BETA.1@FPT.EDU.VN", "HANDLER.BETA.1.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234572", true, 3, "a0b65213-3747-4862-adf3-66bfdf00ad7b", 1, false, "handler.beta.1.fpt" });
+
+            migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
+                values: new object[] { 8, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "635791f6-1cf9-41c9-82a9-d87aa1d60b0c", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1986, 2, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.beta.2@fpt.edu.vn", true, "Lê Thị", true, "Nga", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.BETA.2@FPT.EDU.VN", "HANDLER.BETA.2.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234573", true, 3, "5a90e4b1-ed1f-48d2-be52-31747000f075", 1, false, "handler.beta.2.fpt" });
+
+            migrationBuilder.InsertData(
+                table: "user",
+                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
+                values: new object[] { 9, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "6f60f270-fd74-4e9e-83a5-1b84f766afb6", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1985, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.delta.1@fpt.edu.vn", true, "Lê Thị", "Oanh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.DELTA.1@FPT.EDU.VN", "HANDLER.DELTA.1.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234574", true, 3, "4bd1ebe6-24e8-4824-8b0a-65e177f3b6a1", 1, false, "handler.delta.1.fpt" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
                 values: new object[,]
                 {
-                    { 5, 0, "https://via.placeholder.com/150/5.jpg", "f8af1948-3752-4a3d-af59-4b7aa1ac5ac4", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1985, 9, 18, 0, 0, 0, 0, DateTimeKind.Unspecified), "truong.phongban.c@company.vn", true, "Hoàng Văn", true, "Tùng", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "TRUONG.PHONGBAN.C@COMPANY.VN", "TRUONG.PHONGBAN.C", 2, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234571", true, 3, "cfddc25e-d560-4e49-9eb9-3e97d8de16af", 1, false, "truong.phongban.c" },
-                    { 6, 0, "https://via.placeholder.com/150/6.jpg", "2603891d-b838-4f74-8213-6c523733ec82", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1992, 8, 7, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a1@company.vn", true, "Ngô Văn", true, "Thành", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A1@COMPANY.VN", "CHUYENVIEN.A1", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234572", true, 6, "38d3e156-9239-4549-aa7b-a2eae100e17b", 1, false, "chuyenvien.a1" }
+                    { 10, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "8436b566-a378-4d68-9d17-b5dc3fe696ea", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1986, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.delta.2@fpt.edu.vn", true, "Lê Thị", true, "Phương", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.DELTA.2@FPT.EDU.VN", "HANDLER.DELTA.2.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234575", true, 3, "a431c884-0a6d-41e1-9ecc-2c6a85e2692f", 1, false, "handler.delta.2.fpt" },
+                    { 11, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "1cba76fe-d9d9-4cb6-8921-0663a6581226", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1980, 5, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "doc.officer@fpt.edu.vn", true, "Phạm Văn", true, "Thành", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DOC.OFFICER@FPT.EDU.VN", "DOC.OFFICER.FPT", 1, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234580", true, 4, "430f345e-389a-4ae3-937a-46a3ae4627c0", 1, false, "doc.officer.fpt" },
+                    { 12, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "44f7011b-a6a4-4825-b63a-758f50677367", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 4, new DateTime(1973, 8, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "kibyhunter99@gmail.com", true, "Hoàng Văn", true, "Minh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "KIBYHUNTER99@GMAIL.COM", "ORG.LEADER.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234590", true, 6, "290109f3-808f-405a-ad4f-c0dd48b0974d", 1, false, "org.leader.greenwich" }
                 });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 7, 0, "https://via.placeholder.com/150/7.jpg", "eeab376b-661c-4466-95ab-cc1befb3c064", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1993, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a2@company.vn", true, "Đinh Thị", "Linh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A2@COMPANY.VN", "CHUYENVIEN.A2", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234573", true, 6, "b4e9da79-ebfe-4e65-ab61-09a88f7a04d4", 1, false, "chuyenvien.a2" });
+                values: new object[] { 13, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "c9a8104f-d756-4eb3-9a80-3e3b1f597b22", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 4, new DateTime(1979, 4, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept.leader.alpha@greenwich.edu.vn", true, "Vũ Thị", "Hà", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DEPT.LEADER.ALPHA@GREENWICH.EDU.VN", "DEPT.LEADER.ALPHA.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234591", true, 7, "79bc5718-a0a9-4bc9-9c04-0ca3066fff6e", 1, false, "dept.leader.alpha.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 8, 0, "https://via.placeholder.com/150/8.jpg", "ed488baf-10d3-4d49-87e3-8f7b3143ef7b", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1991, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.a3@company.vn", true, "Lê Văn", true, "Quang", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.A3@COMPANY.VN", "CHUYENVIEN.A3", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234574", true, 6, "43874152-2ec1-42fd-8e69-ab66aca3575e", 1, false, "chuyenvien.a3" });
+                values: new object[] { 14, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "b9f28f0d-7be1-4995-8a8d-d14f1cb7a231", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 5, new DateTime(1980, 4, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept.leader.beta@greenwich.edu.vn", true, "Vũ Thị", true, "Khang", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DEPT.LEADER.BETA@GREENWICH.EDU.VN", "DEPT.LEADER.BETA.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234592", true, 7, "4c4cf03c-41d0-4629-bb88-e7110ddc3475", 1, false, "dept.leader.beta.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 9, 0, "https://via.placeholder.com/150/9.jpg", "64d70c0a-7a7d-436b-b4cc-f7a8814d7a11", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1994, 1, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b1@company.vn", true, "Cao Thị", "Hương", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B1@COMPANY.VN", "CHUYENVIEN.B1", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234575", true, 6, "ed1b5789-b37a-4dc2-90b7-410ed18e6872", 1, false, "chuyenvien.b1" });
+                values: new object[] { 15, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "6ca4756a-d5b9-49ad-adf5-756743764ad9", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 6, new DateTime(1981, 4, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "dept.leader.delta@greenwich.edu.vn", true, "Vũ Thị", "Linh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DEPT.LEADER.DELTA@GREENWICH.EDU.VN", "DEPT.LEADER.DELTA.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234593", true, 7, "1de07282-d8d9-4bb5-8392-790532f637c1", 1, false, "dept.leader.delta.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 10, 0, "https://via.placeholder.com/150/10.jpg", "942e1b80-6c16-4223-8d2e-47ad5a025810", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1989, 7, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b2@company.vn", true, "Tô Văn", true, "Bình", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B2@COMPANY.VN", "CHUYENVIEN.B2", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234576", true, 6, "914231e3-b5c9-471b-912f-94f6c6fdd59a", 1, false, "chuyenvien.b2" });
+                values: new object[] { 16, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "80793872-6a96-4647-a38b-910cbb874bb1", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 4, new DateTime(1986, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.alpha.1@greenwich.edu.vn", true, "Đặng Văn", true, "Quân", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.ALPHA.1@GREENWICH.EDU.VN", "HANDLER.ALPHA.1.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "090123460", true, 8, "a6db6ef5-ecec-4817-93fd-3e64a4bba49b", 1, false, "handler.alpha.1.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 11, 0, "https://via.placeholder.com/150/11.jpg", "e5d47491-32d8-4335-8086-c6a46604b26c", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1986, 3, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.b3@company.vn", true, "Dương Thị", "Thu", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.B3@COMPANY.VN", "CHUYENVIEN.B3", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234577", true, 6, "f3029ec5-3081-425d-bde8-d7a3ad1662fe", 1, false, "chuyenvien.b3" });
+                values: new object[] { 17, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "479f7add-2959-4e85-978e-f45b9d0c3181", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 4, new DateTime(1987, 2, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.alpha.2@greenwich.edu.vn", true, "Đặng Văn", "Rồng", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.ALPHA.2@GREENWICH.EDU.VN", "HANDLER.ALPHA.2.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "090123461", true, 8, "7286f32d-f8f4-4e79-8600-c03a4bfe9a7c", 1, false, "handler.alpha.2.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 12, 0, "https://via.placeholder.com/150/12.jpg", "d6a2b5c0-b93d-49c7-b297-05be8aa4d241", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1990, 4, 20, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.c1@company.vn", true, "Nguyễn Văn", true, "An", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.C1@COMPANY.VN", "CHUYENVIEN.C1", 2, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234578", true, 6, "55bb51cf-0842-4dc4-94f8-dad84fb3288e", 1, false, "chuyenvien.c1" });
+                values: new object[] { 18, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "77a8c6f2-3095-4340-8cdb-eb886da9cfa1", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 5, new DateTime(1986, 3, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.beta.1@greenwich.edu.vn", true, "Đặng Văn", true, "Sơn", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.BETA.1@GREENWICH.EDU.VN", "HANDLER.BETA.1.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "090123462", true, 8, "b0d79446-15e0-41f4-86fe-6b56935889dd", 1, false, "handler.beta.1.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 13, 0, "https://via.placeholder.com/150/13.jpg", "23e646da-7e71-46e7-b5af-995c9c915a55", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1995, 11, 5, 0, 0, 0, 0, DateTimeKind.Unspecified), "chuyenvien.c2@company.vn", true, "Trần Thị", "Bình", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "CHUYENVIEN.C2@COMPANY.VN", "CHUYENVIEN.C2", 2, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234579", true, 6, "6425fdd8-7e0b-4b49-ad8a-6db2da0d62c5", 1, false, "chuyenvien.c2" });
+                values: new object[] { 19, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "744744b7-5100-4fda-8f72-c82552831848", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 5, new DateTime(1987, 3, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.beta.2@greenwich.edu.vn", true, "Đặng Văn", "Tâm", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.BETA.2@GREENWICH.EDU.VN", "HANDLER.BETA.2.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "090123463", true, 8, "7c837ff9-be73-46a8-8fba-f45f4b0797f6", 1, false, "handler.beta.2.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 14, 0, "https://via.placeholder.com/150/14.jpg", "7877e95b-5a4d-4130-9922-f12210e065f2", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new DateTime(1988, 2, 22, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org1@company.vn", true, "Lý Văn", true, "Hùng", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG1@COMPANY.VN", "VANTHU.ORG1", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234580", true, 7, "9427cc31-1f3d-46ec-903f-1def3a14437f", 1, false, "vanthu.org1" });
+                values: new object[] { 20, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "5be94266-02a4-4a5f-8599-7e6c4726f1a3", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 6, new DateTime(1986, 4, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.delta.1@greenwich.edu.vn", true, "Đặng Văn", true, "Uyên", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.DELTA.1@GREENWICH.EDU.VN", "HANDLER.DELTA.1.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "090123464", true, 8, "823017e8-37a7-4057-a96c-fbc62f6ab84e", 1, false, "handler.delta.1.greenwich" });
 
             migrationBuilder.InsertData(
                 table: "user",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 15, 0, "https://via.placeholder.com/150/15.jpg", "44d38378-5bcd-4faa-9d3d-aa7f277ec418", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new DateTime(1991, 7, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org1.2@company.vn", true, "Nguyễn Thị", "Ngọc", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG1.2@COMPANY.VN", "VANTHU.ORG1.2", 1, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234581", true, 7, "cb277c21-e4c3-44ee-8d01-6b11c0448325", 1, false, "vanthu.org1.2" });
-
-            migrationBuilder.InsertData(
-                table: "user",
-                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 16, 0, "https://via.placeholder.com/150/16.jpg", "d73e1549-9caa-4d2d-af62-930a3c437cff", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1987, 9, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org2@company.vn", true, "Phạm Văn", true, "Đạt", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG2@COMPANY.VN", "VANTHU.ORG2", 2, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234582", true, 7, "0d573c78-e20c-489c-9959-ad9c63a28f51", 1, false, "vanthu.org2" });
-
-            migrationBuilder.InsertData(
-                table: "user",
-                columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Dob", "Email", "EmailConfirmed", "FirstName", "LastName", "LockoutEnabled", "LockoutEnd", "ModifiedBy", "ModifiedDate", "NormalizedEmail", "NormalizedUserName", "OrganizationId", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "RoleId", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { 17, 0, "https://via.placeholder.com/150/18.jpg", "34a73e60-3c8b-4021-af61-3023fb5096bc", 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new DateTime(1993, 3, 19, 0, 0, 0, 0, DateTimeKind.Unspecified), "vanthu.org2.2@company.vn", true, "Vũ Thị", "Thanh", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 14, 51, 39, 12, DateTimeKind.Unspecified).AddTicks(8009), new TimeSpan(0, 0, 0, 0, 0)), "VANTHU.ORG2.2@COMPANY.VN", "VANTHU.ORG2.2", 2, "AQAAAAIAAYagAAAAEAwo+zyJCKE5G+VZW+oRH3oDOy5UCl/n/AmnYQiqnLx+h11ZphBWmC5D/yjxzF4y4w==", "0901234583", true, 7, "21563682-3f5e-469e-9e9b-c1eda46fdb2a", 1, false, "vanthu.org2.2" });
+                values: new object[,]
+                {
+                    { 21, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "2d31461c-a1fa-4e90-b04a-4333e196cb8f", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 6, new DateTime(1987, 4, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), "handler.delta.2@greenwich.edu.vn", true, "Đặng Văn", "Vân", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "HANDLER.DELTA.2@GREENWICH.EDU.VN", "HANDLER.DELTA.2.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "090123465", true, 8, "cf628525-7196-4d7c-9746-24b574bcf827", 1, false, "handler.delta.2.greenwich" },
+                    { 22, 0, "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg", "cd8b2455-00bb-4164-b3d7-961ffd5c0ee2", 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), null, 4, new DateTime(1982, 7, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "doc.officer@greenwich.edu.vn", true, "Cao Thị", "Hương", false, null, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 10, 2, 10, 461, DateTimeKind.Unspecified).AddTicks(3217), new TimeSpan(0, 0, 0, 0, 0)), "DOC.OFFICER@GREENWICH.EDU.VN", "DOC.OFFICER.GREENWICH", 2, "AQAAAAIAAYagAAAAEEPOCJG3XncIyWy79q4ejP/xgqX3USBsh3Gdi0s8aHLo18g8CAXKYd9zOpmSzOjnYQ==", "0901234610", true, 9, "90e4e439-3d94-4c90-9a36-000df9e96b1a", 1, false, "doc.officer.greenwich" }
+                });
 
             migrationBuilder.InsertData(
                 table: "documents",
-                columns: new[] { "Id", "CategoryId", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "Location", "ModifiedBy", "ModifiedDate", "OrganizationId", "ProcessingContent", "ProcessingEndDate", "Security", "Status", "Summary", "SymbolNumber", "TrackingBookId", "Type", "Urgency", "WorkflowId" },
+                columns: new[] { "Id", "CategoryId", "CreatedBy", "CreatedDate", "DeleteAt", "DeptId", "DocumentName", "DocumentTransferId", "ModifiedBy", "ModifiedDate", "OrganizationId", "ProcessingContent", "ProcessingEndDate", "Security", "Status", "Summary", "Type", "Urgency", "WorkflowId" },
                 values: new object[,]
                 {
-                    { 1, 1, 1, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 1, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 1", new DateTime(2025, 8, 19, 21, 51, 39, 73, DateTimeKind.Local).AddTicks(7833), 1, 0, "Document A", "DOC-001", null, 1, 1, 0 },
-                    { 2, 2, 1, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, 2, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 2", new DateTime(2025, 8, 15, 21, 51, 39, 73, DateTimeKind.Local).AddTicks(7862), 2, 0, "Document B", "DOC-002", null, 2, 2, 0 }
+                    { 1, 1, 7, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 1, null, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 1 - FPT University", new DateTime(2025, 8, 28, 17, 2, 10, 532, DateTimeKind.Local).AddTicks(9364), 1, 0, "Document A - FPT University", 1, 1, 0 },
+                    { 2, 2, 2, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 2, null, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 1, "ProcessingContent Demo 2 - FPT University", new DateTime(2025, 8, 24, 17, 2, 10, 532, DateTimeKind.Local).AddTicks(9418), 2, 0, "Document B - FPT University", 2, 2, 0 },
+                    { 3, 4, 18, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, 4, null, null, 0, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), 2, "ProcessingContent Demo 3 - Greenwich University", new DateTime(2025, 8, 26, 17, 2, 10, 532, DateTimeKind.Local).AddTicks(9422), 1, 0, "Document C - Greenwich University", 1, 1, 0 }
                 });
 
             migrationBuilder.InsertData(
                 table: "documents_shared",
-                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DocumentId", "IsDeletable", "IsEditable", "IsViewable", "ModifiedBy", "ModifiedDate", "Purpose", "request", "Status", "UserId" },
-                values: new object[] { 1, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 21, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(8014), new TimeSpan(0, 7, 0, 0, 0)), null, 1, true, true, true, 1, new DateTimeOffset(new DateTime(2025, 8, 12, 21, 51, 39, 73, DateTimeKind.Unspecified).AddTicks(8029), new TimeSpan(0, 7, 0, 0, 0)), 3, null, 1, 2 });
+                columns: new[] { "Id", "CreatedBy", "CreatedDate", "DeleteAt", "DocumentId", "IsDeletable", "IsEditable", "IsViewable", "ModifiedBy", "ModifiedDate", "Status", "UserId" },
+                values: new object[,]
+                {
+                    { 1, 7, new DateTimeOffset(new DateTime(2025, 8, 21, 17, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9730), new TimeSpan(0, 7, 0, 0, 0)), null, 1, true, true, true, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 17, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9776), new TimeSpan(0, 7, 0, 0, 0)), 1, 1 },
+                    { 2, 7, new DateTimeOffset(new DateTime(2025, 8, 21, 17, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9781), new TimeSpan(0, 7, 0, 0, 0)), null, 1, true, true, true, 1, new DateTimeOffset(new DateTime(2025, 8, 21, 17, 2, 10, 532, DateTimeKind.Unspecified).AddTicks(9782), new TimeSpan(0, 7, 0, 0, 0)), 1, 3 }
+                });
 
             migrationBuilder.CreateIndex(
                 name: "IX_administrators_TrackingBookId",
@@ -1397,9 +1447,59 @@ namespace Project.Data.Migrations
                 column: "OrganizationId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_ArriveDate",
+                table: "document_tracking_books",
+                column: "ArriveDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_CreatedDate",
+                table: "document_tracking_books",
+                column: "CreatedDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_DocumentId",
+                table: "document_tracking_books",
+                column: "DocumentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_DocumentId_TrackingBookId",
+                table: "document_tracking_books",
+                columns: new[] { "DocumentId", "TrackingBookId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_PublishDate",
+                table: "document_tracking_books",
+                column: "PublishDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_ReferenceTemplateId",
+                table: "document_tracking_books",
+                column: "ReferenceTemplateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_tracking_books_TrackingBookId",
+                table: "document_tracking_books",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_document_transfers_CreatedDate",
                 table: "document_transfers",
                 column: "CreatedDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_transfers_OrganizationId",
+                table: "document_transfers",
+                column: "OrganizationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_transfers_OrganizationSenderId",
+                table: "document_transfers",
+                column: "OrganizationSenderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_document_transfers_Status",
+                table: "document_transfers",
+                column: "Status");
 
             migrationBuilder.CreateIndex(
                 name: "IX_documents_CategoryId_Type",
@@ -1422,6 +1522,11 @@ namespace Project.Data.Migrations
                 column: "DeptId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_documents_DocumentTransferId",
+                table: "documents",
+                column: "DocumentTransferId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_documents_OrganizationId",
                 table: "documents",
                 column: "OrganizationId");
@@ -1432,44 +1537,14 @@ namespace Project.Data.Migrations
                 column: "ProcessingEndDate");
 
             migrationBuilder.CreateIndex(
-                name: "IX_documents_TrackingBookId",
-                table: "documents",
-                column: "TrackingBookId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_documents_feedback_CreatedDate",
-                table: "documents_feedback",
-                column: "CreatedDate");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_documents_feedback_DocumentId_Content",
-                table: "documents_feedback",
-                columns: new[] { "DocumentId", "Content" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_documents_feedback_UserId",
-                table: "documents_feedback",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_documents_history_DocumentId",
-                table: "documents_history",
-                column: "DocumentId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_documents_process_CreatedBy",
+                name: "IX_documents_process_AppUserId",
                 table: "documents_process",
-                column: "CreatedBy");
+                column: "AppUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_documents_process_CreatedDate",
                 table: "documents_process",
                 column: "CreatedDate");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_documents_process_DocumentId",
-                table: "documents_process",
-                column: "DocumentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_documents_process_DocumentShareId",
@@ -1492,28 +1567,18 @@ namespace Project.Data.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DocumentTrackingBooks_DocumentId",
-                table: "DocumentTrackingBooks",
-                column: "DocumentId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_DocumentTrackingBooks_TrackingBookId",
-                table: "DocumentTrackingBooks",
-                column: "TrackingBookId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_EmailRequestQueue_RequestTime",
-                table: "EmailRequestQueue",
+                name: "IX_email_request_queue_RequestTime",
+                table: "email_request_queue",
                 column: "RequestTime");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmailRequestQueue_Status",
-                table: "EmailRequestQueue",
+                name: "IX_email_request_queue_Status",
+                table: "email_request_queue",
                 column: "Status");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmailTemplate_Keyword",
-                table: "EmailTemplate",
+                name: "IX_email_template_Keyword",
+                table: "email_template",
                 column: "Keyword",
                 unique: true);
 
@@ -1680,19 +1745,14 @@ namespace Project.Data.Migrations
                 column: "DisplayName");
 
             migrationBuilder.CreateIndex(
+                name: "IX_reference_templates_CreatedDate",
+                table: "reference_templates",
+                column: "CreatedDate");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_reference_templates_NumberingType",
                 table: "reference_templates",
                 column: "NumberingType");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_reference_templates_TrackingBookId",
-                table: "reference_templates",
-                column: "TrackingBookId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_reference_templates_TrackingBookId_NumberingType",
-                table: "reference_templates",
-                columns: new[] { "TrackingBookId", "NumberingType" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_refresh_tokens_IsDeleted",
@@ -1777,6 +1837,32 @@ namespace Project.Data.Migrations
                 name: "IX_tracking_book_categories_TrackingBookId",
                 table: "tracking_book_categories",
                 column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_numbers_CreatedDate",
+                table: "tracking_book_numbers",
+                column: "CreatedDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_numbers_ExpriedDate",
+                table: "tracking_book_numbers",
+                column: "ExpriedDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_numbers_Status",
+                table: "tracking_book_numbers",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_numbers_TrackingBookId",
+                table: "tracking_book_numbers",
+                column: "TrackingBookId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_tracking_book_numbers_TrackingBookId_Number",
+                table: "tracking_book_numbers",
+                columns: new[] { "TrackingBookId", "Number" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_tracking_books_CreatedDate",
@@ -1914,25 +2000,16 @@ namespace Project.Data.Migrations
                 name: "component_reference_template");
 
             migrationBuilder.DropTable(
-                name: "document_transfers");
-
-            migrationBuilder.DropTable(
-                name: "documents_feedback");
-
-            migrationBuilder.DropTable(
-                name: "documents_history");
+                name: "document_tracking_books");
 
             migrationBuilder.DropTable(
                 name: "documents_process");
 
             migrationBuilder.DropTable(
-                name: "DocumentTrackingBooks");
+                name: "email_request_queue");
 
             migrationBuilder.DropTable(
-                name: "EmailRequestQueue");
-
-            migrationBuilder.DropTable(
-                name: "EmailTemplate");
+                name: "email_template");
 
             migrationBuilder.DropTable(
                 name: "file_uploads");
@@ -1948,9 +2025,6 @@ namespace Project.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "organization_links");
-
-            migrationBuilder.DropTable(
-                name: "reference_templates");
 
             migrationBuilder.DropTable(
                 name: "refresh_tokens");
@@ -1971,6 +2045,9 @@ namespace Project.Data.Migrations
                 name: "tracking_book_categories");
 
             migrationBuilder.DropTable(
+                name: "tracking_book_numbers");
+
+            migrationBuilder.DropTable(
                 name: "user_claims");
 
             migrationBuilder.DropTable(
@@ -1983,10 +2060,16 @@ namespace Project.Data.Migrations
                 name: "user_tokens");
 
             migrationBuilder.DropTable(
+                name: "reference_templates");
+
+            migrationBuilder.DropTable(
                 name: "documents_shared");
 
             migrationBuilder.DropTable(
                 name: "organization_invitations");
+
+            migrationBuilder.DropTable(
+                name: "tracking_books");
 
             migrationBuilder.DropTable(
                 name: "permission");
@@ -1998,7 +2081,7 @@ namespace Project.Data.Migrations
                 name: "categories");
 
             migrationBuilder.DropTable(
-                name: "tracking_books");
+                name: "document_transfers");
 
             migrationBuilder.DropTable(
                 name: "user");

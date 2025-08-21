@@ -1022,7 +1022,7 @@ namespace Project.Service.Service.TrackingBookManager
                         ws.Cell(dataRow, idxSecurity).Value = entry.DocumentSecurity.ToString();
                         ws.Cell(dataRow, idxType).Value = entry.DocumentType.ToString();
                         ws.Cell(dataRow, idxStatus).Value = entry.DocumentStatus.ToString();
-                        ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate;
+                        ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate?.LocalDateTime ?? DateTime.MinValue;
                         ws.Cell(dataRow, idxSigner).Value = entry.Signer ?? string.Empty;
                         ws.Cell(dataRow, idxPages).Value = entry.NumberPage;
                         ws.Cell(dataRow, idxOrganizations).Value = organizationsStr;

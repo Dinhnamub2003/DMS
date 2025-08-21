@@ -34,8 +34,8 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     return Result<DocumentTrackingBook>.Failure("Tracking book not found.");
                 }
-
-
+                if(document.Status == DocumentStatus.Published)
+                {
                 var documentTrackingBook = new DocumentTrackingBook
                 {
                     DocumentId = model.DocumentId,
@@ -65,7 +65,11 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     await documentStatusManager.UpdateStatusDocument(document.Id, DocumentStatus.SaveTrackingBook);
                     await unitOfWork.SaveChangesAsync();
                     return Result<DocumentTrackingBook>.Success(documentTrackingBook);
-
+                }
+                else
+                {
+                    return Result<DocumentTrackingBook>.Failure("Document is not published.");
+                }
             }
             catch (Exception ex)
             {
@@ -112,5 +116,42 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
+        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId)
+        {
+            try
+            {
+                var document = await unitOfWork.DocumentTransferRepository.GetQuery().Include(dt => dt.Documents).FirstOrDefaultAsync(dt => dt.DocumentId == documentId);
+                if(document == null)
+                {
+                    return Result<bool>.Failure("Document not found.");
+                }
+                var newDocument = new DocumentTrackingBook
+                {
+                    TrackingBookId = trackingBook,
+                    DocumentId = documentId,
+                    Signer = document.Signer,
+                    ValueReferenceNumber = document.SymbolNumber,
+                    ArriveDate = document.CreatedDate
+                };
+                unitOfWork.DocumentTrackingBookRepository.Add(newDocument);
+                await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    userId,
+                    NotificationType.DocumentUpdate,
+                    $"Công văn đã được cập nhật: {document.Documents.FirstOrDefault()?.DocumentName}",
+                    userId,
+                    documentId,
+                    "Document"
+                );
+                await unitOfWork.SaveChangesAsync();
+                await documentStatusManager.UpdateStatusDocument(documentId, DocumentStatus.SaveTrackingBook);
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Error when saving document into tracking book");
+            }
+        }
     }
 }

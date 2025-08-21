@@ -82,7 +82,7 @@ namespace Project.Service.Service.DocumentShareManager
                     created,
                     NotificationType.DocumentSubmit,
                     $"Công văn {documentProcessModel.DocumentName} đã được chia sẻ với bạn.",
-                    created,
+                    model.Model.First().UserId,
                     model.DocumentId,
                     "Document"
                 );
@@ -176,7 +176,7 @@ namespace Project.Service.Service.DocumentShareManager
                     created,
                     NotificationType.DocumentSendBack,
                     $"Công văn {model.DocumentId} đã được gửi lại.",
-                    created,
+                    model.Model.First().UserId,
                     model.DocumentId,
                     "Document"
                 );

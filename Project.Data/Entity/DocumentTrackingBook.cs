@@ -11,8 +11,8 @@ namespace Project.Data.Entity
     {
         public int DocumentId { get; set; }
         public int TrackingBookId { get; set; }
-        public DateTime? PublishDate { get; set; }
-        public DateTime? ArriveDate { get; set; }
+        public DateTimeOffset? PublishDate { get; set; }
+        public DateTimeOffset? ArriveDate { get; set; }
         public int? NumberPage { get; set; }
         public string? Signer { get; set; }
         public int? ArriveNumber { get; set; }

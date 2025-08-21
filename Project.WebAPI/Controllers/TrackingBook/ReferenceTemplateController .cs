@@ -48,7 +48,7 @@ namespace Project.WebAPI.Controllers.TrackingBook
             }
             var sequenceNumber = await service.ReassignMinExpiredNumberAsync(trackingBookId, UserId);
             // Kiểm tra permission
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new

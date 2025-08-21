@@ -55,6 +55,8 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<List<DocumentTransfer>>.Failure("Document not found");
                 }
+                if(documentDetails.Status == DocumentStatus.SaveTrackingBook)
+                {
                 // Lấy người ký (Signer) từ bảng SignDocument. Ưu tiên bản ghi do chính createdBy tạo; nếu không có thì lấy bản ghi mới nhất theo CreatedDate
                 var signDocument = await unitOfWork.SignDocumentRepository
                     .GetQuery(sd => sd.DocumentId == documentTransfer.DocumentId)
@@ -160,7 +162,11 @@ namespace Project.Service.Service.DocumentTransferManager
                 }
                 await unitOfWork.SaveChangesAsync();
                 return Result<List<DocumentTransfer>>.Success(documentTransfers);
-
+                }
+                else
+                {
+                    return Result<List<DocumentTransfer>>.Failure("Document is not store in tracking book.");
+                }
             }
             catch (Exception ex)
             {

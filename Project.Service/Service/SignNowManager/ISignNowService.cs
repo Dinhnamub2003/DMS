@@ -22,7 +22,9 @@ namespace Project.Service.Service.SignNowManager
         Task<Result<bool>> CheckExistSignature(string signNowDocumentId, int createdBy);
         Task<Result<SignDocument>> GetSignDocumentInDatabase(string documentSignNowId);
         Task<Result<string>> CheckSignatureAndDownloadAsync(string signNowDocumentId , int createdBy);
-     
+        
+        // Các hàm lấy thông tin người ký
+        Task<Result<string>> GetSignerNameByDocumentIdAsync(int documentId);
 
     }
 }

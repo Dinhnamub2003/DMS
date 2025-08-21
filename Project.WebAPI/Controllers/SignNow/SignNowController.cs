@@ -14,7 +14,7 @@ namespace Project.WebAPI.Controllers.SignNow
 {
     [ApiController]
     [Route("/api/[controller]")]
-    public class SignNowController(ISignNowService signNowService,IPermissionService permissionService, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService) : ControllerBase
+    public class SignNowController(ISignNowService signNowService, IPermissionService permissionService, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService) : ControllerBase
     {
         private int UserId
         {
@@ -68,7 +68,7 @@ namespace Project.WebAPI.Controllers.SignNow
         }
         [HttpPost("create-sign-link/{documentId}/{documentSignNowId}")]
         [Authorize(Roles = "ORG_LEADER")]
-        public async Task<IActionResult> CreateSignLink(int documentId,string documentSignNowId)
+        public async Task<IActionResult> CreateSignLink(int documentId, string documentSignNowId)
         {
             if (UserId <= 0)
             {
@@ -83,7 +83,7 @@ namespace Project.WebAPI.Controllers.SignNow
                     message = "You don't have permission to do this"
                 });
             }
-            var result = await signNowService.GetEmbeddedLinkAsync(documentId,documentSignNowId, UserId);
+            var result = await signNowService.GetEmbeddedLinkAsync(documentId, documentSignNowId, UserId);
 
             return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Create sign link success" })
                   : BadRequest(new { success = false, message = result.Error });
@@ -160,11 +160,23 @@ namespace Project.WebAPI.Controllers.SignNow
             {
                 return BadRequest(new { success = false, message = "Invalid SignNow account data" });
             }
-            var result = await signNowService.ConnectiveToSignNow(signNowAccount,UserId);
+            var result = await signNowService.ConnectiveToSignNow(signNowAccount, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Connected to SignNow successfully" })
                 : BadRequest(new { success = false, message = result.Error });
 
+        }
+        [HttpGet("get-signer-name-by-document-id/{documentId}")]
+
+        public async Task<IActionResult> GetSignerNameByDocumentId(int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }  
+            var result = await signNowService.GetSignerNameByDocumentIdAsync(documentId);
+            return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Get signer name by document id successfully" })
+                  : BadRequest(new { success = false, message = result.Error });
         }
 
     

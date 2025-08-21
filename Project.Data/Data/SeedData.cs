@@ -35,6 +35,7 @@ namespace Project.Data.Data
 
             SeedEmailTemplates(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
+            SeedReferenceTemplates(modelBuilder);
             SeedDocumentShare(modelBuilder);
             SeedOrganizationLinks(modelBuilder);
             //SeedDocumentProcess(modelBuilder);
@@ -758,6 +759,27 @@ namespace Project.Data.Data
                 new ComponentReferenceTemplate { Id = 2, Element = "Hình thức văn bản", Acronym = "[hinhthucvanban]" },
                 new ComponentReferenceTemplate { Id = 3, Element = "Đơn vị", Acronym = "[donvi]" },
                 new ComponentReferenceTemplate { Id = 4, Element = "Năm", Acronym = "[nam]" }
+            );
+        }
+
+        private static void SeedReferenceTemplates(ModelBuilder modelBuilder)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var systemUserId = 1;
+
+            modelBuilder.Entity<ReferenceTemplate>().HasData(
+                new ReferenceTemplate
+                {
+                    Id = 1,
+                    TemplateReferenceNumber = "[stt]/[nam]/[hinhthucvanban]-[donvi]",
+                    NumberingType = NumberingType.NumberingByRegister,
+                    CreatedDate = now,
+                    ModifiedDate = now,
+                    CreatedBy = systemUserId,
+                    ModifiedBy = systemUserId,
+                    IsDeleted = false,
+                    DeleteAt = null
+                }
             );
         }
 
