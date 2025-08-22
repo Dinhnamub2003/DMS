@@ -1,44 +1,26 @@
-# Multi-stage build for .NET 8 WebAPI
-
-# ---- Build stage ----
+# Multi-stage build cho .NET
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /src
-
-# Copy project files for restore (leverages Docker layer caching)
-COPY Project.WebAPI/Project.WebAPI.csproj Project.WebAPI/
-COPY Project.Data/Project.Data.csproj Project.Data/
-COPY Project.Model/Project.Model.csproj Project.Model/
-COPY Project.Service/Project.Service.csproj Project.Service/
-COPY Project.Common/Project.Common.csproj Project.Common/
-COPY Project.Business/Project.Business.csproj Project.Business/
-COPY Project.Realtime/Project.Realtime.csproj Project.Realtime/
-
-RUN dotnet restore Project.WebAPI/Project.WebAPI.csproj
-
-# Copy the rest of the source and publish
-COPY . .
-WORKDIR /src/Project.WebAPI
-RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
-
-# ---- Runtime stage ----
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
+COPY *.csproj ./
+RUN dotnet restore
+COPY . .
 
-# Install native dependencies for OCR and PDF processing
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-       ghostscript \
-       tesseract-ocr \
-       tesseract-ocr-vie \
-    && rm -rf /var/lib/apt/lists/*
+# Copy file cấu hình Docker
+COPY appsettings.docker.json .
 
-# Copy published output
-COPY --from=build /app/publish .
+RUN dotnet publish -c Release -o out
 
-# Expose and configure Kestrel port
-ENV ASPNETCORE_URLS=http://+:5045
-EXPOSE 5045
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/out .
+COPY --from=build /app/appsettings.docker.json .
 
-ENTRYPOINT ["dotnet", "Project.WebAPI.dll"]
+# Tạo thư mục logs
+RUN mkdir -p Logs
+
+EXPOSE 5000
+CMD ["dotnet", "Project.WebAPI.dll"]
+
+
 
 
