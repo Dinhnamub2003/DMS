@@ -10,6 +10,8 @@ namespace Project.Model.Model.DocumentModel
     public class DocumentGoListModel
     {
   
+        public int? DocumentId { get; set; }
+        public int? DepartmentId { get; set; }
 
         // Trích yếu (từ Document)
         public string? Summary { get; set; }
@@ -23,7 +25,7 @@ namespace Project.Model.Model.DocumentModel
         // Ngày soạn thảo (từ Document)
         public DateTimeOffset CreatedDate { get; set; }
 
-
+        public string? DepartmentName { get; set; }
 
         // Files (từ Document - FileUploads)
         public string? FilePaths { get; set; } 

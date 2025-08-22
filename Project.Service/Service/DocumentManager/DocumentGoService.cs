@@ -437,6 +437,7 @@ namespace Project.Service.Service.DocumentManager
                 var query = unitOfWork.DocumentRepository.GetQuery(dtb => !dtb.IsDeleted)
                     .Include(d => d.DocumentTrackingBooks)
                     .Include(d => d.FileUploads)
+                    .Include(d => d.Department) // Include Department
                     .Where(dtb => dtb.CreatedBy == userId);
 
                 // Apply filters
@@ -517,7 +518,10 @@ namespace Project.Service.Service.DocumentManager
                         CreatedDate = dtb.CreatedDate,
                         
                         // Files (từ Document - FileUploads)
-                        FilePaths = filePaths
+                        FilePaths = filePaths,
+                        DocumentId = dtb.Id,
+                        DepartmentId = dtb.DeptId,
+                        DepartmentName = dtb.Department?.Name ?? "Không xác định",   
                     };
 
                     viewModels.Add(viewModel);

@@ -380,7 +380,10 @@ namespace Project.Service.Service.DocumentTransferManager
                         // Đơn vị ban hành (từ DocumentTransfer)
                         OrganizationSenderId = transfer.OrganizationSenderId,
                         OrganizationSenderName = organizationSender?.Name,
-                        
+
+                        DepartmentId = transfer.Documents.Select(d => d.DeptId).FirstOrDefault(),
+                        DepartmentName = transfer.Documents.Select(d => d.Department.Name).FirstOrDefault(),
+
                         // Ngày đến (từ DocumentTrackingBook)
                         ArriveDate = documentTrackingBook?.ArriveDate,
                         

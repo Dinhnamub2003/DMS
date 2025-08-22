@@ -19,7 +19,10 @@ namespace Project.Model.Model.DocumentModel
         // Đơn vị ban hành (từ DocumentTransfer)
         public int OrganizationSenderId { get; set; }
         public string? OrganizationSenderName { get; set; }
-        
+
+        public int DepartmentId { get; set; }
+        public string? DepartmentName { get; set; }
+
         // Ngày đến (từ DocumentTrackingBook)
         public DateTimeOffset? ArriveDate { get; set; }
         

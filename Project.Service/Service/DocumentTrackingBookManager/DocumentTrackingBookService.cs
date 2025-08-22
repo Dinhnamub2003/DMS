@@ -320,9 +320,9 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
                     var viewModel = new DocumentTrackingBookListViewModel
                     {
-                        // Số thứ tự (được tính toán)
-                        SequenceNumber = sequenceNumber++,
-                        
+
+            
+               
                         // Trích yếu (từ Document)
                         Summary = dtb.Document?.Summary,
                         
@@ -338,10 +338,13 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         // Đơn vị soạn thảo (từ Document)
                         OrganizationId = dtb.Document?.OrganizationId ?? 0,
                         OrganizationName = dtb.Document?.Organization?.Name,
-                        
+
+                        DepartmentId = dtb.Document?.DeptId ?? 0,
+                        DepartmentName = dtb.Document?.Department?.Name,
+
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,
-                        
+
                         // Thông tin bổ sung
                         DocumentId = dtb.DocumentId,
                         TrackingBookId = dtb.TrackingBookId,

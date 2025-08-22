@@ -7,8 +7,8 @@ namespace Project.Model.Model.DocumentTrackingBookModel
 {
     public class DocumentTrackingBookListViewModel
     {
-        // Số thứ tự (được tính toán)
-        public int SequenceNumber { get; set; }
+  
+
         
         // Trích yếu (từ Document)
         public string? Summary { get; set; }
@@ -25,7 +25,9 @@ namespace Project.Model.Model.DocumentTrackingBookModel
         // Đơn vị soạn thảo (từ Document)
         public int OrganizationId { get; set; }
         public string? OrganizationName { get; set; }
-        
+        public int DepartmentId { get; set; }
+        public string? DepartmentName { get; set; }
+
         // Files (từ Document - FileUploads)
         public List<string> FilePaths { get; set; } = new List<string>();
         

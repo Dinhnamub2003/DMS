@@ -204,6 +204,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(ds => ds.Document)
                         .ThenInclude(d => d.FileUploads)
                     .Include(ds => ds.Document.Category)
+                    .Include(ds => ds.Document.Department)
                     .Include(ds => ds.Document.DocumentTrackingBooks)
                         .ThenInclude(dtb => dtb.TrackingBook)
                     .Include(ds => ds.User)
@@ -286,7 +287,11 @@ namespace Project.Service.Service.DocumentShareManager
                         CreatedDate = dtb.CreatedDate,
 
                         // Files (từ Document - FileUploads) - sử dụng preview URLs
-                        FilePaths = filePaths
+                        FilePaths = filePaths,
+                        DocumentId = dtb.Document.Id,
+                        DepartmentId = dtb.Document.DeptId,
+                        DepartmentName = dtb.Document.Department?.Name ?? "Không xác định"
+
                     };
 
                     viewModels.Add(viewModel);
