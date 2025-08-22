@@ -88,6 +88,7 @@ namespace Project.WebAPI.Controllers.SignNow
             return result.IsSuccess ? Ok(new { success = true, data = result.Data, message = "Create sign link success" })
                   : BadRequest(new { success = false, message = result.Error });
         }
+
         [HttpPost("check-signature-and-download/{documentSignNowId}")]
         [AllowAnonymous]
         [Authorize(Roles = "ORG_LEADER")]
@@ -118,15 +119,10 @@ namespace Project.WebAPI.Controllers.SignNow
                 var updateModel = new DocumentProcessUpdateModel
                 {
                     DocumentShareId = documentShare.Data.Id,
-                    Status = Data.Enum.ProcessStatus.Signed,
-                    TargetNameId = document.Data.CreatedBy
+                    Request = "Đã ký duyệt công văn"
                 };
                 var resultProcess = await documentProcessService.UpdateDocumentProcess(updateModel);
-                if (resultProcess.IsSuccess)
-                {
-                    await documentShareService.FinishDocument(documentShare.Data.Id);
-                }
-                else
+                if (!resultProcess.IsSuccess)
                 {
                     return BadRequest(new { success = false, message = resultProcess.Error });
                 }
@@ -166,8 +162,8 @@ namespace Project.WebAPI.Controllers.SignNow
                 : BadRequest(new { success = false, message = result.Error });
 
         }
-        [HttpGet("get-signer-name-by-document-id/{documentId}")]
 
+        [HttpGet("get-signer-name-by-document-id/{documentId}")]
         public async Task<IActionResult> GetSignerNameByDocumentId(int documentId)
         {
             if (UserId <= 0)

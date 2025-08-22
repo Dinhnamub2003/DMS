@@ -9,6 +9,7 @@ using Project.Common.Helper;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.EmailModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.Email.TemplateService;
@@ -25,7 +26,7 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentTransferManager
 {
     public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
-        IConfiguration configure, IEmailTemplateService emailTemplateService) : IDocumentTransferService
+        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentTrackingBookService documentTrackingBookService) : IDocumentTransferService
     {
 
         public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
@@ -57,111 +58,163 @@ namespace Project.Service.Service.DocumentTransferManager
                 }
                 if(documentDetails.Status == DocumentStatus.SaveTrackingBook)
                 {
-                // Lấy người ký (Signer) từ bảng SignDocument. Ưu tiên bản ghi do chính createdBy tạo; nếu không có thì lấy bản ghi mới nhất theo CreatedDate
-                var signDocument = await unitOfWork.SignDocumentRepository
-                    .GetQuery(sd => sd.DocumentId == documentTransfer.DocumentId)
-                    .Include(sd => sd.User)
-                    .OrderByDescending(sd => sd.CreatedDate)
-                    .FirstOrDefaultAsync();
-                var signerName = signDocument?.User?.FullName ?? "unknown";
-                
-                var documentTransfers = new List<DocumentTransfer>();
-                foreach (var orgId in documentTransfer.OrganizationIds)
-                {
-        
-                    var departmentIds = documentTransfer.Departments?
-                        .Where(d => d.OrganizationId == orgId)
-                        .Select(d => d.DepartmentId.ToString()) ?? Enumerable.Empty<string>();
-                    var userIds = documentTransfer.Users?
-                        .Where(u => u.OrganizationId == orgId)
-                        .Select(u => u.UserId.ToString()) ?? Enumerable.Empty<string>();
+                    // Lấy người ký (Signer) từ bảng SignDocument. Ưu tiên bản ghi do chính createdBy tạo; nếu không có thì lấy bản ghi mới nhất theo CreatedDate
+                    var signDocument = await unitOfWork.SignDocumentRepository
+                        .GetQuery(sd => sd.DocumentId == documentTransfer.DocumentId)
+                        .Include(sd => sd.User)
+                        .OrderByDescending(sd => sd.CreatedDate)
+                        .FirstOrDefaultAsync();
+                    var signerName = signDocument?.User?.FullName ?? "unknown";
+                    
+                    // Tối ưu: Lấy tất cả thông tin cần thiết trong 1 lần query
+                    var allOrgIds = new HashSet<int>();
+                    if (documentTransfer.OrganizationIds != null)
+                        allOrgIds.UnionWith(documentTransfer.OrganizationIds);
+                    if (documentTransfer.Departments != null)
+                        allOrgIds.UnionWith(documentTransfer.Departments.Select(d => d.OrganizationId));
+                    if (documentTransfer.Users != null)
+                        allOrgIds.UnionWith(documentTransfer.Users.Select(u => u.OrganizationId));
 
-                    var document = new DocumentTransfer
-                    {
-                        CreatedBy = createdBy,
-                        CreatedDate = DateTime.Now,
-                        ModifiedDate = DateTime.Now,
-                        OrganizationId = orgId,
-                        DocumentId = documentTransfer.DocumentId,
-                        Status = DocumentTransferStatus.Pending,
-                        UserIds = userIds.Any() ? string.Join(",", userIds) : null,
-                        DepartmentIds = departmentIds.Any() ? string.Join(",", departmentIds) : null,
-                        OrganizationSenderId = documentTransfer.OrganizationSenderId,
-                        Signer = signerName,
-                    };
-                    unitOfWork.DocumentTransferRepository.Add(document);
-                    documentTransfers.Add(document);
+                    var allDeptIds = documentTransfer.Departments?.Select(d => d.DepartmentId).ToList() ?? new List<int>();
+                    var allUserIds = documentTransfer.Users?.Select(u => u.UserId).ToList() ?? new List<int>();
 
-                    logger.LogInformation("Successfully created document transfer {TransferId} for document {DocumentId} by user {CreatedBy}", document.Id, documentTransfer.DocumentId, createdBy);
-                    //Update status
-                    await documentStatusManager.UpdateStatusDocument(documentTransfer.DocumentId, DocumentStatus.Published);
-                    // Update document transfer id in document
-                    documentDetails.DocumentTransferId = document.Id;
-                    unitOfWork.DocumentRepository.Update(documentDetails);
-                    await unitOfWork.SaveChangesAsync();
-                    // Create notification
-                    await notificationService.CreateNotificationAsync(
-                        document.CreatedBy,
-                        NotificationType.DocumentTransferCreate,
-                        $"Đã tạo công văn chuyển giao với ID {document.Id}",
-                        document.CreatedBy
-                    );
-                    // Send emails for this organization
-                    try
+                    // Query tất cả thông tin cần thiết
+                    var organizations = await unitOfWork.OrganizationRepository
+                        .GetQuery(o => allOrgIds.Contains(o.Id))
+                        .Select(o => new { o.Id, o.Name })
+                        .ToListAsync();
+
+                    var departments = await unitOfWork.DepartmentRepository
+                        .GetQuery(d => allDeptIds.Contains(d.Id))
+                        .Select(d => new { d.Id, d.Name, d.OrganizationId })
+                        .ToListAsync();
+
+                    var users = await unitOfWork.AppUserRepository
+                        .GetQuery(u => allUserIds.Contains(u.Id))
+                        .Select(u => new { u.Id, u.FullName, u.OrganizationId })
+                        .ToListAsync();
+
+                    // Tạo hashmap để xử lý logic chuyển giao
+                    var organizationHashMap = documentTransfer.CreateOrganizationHashMap();
+                    
+                    var documentTransfers = new List<DocumentTransfer>();
+                    
+                    // Tạo DocumentTransfer cho từng organization
+                    foreach (var kvp in organizationHashMap)
                     {
-                        var recipientUsers = new List<AppUser>();
-                        // Specific users selected for this organization
-                        if (userIds.Any())
+                        var orgId = kvp.Key;
+                        var transferInfo = kvp.Value;
+                        
+                        var document = new DocumentTransfer
                         {
-                            var userIdInts = userIds
-                                .Select(id => int.TryParse(id, out var parsed) ? parsed : (int?)null)
-                                .Where(i => i.HasValue)
-                                .Select(i => i!.Value)
-                                .ToList();
-                            if (userIdInts.Count > 0)
+                            CreatedBy = createdBy,
+                            CreatedDate = DateTime.Now,
+                            ModifiedDate = DateTime.Now,
+                            Status = DocumentTransferStatus.Pending,
+                            DocumentId = documentTransfer.DocumentId,
+                            OrganizationId = orgId,
+                            OrganizationSenderId = documentTransfer.OrganizationSenderId,
+                            Signer = signerName,
+                        };
+                        
+                        // Xử lý DepartmentIds và UserIds dựa trên transferInfo
+                        if (!string.IsNullOrEmpty(transferInfo))
+                        {
+                            if (transferInfo.Contains("dept:"))
                             {
-                                var specificUsers = await unitOfWork.AppUserRepository
-                                    .GetQuery(u => userIdInts.Contains(u.Id) && u.OrganizationId == orgId)
-                                    .Include(u => u.Organization)
-                                    .ToListAsync();
-                                recipientUsers.AddRange(specificUsers);
+                                var deptPart = transferInfo.Split(';')[0];
+                                var deptIds = deptPart.Replace("dept:", "");
+                                document.DepartmentIds = deptIds;
+                            }
+                            
+                            if (transferInfo.Contains("user:"))
+                            {
+                                var userPart = transferInfo.Split(';').LastOrDefault();
+                                if (userPart.StartsWith("user:"))
+                                {
+                                    var userIds = userPart.Replace("user:", "");
+                                    document.UserIds = userIds;
+                                }
                             }
                         }
-                        // All users in selected departments for this organization
-                        if (departmentIds.Any())
-                        {
-                            var deptIdInts = departmentIds
-                                .Select(id => int.TryParse(id, out var parsed) ? parsed : (int?)null)
-                                .Where(i => i.HasValue)
-                                .Select(i => i!.Value)
-                                .ToList();
-                            if (deptIdInts.Count > 0)
-                            {
-                                var deptUsers = await unitOfWork.AppUserRepository
-                                    .GetQuery(u => u.OrganizationId == orgId && deptIdInts.Contains(u.DeptId ?? 0))
-                                    .Include(u => u.Organization)
-                                    .ToListAsync();
-                                recipientUsers.AddRange(deptUsers);
-                            }
-                        }
-                        // Distinct by user Id and ensure email exists
-                        var distinctRecipients = recipientUsers
-                            .GroupBy(u => u.Id)
-                            .Select(g => g.First())
-                            .Where(u => !string.IsNullOrWhiteSpace(u.Email))
+                        
+                        unitOfWork.DocumentTransferRepository.Add(document);
+                        documentTransfers.Add(document);
+                    }
+                    
+                    // Tạo Receivers list với đầy đủ thông tin
+                    var receivers = new List<ReceiverInfoModel>();
+                    
+                    // Thêm organizations nhận chung
+                    if (documentTransfer.OrganizationIds?.Any() == true)
+                    {
+                        var orgReceivers = organizations
+                            .Where(o => documentTransfer.OrganizationIds.Contains(o.Id))
                             .ToList();
-                        foreach (var recipient in distinctRecipients)
+                        
+                        if (orgReceivers.Any())
                         {
-                            await SendDocumentTransferEmailAsync(user, documentDetails, recipient);
+                            receivers.Add(new ReceiverInfoModel
+                            {
+                                Type = "organization",
+                                OrganizationIds = orgReceivers.Select(o => o.Id).ToList(),
+                                OrganizationNames = orgReceivers.Select(o => o.Name).ToList()
+                            });
                         }
                     }
-                    catch (Exception ex)
+                    
+                    // Thêm departments cụ thể
+                    if (documentTransfer.Departments?.Any() == true)
                     {
-                        logger.LogError(ex, "Error sending document transfer emails for organization {OrgId} and document {DocumentId}", orgId, documentTransfer.DocumentId);
+                        var deptReceivers = departments
+                            .Where(d => documentTransfer.Departments.Any(dt => dt.DepartmentId == d.Id))
+                            .GroupBy(d => d.OrganizationId)
+                            .Select(g => new ReceiverInfoModel
+                            {
+                                Type = "department",
+                                OrganizationIds = new List<int> { g.Key },
+                                OrganizationNames = organizations.Where(o => o.Id == g.Key).Select(o => o.Name).ToList(),
+                                DepartmentIds = g.Select(d => d.Id).ToList(),
+                                DepartmentNames = g.Select(d => d.Name).ToList()
+                            })
+                            .ToList();
+                        
+                        receivers.AddRange(deptReceivers);
                     }
-                }
-                await unitOfWork.SaveChangesAsync();
-                return Result<List<DocumentTransfer>>.Success(documentTransfers);
+                    
+                    // Thêm users cụ thể
+                    if (documentTransfer.Users?.Any() == true)
+                    {
+                        var userReceivers = users
+                            .Where(u => documentTransfer.Users.Any(ut => ut.UserId == u.Id))
+                            .GroupBy(u => u.OrganizationId)
+                            .Select(g => new ReceiverInfoModel
+                            {
+                                Type = "user",
+                                OrganizationIds = new List<int> { g.Key },
+                                OrganizationNames = organizations.Where(o => o.Id == g.Key).Select(o => o.Name).ToList(),
+                                UserIds = g.Select(u => u.Id).ToList(),
+                                UserNames = g.Select(u => u.FullName).ToList()
+                            })
+                            .ToList();
+                        
+                        receivers.AddRange(userReceivers);
+                    }
+                    
+                    // Update status và lưu vào database
+                    await documentStatusManager.UpdateStatusDocument(documentTransfer.DocumentId, DocumentStatus.Published);
+                    
+                    // Update DocumentTrackingBook với PublishDate và Receivers
+                    var updateModel = new DocumentTrackingBookUpdateModel
+                    {
+                        DocumentId = documentTransfer.DocumentId,
+                        PublishDate = DateTime.Now,
+                        Receivers = receivers
+                    };
+                    await documentTrackingBookService.UpdateDocumentTrackingBook(updateModel);
+                    
+                    await unitOfWork.SaveChangesAsync();
+                    return Result<List<DocumentTransfer>>.Success(documentTransfers);
                 }
                 else
                 {

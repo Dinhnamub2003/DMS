@@ -7,12 +7,10 @@ namespace Project.Model.Model.DocumentModel
     {
         public int DocumentShareId { get; set; }
 
-        [Required]
-        public ProcessStatus Status { get; set; }
+        public ProcessStatus? Status { get; set; }
 
-        [Required]
-        public int TargetNameId { get; set; }
+        public int? TargetNameId { get; set; }
 
-        public string Request { get; set; }
+        public string? Request { get; set; }
     }
 }
