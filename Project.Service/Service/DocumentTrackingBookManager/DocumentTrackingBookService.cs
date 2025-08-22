@@ -34,29 +34,37 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     return Result<DocumentTrackingBook>.Failure("Tracking book not found.");
                 }
-                if(document.Status == DocumentStatus.Published)
+                // Check if the document is already in the tracking book
+                var documentTrackingBookExist = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == model.DocumentId && dtb.TrackingBookId == model.TrackingBookId && !dtb.IsDeleted).FirstOrDefaultAsync();
+                if (documentTrackingBookExist != null)
                 {
-                var documentTrackingBook = new DocumentTrackingBook
-                {
-                    DocumentId = model.DocumentId,
-                    TrackingBookId = model.TrackingBookId,
-                    CreatedBy = userId,
-                    CreatedDate = DateTime.Now,
-                    IsDeleted = false,
-                    ModifiedBy = userId,
-                    ModifiedDate = DateTime.Now,
-                    NumberPage = model.NumberPage,
-                    Signer = document?.DocumentTransfer?.Signer
-                };
+                    return Result<DocumentTrackingBook>.Failure("Document already in the tracking book.");
+                }
 
-                unitOfWork.DocumentTrackingBookRepository.Add(documentTrackingBook);
-                await unitOfWork.SaveChangesAsync();
-                
+                if (document.Status == DocumentStatus.Published)
+                {
+                    var documentTrackingBook = new DocumentTrackingBook
+                    {
+                        DocumentId = model.DocumentId,
+                        TrackingBookId = model.TrackingBookId,
+                        CreatedBy = userId,
+                        CreatedDate = DateTime.Now,
+                        IsDeleted = false,
+                        ModifiedBy = userId,
+                        ModifiedDate = DateTime.Now,
+                        NumberPage = model.NumberPage,
+                        Signer = model.Signer,
+                        ValueReferenceNumber = model.ValueRefernceNumber
+                    };
+
+                    unitOfWork.DocumentTrackingBookRepository.Add(documentTrackingBook);
+                    await unitOfWork.SaveChangesAsync();
+
 
                     await notificationService.CreateNotificationAsync(
                         userId,
                         NotificationType.DocumentUpdate,
-                        $"Công văn đã được cập nhật: {document.DocumentName}",
+                        $"Công văn đã lưu vào sổ: {document.DocumentName}",
                         userId,
                         document.Id,
                         "Document"
@@ -130,7 +138,6 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     TrackingBookId = trackingBook,
                     DocumentId = documentId,
                     Signer = document.Signer,
-                    ValueReferenceNumber = document.SymbolNumber,
                     ArriveDate = document.CreatedDate
                 };
                 unitOfWork.DocumentTrackingBookRepository.Add(newDocument);
@@ -153,5 +160,105 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 return Result<bool>.Failure($"Error when saving document into tracking book");
             }
         }
+
+        /// <summary>
+        /// Lấy document tracking book với thông tin chi tiết
+        /// </summary>
+        /// <param name="trackingBookId">ID của tracking book (null để lấy tất cả)</param>
+        /// <param name="pageSize">Kích thước trang</param>
+        /// <param name="pageIndex">Số trang</param>
+        /// <returns>Danh sách document tracking book với thông tin chi tiết</returns>
+        public async Task<Result<List<DocumentTrackingBookListViewModel>>> GetAllDocumentTrackingBooksAsync(int pageSize, int pageIndex)
+        {
+            try
+            {
+                // Xây dựng query với filter theo trackingBookId nếu có
+                var query = unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => !dtb.IsDeleted);
+                
+           
+
+                // Đếm tổng số bản ghi
+                var totalCount = await query.CountAsync();
+
+                // Áp dụng pagination
+                var documentTrackingBooks = await query
+                    .Skip((pageIndex - 1) * pageSize)
+                    .Take(pageSize)
+                    .Include(dtb => dtb.Document)
+                        .ThenInclude(d => d.FileUploads)
+                    .Include(dtb => dtb.Document)
+                        .ThenInclude(d => d.Organization)
+                    .Include(dtb => dtb.TrackingBook) // Include thêm thông tin tracking book
+                    .OrderByDescending(dtb => dtb.CreatedDate) // Sắp xếp theo thời gian tạo mới nhất
+                    .ToListAsync();
+
+                if (documentTrackingBooks == null || !documentTrackingBooks.Any())
+                {
+                    return Result<List<DocumentTrackingBookListViewModel>>.Success(new List<DocumentTrackingBookListViewModel>());
+                }
+
+                // Chuyển đổi sang ViewModel
+                var viewModels = new List<DocumentTrackingBookListViewModel>();
+                int sequenceNumber = (pageIndex - 1) * pageSize + 1; // Tính số thứ tự
+
+                foreach (var dtb in documentTrackingBooks)
+                {
+                    // Lấy file paths
+                    var filePaths = new List<string>();
+                    if (dtb.Document?.FileUploads != null)
+                    {
+                        filePaths = dtb.Document.FileUploads.Select(f => f.Path).ToList();
+                    }
+
+                    // Lấy thông tin user tạo công văn
+                    var creator = await unitOfWork.AppUserRepository.GetByIdAsync(dtb.CreatedBy);
+
+                    var viewModel = new DocumentTrackingBookListViewModel
+                    {
+                        // Số thứ tự (được tính toán)
+                        SequenceNumber = sequenceNumber++,
+                        
+                        // Trích yếu (từ Document)
+                        Summary = dtb.Document?.Summary,
+                        
+                        // Số ký hiệu (từ DocumentTrackingBook)
+                        ValueReferenceNumber = dtb.ValueReferenceNumber,
+                        
+                        // Ngày ban hành (từ DocumentTrackingBook)
+                        PublishDate = dtb.PublishDate,
+                        
+                        // Ngày soạn thảo (từ Document)
+                        CreatedDate = dtb.Document?.CreatedDate ?? DateTimeOffset.UtcNow,
+                        
+                        // Đơn vị soạn thảo (từ Document)
+                        OrganizationId = dtb.Document?.OrganizationId ?? 0,
+                        OrganizationName = dtb.Document?.Organization?.Name,
+                        
+                        // Files (từ Document - FileUploads)
+                        FilePaths = filePaths,
+                        
+                        // Thông tin bổ sung
+                        DocumentId = dtb.DocumentId,
+                        TrackingBookId = dtb.TrackingBookId,
+                        Signer = dtb.Signer,
+                        NumberPage = dtb.NumberPage,
+                        
+                        // Thông tin user tạo công văn
+                        CreatedBy = dtb.CreatedBy,
+
+                    };
+
+                    viewModels.Add(viewModel);
+                }
+
+                return Result<List<DocumentTrackingBookListViewModel>>.Success(viewModels);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<DocumentTrackingBookListViewModel>>.Failure($"Lỗi khi lấy danh sách document tracking book: {ex.Message}");
+            }
+        }
+
+       
     }
 }

@@ -37,9 +37,6 @@ namespace Project.Data.Configurations
             builder.Property(x => x.OrganizationSenderId)
             .IsRequired();
 
-            builder.Property(x => x.SymbolNumber)
-                .IsRequired(false)
-                .HasMaxLength(100);
 
             builder.Property(x => x.Signer)
                 .IsRequired(false)

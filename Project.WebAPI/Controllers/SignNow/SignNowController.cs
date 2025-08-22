@@ -25,7 +25,7 @@ namespace Project.WebAPI.Controllers.SignNow
             }
         }
         [HttpPost("get-access-token")]
-        [Authorize(Roles = "ORG_LEADER")]
+
         public async Task<IActionResult> GetAccessToken()
         {
             if (UserId <= 0)
@@ -46,7 +46,7 @@ namespace Project.WebAPI.Controllers.SignNow
                   : BadRequest(new { success = false, message = token.Error });
         }
         [HttpPost("upload-document/file/{fileId}/document/{documentId}")]
-        [Authorize(Roles = "ORG_LEADER")]
+
         public async Task<IActionResult> UploadDocumentForSign(int fileId, int documentId)
         {
             if (UserId <= 0)
@@ -67,7 +67,7 @@ namespace Project.WebAPI.Controllers.SignNow
                   : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("create-sign-link/{documentId}/{documentSignNowId}")]
-        [Authorize(Roles = "ORG_LEADER")]
+  
         public async Task<IActionResult> CreateSignLink(int documentId, string documentSignNowId)
         {
             if (UserId <= 0)
@@ -91,7 +91,7 @@ namespace Project.WebAPI.Controllers.SignNow
 
         [HttpPost("check-signature-and-download/{documentSignNowId}")]
         [AllowAnonymous]
-        [Authorize(Roles = "ORG_LEADER")]
+
         public async Task<IActionResult> CheckSignatureAndDownload(string documentSignNowId)
         {
             if (UserId <= 0)
@@ -136,7 +136,7 @@ namespace Project.WebAPI.Controllers.SignNow
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("conenctive_signnow")]
-        [Authorize(Roles = "ORG_LEADER")]
+      
         public async Task<IActionResult> ConnectiveToSignNow([FromForm] SingNowConnectiveModel signNowAccount)
         {
             if (UserId <= 0)

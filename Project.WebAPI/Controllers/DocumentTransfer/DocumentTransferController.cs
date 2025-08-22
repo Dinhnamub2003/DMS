@@ -122,7 +122,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
             {
                 logger.LogInformation("Successfully created document transfer {TransferId} for document {DocumentId} by user {UserId}", result.Data, model.DocumentId, UserId);
             
-                return Ok(new { success = true, message = "Tạo công văn chuyển giao thành công", data = result.Data });
+                return Ok(new { success = true, message = "Tạo công văn chuyển giao thành công" });
             }
             else
             {

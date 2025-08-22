@@ -79,10 +79,10 @@ namespace Project.Service.Service.DocumentShareManager
                 await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
                 // Create notification
                 await notificationService.CreateNotificationAsync(
-                    created,
+                    model.Model.First().UserId,
                     NotificationType.DocumentSubmit,
                     $"Công văn {documentProcessModel.DocumentName} đã được chia sẻ với bạn.",
-                    model.Model.First().UserId,
+                    created,
                     model.DocumentId,
                     "Document"
                 );

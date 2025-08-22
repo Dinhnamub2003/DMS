@@ -16,7 +16,6 @@ namespace Project.Data.Entity
         public DocumentTransferStatus Status { get; set; }
         public string? UserIds { get; set; }
         public int OrganizationSenderId { get; set; }
-        public string? SymbolNumber { get; set; }
         public string? Signer { get; set; }
         public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
     }

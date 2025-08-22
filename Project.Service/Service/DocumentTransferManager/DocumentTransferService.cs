@@ -12,6 +12,7 @@ using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.EmailModel;
 using Project.Service.Service.DocumentManager;
+using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.UserManager;
@@ -44,10 +45,10 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<List<DocumentTransfer>>.Failure("User does not belong to any organization");
                 }
-                if (documentTransfer.OrganizationIds == null || !documentTransfer.OrganizationIds.Any())
-                {
-                    return Result<List<DocumentTransfer>>.Failure("No organization IDs provided");
-                }
+                //if (documentTransfer.OrganizationIds == null || !documentTransfer.OrganizationIds.Any())
+                //{
+                //    return Result<List<DocumentTransfer>>.Failure("No organization IDs provided");
+                //}
                 // Get document details for email content
                 var documentDetails = await unitOfWork.DocumentRepository
                     .GetQuery(d => d.Id == documentTransfer.DocumentId)
@@ -191,7 +192,7 @@ namespace Project.Service.Service.DocumentTransferManager
                             .Select(g => new ReceiverInfoModel
                             {
                                 Type = "user",
-                                OrganizationIds = new List<int> { g.Key },
+                                OrganizationIds = new List<int> { g.Key ?? 0 },
                                 OrganizationNames = organizations.Where(o => o.Id == g.Key).Select(o => o.Name).ToList(),
                                 UserIds = g.Select(u => u.Id).ToList(),
                                 UserNames = g.Select(u => u.FullName).ToList()
@@ -301,7 +302,7 @@ namespace Project.Service.Service.DocumentTransferManager
                 return Result<List<DocumentTransfer>>.Failure($"Error when get list document transfer: {ex.Message}");
             }
         }
-        public async Task<Result<List<DocumentTransfer>>> GetDocumentTransfersByUserAsync(int userId, int pageSize, int pageIndex)
+        public async Task<Result<List<DocumentTransferViewModel>>> GetDocumentTransfersByUserAsync(int userId, int pageSize, int pageIndex)
         {
             logger.LogInformation("Getting document transfers for user {UserId}, page {PageIndex}, size {PageSize}", userId, pageIndex, pageSize);
             try
@@ -312,21 +313,87 @@ namespace Project.Service.Service.DocumentTransferManager
                 int organizationId = user?.Organization?.Id ?? 0;
                 if (organizationId <= 0)
                 {
-                    return Result<List<DocumentTransfer>>.Failure("User does not belong to any organization");
+                    return Result<List<DocumentTransferViewModel>>.Failure("User does not belong to any organization");
                 }
-                // Get document transfers for the organization
-                var documentList = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.OrganizationId == organizationId).ToListAsync();
-                if (documentList == null)
+                
+                // Get document transfers for the organization with pagination and join Document and DocumentTrackingBook
+                var query = unitOfWork.DocumentTransferRepository.GetQuery(d => d.OrganizationId == organizationId);
+                
+                // Apply pagination
+                var totalCount = await query.CountAsync();
+                var documentTransfers = await query
+                    .Skip((pageIndex - 1) * pageSize)
+                    .Take(pageSize)
+                    .Include(dt => dt.Documents)
+                    .ToListAsync();
+                
+                if (documentTransfers == null || !documentTransfers.Any())
                 {
-                    return Result<List<DocumentTransfer>>.Failure($"Document transfer not found");
+                    return Result<List<DocumentTransferViewModel>>.Success(new List<DocumentTransferViewModel>());
                 }
-                logger.LogInformation("Successfully retrieved {Count} document transfers for user {UserId}", documentList.Count, userId);
-                return Result<List<DocumentTransfer>>.Success(documentList);
+                
+                // Convert to ViewModel
+                var viewModels = new List<DocumentTransferViewModel>();
+                foreach (var transfer in documentTransfers)
+                {
+                    // Get Document information
+                    var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == transfer.DocumentId)
+                        .Include(d => d.FileUploads)
+                        .FirstOrDefaultAsync();
+                    
+                    // Get DocumentTrackingBook information
+                    var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == transfer.DocumentId)
+                        .FirstOrDefaultAsync();
+                    
+                    // Get Organization Sender information
+                    var organizationSender = await unitOfWork.OrganizationRepository.GetByIdAsync(transfer.OrganizationSenderId);
+                    
+                    // Get File paths
+                    var filePaths = new List<string>();
+                    if (document?.FileUploads != null)
+                    {
+                        filePaths = document.FileUploads.Select(f => f.Path).ToList();
+                    }
+                    
+                    var viewModel = new DocumentTransferViewModel
+                    {
+                        // Số ký hiệu (từ DocumentTrackingBook)
+                        ValueReferenceNumber = documentTrackingBook?.ValueReferenceNumber,
+                        
+                        // Trích yếu (từ Document)
+                        Summary = document?.Summary,
+                        
+                        // Đơn vị ban hành (từ DocumentTransfer)
+                        OrganizationSenderId = transfer.OrganizationSenderId,
+                        OrganizationSenderName = organizationSender?.Name,
+                        
+                        // Ngày đến (từ DocumentTrackingBook)
+                        ArriveDate = documentTrackingBook?.ArriveDate,
+                        
+                        // Độ khẩn (từ Document)
+                        Urgency = document?.Urgency ?? UrgencyLevel.Normal,
+                        
+                        // Files (từ Document - FileUploads)
+                        FilePaths = filePaths,
+                        
+                        // Thông tin bổ sung
+                        DocumentId = transfer.DocumentId,
+                        OrganizationId = transfer.OrganizationId,
+                        Status = transfer.Status,
+                        CreatedDate = transfer.CreatedDate
+                    };
+                    viewModels.Add(viewModel);
+                }
+                
+                logger.LogInformation("Successfully retrieved {Count} document transfers for user {UserId} (Page {PageIndex}, Total: {TotalCount})", 
+                    viewModels.Count, userId, pageIndex, totalCount);
+                    
+                return Result<List<DocumentTransferViewModel>>.Success(viewModels);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error getting document transfers for user {UserId}", userId);
-                return Result<List<DocumentTransfer>>.Failure($"Error when get list document transfer: {ex.Message}");
+                return Result<List<DocumentTransferViewModel>>.Failure($"Error when get list document transfer: {ex.Message}");
             }
         }
 
@@ -361,25 +428,14 @@ namespace Project.Service.Service.DocumentTransferManager
                 // Map Document to DocumentTransferViewModel
                 var documentTransferViewModel = new DocumentTransferViewModel
                 {
-                    DoucmentId = documentTransfer.DocumentId,
-                    CreatedBy = documentTransfer.CreatedBy,
+                    DocumentId = documentTransfer.DocumentId,
                     CreatedDate = documentTransfer.CreatedDate,
                     OrganizationId = documentTransfer.OrganizationId,
                     Status = documentTransfer.Status,
-                    UserIds = UserIds,
-                    Signer = documentTransfer.Signer,
                     ValueReferenceNumber = valueReferenceNumber,
-                    Document = new Document
-                    {
-                        Id = document.Id,
-                        CategoryId = document.CategoryId,
-                        Summary = document.Summary,
-                        Urgency = document.Urgency,
-                        Security = document.Security,
-                        Type = document.Type,
-                        ProcessingContent = document.ProcessingContent,
-                        ProcessingEndDate = document.ProcessingEndDate
-                    }
+                    Summary = document.Summary,
+                    OrganizationSenderId = documentTransfer.OrganizationSenderId,
+                    Urgency = document.Urgency
                 };
                 logger.LogInformation("Successfully retrieved document transfer view model for transfer ID {TransferId}", id);
                 return Result<DocumentTransferViewModel>.Success(documentTransferViewModel);

@@ -10,15 +10,29 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentTransferViewModel
     {
-        public int DoucmentId { get; set; } 
+        // Số ký hiệu (từ DocumentTrackingBook)
+        public string? ValueReferenceNumber { get; set; }
+        
+        // Trích yếu (từ Document)
+        public string? Summary { get; set; }
+        
+        // Đơn vị ban hành (từ DocumentTransfer)
+        public int OrganizationSenderId { get; set; }
+        public string? OrganizationSenderName { get; set; }
+        
+        // Ngày đến (từ DocumentTrackingBook)
+        public DateTimeOffset? ArriveDate { get; set; }
+        
+        // Độ khẩn (từ Document)
+        public UrgencyLevel Urgency { get; set; }
+        
+        // Files (từ Document - FileUploads)
+        public List<string> FilePaths { get; set; } = new List<string>();
+        
+        // Thông tin bổ sung
+        public int DocumentId { get; set; }
         public int OrganizationId { get; set; }
-        public List<int> UserIds { get; set; } = new List<int>();
         public DocumentTransferStatus Status { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
-        public int CreatedBy { get; set; }
-        public string? Signer { get; set; }
-        public string? ValueReferenceNumber { get; set; }
-
-        public Document Document { get; set; } = new Document();
     }
 }
