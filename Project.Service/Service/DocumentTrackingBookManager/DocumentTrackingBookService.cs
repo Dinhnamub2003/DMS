@@ -125,7 +125,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId)
+        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int createdBy)
         {
             try
             {
@@ -214,7 +214,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                                     UserId = userId,
                                     UserNames = userNames.GetValueOrDefault(userId),
                                     DepartmentId = userInfo.DeptId,
-                                    DepartmentNames = userDeptNames.GetValueOrDefault(userInfo.DeptId)
+                                    DepartmentNames = userDeptNames.GetValueOrDefault((int)userInfo.DeptId)
                                 });
                             }
                         }
@@ -241,21 +241,22 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     TrackingBookId = trackingBook,
                     DocumentId = documentId,
-                    ValueReferenceNumber = document.DocumentTransfer.SymbolNumber,
+                    
                     ArriveDate = document.DocumentTransfer.CreatedDate,
-                    ReceiversInfor = JsonConvert.SerializeObject(receiversInfo)
+                    ReceiversInfor = JsonConvert.SerializeObject(receiversInfo),
+                    CreatedBy = createdBy,
                 };
                 unitOfWork.DocumentTrackingBookRepository.Add(newDocument);
-                // await unitOfWork.SaveChangesAsync();
-                // await notificationService.CreateNotificationAsync(
-                //     userId,
-                //     NotificationType.DocumentUpdate,
-                //     $"Công văn đã được cập nhật: {document.DocumentName}",
-                //     userId,
-                //     documentId,
-                //     "Document"
-                // );
-                // await unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
+                await notificationService.CreateNotificationAsync(
+                    createdBy,
+                    NotificationType.DocumentUpdate,
+                    $"Công văn đã được cập nhật: {document.DocumentName}",
+                    createdBy,
+                    documentId,
+                    "Document"
+                );
+                await unitOfWork.SaveChangesAsync();
                 await documentStatusManager.UpdateStatusDocument(documentId, DocumentStatus.SaveTrackingBook);
                 await unitOfWork.SaveChangesAsync();
                 return Result<bool>.Success(true);

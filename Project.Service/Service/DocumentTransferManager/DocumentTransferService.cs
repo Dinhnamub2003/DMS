@@ -198,16 +198,16 @@ namespace Project.Service.Service.DocumentTransferManager
                             .ToList();
                         
                         // Tạo receiver cho từng user
-                        foreach (var user in userReceivers)
+                        foreach (var u in userReceivers)
                         {
-                            var org = organizations.FirstOrDefault(o => o.Id == user.OrganizationId);
+                            var org = organizations.FirstOrDefault(o => o.Id == u.OrganizationId);
                             receivers.Add(new ReceiverInfoModel
                             {
                                 Type = "user",
-                                OrganizationId = user.OrganizationId,
+                                OrganizationId = u.OrganizationId,
                                 OrganizationNames = org?.Name,
-                                UserId = user.Id,
-                                UserNames = user.FullName
+                                UserId = u.Id,
+                                UserNames = u.FullName
                             });
                         }
                     }
