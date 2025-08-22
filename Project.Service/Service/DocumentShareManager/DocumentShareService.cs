@@ -290,7 +290,8 @@ namespace Project.Service.Service.DocumentShareManager
                         FilePaths = filePaths,
                         DocumentId = dtb.Document.Id,
                         DepartmentId = dtb.Document.DeptId,
-                        DepartmentName = dtb.Document.Department?.Name ?? "Không xác định"
+                        DepartmentName = dtb.Document.Department?.Name ?? "Không xác định",
+                        DocumentStatus = dtb.Document.Status
 
                     };
 
@@ -616,6 +617,8 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(d => d.Document)
                         .ThenInclude(d => d.FileUploads)
                     .Include(d => d.Document.Category)
+                    .Include(d => d.Document.Department)
+                    .Include(d => d.Document.Organization)
                     .Where(ds =>
                         (ds.User.Id == userId || ds.CreatedBy == userId)
                         && ds.Document.Id == documentId

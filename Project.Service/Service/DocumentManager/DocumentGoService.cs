@@ -252,7 +252,7 @@ namespace Project.Service.Service.DocumentManager
         }
     
 
-        public async Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId)
+        public async Task<Result<DocumentShareViewModel>> GetDocumentById(int documentId)
         {
             logger.LogInformation("Getting document by ID {DocumentId}", documentId);
             try
@@ -267,11 +267,10 @@ namespace Project.Service.Service.DocumentManager
               
                 if (document == null)
                 {
-                    return Result<DocumentGoViewModel>.Failure($"Không tìm thấy công văn {documentId}");
-
+                    return Result<DocumentShareViewModel>.Failure($"Không tìm thấy công văn {documentId}");
                 }
 
-                    
+                // Xử lý file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
                 foreach (var file in document.FileUploads)
                 {
@@ -289,8 +288,6 @@ namespace Project.Service.Service.DocumentManager
                             fileName = file.EncryptedFileName;
                         }
 
-                        
- 
                         var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
                         
                         fileUploadViewModels.Add(new FileUploadViewModel
@@ -305,24 +302,32 @@ namespace Project.Service.Service.DocumentManager
                     }
                     catch (Exception ex)
                     {
-                        return  Result<DocumentGoViewModel>.Failure($"Error when view file upload: {ex.Message}");
+                        return Result<DocumentShareViewModel>.Failure($"Error when view file upload: {ex.Message}");
                     }
                 }
 
-                var documentViewModel = mapper.Map<DocumentGoViewModel>(document);
-                documentViewModel.FileUploads = fileUploadViewModels;
+                // Map sang DocumentShareViewModel
+                var documentShareViewModel = new DocumentShareViewModel
+                {
+                    Id = document.Id,
+                    Status = null, // Không có status trong Document
+                    IsViewable = true,
+                    IsEditable = true,
+                    IsDeletable = true,
+                    CreatedDate = document.CreatedDate.ToString("dd/MM/yyyy HH:mm"),
+                    DocumentDetail = mapper.Map<DocumentGoViewModel>(document)
+                };
+                
+                // Set FileUploads vào DocumentDetail
+                documentShareViewModel.DocumentDetail.FileUploads = fileUploadViewModels;
 
-
-              
                 logger.LogInformation("Successfully retrieved document {DocumentId}", documentId);
-                return Result<DocumentGoViewModel>.Success(documentViewModel);
-
+                return Result<DocumentShareViewModel>.Success(documentShareViewModel);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error getting document {DocumentId}", documentId);
-                return Result<DocumentGoViewModel>.Failure($"Lỗi: {ex.Message}");
-
+                return Result<DocumentShareViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
 

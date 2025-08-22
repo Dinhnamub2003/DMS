@@ -1,4 +1,5 @@
-﻿using Project.Model.Model.FileUploadModel;
+﻿using Project.Data.Enum;
+using Project.Model.Model.FileUploadModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,8 @@ namespace Project.Model.Model.DocumentModel
 
         // Files (từ Document - FileUploads)
         public string? FilePaths { get; set; } 
+
+        public DocumentStatus? DocumentStatus { get; set; }
 
     }
 }

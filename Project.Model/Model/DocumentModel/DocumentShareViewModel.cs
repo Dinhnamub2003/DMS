@@ -16,12 +16,12 @@ namespace Project.Model.Model.DocumentModel
 
         public DocumentShareStatus? Status { get; set; }
 
-        public bool IsViewable { get; set; } 
+        public bool? IsViewable { get; set; } 
 
-        public bool IsEditable { get; set; } 
+        public bool? IsEditable { get; set; } 
        
 
-        public bool IsDeletable { get; set; } 
+        public bool? IsDeletable { get; set; } 
 
         public string? CreatedDate { get; set; }
        
