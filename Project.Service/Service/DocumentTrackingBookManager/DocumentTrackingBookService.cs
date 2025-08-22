@@ -131,7 +131,6 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             {
                 // Gộp thành 1 truy vấn: lấy Document và DocumentTransfer cùng lúc
                 var document = await unitOfWork.DocumentRepository.GetQuery()
-                    .Include(d => d.DocumentTrackingBooks)
                     .Include(d => d.DocumentTransfer)
                     .FirstOrDefaultAsync(d => d.Id == documentId);
                 if(document == null)
@@ -242,10 +241,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     TrackingBookId = trackingBook,
                     DocumentId = documentId,
-                    ValueReferenceNumber = document.DocumentTrackingBooks
-                        .Where(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
-                        .Select(dtb => dtb.ValueReferenceNumber)
-                        .FirstOrDefault(),
+                    
                     ArriveDate = document.DocumentTransfer.CreatedDate,
                     ReceiversInfor = JsonConvert.SerializeObject(receiversInfo),
                     CreatedBy = createdBy,

@@ -147,7 +147,6 @@ namespace Project.Data.Data
                 new Permission { Id = 17, Code = "EDIT_WORKFLOW", DisplayName = "Chỉnh sửa luồng quy trình", Description = "Quyền chỉnh sửa luồng quy trình" },
                 new Permission { Id = 18, Code = "DELETE_WORKFLOW", DisplayName = "Xóa luồng quy trình", Description = "Quyền xóa luồng quy trình" },
                 new Permission { Id = 19, Code = "CREATE_BPMN", DisplayName = "Tạo mới biểu đồ quy trình", Description = "Quyền tạo mới biểu đồ quy trình" },
-                new Permission { Id = 25, Code = "VIEW_BPMN", DisplayName = "Xem biểu đồ quy trình", Description = "Quyền xem biểu đồ quy trình" },
                 new Permission { Id = 20, Code = "EDIT_BPMN", DisplayName = "Chỉnh sửa biểu đồ quy trình", Description = "Quyền chỉnh sửa biểu đồ quy trình" },
                 new Permission { Id = 21, Code = "DELETE_BPMN", DisplayName = "Xóa biểu đồ quy trình", Description = "Quyền xóa biểu đồ quy trình" },
                 new Permission { Id = 22, Code = "DELEGATE_PROCESS", DisplayName = "Ủy quyền cho người dưới mình một cấp", Description = "Quyền ủy quyền cho người dưới mình một cấp" },
@@ -218,21 +217,6 @@ namespace Project.Data.Data
                 new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
             });
 
-            // ADMIN_ORG (Role ID: 5) - FPT University - Có tất cả permissions
-            rolePermissions.AddRange(new[]
-            {
-
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 15, PermissionName = "VIEW_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 16, PermissionName = "APPLY_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 17, PermissionName = "EDIT_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 18, PermissionName = "DELETE_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 19, PermissionName = "CREATE_BPMN" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 20, PermissionName = "EDIT_BPMN" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 21, PermissionName = "DELETE_BPMN" },
-                new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 25, PermissionName = "VIEW_BPMN" },
-
-            });
-
 
 
 
@@ -285,21 +269,6 @@ namespace Project.Data.Data
                 new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
                 new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
                 new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
-            });
-
-            // ADMIN_ORG (Role ID: 10) - Greenwich University - Có tất cả permissions
-            rolePermissions.AddRange(new[]
-            {
-
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 15, PermissionName = "VIEW_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 16, PermissionName = "APPLY_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 17, PermissionName = "EDIT_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 18, PermissionName = "DELETE_WORKFLOW" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 19, PermissionName = "CREATE_BPMN" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 20, PermissionName = "EDIT_BPMN" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 21, PermissionName = "DELETE_BPMN" },
-                new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 25, PermissionName = "VIEW_BPMN" },
-          
             });
 
 
@@ -578,36 +547,6 @@ namespace Project.Data.Data
                 ConcurrencyStamp = Guid.NewGuid().ToString()
             });
 
-            // ADMIN_ORG for FPT University
-            users.Add(new AppUser
-            {
-                Id = userId++,
-                UserName = "admin.org.fpt",
-                NormalizedUserName = "ADMIN.ORG.FPT",
-                Email = "admin.org@fpt.edu.vn",
-                NormalizedEmail = "ADMIN.ORG@FPT.EDU.VN",
-                EmailConfirmed = true,
-                PasswordHash = hashedPassword,
-                FirstName = "Lê Văn",
-                LastName = "Hùng",
-                Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
-                Dob = new DateTime(1970, 12, 25),
-                Gender = true,
-                Status = 1,
-                OrganizationId = 1,
-                DeptId = 1,
-                RoleId = 5, // ADMIN_ORG role ID = 5
-                PhoneNumber = "0901234581",
-                PhoneNumberConfirmed = true,
-                CreatedDate = createdDate,
-                ModifiedDate = createdDate,
-                CreatedBy = 1,
-                ModifiedBy = 1,
-                IsDeleted = false,
-                SecurityStamp = Guid.NewGuid().ToString(),
-                ConcurrencyStamp = Guid.NewGuid().ToString()
-            });
-
 
 
 
@@ -738,36 +677,6 @@ namespace Project.Data.Data
                 DeptId = 4, // ALPHA - Greenwich
                 RoleId = 9,
                 PhoneNumber = "0901234610",
-                PhoneNumberConfirmed = true,
-                CreatedDate = createdDate,
-                ModifiedDate = createdDate,
-                CreatedBy = 1,
-                ModifiedBy = 1,
-                IsDeleted = false,
-                SecurityStamp = Guid.NewGuid().ToString(),
-                ConcurrencyStamp = Guid.NewGuid().ToString()
-            });
-
-            // ADMIN_ORG for Greenwich University
-            users.Add(new AppUser
-            {
-                Id = userId++,
-                UserName = "admin.org.greenwich",
-                NormalizedUserName = "ADMIN.ORG.GREENWICH",
-                Email = "admin.org@greenwich.edu.vn",
-                NormalizedEmail = "ADMIN.ORG@GREENWICH.EDU.VN",
-                EmailConfirmed = true,
-                PasswordHash = hashedPassword,
-                FirstName = "Trần Văn",
-                LastName = "Minh",
-                Avatar = $"https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
-                Dob = new DateTime(1972, 6, 18),
-                Gender = true,
-                Status = 1,
-                OrganizationId = 2,
-                DeptId = 4, // ALPHA - Greenwich
-                RoleId = 10, // ADMIN_ORG role ID = 10
-                PhoneNumber = "0901234611",
                 PhoneNumberConfirmed = true,
                 CreatedDate = createdDate,
                 ModifiedDate = createdDate,
