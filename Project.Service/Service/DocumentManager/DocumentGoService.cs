@@ -310,12 +310,14 @@ namespace Project.Service.Service.DocumentManager
                 var documentShareViewModel = new DocumentShareViewModel
                 {
                     Id = document.Id,
-                    Status = null, // Không có status trong Document
                     IsViewable = true,
                     IsEditable = true,
                     IsDeletable = true,
                     CreatedDate = document.CreatedDate.ToString("dd/MM/yyyy HH:mm"),
-                    DocumentDetail = mapper.Map<DocumentGoViewModel>(document)
+                    Status = (DocumentShareStatus?)document.Status,
+                    DocumentDetail = mapper.Map<DocumentGoViewModel>(document),
+           
+
                 };
                 
                 // Set FileUploads vào DocumentDetail
