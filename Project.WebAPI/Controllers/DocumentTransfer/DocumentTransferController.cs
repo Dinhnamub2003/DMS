@@ -72,14 +72,14 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 : BadRequest(new { success = false, message = result.Error });
         }
         [HttpPost("accept-document-transfer")]
-        public async Task<IActionResult> AcceptDocumentTransfer([FromQuery] int documentTransferId)
+        public async Task<IActionResult> AcceptDocumentTransfer([FromQuery] int documentTransferId, int workflowId)
         {
             logger.LogInformation("Accepting document transfer {TransferId} by user {UserId}", documentTransferId, UserId);
             if (UserId <= 0)
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -88,7 +88,7 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                     message = "Bạn không có quyền thực hiện chức năng này"
                 });
             }
-            var result = await documentTransferService.AcceptDocumentTransfer(documentTransferId, UserId);
+            var result = await documentTransferService.AcceptDocumentTransfer(documentTransferId, workflowId, UserId);
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully accepted document transfer {TransferId} by user {UserId}", documentTransferId, UserId);

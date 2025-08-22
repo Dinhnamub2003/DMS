@@ -155,12 +155,16 @@ namespace Project.Service.Service.DocumentTransferManager
                         
                         if (orgReceivers.Any())
                         {
+                                                    // Tạo receiver cho từng organization
+                        foreach (var org in orgReceivers)
+                        {
                             receivers.Add(new ReceiverInfoModel
                             {
                                 Type = "organization",
-                                OrganizationIds = orgReceivers.Select(o => o.Id).ToList(),
-                                OrganizationNames = orgReceivers.Select(o => o.Name).ToList()
+                                OrganizationId = org.Id,
+                                OrganizationNames = org.Name
                             });
+                        }
                         }
                     }
                     
@@ -169,18 +173,21 @@ namespace Project.Service.Service.DocumentTransferManager
                     {
                         var deptReceivers = departments
                             .Where(d => documentTransfer.Departments.Any(dt => dt.DepartmentId == d.Id))
-                            .GroupBy(d => d.OrganizationId)
-                            .Select(g => new ReceiverInfoModel
-                            {
-                                Type = "department",
-                                OrganizationIds = new List<int> { g.Key },
-                                OrganizationNames = organizations.Where(o => o.Id == g.Key).Select(o => o.Name).ToList(),
-                                DepartmentIds = g.Select(d => d.Id).ToList(),
-                                DepartmentNames = g.Select(d => d.Name).ToList()
-                            })
                             .ToList();
                         
-                        receivers.AddRange(deptReceivers);
+                        // Tạo receiver cho từng department
+                        foreach (var dept in deptReceivers)
+                        {
+                            var org = organizations.FirstOrDefault(o => o.Id == dept.OrganizationId);
+                            receivers.Add(new ReceiverInfoModel
+                            {
+                                Type = "department",
+                                OrganizationId = dept.OrganizationId,
+                                OrganizationNames = org?.Name,
+                                DepartmentId = dept.Id,
+                                DepartmentNames = dept.Name
+                            });
+                        }
                     }
                     
                     // Thêm users cụ thể
@@ -188,18 +195,21 @@ namespace Project.Service.Service.DocumentTransferManager
                     {
                         var userReceivers = users
                             .Where(u => documentTransfer.Users.Any(ut => ut.UserId == u.Id))
-                            .GroupBy(u => u.OrganizationId)
-                            .Select(g => new ReceiverInfoModel
-                            {
-                                Type = "user",
-                                OrganizationIds = new List<int> { g.Key ?? 0 },
-                                OrganizationNames = organizations.Where(o => o.Id == g.Key).Select(o => o.Name).ToList(),
-                                UserIds = g.Select(u => u.Id).ToList(),
-                                UserNames = g.Select(u => u.FullName).ToList()
-                            })
                             .ToList();
                         
-                        receivers.AddRange(userReceivers);
+                        // Tạo receiver cho từng user
+                        foreach (var user in userReceivers)
+                        {
+                            var org = organizations.FirstOrDefault(o => o.Id == user.OrganizationId);
+                            receivers.Add(new ReceiverInfoModel
+                            {
+                                Type = "user",
+                                OrganizationId = user.OrganizationId,
+                                OrganizationNames = org?.Name,
+                                UserId = user.Id,
+                                UserNames = user.FullName
+                            });
+                        }
                     }
                     
                     // Update status và lưu vào database
@@ -447,7 +457,7 @@ namespace Project.Service.Service.DocumentTransferManager
             }
         }
 
-        public async Task<Result<bool>> AcceptDocumentTransfer(int documentTransferId, int created)
+        public async Task<Result<bool>> AcceptDocumentTransfer(int documentTransferId, int workflowId, int created)
         {
             logger.LogInformation("Starting to accept document transfer {TransferId} by user {CreatedBy}", documentTransferId, created);
             try
@@ -482,15 +492,15 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     CreatedBy = created,
                     CreatedDate = DateTime.Now,
-                    CategoryId = document.CategoryId,
-                    DeptId = departmentId,
-                    OrganizationId = organizationId,
+                    Type = DocumentType.IncommingDocument,
                     Summary = document.Summary,
                     Urgency = document.Urgency,
                     Security = document.Security,
-                    Type = DocumentType.IncommingDocument,
-                    ProcessingContent = document.ProcessingContent,
-                    ProcessingEndDate = document.ProcessingEndDate
+                    CategoryId = document.CategoryId,
+                    DeptId = departmentId,
+                    OrganizationId = organizationId,
+                    WorkflowId = workflowId,
+                    DocumentTransferId = documentTransferId
                 };
                 unitOfWork.DocumentRepository.Add(documentArrive);  
                 await unitOfWork.SaveChangesAsync();
