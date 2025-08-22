@@ -205,6 +205,8 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(ds => ds.Document)
                         .ThenInclude(d => d.FileUploads)
                     .Include(ds => ds.Document.Category)
+                    .Include(ds => ds.Document.DocumentTrackingBooks)
+                        .ThenInclude(dtb => dtb.TrackingBook)
                     .Include(ds => ds.User)
                     .Where(ds => latestIdsQuery.Contains(ds.Id) && ds.UserId == filter.UserId);
 

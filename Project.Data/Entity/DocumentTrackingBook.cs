@@ -15,6 +15,7 @@ namespace Project.Data.Entity
         public DateTimeOffset? ArriveDate { get; set; }
         public int? NumberPage { get; set; }
         public string? Signer { get; set; }
+        public string? Publisher { get; set; }
         public int? ArriveNumber { get; set; }
         public string? ValueReferenceNumber { get; set; }
         
@@ -27,7 +28,7 @@ namespace Project.Data.Entity
         [ForeignKey("TrackingBookId")]
         public virtual TrackingBook? TrackingBook { get; set; }
 
-        [ForeignKey("ReferenceTemplateId")]
-        public virtual ReferenceTemplate? ReferenceTemplate { get; set; }
+        // [ForeignKey("ReferenceTemplateId")]
+        // public virtual ReferenceTemplate? ReferenceTemplate { get; set; }
     }
 }
