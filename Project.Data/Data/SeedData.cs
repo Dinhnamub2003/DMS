@@ -128,30 +128,45 @@ namespace Project.Data.Data
         public static void SeedPermissions(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Permission>().HasData(
-                new Permission { Id = 1, Code = "CREATE_DOCUMENT", DisplayName = "Tạo mới văn bản", Description = "Quyền tạo mới văn bản" },
-                new Permission { Id = 2, Code = "VIEW_DOCUMENT", DisplayName = "Xem văn bản", Description = "Quyền xem văn bản" },
-                new Permission { Id = 3, Code = "EDIT_DOCUMENT", DisplayName = "Chỉnh sửa văn bản", Description = "Quyền chỉnh sửa văn bản" },
-                new Permission { Id = 4, Code = "DELETE_DOCUMENT", DisplayName = "Xóa văn bản", Description = "Quyền xóa văn bản" },
-                new Permission { Id = 5, Code = "SUBMIT_DOCUMENT", DisplayName = "Trình văn bản lên cấp cao hơn", Description = "Quyền trình văn bản lên cấp cao hơn" },
-                new Permission { Id = 6, Code = "PROCESS_DOCUMENT", DisplayName = "Xử lý văn bản", Description = "Quyền Xử lý văn bản" },
-                new Permission { Id = 7, Code = "SIGN_FINAL_DOCUMENT", DisplayName = "Ký chính văn bản", Description = "Quyền ký chính văn bản" },
-                new Permission { Id = 8, Code = "SIGN_DOCUMENT", DisplayName = "Ký phụ văn bản", Description = "Quyền ký phụ văn bản" },
-                new Permission { Id = 9, Code = "PUBLISH_DOCUMENT", DisplayName = "Ban hành, gửi văn bản", Description = "Quyền ban hành, gửi văn bản" },
-                new Permission { Id = 10, Code = "CREATE_DOC_BOOK", DisplayName = "Tạo sổ công văn", Description = "Quyền tạo sổ công văn" },
-                new Permission { Id = 11, Code = "VIEW_DOC_BOOK", DisplayName = "Xem sổ công văn", Description = "Quyền xem sổ công văn" },
-                new Permission { Id = 12, Code = "EDIT_DOC_BOOK", DisplayName = "Chỉnh sửa sổ công", Description = "Quyền chỉnh sửa sổ công văn" },
-                new Permission { Id = 13, Code = "FOLLOW_DOC_BOOK", DisplayName = "Theo dõi sổ công văn", Description = "Quyền theo dõi sổ công văn" },
-                new Permission { Id = 14, Code = "WRITE_DOC_BOOK", DisplayName = "Ghi văn bản vào sổ công văn", Description = "Quyền ghi văn bản vào sổ công văn" },
-                new Permission { Id = 15, Code = "VIEW_WORKFLOW", DisplayName = "Xem luồng quy trình", Description = "Quyền xem luồng quy trình" },
-                new Permission { Id = 16, Code = "APPLY_WORKFLOW", DisplayName = "Triển khai luồng quy trình", Description = "Quyền triển khai luồng quy trình" },
-                new Permission { Id = 17, Code = "EDIT_WORKFLOW", DisplayName = "Chỉnh sửa luồng quy trình", Description = "Quyền chỉnh sửa luồng quy trình" },
-                new Permission { Id = 18, Code = "DELETE_WORKFLOW", DisplayName = "Xóa luồng quy trình", Description = "Quyền xóa luồng quy trình" },
-                new Permission { Id = 19, Code = "CREATE_BPMN", DisplayName = "Tạo mới biểu đồ quy trình", Description = "Quyền tạo mới biểu đồ quy trình" },
-                new Permission { Id = 20, Code = "EDIT_BPMN", DisplayName = "Chỉnh sửa biểu đồ quy trình", Description = "Quyền chỉnh sửa biểu đồ quy trình" },
-                new Permission { Id = 21, Code = "DELETE_BPMN", DisplayName = "Xóa biểu đồ quy trình", Description = "Quyền xóa biểu đồ quy trình" },
-                new Permission { Id = 22, Code = "DELEGATE_PROCESS", DisplayName = "Ủy quyền cho người dưới mình một cấp", Description = "Quyền ủy quyền cho người dưới mình một cấp" },
-                new Permission { Id = 23, Code = "INVITE_ORGANIZATION", DisplayName = "Cho phép mời đơn vị khác liên kết", Description = "Quyền cho phép mời đơn vị khác liên kết" },
-                new Permission { Id = 24, Code = "ACCEPT_INVITE", DisplayName = "Chấp nhận yêu cầu liên kết đơn vị", Description = "Quyền chấp nhận yêu cầu liên kết đơn vị" }
+                // Quyền cho văn bản đi (OUTGOING)
+                new Permission { Id = 1, Code = "CREATE_OUTGOING_DOCUMENT", DisplayName = "Tạo mới văn bản đi", Description = "Quyền tạo mới văn bản đi" },
+                new Permission { Id = 2, Code = "VIEW_OUTGOING_DOCUMENT", DisplayName = "Xem văn bản đi", Description = "Quyền xem văn bản đi" },
+                new Permission { Id = 3, Code = "EDIT_OUTGOING_DOCUMENT", DisplayName = "Chỉnh sửa văn bản đi", Description = "Quyền chỉnh sửa văn bản đi" },
+                
+                // Quyền cho văn bản đến (INCOMING)
+                new Permission { Id = 4, Code = "CREATE_INCOMING_DOCUMENT", DisplayName = "Tạo mới văn bản đến", Description = "Quyền tạo mới văn bản đến" },
+                new Permission { Id = 5, Code = "VIEW_INCOMING_DOCUMENT", DisplayName = "Xem văn bản đến", Description = "Quyền xem văn bản đến" },
+                new Permission { Id = 6, Code = "EDIT_INCOMING_DOCUMENT", DisplayName = "Chỉnh sửa văn bản đến", Description = "Quyền chỉnh sửa văn bản đến" },
+                
+                new Permission { Id = 7, Code = "DELETE_DOCUMENT", DisplayName = "Xóa văn bản", Description = "Quyền xóa văn bản" },
+                new Permission { Id = 8, Code = "SUBMIT_DOCUMENT", DisplayName = "Trình văn bản lên cấp cao hơn", Description = "Quyền trình văn bản đến lên cấp cao hơn" },
+                new Permission { Id = 9, Code = "PROCESS_DOCUMENT", DisplayName = "Xử lý văn bản", Description = "Quyền xử lý văn bản" },
+                new Permission { Id = 10, Code = "SIGN_FINAL_DOCUMENT", DisplayName = "Ký chính văn bản", Description = "Quyền ký chính văn bản" },
+                new Permission { Id = 11, Code = "PUBLISH_DOCUMENT", DisplayName = "Ban hành, gửi văn bản", Description = "Quyền ban hành, gửi văn bản" },
+
+                new Permission { Id = 12, Code = "CREATE_DOC_BOOK", DisplayName = "Tạo sổ công văn", Description = "Quyền tạo sổ công văn" },
+                new Permission { Id = 13, Code = "VIEW_DOC_BOOK", DisplayName = "Xem sổ công văn", Description = "Quyền xem sổ công văn" },
+                new Permission { Id = 14, Code = "EDIT_DOC_BOOK", DisplayName = "Chỉnh sửa sổ công", Description = "Quyền chỉnh sửa sổ công văn" },
+                new Permission { Id = 15, Code = "FOLLOW_DOC_BOOK", DisplayName = "Theo dõi sổ công văn", Description = "Quyền theo dõi sổ công văn" },
+                new Permission { Id = 16, Code = "WRITE_DOC_BOOK", DisplayName = "Ghi văn bản vào sổ công văn", Description = "Quyền ghi văn bản vào sổ công văn" },
+
+                new Permission { Id = 17, Code = "VIEW_WORKFLOW", DisplayName = "Xem luồng quy trình", Description = "Quyền xem luồng quy trình" },
+                new Permission { Id = 18, Code = "APPLY_WORKFLOW", DisplayName = "Triển khai luồng quy trình", Description = "Quyền triển khai luồng quy trình" },
+                new Permission { Id = 19, Code = "EDIT_WORKFLOW", DisplayName = "Chỉnh sửa luồng quy trình", Description = "Quyền chỉnh sửa luồng quy trình" },
+                new Permission { Id = 20, Code = "DELETE_WORKFLOW", DisplayName = "Xóa luồng quy trình", Description = "Quyền xóa luồng quy trình" },
+
+                new Permission { Id = 21, Code = "CREATE_BPMN", DisplayName = "Tạo mới biểu đồ quy trình", Description = "Quyền tạo mới biểu đồ quy trình" },
+                new Permission { Id = 22, Code = "EDIT_BPMN", DisplayName = "Chỉnh sửa biểu đồ quy trình", Description = "Quyền chỉnh sửa biểu đồ quy trình" },
+                new Permission { Id = 23, Code = "DELETE_BPMN", DisplayName = "Xóa biểu đồ quy trình", Description = "Quyền xóa biểu đồ quy trình" },
+
+                new Permission { Id = 24, Code = "INVITE_ORGANIZATION", DisplayName = "Cho phép mời đơn vị khác liên kết", Description = "Quyền cho phép mời đơn vị khác liên kết" },
+                new Permission { Id = 25, Code = "ACCEPT_INVITE", DisplayName = "Chấp nhận yêu cầu liên kết đơn vị", Description = "Quyền chấp nhận yêu cầu liên kết đơn vị" },
+
+                new Permission { Id = 26, Code = "CREATE_ROLE", DisplayName = "Tạo mới vai trò", Description = "Quyền tạo mới vai trò" },
+                new Permission { Id = 27, Code = "EDIT_ROLE", DisplayName = "Chỉnh sửa vai trò", Description = "Quyền chỉnh sửa vai trò" },
+                new Permission { Id = 28, Code = "DELETE_ROLE", DisplayName = "Xóa vai trò", Description = "Quyền xóa vai trò" },
+                new Permission { Id = 29, Code = "ASSIGN_ROLE", DisplayName = "Phân vai trò", Description = "Quyền phân vai trò cho người dùng" },
+                new Permission { Id = 30, Code = "ASSIGN_PERMISSION", DisplayName = "Phân quyền", Description = "Quyền phân quyền cho vai trò" }
             );
         }
 
