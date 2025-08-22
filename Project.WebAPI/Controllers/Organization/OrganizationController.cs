@@ -4,6 +4,7 @@ using Project.Service.Service.DepartmentManager; // Giữ nguyên nếu cần
 using Project.Service.Service.OrganizationManager.Organizations;
 using System.Security.Claims;
 using Project.Model.Model.OrganizationModel.OrganizationModel; // THÊM DÒNG NÀY ĐỂ SỬ DỤNG MODEL
+using Project.Data.Enum;
 
 namespace Project.WebAPI.Controllers.Organization
 {
@@ -132,6 +133,145 @@ namespace Project.WebAPI.Controllers.Organization
             var result = await organizationService.DeleteOrganizationAsync(id);
             return result.IsSuccess
                 ? Ok(new { success = true, message = "Tổ chức đã được xóa thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        // NEW: API để xem công văn trong Organization
+
+        /// <summary>
+        /// Lấy tổng quan công văn trong Organization
+        /// </summary>
+        /// <param name="organizationId">ID của Organization</param>
+        /// <returns>Tổng quan công văn đi/đến, số lượng cần xử lý, người xử lý</returns>
+        [HttpGet("{organizationId}/documents/summary")]
+        public async Task<IActionResult> GetOrganizationDocumentSummary(int organizationId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            var result = await organizationService.GetOrganizationDocumentSummaryAsync(organizationId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy tổng quan công văn thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        /// <summary>
+        /// Lấy danh sách công văn đang chờ xử lý trong Organization
+        /// </summary>
+        /// <param name="organizationId">ID của Organization</param>
+        /// <param name="pageIndex">Chỉ số trang</param>
+        /// <param name="pageSize">Kích thước trang</param>
+        /// <returns>Danh sách công văn đang chờ xử lý</returns>
+        [HttpGet("{organizationId}/documents/pending")]
+        public async Task<IActionResult> GetOrganizationPendingDocuments(
+            int organizationId,
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            var result = await organizationService.GetOrganizationPendingDocumentsAsync(organizationId, pageIndex, pageSize);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        /// <summary>
+        /// Lấy danh sách công văn đang xử lý trong Organization
+        /// </summary>
+        /// <param name="organizationId">ID của Organization</param>
+        /// <param name="pageIndex">Chỉ số trang</param>
+        /// <param name="pageSize">Kích thước trang</param>
+        /// <returns>Danh sách công văn đang xử lý</returns>
+        [HttpGet("{organizationId}/documents/processing")]
+        public async Task<IActionResult> GetOrganizationProcessingDocuments(
+            int organizationId,
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            var result = await organizationService.GetOrganizationProcessingDocumentsAsync(organizationId, pageIndex, pageSize);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang xử lý thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        /// <summary>
+        /// Lấy danh sách công văn đã hoàn thành trong Organization
+        /// </summary>
+        /// <param name="organizationId">ID của Organization</param>
+        /// <param name="pageIndex">Chỉ số trang</param>
+        /// <param name="pageSize">Kích thước trang</param>
+        /// <returns>Danh sách công văn đã hoàn thành</returns>
+        [HttpGet("{organizationId}/documents/finished")]
+        public async Task<IActionResult> GetOrganizationFinishedDocuments(
+            int organizationId,
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            var result = await organizationService.GetOrganizationFinishedDocumentsAsync(organizationId, pageIndex, pageSize);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đã hoàn thành thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        /// <summary>
+        /// Lấy danh sách công văn theo loại trong Organization
+        /// </summary>
+        /// <param name="organizationId">ID của Organization</param>
+        /// <param name="documentType">Loại công văn (1: Đến, 2: Đi)</param>
+        /// <param name="pageIndex">Chỉ số trang</param>
+        /// <param name="pageSize">Kích thước trang</param>
+        /// <returns>Danh sách công văn theo loại</returns>
+        [HttpGet("{organizationId}/documents/type/{documentType}")]
+        public async Task<IActionResult> GetOrganizationDocumentsByType(
+            int organizationId,
+            DocumentType documentType,
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            var result = await organizationService.GetOrganizationDocumentsByTypeAsync(organizationId, documentType, pageIndex, pageSize);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn theo loại thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        /// <summary>
+        /// Lấy lịch sử xử lý của một công văn trong Organization
+        /// </summary>
+        /// <param name="organizationId">ID của Organization</param>
+        /// <param name="documentId">ID của công văn</param>
+        /// <returns>Lịch sử xử lý công văn</returns>
+        [HttpGet("{organizationId}/documents/{documentId}/history")]
+        public async Task<IActionResult> GetOrganizationDocumentHistory(int organizationId, int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            var result = await organizationService.GetOrganizationDocumentHistoryAsync(organizationId, documentId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy lịch sử xử lý công văn thành công." })
                 : BadRequest(new { success = false, message = result.Error });
         }
     }

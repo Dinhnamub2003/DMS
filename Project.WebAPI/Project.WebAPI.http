@@ -4,3 +4,89 @@ GET {{Project.WebAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+### Test Organization Document Management APIs
+
+### 1. Get Organization Document Summary
+GET {{baseUrl}}/api/Organization/1/documents/summary
+Authorization: Bearer {{authToken}}
+
+### 2. Get Organization Pending Documents
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 3. Get Organization Processing Documents
+GET {{baseUrl}}/api/Organization/1/documents/processing?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 4. Get Organization Finished Documents
+GET {{baseUrl}}/api/Organization/1/documents/finished?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 5. Get Organization Documents by Type (Incoming)
+GET {{baseUrl}}/api/Organization/1/documents/type/1?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 6. Get Organization Documents by Type (Outgoing)
+GET {{baseUrl}}/api/Organization/1/documents/type/2?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 7. Get Organization Document History
+GET {{baseUrl}}/api/Organization/1/documents/123/history
+Authorization: Bearer {{authToken}}
+
+### 8. Get Organization Pending Documents with Large Page Size
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=1&pageSize=50
+Authorization: Bearer {{authToken}}
+
+### 9. Get Organization Documents by Type with Pagination
+GET {{baseUrl}}/api/Organization/1/documents/type/1?pageIndex=2&pageSize=5
+Authorization: Bearer {{authToken}}
+
+### 10. Test Invalid Organization ID
+GET {{baseUrl}}/api/Organization/999/documents/summary
+Authorization: Bearer {{authToken}}
+
+### 11. Test Invalid Document ID
+GET {{baseUrl}}/api/Organization/1/documents/999/history
+Authorization: Bearer {{authToken}}
+
+### 12. Test Unauthorized Access
+GET {{baseUrl}}/api/Organization/1/documents/summary
+
+### 13. Test Different Page Sizes
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=1&pageSize=5
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=1&pageSize=20
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=1&pageSize=100
+Authorization: Bearer {{authToken}}
+
+### 14. Test Different Page Indexes
+GET {{baseUrl}}/api/Organization/1/documents/processing?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/processing?pageIndex=2&pageSize=10
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/processing?pageIndex=3&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 15. Test All Document Types
+GET {{baseUrl}}/api/Organization/1/documents/type/1?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/type/2?pageIndex=1&pageSize=10
+Authorization: Bearer {{authToken}}
+
+### 16. Test Edge Cases
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=0&pageSize=0
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=-1&pageSize=-1
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/Organization/1/documents/pending?pageIndex=999&pageSize=999
+Authorization: Bearer {{authToken}}
