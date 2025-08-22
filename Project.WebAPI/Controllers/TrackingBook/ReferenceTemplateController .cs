@@ -29,13 +29,11 @@ namespace Project.WebAPI.Controllers.TrackingBook
         /// </summary>
         /// <param name="documentId">ID của document</param>
         /// <param name="sequenceNumber">Số thứ tự sẽ được thay thế vào [stt]</param>
-        /// <param name="templateId">ID của mẫu template muốn sử dụng</param>
         /// <returns>Kết quả sinh số thứ tự</returns>
         [HttpPost("generate-reference-number")]
         public async Task<IActionResult> GenerateReferenceNumberByDocument(
             [FromQuery] int documentId, 
-            [FromQuery] int trackingBookId, 
-            [FromQuery] int templateId)
+            [FromQuery] int trackingBookId)
         {
             // Kiểm tra authentication
             if (UserId <= 0)
@@ -77,22 +75,15 @@ namespace Project.WebAPI.Controllers.TrackingBook
                 });
             }
 
-            if (templateId <= 0)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest, new
-                {
-                    success = false,
-                    message = "Template ID không hợp lệ"
-                });
-            }
+
 
             try
             {
                 // Gọi service để sinh số thứ tự
                 var result = await referenceTemplateService.GenerateReferenceNumberByDocumentAsync(
                     documentId, 
-                    sequenceNumber.Data, 
-                    templateId);
+                    trackingBookId,
+                    sequenceNumber.Data);
 
                 if (result.IsSuccess)
                 {

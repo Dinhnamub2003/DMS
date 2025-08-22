@@ -417,18 +417,7 @@ namespace Project.Business.Infrastructure
         }
 
         // ReferenceTemplate Repository
-        private IBaseRepository<ReferenceTemplate>? _referenceTemplateRepository;
-        public IBaseRepository<ReferenceTemplate> ReferenceTemplateRepository
-        {
-            get
-            {
-                if (_referenceTemplateRepository == null)
-                {
-                    _referenceTemplateRepository = new ReferenceTemplateRepository(_appDbContext);
-                }
-                return _referenceTemplateRepository;
-            }
-        }
+       
 
         // ComponentReferenceTemplate Repository
         private IBaseRepository<ComponentReferenceTemplate>? _componentReferenceTemplateRepository;

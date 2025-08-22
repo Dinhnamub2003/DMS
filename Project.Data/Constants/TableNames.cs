@@ -37,7 +37,7 @@ namespace Project.Data.Constants
         internal const string DocumentTransfers = "document_transfers";
         internal const string TrackingBooks = "tracking_books";
         internal const string DocumentTrackingBooks = "document_tracking_books";
-        internal const string ReferenceTemplates = "reference_templates";
+
         internal const string ComponentReferenceTemplate = "component_reference_template";
         internal const string TrackingBookCategories = "tracking_book_categories";
         internal const string TrackingBookNumbers = "tracking_book_numbers";

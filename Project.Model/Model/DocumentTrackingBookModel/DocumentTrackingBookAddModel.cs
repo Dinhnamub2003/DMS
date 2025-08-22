@@ -11,7 +11,6 @@ namespace Project.Model.Model.DocumentTrackingBookModel
         public int DocumentId { get; set; }
         public int TrackingBookId { get; set; }
         public string? ValueRefernceNumber { get; set; }
-        public int RefernceTemplateId { get; set; }
         public int? NumberPage { get; set; }
     }
 }

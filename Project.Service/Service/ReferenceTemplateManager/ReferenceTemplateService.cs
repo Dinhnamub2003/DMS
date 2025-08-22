@@ -44,13 +44,13 @@ namespace Project.Service.Service.ReferenceTemplateManager
   
 
         /// <summary>
-        /// Sinh mẫu số ký hiệu theo Document trong DocumentShare thay vì theo DocumentTrackingBook
+        /// Sinh mẫu số ký hiệu theo Document và TrackingBook để chuẩn bị lưu công văn vào sổ
         /// </summary>
-        /// <param name="documentId">ID của document</param>
+        /// <param name="documentId">ID của document để lấy thông tin category, organization</param>
+        /// <param name="trackingBookId">ID của tracking book để lấy công thức mẫu số</param>
         /// <param name="sequenceNumber">Số thứ tự sẽ được thay thế vào [stt]</param>
-        /// <param name="templateId">ID của mẫu template muốn sử dụng</param>
         /// <returns>Kết quả sinh số thứ tự</returns>
-        public async Task<Result<string>> GenerateReferenceNumberByDocumentAsync(int documentId, int sequenceNumber, int templateId)
+        public async Task<Result<string>> GenerateReferenceNumberByDocumentAsync(int documentId, int trackingBookId, int sequenceNumber)
         {
             try
             {
@@ -59,12 +59,12 @@ namespace Project.Service.Service.ReferenceTemplateManager
                     return Result<string>.Failure("ID document không hợp lệ.");
                 }
 
-                if (templateId <= 0)
+                if (trackingBookId <= 0)
                 {
-                    return Result<string>.Failure("ID template không hợp lệ.");
+                    return Result<string>.Failure("ID tracking book không hợp lệ.");
                 }
 
-                // Lấy thông tin document từ DocumentShare
+                // Lấy thông tin document
                 var document = await _unitOfWork.DocumentRepository.GetQuery()
                     .Where(d => d.Id == documentId && !d.IsDeleted)
                     .Include(d => d.Organization)
@@ -77,40 +77,50 @@ namespace Project.Service.Service.ReferenceTemplateManager
                     return Result<string>.Failure("Không tìm thấy document.");
                 }
 
-                // Lấy template theo templateId được chỉ định
-                var rt = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
-                    .Where(r => r.Id == templateId && !r.IsDeleted)
+                // Lấy thông tin tracking book
+                var trackingBook = await _unitOfWork.TrackingBookRepository.GetQuery()
+                    .Where(tb => tb.Id == trackingBookId && !tb.IsDeleted)
                     .FirstOrDefaultAsync();
 
-                if (rt == null)
+                if (trackingBook == null)
                 {
-                    return Result<string>.Failure("Không tìm thấy mẫu template được chỉ định.");
+                    return Result<string>.Failure("Không tìm thấy tracking book.");
                 }
 
-                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(document.OrganizationId);
+                // Lấy TemplateReferenceNumber từ tracking book
+                string referenceTemplate = trackingBook.TemplateReferenceNumber;
+                if (string.IsNullOrWhiteSpace(referenceTemplate))
+                {
+                    return Result<string>.Failure("Tracking book không có template reference number.");
+                }
 
-                // Lấy categories từ document
-                var categoryAcronyms = new List<string>();
+                string valueReferenceTemplate = referenceTemplate;
+
+                // Lấy category từ document
+                string categoryValue = "";
                 if (document.Category != null && !string.IsNullOrWhiteSpace(document.Category.Name))
                 {
                     try
                     {
-                        var categoryAcronym = document.Category.Name.Split(' ')
+                        categoryValue = document.Category.Name.Split(' ')
                             .Where(word => !string.IsNullOrWhiteSpace(word))
                             .Select(word => word.Substring(0, 1).ToUpper())
                             .Aggregate((current, next) => current + next);
-                        categoryAcronyms.Add(categoryAcronym);
                     }
                     catch (Exception ex)
                     {
                         // Log error nếu cần
+                        categoryValue = "CV"; // Giá trị mặc định nếu có lỗi
                     }
                 }
+                else
+                {
+                    categoryValue = "CV"; // Giá trị mặc định nếu không có category
+                }
 
-                string referenceTemplate = rt.TemplateReferenceNumber;
-                string valueReferenceTemplate = referenceTemplate;
+                var organization = document.Organization;
 
-                // Xử lý sinh số thứ tự theo DocumentShare
+                // Xử lý sinh số thứ tự theo TemplateReferenceNumber từ tracking book
                 if (referenceTemplate.Contains("[stt]"))
                 {
                     // Sử dụng số thứ tự được truyền vào
@@ -120,7 +130,6 @@ namespace Project.Service.Service.ReferenceTemplateManager
                 // Xử lý các placeholder khác
                 if (referenceTemplate.Contains("[hinhthucvanban]"))
                 {
-                    string categoryValue = string.Join("/", categoryAcronyms);
                     valueReferenceTemplate = valueReferenceTemplate.Replace("[hinhthucvanban]", categoryValue);
                 }
 
@@ -139,8 +148,6 @@ namespace Project.Service.Service.ReferenceTemplateManager
                     }
                 }
 
-                // Lưu ValueReferenceNumber vào DocumentTrackingBook nếu cần
-                // Hoặc có thể trả về giá trị đã sinh để client xử lý
                 return Result<string>.Success(valueReferenceTemplate);
             }
             catch (ArgumentException argEx)

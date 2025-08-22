@@ -47,7 +47,7 @@ namespace Project.Business.Infrastructure
         IBaseRepository<Follower> FollowerRepository { get; }
         IBaseRepository<TrackingBook> TrackingBookRepository { get; }
         IBaseRepository<ComponentReferenceTemplate> ComponentReferenceTemplateRepository { get; }
-        IBaseRepository<ReferenceTemplate> ReferenceTemplateRepository { get; }
+
         IBaseRepository<TrackingBookCategory> TrackingBookCategoryRepository { get; }
         IBaseRepository<DocumentTrackingBook> DocumentTrackingBookRepository { get; }
         IBaseRepository<TrackingBookNumber> TrackingBookNumberRepository { get; }

@@ -50,7 +50,7 @@ namespace Project.Data.Data
         public DbSet<TrackingBookCategory> TrackingBookCategories { get; set; }
         public DbSet<Administrator> Administrators { get; set; }
         public DbSet<Follower> Followers { get; set; }
-        public DbSet<ReferenceTemplate> ReferenceTemplates { get; set; }
+
 
         //public DbSet<OrganizationRole> OrganizationRoles { get; set; }
         public DbSet<ComponentReferenceTemplate> ComponentReferenceTemplates { get; set; }

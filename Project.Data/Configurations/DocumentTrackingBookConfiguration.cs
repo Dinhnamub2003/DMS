@@ -13,8 +13,6 @@ namespace Project.Data.Configurations
             {
                 t.HasCheckConstraint("CK_DocumentTrackingBook_ValidForeignKeys", "DocumentId > 0 AND TrackingBookId > 0");
                 t.HasCheckConstraint("CK_DocumentTrackingBook_ValidNumbers", "NumberPage IS NULL OR NumberPage > 0");
-                t.HasCheckConstraint("CK_DocumentTrackingBook_ValidArriveNumber", "ArriveNumber IS NULL OR ArriveNumber > 0");
-                t.HasCheckConstraint("CK_DocumentTrackingBook_ValidReferenceTemplate", "ReferenceTemplateId IS NULL OR ReferenceTemplateId > 0");
                 t.HasCheckConstraint("CK_DocumentTrackingBook_ValidAuditUsers", "CreatedBy > 0 AND ModifiedBy > 0");
             });
 
@@ -38,8 +36,6 @@ namespace Project.Data.Configurations
             builder.Property(x => x.NumberPage)
                 .IsRequired(false);
 
-            builder.Property(x => x.ArriveNumber)
-                .IsRequired(false);
 
             // Text Properties
             builder.Property(x => x.Signer)
@@ -54,9 +50,7 @@ namespace Project.Data.Configurations
                 .IsRequired(false)
                 .HasColumnType("nvarchar(max)"); // JSON data can be large
 
-            // Foreign Key Properties
-            builder.Property(x => x.ReferenceTemplateId)
-                .IsRequired(false);
+
 
      
 
@@ -82,10 +76,9 @@ namespace Project.Data.Configurations
             builder.HasIndex(x => x.TrackingBookId);
             builder.HasIndex(x => new { x.DocumentId, x.TrackingBookId })
                 .IsUnique();
-            builder.HasIndex(x => x.ReferenceTemplateId);
             builder.HasIndex(x => x.PublishDate);
             builder.HasIndex(x => x.ArriveDate);
-            builder.HasIndex(x => x.ArriveNumber);
+
             builder.HasIndex(x => x.CreatedDate);
             builder.HasIndex(x => x.ModifiedDate);
             builder.HasIndex(x => x.CreatedBy);
@@ -108,11 +101,6 @@ namespace Project.Data.Configurations
                 .HasForeignKey(x => x.TrackingBookId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // 3. ReferenceTemplate relationship (n-1: nhiều DocumentTrackingBook có thể sử dụng 1 ReferenceTemplate)
-            builder.HasOne(x => x.ReferenceTemplate)
-                .WithMany(x => x.DocumentTrackingBooks)
-                .HasForeignKey(x => x.ReferenceTemplateId)
-                .OnDelete(DeleteBehavior.SetNull);
 
 
         }

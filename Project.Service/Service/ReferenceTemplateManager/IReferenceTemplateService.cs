@@ -13,12 +13,12 @@ namespace Project.Service.Service.ReferenceTemplateManager
 
         
         /// <summary>
-        /// Sinh mẫu số ký hiệu theo Document trong DocumentTrackingBook thay vì theo TrackingBook
+        /// Sinh mẫu số ký hiệu theo Document và TrackingBook để chuẩn bị lưu công văn vào sổ
         /// </summary>
-        /// <param name="documentId">ID của document</param>
+        /// <param name="documentId">ID của document để lấy thông tin category, organization</param>
+        /// <param name="trackingBookId">ID của tracking book để lấy công thức mẫu số</param>
         /// <param name="sequenceNumber">Số thứ tự sẽ được thay thế vào [stt]</param>
-        /// <param name="templateId">ID của mẫu template muốn sử dụng</param>
         /// <returns>Kết quả sinh số thứ tự</returns>
-        Task<Result<string>> GenerateReferenceNumberByDocumentAsync(int documentId, int sequenceNumber, int templateId);
+        Task<Result<string>> GenerateReferenceNumberByDocumentAsync(int documentId, int trackingBookId, int sequenceNumber);
     }
 }

@@ -61,6 +61,7 @@ namespace Project.Service.Service.TrackingBookManager
                     OrganizationId = trackingBookAdd.OrganizationId ?? 0,
                     StartNumber = trackingBookAdd.StartNumber,
                     DisplayOrderNumber = (int)((trackingBookAdd.DisplayOrderNumber == null) ? dump : trackingBookAdd.DisplayOrderNumber),
+                    TemplateReferenceNumber = trackingBookAdd.ReferenceTemplate?.TemplateReferenceNumber ?? "",
                     CreatedDate = DateTimeOffset.UtcNow
                 };
 
@@ -275,17 +276,7 @@ namespace Project.Service.Service.TrackingBookManager
                         }
                     }
 
-                    var newReferenceTemplate = new ReferenceTemplate
-                    {
-                        TrackingBookId = trackingBook.Id,
-                        TemplateReferenceNumber = trackingBookAdd.ReferenceTemplate?.TemplateReferenceNumber ?? "",
-                        ValueReferenceNumber = valueReferenceTemplate,
-                        NumberingType = trackingBookAdd.ReferenceTemplate?.NumberingType == NumberingType.NumberingByRegister ? NumberingType.NumberingByRegister : NumberingType.NumberingByRegisterAndDocumentType,
-                        CreatedDate = DateTimeOffset.UtcNow
-                    };
-                    _unitOfWork.ReferenceTemplateRepository.Add(newReferenceTemplate);
-                    await _unitOfWork.SaveChangesAsync();
-                    trackingBookView.TemplateReference = newReferenceTemplate.ValueReferenceNumber;
+
                 }
                 else
                 {
@@ -643,11 +634,8 @@ namespace Project.Service.Service.TrackingBookManager
                     };
                     if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
                     {
-                        var rf = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
-                            .Where(rt => rt.TrackingBookId == trackingBook.Id)
-                            .FirstOrDefaultAsync();
-
-                        trackingBookView.TemplateReference = rf?.ValueReferenceNumber;
+                        // Sử dụng TemplateReferenceNumber trực tiếp từ TrackingBook
+                        trackingBookView.TemplateReference = trackingBook.TemplateReferenceNumber;
                     }
                     else
                     {
@@ -799,11 +787,8 @@ namespace Project.Service.Service.TrackingBookManager
                 };
                 if (trackingBook.Type == TrackingBookType.OutcomingTrackingBook)
                 {
-                    var rf = await _unitOfWork.ReferenceTemplateRepository.GetQuery()
-                        .Where(rt => rt.TrackingBookId == trackingBook.Id)
-                        .FirstOrDefaultAsync();
-
-                    trackingBookView.TemplateReference = rf?.ValueReferenceNumber;
+                    // Sử dụng TemplateReferenceNumber trực tiếp từ TrackingBook
+                    trackingBookView.TemplateReference = trackingBook.TemplateReferenceNumber;
                 }
                 else
                 {

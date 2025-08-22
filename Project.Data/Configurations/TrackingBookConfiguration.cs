@@ -29,6 +29,9 @@ namespace Project.Data.Configurations
 
             builder.Property(x => x.DisplayOrderNumber)
                 .IsRequired();
+            builder.Property(x => x.TemplateReferenceNumber)
+                .IsRequired(false)
+                .HasMaxLength(255);
 
             builder.Property(x => x.ResetBook)
                 .IsRequired();
