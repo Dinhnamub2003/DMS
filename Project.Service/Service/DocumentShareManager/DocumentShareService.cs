@@ -190,7 +190,7 @@ namespace Project.Service.Service.DocumentShareManager
 
         }
 
-        public async Task<Result<PaginatedList<DocumentShareViewModel>>> GetListDocumentByStatusAsync(DocumentShareFilterModel filter)
+        public async Task<Result<List<DocumentGoListModel>>> GetListDocumentByStatusAsync(DocumentShareFilterModel filter)
         {
             try
             {
@@ -199,7 +199,6 @@ namespace Project.Service.Service.DocumentShareManager
                     .Select(g => g.OrderByDescending(x => x.Id)
                                   .Select(x => x.Id)
                                   .FirstOrDefault());
-
 
                 var query = unitOfWork.DocumentShareRepository.GetQuery()
                     .Include(ds => ds.Document)
@@ -211,7 +210,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .Where(ds => latestIdsQuery.Contains(ds.Id) && ds.UserId == filter.UserId);
 
                 var filterSummary = filter.Summary?.Trim();
-                if (filter.Status != null)
+                if (filter.Status != null && filter.Status != DocumentShareStatus.All)
                     query = query.Where(ds => ds.Status == filter.Status);
 
                 if (!string.IsNullOrWhiteSpace(filterSummary))
@@ -226,22 +225,80 @@ namespace Project.Service.Service.DocumentShareManager
                 if (filter.Category.HasValue)
                     query = query.Where(x => x.Document.CategoryId == filter.Category);
 
-                if (filter.DocumentType != null)
+                if (filter.DocumentType != null && filter.DocumentType != DocumentType.All)
                     query = query.Where(x => x.Document.Type == filter.DocumentType);
 
+                var totalCount = await query.CountAsync();
 
-                var projectedQuery = query
-                    .OrderByDescending(x => x.Id)
-                    .ProjectTo<DocumentShareViewModel>(mapper.ConfigurationProvider);
+                // Apply pagination
+                var documentList = await query
+                    .OrderByDescending(dtb => dtb.CreatedDate)
+                    .Skip((filter.PageIndex - 1) * filter.PageSize)
+                    .Take(filter.PageSize)
+                    .ToListAsync();
 
-                var paginatedResult = await PaginatedList<DocumentShareViewModel>
-                    .CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+                // Convert to ViewModel
+                var viewModels = new List<DocumentGoListModel>();
+                int sequenceNumber = (filter.PageIndex - 1) * filter.PageSize + 1;
+                
+                foreach (var dtb in documentList)
+                {
+                    // Get file paths
+                    var filePaths = "";
+                    if (dtb.Document?.FileUploads != null && dtb.Document.FileUploads.Any())
+                    {
+                        try
+                        {
+                            var previewUrls = new List<string>();
+                            foreach (var file in dtb.Document.FileUploads)
+                            {
+                                var previewUrlResult = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                                if (previewUrlResult.IsSuccess && !string.IsNullOrEmpty(previewUrlResult.Data))
+                                {
+                                    previewUrls.Add(previewUrlResult.Data);
+                                }
+                            }
+                            if (previewUrls.Any())
+                            {
+                                filePaths = string.Join(", ", previewUrls);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.LogWarning(ex, "Error generating file preview URLs for document {DocumentId}", dtb.Document.Id);
+                            // Fallback to direct paths if preview generation fails
+                            filePaths = string.Join(", ", dtb.Document.FileUploads.Select(f => f.Path));
+                        }
+                    }
 
-                return Result<PaginatedList<DocumentShareViewModel>>.Success(paginatedResult);
+                    var viewModel = new DocumentGoListModel
+                    {
+                        // Trích yếu (từ Document)
+                        Summary = dtb?.Document.Summary,
+
+                        // Số ký hiệu (từ DocumentTrackingBook)
+                        ValueReferenceNumber = dtb.Document.DocumentTrackingBooks.Select(d => d.ValueReferenceNumber).FirstOrDefault(),
+
+                        // Ngày ban hành (từ DocumentTrackingBook)
+                        PublishDate = dtb.Document.DocumentTrackingBooks.Select(d => d.PublishDate).FirstOrDefault(),
+
+                        // Ngày soạn thảo (từ Document)
+                        CreatedDate = dtb.CreatedDate,
+
+                        // Files (từ Document - FileUploads) - sử dụng preview URLs
+                        FilePaths = filePaths
+                    };
+
+                    viewModels.Add(viewModel);
+                }
+                
+                logger.LogInformation("Successfully searched documents for user {UserId}, found {Count} results", filter.UserId, viewModels.Count);
+                return Result<List<DocumentGoListModel>>.Success(viewModels);
             }
             catch (Exception ex)
             {
-                return Result<PaginatedList<DocumentShareViewModel>>.Failure($"Lỗi: {ex.Message}");
+                logger.LogError(ex, "Error getting documents for user {UserId}", filter.UserId);
+                return Result<List<DocumentGoListModel>>.Failure($"Lỗi khi lấy danh sách văn bản: {ex.Message}");
             }
         }
 

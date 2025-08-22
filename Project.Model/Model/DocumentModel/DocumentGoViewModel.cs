@@ -32,7 +32,5 @@ namespace Project.Model.Model.DocumentModel
         public string ModifiedDate { get; set; }
         public int WorkflowId { get; set; }
         public List<FileUploadViewModel> FileUploads { get; set; }
-
-
     }
 }

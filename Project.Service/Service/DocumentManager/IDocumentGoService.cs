@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.FilterModel;
 using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
@@ -17,7 +18,7 @@ namespace Project.Service.Service.DocumentManager
     public interface IDocumentGoService
     {
         Task<Result<DocumentGoViewModel>> GetDocumentById(int documentId);
-        Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filterModel);
+        Task<Result<PaginatedList<DocumentGoListModel>>> GetAllDocumentGoCreated(DocumentFilterModel filterModel,int userId);
         Task<Result<bool>> UpdateDocumentAsync(DocumentGoUpdateModel document, int userId);
         Task<Result<bool>> DeleteDocument(int documentId,int userId);
         Task<Result<Document>> AddDocumentAsync(DocumentGoAddModel model, int userId);

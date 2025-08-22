@@ -241,7 +241,6 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 {
                     TrackingBookId = trackingBook,
                     DocumentId = documentId,
-                    
                     ArriveDate = document.DocumentTransfer.CreatedDate,
                     ReceiversInfor = JsonConvert.SerializeObject(receiversInfo),
                     CreatedBy = createdBy,
@@ -365,6 +364,25 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-       
+        public async Task<Result<bool>> PublishDocumentTrackingBook(int documentId, int userId)
+        {
+            try
+            {
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted).FirstOrDefaultAsync();
+                if(documentTrackingBook == null)
+                {
+                    return Result<bool>.Failure("Document tracking book not found.");
+                }
+                documentTrackingBook.PublishDate = DateTime.Now;
+                documentTrackingBook.ModifiedDate = DateTime.Now;
+                documentTrackingBook.ModifiedBy = userId;
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
+            }
+        catch (Exception ex)
+        {
+            return Result<bool>.Failure($"Lỗi khi xuất bản document tracking book: {ex.Message}");
+        }
+        }
     }
 }

@@ -125,7 +125,7 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var result = await documentService.GetAllDocumentGoCreated(filterModel);
+            var result = await documentService.GetAllDocumentGoCreated(filterModel,UserId);
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully retrieved {Count} created documents for user {UserId}", result.Data?.Count ?? 0, UserId);

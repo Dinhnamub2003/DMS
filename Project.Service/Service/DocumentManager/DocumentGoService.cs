@@ -10,6 +10,7 @@ using Project.Common.Validation;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
+using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.FileUploadModel;
 using Project.Model.Model.FilterModel;
 using Project.Model.Model.UserModel;
@@ -427,44 +428,116 @@ namespace Project.Service.Service.DocumentManager
         }
 
 
-        public async Task<Result<PaginatedList<DocumentGoViewModel>>> GetAllDocumentGoCreated(DocumentFilterModel filter)
+        public async Task<Result<PaginatedList<DocumentGoListModel>>> GetAllDocumentGoCreated(DocumentFilterModel filter, int userId)
         {
             logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", filter.CreatedBy, filter.PageIndex, filter.PageSize);
             try
             {
-                var query = unitOfWork.DocumentRepository
-                                .GetQuery(d => d.CreatedBy == filter.CreatedBy );
+                // Query từ DocumentTrackingBook để lấy các document đã được thêm vào sổ
+                var query = unitOfWork.DocumentRepository.GetQuery(dtb => !dtb.IsDeleted)
+                    .Include(d => d.DocumentTrackingBooks)
+                    .Include(d => d.FileUploads)
+                    .Where(dtb => dtb.CreatedBy == userId);
 
+                // Apply filters
                 if (!string.IsNullOrWhiteSpace(filter.Summary))
-                    query = query.Where(x => x.Summary.Contains(filter.Summary));
+                    query = query.Where(dtb => dtb.Summary.Contains(filter.Summary));
 
                 if (filter.FromDate.HasValue)
-                    query = query.Where(x => x.CreatedDate >= filter.FromDate.Value);
+                    query = query.Where(dtb => dtb.CreatedDate >= filter.FromDate.Value);
 
                 if (filter.ToDate.HasValue)
-                    query = query.Where(x => x.ModifiedDate <= filter.ToDate.Value);
+                    query = query.Where(dtb => dtb.ModifiedDate <= filter.ToDate.Value);
 
                 if (filter.Category.HasValue)
-                    query = query.Where(x => x.CategoryId == filter.Category);
-                if(filter.Status.HasValue)
-                    query = query.Where(x => x.Status == filter.Status);
+                    query = query.Where(dtb => dtb.CategoryId == filter.Category);
+
+                if (filter.Status.HasValue)
+                    query = query.Where(dtb => dtb.Status == filter.Status);
+
                 if (filter.Type.HasValue)
-                    query = query.Where(x => x.Type == filter.Type);
+                    query = query.Where(dtb => dtb.Type == filter.Type);
 
-                // Project to ViewModel BEFORE paging
-                var projectedQuery = query
-                     .OrderByDescending(x => x.CreatedDate)
-                     .ProjectTo<DocumentGoViewModel>(mapper.ConfigurationProvider);
+                // Get total count for pagination
+                var totalCount = await query.CountAsync();
 
-                var paginatedResult = await PaginatedList<DocumentGoViewModel>.CreateAsync(projectedQuery, filter.PageIndex, filter.PageSize);
+                // Apply pagination
+                var documentTrackingBooks = await query
+                    .OrderByDescending(dtb => dtb.CreatedDate)
+                    .Skip((filter.PageIndex - 1) * filter.PageSize)
+                    .Take(filter.PageSize)
+                    .ToListAsync();
+
+                // Convert to ViewModel
+                var viewModels = new List<DocumentGoListModel>();
+                int sequenceNumber = (filter.PageIndex - 1) * filter.PageSize + 1;
+
+                foreach (var dtb in documentTrackingBooks)
+                {
+                    // Get file paths
+                    var filePaths = "";
+                    if (dtb?.FileUploads != null && dtb.FileUploads.Any())
+                    {
+                        try
+                        {
+                            var previewUrls = new List<string>();
+                            foreach (var file in dtb.FileUploads)
+                            {
+                                var previewUrlResult = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                                if (previewUrlResult.IsSuccess && !string.IsNullOrEmpty(previewUrlResult.Data))
+                                {
+                                    previewUrls.Add(previewUrlResult.Data);
+                                }
+                            }
+                            if (previewUrls.Any())
+                            {
+                                filePaths = string.Join(", ", previewUrls);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.LogWarning(ex, "Error generating file preview URLs for document {DocumentId}", dtb.Id);
+                            // Fallback to direct paths if preview generation fails
+                            filePaths = string.Join(", ", dtb.FileUploads.Select(f => f.Path));
+                        }
+                    }
+
+                    var viewModel = new DocumentGoListModel
+                    {
+                        // Trích yếu (từ Document)
+                        Summary = dtb?.Summary,
+                        
+                        // Số ký hiệu (từ DocumentTrackingBook)
+                        ValueReferenceNumber = dtb.DocumentTrackingBooks.Select(d => d.ValueReferenceNumber).FirstOrDefault(),
+                        
+                        // Ngày ban hành (từ DocumentTrackingBook)
+                        PublishDate = dtb.DocumentTrackingBooks.Select(d => d.PublishDate).FirstOrDefault(),
+                        
+                        // Ngày soạn thảo (từ Document)
+                        CreatedDate = dtb.CreatedDate,
+                        
+                        // Files (từ Document - FileUploads)
+                        FilePaths = filePaths
+                    };
+
+                    viewModels.Add(viewModel);
+                }
+
+                // Create paginated result
+                var paginatedResult = new PaginatedList<DocumentGoListModel>(
+                    viewModels,
+                    totalCount,
+                    filter.PageIndex,
+                    filter.PageSize
+                );
 
                 logger.LogInformation("Successfully searched documents for user {CreatedBy}, found {Count} results", filter.CreatedBy, paginatedResult.Count);
-                return Result<PaginatedList<DocumentGoViewModel>>.Success(paginatedResult);
+                return Result<PaginatedList<DocumentGoListModel>>.Success(paginatedResult);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error getting documents created by user {CreatedBy}", filter.CreatedBy);
-                return Result<PaginatedList<DocumentGoViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
+                return Result<PaginatedList<DocumentGoListModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
         }
         

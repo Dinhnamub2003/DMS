@@ -1,5 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Word;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Google.Apis.Logging;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -14,6 +16,7 @@ using Project.Model.Model.EmailModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.Email.TemplateService;
+using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.UserManager;
 using Project.Shared.Common;
@@ -27,7 +30,8 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentTransferManager
 {
     public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
-        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentTrackingBookService documentTrackingBookService) : IDocumentTransferService
+        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentTrackingBookService documentTrackingBookService,
+        IFileService fileService) : IDocumentTransferService
     {
 
         public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
@@ -327,7 +331,7 @@ namespace Project.Service.Service.DocumentTransferManager
                 }
                 
                 // Get document transfers for the organization with pagination and join Document and DocumentTrackingBook
-                var query = unitOfWork.DocumentTransferRepository.GetQuery(d => d.OrganizationId == organizationId);
+                var query = unitOfWork.DocumentTransferRepository.GetQuery(d => d.OrganizationId == organizationId && d.Status == DocumentTransferStatus.Pending);
                 
                 // Apply pagination
                 var totalCount = await query.CountAsync();
@@ -463,7 +467,10 @@ namespace Project.Service.Service.DocumentTransferManager
             try
             {
                 // Check if the document transfer exists
-                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.Id == documentTransferId).FirstOrDefaultAsync();
+                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.Id == documentTransferId)
+                    .Include(d => d.Documents)
+                    .ThenInclude(d => d.FileUploads)
+                    .FirstOrDefaultAsync();
                 if (documentTransfer == null)
                 {
                     return Result<bool>.Failure("Document transfer not found");
@@ -504,7 +511,21 @@ namespace Project.Service.Service.DocumentTransferManager
                 };
                 unitOfWork.DocumentRepository.Add(documentArrive);  
                 await unitOfWork.SaveChangesAsync();
-        
+                //if (document.Files != null)
+                //{
+                //    foreach (var file in model.Files)
+                //    {
+                //        await HandleFileUploadUnEncrypt(document, file, isRelated: false, created);
+                //    }
+                //}
+
+                //if (model.RelatedFiles != null)
+                //{
+                //    foreach (var file in model.RelatedFiles)
+                //    {
+                //        await HandleFileUploadUnEncrypt(document, file, isRelated: true, created);
+                //    }
+                //}
                 // Update the status of the document transfer to Accepted
                 documentTransfer.Status = DocumentTransferStatus.Accepted;
                 unitOfWork.DocumentTransferRepository.Update(documentTransfer);
@@ -523,6 +544,36 @@ namespace Project.Service.Service.DocumentTransferManager
                 logger.LogError(ex, "Error accepting document transfer {TransferId} by user {CreatedBy}", documentTransferId, created);
                 return Result<bool>.Failure($"Error when accepting document transfer: {ex.Message}");
             }
+        }
+        public async Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId)
+        {
+            // Đọc nội dung file gốc
+            using var ms = new MemoryStream();
+            await file.CopyToAsync(ms);
+            var contentBytes = ms.ToArray();
+
+            // Upload file gốc lên Azure Blob (không mã hóa)
+            var filePath = await fileService.SaveUnEncryptedFileToDiskAsync(contentBytes, file.FileName); // hoặc đổi tên method cho đúng, ví dụ: SaveRawFileToDiskAsync
+
+            // Tạo entity không mã hóa
+            var fileUpload = new FileUpload
+            {
+                DocumentId = document.Id,
+                Version = "1.0",
+                Path = filePath,
+                FileSize = file.Length,
+                IsEncryptedFile = false,
+                EncryptedKey = "",
+                EncryptedFileName = file.FileName,
+                IsRelatedDoc = isRelated,
+                CreatedDate = DateTime.UtcNow,
+                ModifiedDate = DateTime.UtcNow,
+                CreatedBy = userId
+            };
+
+            unitOfWork.FileUploadRepository.Add(fileUpload);
+            await unitOfWork.SaveChangesAsync();
+
         }
     }
 }
