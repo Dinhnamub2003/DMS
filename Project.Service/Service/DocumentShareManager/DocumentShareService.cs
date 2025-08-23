@@ -362,7 +362,7 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
-        private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId, int userId)
+        private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
         {
             try
             {
@@ -426,7 +426,7 @@ namespace Project.Service.Service.DocumentShareManager
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error generating complete history for document {DocumentId}, user {UserId}", documentId, userId);
+                logger.LogError(ex, "Error generating complete history for document {DocumentId}", documentId);
                 return new List<DocumentHistoryModel>();
             }
         }
@@ -516,7 +516,7 @@ namespace Project.Service.Service.DocumentShareManager
                 }
 
                 // Lấy lịch sử hoàn chỉnh
-                var completeHistory = await GenerateCompleteHistoryAsync(documentId, createdBy);
+                var completeHistory = await GenerateCompleteHistoryAsync(documentId);
 
                 // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
@@ -612,9 +612,9 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
         
-        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId)
+        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId)
         {
-            logger.LogInformation("Getting shared document {DocumentId} for user {UserId}", documentId, userId);
+            logger.LogInformation("Getting shared document {DocumentId}", documentId);
             try
             {
                 // Lấy danh sách chia sẻ do người dùng tạo
@@ -624,9 +624,7 @@ namespace Project.Service.Service.DocumentShareManager
                     .Include(d => d.Document.Category)
                     .Include(d => d.Document.Department)
                     .Include(d => d.Document.Organization)
-                    .Where(ds =>
-                        (ds.User.Id == userId || ds.CreatedBy == userId)
-                        && ds.Document.Id == documentId
+                    .Where(ds => ds.Document.Id == documentId
                         && ds.IsViewable == true
                         && ds.IsEditable == true
                     )
@@ -638,12 +636,8 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var firstShared = sharedList.First();
 
-                // Tự động cập nhật trạng thái từ Pending sang Processing cho người nhận
-                // Logic này đã được chuyển thành API riêng: UpdateDocumentShareStatusFromPendingToProcessing
-                // Có thể gọi API này nếu cần thiết
-
                 // Lấy lịch sử hoàn chỉnh
-                var completeHistory = await GenerateCompleteHistoryAsync(documentId, userId);
+                var completeHistory = await GenerateCompleteHistoryAsync(documentId);
 
                 // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
@@ -690,7 +684,7 @@ namespace Project.Service.Service.DocumentShareManager
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error getting shared document {DocumentId} for user {UserId}", documentId, userId);
+                logger.LogError(ex, "Error getting shared document {DocumentId} for user {UserId}", documentId);
                 return Result<DocumentShareViewModel>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
         }

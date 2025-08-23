@@ -15,6 +15,7 @@ using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.EmailModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
+using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.FileUploadManager;
@@ -31,8 +32,8 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentTransferManager
 {
     public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
-        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentProcessService documentProcessService, IDocumentTrackingBookService documentTrackingBookService,
-        IFileService fileService) : IDocumentTransferService
+        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService, 
+        IDocumentTrackingBookService documentTrackingBookService, IFileService fileService) : IDocumentTransferService
     {
 
         public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
@@ -246,6 +247,10 @@ namespace Project.Service.Service.DocumentTransferManager
                         Status = ProcessStatus.Publish
                     };
                     var resultProcess = await documentProcessService.UpdateDocumentProcess(_updateModel);
+                    if (resultProcess.IsSuccess)
+                    {
+                        await documentShareService.FinishDocument((int)documentShare.Id);
+                    }
 
                     await unitOfWork.SaveChangesAsync();
                     return Result<List<DocumentTransfer>>.Success(documentTransfers);

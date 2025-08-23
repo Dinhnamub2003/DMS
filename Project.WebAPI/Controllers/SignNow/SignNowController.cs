@@ -113,7 +113,7 @@ namespace Project.WebAPI.Controllers.SignNow
                 var document = await signNowService.GetSignDocumentInDatabase(documentSignNowId);
                 if (!document.IsSuccess)
                     return BadRequest(new { success = false, message = document.Error });
-                var documentShare = await documentShareService.GetSharedDocumentById(document.Data.DocumentId, UserId);
+                var documentShare = await documentShareService.GetSharedDocumentById(document.Data.DocumentId);
                 if (!documentShare.IsSuccess)
                     return NotFound(new { success = false, message = documentShare.Error });
                 var updateModel = new DocumentProcessUpdateModel

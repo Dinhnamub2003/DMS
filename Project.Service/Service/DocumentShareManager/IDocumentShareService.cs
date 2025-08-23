@@ -19,7 +19,7 @@ namespace Project.Service.Service.DocumentShareManager
 
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel model, int userId);
         
-        Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId);
+        Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId);
         
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsByMe(DocumentShareFilterModel model, int createdBy);
         

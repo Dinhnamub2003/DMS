@@ -10,7 +10,9 @@ using iText.Kernel.Pdf.Canvas;
 using Microsoft.Extensions.Configuration;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
+using Project.Data.Enum;
 using Project.Model.Model.StamModel;
+using Project.Service.Service.DocumentManager;
 using Project.Service.Service.EncryptManager;
 using Project.Shared.Common;
 using System;
@@ -26,11 +28,13 @@ namespace Project.Service.Service.FileUploadManager
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEncryptService _encryptService;
         private readonly BlobContainerClient _containerClient;
+        private readonly IDocumentStatusManager _documentStatusManager;
 
-        public StampFileService(IConfiguration configuration, IUnitOfWork uow, IEncryptService encryptService)
+        public StampFileService(IConfiguration configuration, IUnitOfWork uow, IEncryptService encryptService, IDocumentStatusManager documentStatusManager)
         {
             _unitOfWork = uow;
             _encryptService = encryptService;
+            _documentStatusManager = documentStatusManager;
 
             var conn = configuration["AzureBlob:ConnectionString"]
                        ?? throw new InvalidOperationException("AzureBlob:ConnectionString not configured");
@@ -46,6 +50,10 @@ namespace Project.Service.Service.FileUploadManager
             {
                 var file = await _unitOfWork.FileUploadRepository.GetByIdAsync(req.FileId);
                 if (file == null) return Result<bool>.Failure("File not found.");
+
+                // Truy vấn document từ FileId để lấy DocumentId
+                var document = await _unitOfWork.DocumentRepository.GetByIdAsync(file.DocumentId);
+                if (document == null) return Result<bool>.Failure("Document not found.");
 
                 // 1) Tải và giải mã bytes PDF gốc
                 var encSvc = _encryptService as EncryptionService
@@ -83,9 +91,13 @@ namespace Project.Service.Service.FileUploadManager
                     await blobClient.SetHttpHeadersAsync(headers);
                 }
 
-                // 5) Cập nhật kích thước file (nếu muốn theo dõi)
+                // 5) Cập nhật kích thước file
                 file.FileSize = toStore.LongLength;
                 _unitOfWork.FileUploadRepository.Update(file);
+
+                await _documentStatusManager.UpdateStatusDocument((int)document.Id, DocumentStatus.AddSymbolNumber);
+
+                // 7) Lưu tất cả thay đổi
                 await _unitOfWork.SaveChangesAsync();
 
                 return Result<bool>.Success(true);

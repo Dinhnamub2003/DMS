@@ -1,24 +1,21 @@
-﻿using AutoMapper;
-using DocumentFormat.OpenXml.Bibliography;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Data.Enum;
-using Project.Model.Model.AdministratorModel;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
+using Project.Model.Model.StamModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
+using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
-using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
-using System.Linq;
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
-    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, INotificationService notificationService, IDocumentStatusManager documentStatusManager) : IDocumentTrackingBookService
+    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, INotificationService notificationService, IDocumentStatusManager documentStatusManager, IFileService fileService) : IDocumentTrackingBookService
     {
       
         public async Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model, int userId)
@@ -396,6 +393,49 @@ namespace Project.Service.Service.DocumentTrackingBookManager
         {
             return Result<bool>.Failure($"Lỗi khi xuất bản document tracking book: {ex.Message}");
         }
+        }
+
+        public async Task<Result<StampInfoModel>> GetStampInfoAsync(int documentId)
+        {
+            try
+            {
+                // Get document information with file uploads
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .Include(d => d.FileUploads)
+                    .Where(d => d.Id == documentId && !d.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (document == null)
+                {
+                    return Result<StampInfoModel>.Failure("Document not found.");
+                }
+
+                // Get main file (not related file) - main file has IsRelatedDoc = false
+                var mainFile = document.FileUploads?.FirstOrDefault(f => !f.IsRelatedDoc);
+                if (mainFile == null)
+                {
+                    return Result<StampInfoModel>.Failure("Main file not found for this document.");
+                }
+
+                // Get document tracking book information
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                    .Where(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                var result = new StampInfoModel
+                {
+                    DocumentId = documentId,
+                    FileId = mainFile.Id,
+                    Status = document.Status,
+                    ValueReferenceNumber = documentTrackingBook?.ValueReferenceNumber
+                };
+
+                return Result<StampInfoModel>.Success(result);
+            }
+            catch (Exception ex)
+            {
+                return Result<StampInfoModel>.Failure($"Lỗi khi lấy thông tin document tracking book: {ex.Message}");
+            }
         }
     }
 }

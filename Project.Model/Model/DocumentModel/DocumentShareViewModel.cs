@@ -16,6 +16,8 @@ namespace Project.Model.Model.DocumentModel
 
         public DocumentShareStatus? Status { get; set; }
 
+        public int UserId { get; set; }
+
         public bool? IsViewable { get; set; } 
 
         public bool? IsEditable { get; set; } 

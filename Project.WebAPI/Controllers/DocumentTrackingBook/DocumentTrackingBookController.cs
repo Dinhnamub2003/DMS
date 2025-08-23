@@ -4,6 +4,7 @@ using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Service.Service.ReferenceTemplateManager;
 using System.Security.Claims;
 using Project.Service.Service.Permissons;
+
 namespace Project.WebAPI.Controllers.Doc
 {
     [ApiController]
@@ -34,7 +35,7 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Unauthorized"
                 });
             }
-            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
             //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             //{
             //    return StatusCode(StatusCodes.Status403Forbidden, new
@@ -67,8 +68,7 @@ namespace Project.WebAPI.Controllers.Doc
                 message = result.Error
             });
         }
-        
-        
+
         [HttpPost("store-document-arrive-into-tracking-book")]
         public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId)
         {
@@ -80,7 +80,7 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Unauthorized"
                 });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PUBLISH_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -143,5 +143,57 @@ namespace Project.WebAPI.Controllers.Doc
                 data = result.Data
             });
         }
+
+        [HttpGet("get-stamp-info")]
+        public async Task<IActionResult> GetStampInfoAsync(int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
+
+            // Check WRITE_DOC_BOOK permission
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to access document tracking book"
+                });
+            }
+
+            if (documentId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document id"
+                });
+            }
+
+            var result = await documentTrackingBookService.GetStampInfoAsync(documentId);
+
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Get document tracking book info successfully",
+                    data = result.Data
+                });
+            }
+
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
+
     }
 }
