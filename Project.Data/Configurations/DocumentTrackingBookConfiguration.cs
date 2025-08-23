@@ -32,6 +32,9 @@ namespace Project.Data.Configurations
             builder.Property(x => x.ArriveDate)
                 .IsRequired(false);
 
+            builder.Property(x => x.SymbolNumber)
+                .IsRequired(false);
+
             // Number Properties
             builder.Property(x => x.NumberPage)
                 .IsRequired(false);

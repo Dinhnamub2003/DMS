@@ -16,7 +16,7 @@ namespace Project.Data.Entity
         public int? NumberPage { get; set; }
         public string? Signer { get; set; }
         public string? ValueReferenceNumber { get; set; }
-        
+        public string? SymbolNumber { get; set; }
         public string? ReceiversInfor { get; set; }
         
         [ForeignKey("DocumentId")]

@@ -73,7 +73,7 @@ namespace Project.Service.Service.DocumentTransferManager
                     return Result<List<DocumentTransfer>>.Failure("Document share not found for this user.");
                 }
 
-                if (documentDetails.Status == DocumentStatus.addSymbolNumber)
+                if (documentDetails.Status == DocumentStatus.AddSymbolNumber)
                 {
                     // Lấy người ký (Signer) từ bảng SignDocument. Ưu tiên bản ghi do chính createdBy tạo; nếu không có thì lấy bản ghi mới nhất theo CreatedDate
                     var signDocument = await unitOfWork.SignDocumentRepository
@@ -532,32 +532,20 @@ namespace Project.Service.Service.DocumentTransferManager
                     DocumentTransferId = documentTransferId
                 };
                 unitOfWork.DocumentRepository.Add(documentArrive);  
-                await unitOfWork.SaveChangesAsync();
-                //if (document.Files != null)
-                //{
-                //    foreach (var file in model.Files)
-                //    {
-                //        await HandleFileUploadUnEncrypt(document, file, isRelated: false, created);
-                //    }
-                //}
+               
+                // Copy all file uploads from the original document to the new document
+                if (document.FileUploads.Any())
+                {
+                    foreach (var fileUpload in document.FileUploads)
+                    {
+                        await CopyExistingFile(documentArrive, fileUpload, created);
+                    }
+                }
 
-                //if (model.RelatedFiles != null)
-                //{
-                //    foreach (var file in model.RelatedFiles)
-                //    {
-                //        await HandleFileUploadUnEncrypt(document, file, isRelated: true, created);
-                //    }
-                //}
-                // Update the status of the document transfer to Accepted
                 documentTransfer.Status = DocumentTransferStatus.Accepted;
                 unitOfWork.DocumentTransferRepository.Update(documentTransfer);
                 await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    created,
-                    NotificationType.DocumentTransferAccepted,
-                    $"Bạn đã chấp nhận công văn chuyển giao với ID {documentTransferId}",
-                    created
-                );
+
                 logger.LogInformation("Successfully accepted document transfer {TransferId} by user {CreatedBy}, created document {DocumentId}", documentTransferId, created, documentArrive.Id);
                 return Result<bool>.Success(true);
             }
@@ -596,6 +584,56 @@ namespace Project.Service.Service.DocumentTransferManager
             unitOfWork.FileUploadRepository.Add(fileUpload);
             await unitOfWork.SaveChangesAsync();
 
+        }
+
+        private async Task CopyExistingFile(Document newDocument, FileUpload existingFile, int userId)
+        {
+            try
+            {
+                // Generate new file path for the copied file
+                var fileName = Path.GetFileName(existingFile.EncryptedFileName);
+                var newFilePath = await fileService.SaveUnEncryptedFileToDiskAsync(
+                    await GetFileBytes(existingFile.Path), 
+                    fileName
+                );
+
+                // Create new FileUpload record
+                var newFileUpload = new FileUpload
+                {
+                    DocumentId = newDocument.Id,
+                    Version = existingFile.Version,
+                    Path = newFilePath,
+                    FileSize = existingFile.FileSize,
+                    IsEncryptedFile = existingFile.IsEncryptedFile,
+                    EncryptedKey = existingFile.EncryptedKey,
+                    EncryptedFileName = existingFile.EncryptedFileName,
+                    IsRelatedDoc = existingFile.IsRelatedDoc,
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = userId
+                };
+
+                unitOfWork.FileUploadRepository.Add(newFileUpload);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error copying file {FileName} for document {DocumentId}", 
+                    existingFile.EncryptedFileName, newDocument.Id);
+                throw;
+            }
+        }
+
+        private async Task<byte[]> GetFileBytes(string filePath)
+        {
+            // Read file content from existing path
+            if (File.Exists(filePath))
+            {
+                return await File.ReadAllBytesAsync(filePath);
+            }
+            
+            // If file doesn't exist on disk, try to get from file service
+            // This depends on your file service implementation
+            throw new FileNotFoundException($"File not found at path: {filePath}");
         }
     }
 }
