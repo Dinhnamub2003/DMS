@@ -183,183 +183,108 @@ namespace Project.Data.Data
 
 
 
-
         public static void SeedRolePermissions(ModelBuilder modelBuilder)
         {
             var rolePermissions = new List<RolePermission>();
             int id = 1;
 
-            // FPT University (Organization 1)
-
-            // ORG_LEADER (Role ID: 1)
-            rolePermissions.AddRange(new[]
+            // Helper local function để thêm nhanh
+            void AddPermissions(int roleId, string roleName, params int[] permissionIds)
             {
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 22, PermissionName = "ACCEPT_INVITE" },
+                foreach (var pid in permissionIds)
+                {
+                    rolePermissions.Add(new RolePermission
+                    {
+                        Id = id++,
+                        RoleId = roleId,
+                        RoleName = roleName,
+                        PermissionId = pid,
+                        PermissionName = GetPermissionName(pid)
+                    });
+                }
+            }
+
+            // ======================
+            // ORG 1: FPT University
+            // ======================
+
+            // ORG_LEADER (RoleId=1)
+            AddPermissions(1, "ORG_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, // văn bản
+                26, 27, 28, 29, 30,               // role
+                24, 25                            // liên kết tổ chức
+            );
+
+            // DEPT_LEADER (RoleId=2)
+            AddPermissions(2, "DEPT_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
+
+            // DOC_HANDLER (RoleId=3)
+            AddPermissions(3, "DOC_HANDLER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
+
+            // DOC_OFFICER (RoleId=4)
+            AddPermissions(4, "DOC_OFFICER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 11,   // văn bản
+                12, 13, 14, 15, 16,              // sổ công văn
+                24                               // mời đơn vị khác
+            );
+
+            // ADMIN_ORG (RoleId=5)
+            AddPermissions(5, "ADMIN_ORG",
+                17, 18, 19, 20,       // workflow
+                31, 21, 22, 23,       // bpmn (VIEW=31 để đúng theo GetPermissionName)
+                26, 27, 28, 29, 30    // role
+            );
+
+            // PRESIDENT (RoleId=11) full quyền
+            AddPermissions(11, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
 
 
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 26, PermissionName = "CREATE_ROLE" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 27, PermissionName = "EDIT_ROLE" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 28, PermissionName = "DELETE_ROLE" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 29, PermissionName = "ASSIGN_ROLE" },
-            new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 30, PermissionName = "ASSIGN_PERMISSION" },
+            // ======================
+            // ORG 2: Greenwich
+            // ======================
 
-        });
+            // ORG_LEADER (RoleId=6)
+            AddPermissions(6, "ORG_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                26, 27, 28, 29, 30,
+                24, 25
+            );
 
-            // DEPT_LEADER (Role ID: 2)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" }
-        });
+            // DEPT_LEADER (RoleId=7)
+            AddPermissions(7, "DEPT_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
 
-            // DOC_HANDLER (Role ID: 3)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
-        });
+            // DOC_HANDLER (RoleId=8)
+            AddPermissions(8, "DOC_HANDLER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
 
-            // DOC_OFFICER (Role ID: 4)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
-            new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
-            new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
-            new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
-        });
+            // DOC_OFFICER (RoleId=9)
+            AddPermissions(9, "DOC_OFFICER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 11,
+                12, 13, 14, 15, 16,
+                24
+            );
 
+            // ADMIN_ORG (RoleId=10)
+            AddPermissions(10, "ADMIN_ORG",
+                17, 18, 19, 20,
+                31, 21, 22, 23,
+                26, 27, 28, 29, 30
+            );
 
+            // PRESIDENT (RoleId=12) full quyền
+            AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
 
-            // PRESIDENT (Role ID: 11) - FPT University
-            rolePermissions.AddRange(Enumerable.Range(1, 31).Select(pId =>
-                new RolePermission { Id = id++, RoleId = 11, RoleName = "PRESIDENT", PermissionId = pId, PermissionName = GetPermissionName(pId) }
-            ));
-
-
-
-
-
-            // ADMIN_ORG (Role ID: 5)
-            rolePermissions.AddRange(new[]
-           {
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 17, PermissionName = "VIEW_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 18, PermissionName = "APPLY_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 19, PermissionName = "EDIT_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 20, PermissionName = "DELETE_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 21, PermissionName = "CREATE_BPMN" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 22, PermissionName = "EDIT_BPMN" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 23, PermissionName = "DELETE_BPMN" },
-            new RolePermission { Id = id++, RoleId = 5, RoleName = "ADMIN_ORG", PermissionId = 31, PermissionName = "VIEW_BPMN" },
-
-
-
-        });
-
-
-            ///======================================================================================
-
-            // Greenwich University (Organization 2)
-            // ORG_LEADER (Role ID: 6)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 22, PermissionName = "ACCEPT_INVITE" },
-
-
-            // SỬA LỖI Ở ĐÂY: RoleId phải là 6
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 26, PermissionName = "CREATE_ROLE" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 27, PermissionName = "EDIT_ROLE" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 28, PermissionName = "DELETE_ROLE" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 29, PermissionName = "ASSIGN_ROLE" },
-            new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 30, PermissionName = "ASSIGN_PERMISSION" },
-
-        });
-
-            // DEPT_LEADER (Role ID: 7)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" }
-        });
-
-            // DOC_HANDLER (Role ID: 8)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
-        });
-
-            // DOC_OFFICER (Role ID: 9)
-            rolePermissions.AddRange(new[]
-            {
-            new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
-            new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
-            new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
-            new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
-            new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
-        });
-
-
-            // ADMIN_ORG (Role ID: 10)
-            rolePermissions.AddRange(new[]
-           {
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 17, PermissionName = "VIEW_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 18, PermissionName = "APPLY_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 19, PermissionName = "EDIT_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 20, PermissionName = "DELETE_WORKFLOW" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 21, PermissionName = "CREATE_BPMN" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 22, PermissionName = "EDIT_BPMN" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 23, PermissionName = "DELETE_BPMN" },
-            new RolePermission { Id = id++, RoleId = 10, RoleName = "ADMIN_ORG", PermissionId = 31, PermissionName = "VIEW_BPMN" },
-        });
-
-
-            // PRESIDENT (Role ID: 12) - Greenwich University
-            // SỬA LỖI Ở ĐÂY: RoleId phải là 12
-            rolePermissions.AddRange(Enumerable.Range(1, 31).Select(pId =>
-                new RolePermission { Id = id++, RoleId = 12, RoleName = "PRESIDENT", PermissionId = pId, PermissionName = GetPermissionName(pId) }
-            ));
-
-
-
+            // Commit seed
             modelBuilder.Entity<RolePermission>().HasData(rolePermissions);
         }
+
 
 
         private static string GetPermissionName(int permissionId)
