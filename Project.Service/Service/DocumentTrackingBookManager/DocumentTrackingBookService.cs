@@ -9,6 +9,7 @@ using Project.Model.Model.AdministratorModel;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Service.Service.DocumentManager;
+using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
@@ -17,7 +18,7 @@ using System.Linq;
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
-    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, INotificationService notificationService, IDocumentStatusManager documentStatusManager) : IDocumentTrackingBookService
+    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, INotificationService notificationService, IDocumentStatusManager documentStatusManager) : IDocumentTrackingBookService
     {
       
         public async Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model, int userId)
@@ -28,6 +29,20 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 if (document == null)
                 {
                     return Result<DocumentTrackingBook>.Failure("Document not found.");
+                }
+                else if(document.Security == null || document.Security == 0)
+                {
+                    return Result<DocumentTrackingBook>.Failure("The document has not been assigned a security level.");
+                }
+
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                        .Where(ds => ds.DocumentId == model.DocumentId && ds.UserId == userId && !ds.IsDeleted)
+                        .OrderByDescending(ds => ds.ModifiedDate)
+                        .FirstOrDefaultAsync();
+
+                if (documentShare == null)
+                {
+                    return Result<DocumentTrackingBook>.Failure("Document share not found for this user.");
                 }
 
                 var trackingBook = await unitOfWork.TrackingBookRepository.GetByIdAsync(model.TrackingBookId);
@@ -42,7 +57,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     return Result<DocumentTrackingBook>.Failure("Document already in the tracking book.");
                 }
 
-                if (document.Status == DocumentStatus.Published)
+                if (document.Status == DocumentStatus.Signed)
                 {
                     var documentTrackingBook = new DocumentTrackingBook
                     {
@@ -57,27 +72,22 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         Signer = model.Signer,
                         ValueReferenceNumber = model.ValueRefernceNumber
                     };
-
                     unitOfWork.DocumentTrackingBookRepository.Add(documentTrackingBook);
-                    await unitOfWork.SaveChangesAsync();
+                    
+                    var updateModel = new DocumentProcessUpdateModel
+                    {
+                        DocumentShareId = documentShare.Id,
+                        Request = "Đã thêm vào sổ công văn"
+                    };
+                    var resultProcess = await documentProcessService.UpdateDocumentProcess(updateModel);
 
-
-                    await notificationService.CreateNotificationAsync(
-                        userId,
-                        NotificationType.DocumentUpdate,
-                        $"Công văn đã lưu vào sổ: {document.DocumentName}",
-                        userId,
-                        document.Id,
-                        "Document"
-                    );
-                    await unitOfWork.SaveChangesAsync();
                     await documentStatusManager.UpdateStatusDocument(document.Id, DocumentStatus.SaveTrackingBook);
                     await unitOfWork.SaveChangesAsync();
                     return Result<DocumentTrackingBook>.Success(documentTrackingBook);
                 }
                 else
                 {
-                    return Result<DocumentTrackingBook>.Failure("Document is not published.");
+                    return Result<DocumentTrackingBook>.Failure("Document is not signed.");
                 }
             }
             catch (Exception ex)

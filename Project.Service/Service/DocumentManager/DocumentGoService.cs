@@ -350,7 +350,7 @@ namespace Project.Service.Service.DocumentManager
                 // 2. Lấy document hiện tại
                 var existingDocument = await unitOfWork.DocumentRepository.GetQuery()
                     .Include(d => d.FileUploads)
-                    .FirstOrDefaultAsync(d => d.Id == document.Id && !d.IsDeleted && d.CreatedBy == userId);
+                    .FirstOrDefaultAsync(d => d.Id == document.Id && !d.IsDeleted);
                 if (existingDocument == null)
                 {
                     return Result<bool>.Failure("Không tìm thấy công văn.");
@@ -375,21 +375,22 @@ namespace Project.Service.Service.DocumentManager
                             logger.LogWarning("Could not delete blob {BlobName}: {Error}", file, deleteResult.Errors.FirstOrDefault());
                     }
                 }
-                if(document.Security == null)
-                {
-                    return Result<bool>.Failure("Security không được bỏ trống");
-                }
                 
                 // 4. Cập nhật thông tin
                 existingDocument.Summary = document.Summary;
                 existingDocument.ProcessingContent = document.ProcessingContent;
                 existingDocument.Urgency = document.Urgency;
-                existingDocument.Security = (SecurityLevel)document.Security;
                 existingDocument.ProcessingEndDate = document.ProcessingEndDate;
                 existingDocument.CategoryId = document.CategoryId;
                 existingDocument.DeptId = document.DeptId;
                 existingDocument.OrganizationId = document.OrganizationId;
                 existingDocument.ModifiedDate = DateTime.Now;
+
+                if (document.Security != null && document.Security != 0)
+                {
+                    existingDocument.Security = (SecurityLevel)document.Security;
+                }
+
                 unitOfWork.DocumentRepository.Update(existingDocument);
 
                 
@@ -512,6 +513,7 @@ namespace Project.Service.Service.DocumentManager
 
                     var viewModel = new DocumentGoListModel
                     {
+                        DocumentStatus = dtb?.Status,
                         // Trích yếu (từ Document)
                         Summary = dtb?.Summary,
                         

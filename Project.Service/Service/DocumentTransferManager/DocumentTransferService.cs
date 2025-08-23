@@ -14,6 +14,7 @@ using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.EmailModel;
 using Project.Service.Service.DocumentManager;
+using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.FileUploadManager;
@@ -30,7 +31,7 @@ using System.Threading.Tasks;
 namespace Project.Service.Service.DocumentTransferManager
 {
     public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
-        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentTrackingBookService documentTrackingBookService,
+        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentProcessService documentProcessService, IDocumentTrackingBookService documentTrackingBookService,
         IFileService fileService) : IDocumentTransferService
     {
 
@@ -61,7 +62,18 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     return Result<List<DocumentTransfer>>.Failure("Document not found");
                 }
-                if(documentDetails.Status == DocumentStatus.SaveTrackingBook)
+
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                        .Where(ds => ds.DocumentId == documentDetails.Id && ds.UserId == createdBy && !ds.IsDeleted)
+                        .OrderByDescending(ds => ds.ModifiedDate)
+                        .FirstOrDefaultAsync();
+
+                if (documentShare == null)
+                {
+                    return Result<List<DocumentTransfer>>.Failure("Document share not found for this user.");
+                }
+
+                if (documentDetails.Status == DocumentStatus.addSymbolNumber)
                 {
                     // Lấy người ký (Signer) từ bảng SignDocument. Ưu tiên bản ghi do chính createdBy tạo; nếu không có thì lấy bản ghi mới nhất theo CreatedDate
                     var signDocument = await unitOfWork.SignDocumentRepository
@@ -227,13 +239,20 @@ namespace Project.Service.Service.DocumentTransferManager
                         Receivers = receivers
                     };
                     await documentTrackingBookService.UpdateDocumentTrackingBook(updateModel);
-                    
+
+                    var _updateModel = new DocumentProcessUpdateModel
+                    {
+                        DocumentShareId = documentShare.Id,
+                        Status = ProcessStatus.Publish
+                    };
+                    var resultProcess = await documentProcessService.UpdateDocumentProcess(_updateModel);
+
                     await unitOfWork.SaveChangesAsync();
                     return Result<List<DocumentTransfer>>.Success(documentTransfers);
                 }
                 else
                 {
-                    return Result<List<DocumentTransfer>>.Failure("Document is not store in tracking book.");
+                    return Result<List<DocumentTransfer>>.Failure("The document has not been assigned a symbol number..");
                 }
             }
             catch (Exception ex)

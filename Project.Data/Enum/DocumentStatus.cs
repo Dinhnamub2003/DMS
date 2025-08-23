@@ -19,5 +19,7 @@ namespace Project.Data.Enum
         Published = 4, // Insert document transfer
         [Display(Name = "Lưu sổ")]
         SaveTrackingBook = 5, // Lưu vào sổ
+        [Display(Name = "Gắn số ký hiệu")]
+        AddSymbolNumber = 6
     }
 }

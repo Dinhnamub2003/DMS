@@ -64,19 +64,22 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var document = await unitOfWork.DocumentRepository.GetQuery()
                     .Where(d => d.Id == model.DocumentId)
-                    .Select(d => d.DocumentName)
+                    .Select(d => new { d.DocumentName, d.Status })
                     .FirstOrDefaultAsync();
                 var documentProcessModel = new DocumentProcessAddModel
                 {
-                    DocumentName = document,
+                    DocumentName = document.DocumentName,
                     UserNameId = model.Model.First().UserId,
                     CreatedBy = created,
                     DocumentShareId = documentShare.Id
                 };
                 await documentProcessService.InsertDocumentProcess(documentProcessModel);
 
-                // Update status of document
-                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                if(document.Status == DocumentStatus.Create)
+                {
+                    await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                }
+                
                 // Create notification
                 await notificationService.CreateNotificationAsync(
                     model.Model.First().UserId,
@@ -161,11 +164,11 @@ namespace Project.Service.Service.DocumentShareManager
 
                 var document = await unitOfWork.DocumentRepository.GetQuery()
                     .Where(d => d.Id == model.DocumentId)
-                    .Select(d => d.DocumentName)
+                    .Select(d => new { d.DocumentName, d.Status })
                     .FirstOrDefaultAsync();
                 var documentProcessModel = new DocumentProcessAddModel
                 {
-                    DocumentName = document,
+                    DocumentName = document.DocumentName,
                     UserNameId = model.Model.First().UserId,
                     CreatedBy = created,
                     DocumentShareId = documentShare.Id
@@ -180,7 +183,9 @@ namespace Project.Service.Service.DocumentShareManager
                     model.DocumentId,
                     "Document"
                 );
+
                 await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                    
                 return Result<bool>.Success(true);
             }
             catch (Exception ex)
@@ -406,7 +411,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                     completeHistory.Add(new DocumentHistoryModel
                     {
-                       
+                        Id = item.DocumentShare.Id,
                         Status = item.DocumentShare.Status,
                         Date = item.DocumentShare.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss"),
                         Action = processActionText,
@@ -417,7 +422,7 @@ namespace Project.Service.Service.DocumentShareManager
                 }
 
                 // 3. Sắp xếp theo thời gian
-                return completeHistory.OrderBy(h => h.Date).ToList();
+                return completeHistory.OrderByDescending(h => h.Id).ToList();
             }
             catch (Exception ex)
             {

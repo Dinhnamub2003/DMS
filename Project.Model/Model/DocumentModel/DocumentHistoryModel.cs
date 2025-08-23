@@ -11,6 +11,7 @@ namespace Project.Model.Model.DocumentModel
         /// <summary>
         /// Hành động được thực hiện
         /// </summary>
+        public int? Id { get; set; }
         public string Action { get; set; } = string.Empty;
         /// <summary>
         /// Trạng thái của hành động
