@@ -26,6 +26,6 @@ namespace Project.Service.Service.DepartmentManager
         Task<Result<bool>> SoftDeleteDepartmentAsync(int id, int deletedBy);
         Task<Result<bool>> RestoreDepartmentAsync(int id, int restoredBy);
         Task<Result<bool>> CanDeleteDepartmentAsync(int id, int createdBy); // Check if department can be deleted
-        Task<Result<List<Department>>> GetListDepartmentManagement(int organizationId);
+        Task<Result<List<Department>>> GetListDepartmentManagement(int userId);
     }
 }

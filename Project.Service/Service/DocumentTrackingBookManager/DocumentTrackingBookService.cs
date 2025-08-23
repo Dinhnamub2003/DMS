@@ -139,6 +139,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 // Gộp thành 1 truy vấn: lấy Document và DocumentTransfer cùng lúc
                 var document = await unitOfWork.DocumentRepository.GetQuery()
                     .Include(d => d.DocumentTransfer)
+                    .Include(d => d.DocumentTrackingBooks)
                     .FirstOrDefaultAsync(d => d.Id == documentId);
                 if(document == null)
                 {
@@ -241,8 +242,32 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         DepartmentNames = departmentNames.GetValueOrDefault(deptId)
                     });
                 }
+
+        
+                // Lấy SymbolNumber theo flow: DocumentTransfer -> Document gốc -> DocumentTrackingBook
+                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery()
+                    .Where(dt => dt.Id == document.DocumentTransfer.Id)
+                    .Include(dt => dt.Documents)
+                    .ThenInclude(d => d.DocumentTrackingBooks)
+                    .FirstOrDefaultAsync();
+
+                // Lấy document gốc (document được gửi đi)
+                var originalDocumentId = documentTransfer?.DocumentId;
                 
-                // User receivers đã được tạo ở trên với đầy đủ thông tin department
+                // Lấy SymbolNumber từ DocumentTrackingBook của document gốc
+                var symbolNumber = "N/A";
+                int numberPage = 0;
+                if (originalDocumentId.HasValue)
+                {
+                    var originalTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                        .Where(dtb => dtb.DocumentId == originalDocumentId.Value)
+                        .FirstOrDefaultAsync();
+                    
+                    symbolNumber = originalTrackingBook?.ValueReferenceNumber ?? "N/A";
+                    numberPage = (int)originalTrackingBook.NumberPage;
+
+                }
+                
 
                 var newDocument = new DocumentTrackingBook
                 {
@@ -251,18 +276,16 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     ArriveDate = document.DocumentTransfer.CreatedDate,
                     ReceiversInfor = JsonConvert.SerializeObject(receiversInfo),
                     CreatedBy = createdBy,
+                    ModifiedBy = createdBy, // Set ModifiedBy để thỏa mãn constraint
+                    CreatedDate = DateTimeOffset.UtcNow,
+                    ModifiedDate = DateTimeOffset.UtcNow,
+                    SymbolNumber = symbolNumber,
+                    Signer = document.DocumentTransfer.Signer,
+                    NumberPage = numberPage
+                    
                 };
                 unitOfWork.DocumentTrackingBookRepository.Add(newDocument);
-                await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    createdBy,
-                    NotificationType.DocumentUpdate,
-                    $"Công văn đã được cập nhật: {document.DocumentName}",
-                    createdBy,
-                    documentId,
-                    "Document"
-                );
-                await unitOfWork.SaveChangesAsync();
+
                 await documentStatusManager.UpdateStatusDocument(documentId, DocumentStatus.SaveTrackingBook);
                 await unitOfWork.SaveChangesAsync();
                 return Result<bool>.Success(true);

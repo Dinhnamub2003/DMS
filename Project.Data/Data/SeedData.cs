@@ -30,13 +30,13 @@ namespace Project.Data.Data
             SeedCategories(modelBuilder);
 
 
-            SeedDocuments(modelBuilder);
+       
             SeedTrackingBooks(modelBuilder);
 
             SeedEmailTemplates(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
            
-            SeedDocumentShare(modelBuilder);
+
             SeedOrganizationLinks(modelBuilder);
             //SeedDocumentProcess(modelBuilder);
             SeedAccountSignNow(modelBuilder);
@@ -71,66 +71,7 @@ namespace Project.Data.Data
 
 
 
-        public static void SeedDocumentShare(ModelBuilder builder)
-        {
-            builder.Entity<DocumentShared>().HasData(
-
-                new DocumentShared
-                {
-                    Id = 1,
-                    DocumentId = 1,
-                    UserId = 1,
-                    Status = DocumentShareStatus.Pending,
-                    IsViewable = true,
-                    IsEditable = true,
-                    IsDeletable = true,
-                    CreatedBy = 7,
-                    CreatedDate = DateTime.Now,
-                    ModifiedDate = DateTime.Now,
-                    ModifiedBy = 1,
-                    DeleteAt = null,
-                    IsDeleted = false
-                },
-            new DocumentShared
-            {
-                Id = 2,
-                DocumentId = 1,
-                UserId = 3,
-                Status = DocumentShareStatus.Pending,
-                IsViewable = true,
-                IsEditable = true,
-                IsDeletable = true,
-                CreatedBy = 7,
-                CreatedDate = DateTime.Now,
-                ModifiedDate = DateTime.Now,
-                ModifiedBy = 1,
-                DeleteAt = null,
-                IsDeleted = false
-            });
-        }
-
-        //public static void SeedDocumentProcess(ModelBuilder builder)
-        //{
-        //    builder.Entity<DocumentProcess>().HasData(
-
-        //        new DocumentProcess
-        //        {
-        //            Id = 1,
-        //            DocumentName ="Document A",
-        //            DocumentShareId = 1,
-        //            Request = "Xem lại trích yếu",
-        //            Status = ProcessStatus.Rejected,
-        //            TargetName ="Nguyễn Văn Trường",
-        //            UserName ="Nguyễn Văn Minh",
-        //            CreatedBy = 1,
-        //            CreatedDate = DateTime.Now,
-        //            ModifiedDate = DateTime.Now,
-        //            ModifiedBy = 1,
-        //            DeleteAt = null,
-        //            IsDeleted = false
-        //        });
-        //}
-
+      
         public static void SeedPermissions(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Permission>().HasData(
@@ -222,7 +163,7 @@ namespace Project.Data.Data
 
             // DOC_HANDLER (RoleId=3)
             AddPermissions(3, "DOC_HANDLER",
-                1, 2, 3, 4, 5, 6, 7, 8, 9
+                1, 2, 3, 7, 8, 9
             );
 
             // DOC_OFFICER (RoleId=4)
@@ -401,7 +342,34 @@ namespace Project.Data.Data
                     ModifiedBy = systemUserId,
                     IsDeleted = false
                 },
-
+                new Category
+                {
+                    Id = 7,
+                    Name = "Công văn đi",
+                    Description = "Công văn do đơn vị soạn thảo và gửi đi",
+                    Acronym = "CVD",
+                    Status = 1,
+                    DeptId = 1, // BETA - FPT University
+                    CreatedDate = now,
+                    ModifiedDate = now,
+                    CreatedBy = systemUserId,
+                    ModifiedBy = systemUserId,
+                    IsDeleted = false
+                },
+                new Category
+                {
+                    Id = 8,
+                    Name = "Báo cáo",
+                    Description = "Báo cáo định kỳ hoặc đột xuất của các phòng ban",
+                    Acronym = "BC",
+                    Status = 1,
+                    DeptId = 1, // DELTA - FPT University
+                    CreatedDate = now,
+                    ModifiedDate = now,
+                    CreatedBy = systemUserId,
+                    ModifiedBy = systemUserId,
+                    IsDeleted = false
+                },
                 // Greenwich University Categories (3 category chuẩn công văn)
                 new Category
                 {
@@ -813,86 +781,7 @@ namespace Project.Data.Data
             modelBuilder.Entity<AppUser>().HasData(users);
         }
 
-        private static void SeedDocuments(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Document>().HasData(
-                // FPT University Documents
-                new Document
-                {
-                    Id = 1,
-                    Summary = "Công văn đề nghị tổ chức hội thảo khoa học quốc tế",
-                    Urgency = UrgencyLevel.Normal,
-                    Security = SecurityLevel.Normal,
-                    Type = DocumentType.IncommingDocument,
-                    ProcessingEndDate = DateTime.Now.AddDays(7),
-                    ProcessingContent = "ProcessingContent Demo 1 - FPT University",
-                    CategoryId = 1,
-                    DeptId = 1,
-                    OrganizationId = 1,
-                    CreatedBy = 7
-                },
-                new Document
-                {
-                    Id = 2,
-                    Summary = "Chỉ thị về việc tăng cường biện pháp an ninh mạng nội bộ",
-                    Urgency = UrgencyLevel.Fast,
-                    Security = SecurityLevel.Confidential,
-                    Type = DocumentType.OutgoingDocument,
-                    ProcessingContent = "ProcessingContent Demo 2 - FPT University",
-                    ProcessingEndDate = DateTime.Now.AddDays(3),
-                    CategoryId = 2,
-                    DeptId = 2,
-                    OrganizationId = 1,
-                    CreatedBy = 2
-                },
-
-                // Greenwich University Documents
-                new Document
-                {
-                    Id = 3,
-                    Summary = "Công văn phúc đáp về kế hoạch tuyển sinh năm học 2025-2026",
-                    Urgency = UrgencyLevel.Normal,
-                    Security = SecurityLevel.Normal,
-                    Type = DocumentType.IncommingDocument,
-                    ProcessingEndDate = DateTime.Now.AddDays(5),
-                    ProcessingContent = "ProcessingContent Demo 3 - Greenwich University",
-                    CategoryId = 4,
-                    DeptId = 4, // ALPHA - Greenwich
-                    OrganizationId = 2,
-                    CreatedBy = 18 // ORG_LEADER of Greenwich
-                },
-                // New Document for FPT University
-                new Document
-                {
-                    Id = 4, // ID mới
-                    Summary = "Công văn về việc triển khai chương trình đào tạo liên kết quốc tế", // Tên công văn mới cho FPT
-                    Urgency = UrgencyLevel.Normal,
-                    Security = SecurityLevel.Confidential,
-                    Type = DocumentType.OutgoingDocument,
-                    ProcessingEndDate = DateTime.Now.AddDays(10),
-                    ProcessingContent = "Triển khai các bước hợp tác với đối tác nước ngoài.",
-                    CategoryId = 1, // Category phù hợp với FPT
-                    DeptId = 1, // Phòng ban Alpha của FPT
-                    OrganizationId = 1, // FPT University
-                    CreatedBy = 1 // ORG_LEADER của FPT
-                },
-                // New Document for Greenwich University
-                new Document
-                {
-                    Id = 5, // ID mới
-                    Summary = "Công văn thông báo về việc thay đổi quy chế học vụ", // Tên công văn mới cho Greenwich
-                    Urgency = UrgencyLevel.Fast,
-                    Security = SecurityLevel.Normal,
-                    Type = DocumentType.IncommingDocument,
-                    ProcessingEndDate = DateTime.Now.AddDays(5),
-                    ProcessingContent = "Cập nhật và phổ biến quy chế mới cho sinh viên.",
-                    CategoryId = 4, // Category phù hợp với Greenwich
-                    DeptId = 4, // Phòng ban Alpha của Greenwich
-                    OrganizationId = 2, // Greenwich University
-                    CreatedBy = 18 // ORG_LEADER của Greenwich
-                }
-            );
-        }
+       
 
 
 
@@ -1077,7 +966,8 @@ namespace Project.Data.Data
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = 1,
                     ModifiedBy = 1,
-                    IsDeleted = false
+                    IsDeleted = false,
+                    TemplateReferenceNumber = "[stt]/[nam]/[hinhthucvanban]-[donvi]"
                 },
                 new TrackingBook
                 {
@@ -1095,7 +985,8 @@ namespace Project.Data.Data
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = 1,
                     ModifiedBy = 1,
-                    IsDeleted = false
+                    IsDeleted = false,
+                    TemplateReferenceNumber = "[stt]/[nam]/[hinhthucvanban]-[donvi]"
                 },
 
                 // Greenwich University Tracking Books

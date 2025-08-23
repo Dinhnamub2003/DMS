@@ -17,5 +17,6 @@ namespace Project.Service.Service.DocumentTransferManager
         Task<Result<List<DocumentTransferViewModel>>> GetDocumentTransfersByUserAsync(int userId, int pageSize, int pageIndex);
         Task<Result<List<DocumentTransfer>>> GetDocumentTransfersCreatedAsync(int created, int pageSize, int pageIndex);
         Task<Result<bool>> AcceptDocumentTransfer(int documentTransferId, int workflowId, int created);
+   
     }
 }

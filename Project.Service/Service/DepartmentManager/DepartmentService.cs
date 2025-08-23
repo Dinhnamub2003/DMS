@@ -121,10 +121,14 @@ namespace Project.Service.Service.DepartmentManager
 
         // CRUD Methods
 
-        public async Task<Result<List<Department>>> GetListDepartmentManagement(int organizationId)
+        public async Task<Result<List<Department>>> GetListDepartmentManagement(int userId)
         {
             try
             {
+                var organizationId = unitOfWork.AppUserRepository.GetQuery()
+                    .Where(u => u.Id == userId)
+                    .Select(u => u.OrganizationId)
+                    .FirstOrDefault();
                 var department = await unitOfWork.DepartmentRepository.GetQuery()
                     .IgnoreQueryFilters()
                     .Where(d => d.OrganizationId == organizationId)

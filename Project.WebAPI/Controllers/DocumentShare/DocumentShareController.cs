@@ -36,7 +36,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -59,26 +59,26 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
 
-            // Kiểm tra quyền hệ thống: VIEW_DOCUMENT
-            //var hasPermission = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
-            //if (!hasPermission.IsSuccess || !hasPermission.Data)
-            //{
-            //    return StatusCode(StatusCodes.Status403Forbidden, new
-            //    {
-            //        success = false,
-            //        message = "Bạn không có quyền xem công văn "
-            //    });
-            //}
 
-            //var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
-            //if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
-            //{
-            //    return StatusCode(StatusCodes.Status403Forbidden, new
-            //    {
-            //        success = false,
-            //        message = "Bạn không có quyền xem công văn này"
-            //    });
-            //}
+           var hasPermission = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
+            if (!hasPermission.IsSuccess || !hasPermission.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền xem công văn "
+                });
+            }
+
+            var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
+            if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền xem công văn này"
+                });
+            }
 
             // Lấy chi tiết
             var result = await documentShareService.GetSharedDocumentById(documentId);
@@ -95,7 +95,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -116,7 +116,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -189,15 +189,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
-            //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            //{
-            //    return StatusCode(StatusCodes.Status403Forbidden, new
-            //    {
-            //        success = false,
-            //        message = "Bạn không có quyền thực hiện chức năng này"
-            //    });
-            //}
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
             var result = await documentShareService.GetListDocumentByStatusAsync(filter);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách công văn đang chờ xử lý thành công." })
@@ -213,15 +213,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
 
             // Kiểm tra quyền VIEW_DOCUMENT
-            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
-            //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            //{
-            //    return StatusCode(StatusCodes.Status403Forbidden, new
-            //    {
-            //        success = false,
-            //        message = "Bạn không có quyền thực hiện chức năng này"
-            //    });
-            //}
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "EDIT_OUTGOING_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
 
             logger.LogInformation("User {UserId} is updating document share status to Processing", UserId);
 

@@ -35,7 +35,7 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -61,7 +61,7 @@ namespace Project.WebAPI.Controllers.Document
         public async Task<IActionResult> GetDocumentById(int id)
         {
             logger.LogInformation("Getting document {DocumentId} for user {UserId}", id, UserId);
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -112,7 +112,7 @@ namespace Project.WebAPI.Controllers.Document
         public async Task<IActionResult> GetDocumentCreated([FromQuery] DocumentFilterModel filterModel)
         {
             logger.LogInformation("Getting documents created by user {UserId}, page {PageIndex}, size {PageSize}", UserId, filterModel.PageIndex, filterModel.PageSize);
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -141,7 +141,7 @@ namespace Project.WebAPI.Controllers.Document
         public async Task<IActionResult> UpdateDocumentGo(DocumentGoUpdateModel documentGoUpdateModel)
         {
             logger.LogInformation("Update documents {DocumentId} by user {UserId} ", documentGoUpdateModel.Id, UserId);
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "EDIT_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "EDIT_OUTGOING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new

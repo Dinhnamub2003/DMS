@@ -28,7 +28,7 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_INCOMING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -57,7 +57,7 @@ namespace Project.WebAPI.Controllers.Document
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_INCOMING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
@@ -82,7 +82,7 @@ namespace Project.WebAPI.Controllers.Document
         public async Task<IActionResult> GetDocumentArriveById(int id)
         {
             logger.LogInformation("Getting document arrive {DocumentId} for user {UserId}", id, UserId);
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOCUMENT");
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_INCOMING_DOCUMENT");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new

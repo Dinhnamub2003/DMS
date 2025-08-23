@@ -35,15 +35,15 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Unauthorized"
                 });
             }
-            //var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
-            //if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
-            //{
-            //    return StatusCode(StatusCodes.Status403Forbidden, new
-            //    {
-            //        success = false,
-            //        message = "You don't have permission to publish document"
-            //    });
-            //}
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to publish document"
+                });
+            }
             if (model.DocumentId <= 0 || model.TrackingBookId <= 0)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, new

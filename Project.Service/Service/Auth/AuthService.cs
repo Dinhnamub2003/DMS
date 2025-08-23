@@ -202,7 +202,7 @@ namespace Project.Service.Service.Auth
                 // Lấy Jti từ Access Token để liên kết với Refresh Token
                 var jti = Guid.NewGuid().ToString();
                 // Generate JWT Access Token
-                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(300), jti);
+                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromDays(1), jti); // JWT hết hạn sau 1 ngày
 
                 if (string.IsNullOrEmpty(accessToken))
                 {
@@ -555,7 +555,7 @@ namespace Project.Service.Service.Auth
                 var newJti = Guid.NewGuid().ToString();
 
                 // Tạo Access Token mới
-                var newAccessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30), newJti);
+                var newAccessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromDays(1), newJti); // JWT hết hạn sau 1 ngày
 
                 // Tạo Refresh Token mới
                 var newRefreshToken = GenerateRefreshToken();
@@ -643,7 +643,7 @@ namespace Project.Service.Service.Auth
 
                 // Generate JWT Token and Refresh Token for external login as well
                 var jti = Guid.NewGuid().ToString();
-                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromMinutes(30), jti);
+                var accessToken = await GenerateJwtTokenAsync(user, TimeSpan.FromDays(1), jti); // JWT hết hạn sau 1 ngày
                 var refreshToken = GenerateRefreshToken();
                 await SaveRefreshTokenAsync(user.Id, refreshToken, jti);
 
@@ -843,7 +843,7 @@ namespace Project.Service.Service.Auth
                 HttpOnly = true,
                 Secure = true,
                 SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddMinutes(30)
+                Expires = DateTime.UtcNow.AddDays(1) // JWT hết hạn sau 1 ngày
             };
 
             _httpContextAccessor.HttpContext?.Response.Cookies.Append("JWTToken", token, cookieOptions);

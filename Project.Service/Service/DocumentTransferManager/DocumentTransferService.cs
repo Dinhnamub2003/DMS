@@ -21,6 +21,7 @@ using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.UserManager;
+using Project.Service.Service.EncryptManager;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
 using System;
@@ -33,7 +34,7 @@ namespace Project.Service.Service.DocumentTransferManager
 {
     public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
         IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService, 
-        IDocumentTrackingBookService documentTrackingBookService, IFileService fileService) : IDocumentTransferService
+        IDocumentTrackingBookService documentTrackingBookService, IFileService fileService, IEncryptService encryptService) : IDocumentTransferService
     {
 
         public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
@@ -267,58 +268,7 @@ namespace Project.Service.Service.DocumentTransferManager
             }
         }
 
-        private async Task SendDocumentTransferEmailAsync(AppUser senderUser, Document documentDetails, AppUser recipient)
-        {
-            try
-            {
-                // Lấy template email
-                var templateDetailsResponse = await emailTemplateService.GetTemplateByKeywordAsync("DOCUMENT_TRANSFER_EMAIL");
-                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
-                {
-                    logger.LogError("Failed to retrieve email template 'DOCUMENT_TRANSFER_EMAIL'. Error: {Error}", templateDetailsResponse.Message);
-                    return; // Không thể gửi email nếu không có template
-                }
-                var templateDetails = templateDetailsResponse.Data;
-
-                var additionalParams = new Dictionary<string, object>
-          {
-              { "SenderName", senderUser.FullName },
-              { "SenderOrganizationName", senderUser.Organization?.Name ?? "N/A" }, // Đảm bảo có kiểm tra null
-              { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary : documentDetails.DocumentName },
-              { "DocumentLink", $"{configure["App:BaseUrl"]}/documents/{documentDetails.Id}" },
-              { "RecipientName", recipient.FullName },
-              { "RecipientEmail", recipient.Email }
-          };
-
-                var emailRequest = new EmailRequestDto
-                {
-                    TemplateKeyword = "DOCUMENT_TRANSFER_EMAIL",
-                    Parameters = EmailTemplateParameterBuilder.BuildParameters(
-                        new { Sender = senderUser, Document = documentDetails, Recipient = recipient }, // Truyền đối tượng ẩn danh
-                        templateDetails.AvailablePlaceholders,
-                        additionalParams
-                    ),
-                    OverrideToList = recipient.Email
-                };
-
-                var emailResponse = await emailTemplateService.SendEmailAsync(emailRequest);
-                if (!emailResponse.IsSuccess)
-                {
-                    logger.LogError("Failed to queue document transfer email for recipient {RecipientEmail}. Error: {Error}",
-                        recipient.Email, emailResponse.Message);
-                }
-                else
-                {
-                    logger.LogInformation("Successfully queued document transfer email for recipient {RecipientEmail} for document {DocumentId}",
-                        recipient.Email, documentDetails.Id);
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error sending document transfer email to {RecipientEmail} for document {DocumentId}",
-                    recipient.Email, documentDetails.Id);
-            }
-        }
+       
 
 
         public async Task<Result<List<DocumentTransfer>>> GetDocumentTransfersCreatedAsync(int created, int pageSize, int pageIndex)
@@ -496,14 +446,15 @@ namespace Project.Service.Service.DocumentTransferManager
                 // Check if the document transfer exists
                 var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(d => d.Id == documentTransferId)
                     .Include(d => d.Documents)
-                    .ThenInclude(d => d.FileUploads)
                     .FirstOrDefaultAsync();
                 if (documentTransfer == null)
                 {
                     return Result<bool>.Failure("Document transfer not found");
                 }
                 // Check if the document is exists
-                var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == documentTransfer.DocumentId).FirstOrDefaultAsync();
+                var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == documentTransfer.DocumentId)
+                    .Include(d => d.FileUploads)
+                    .FirstOrDefaultAsync();
                 if (document == null)
                 {
                     return Result<bool>.Failure("Document not found for the given document transfer ID");
@@ -534,22 +485,27 @@ namespace Project.Service.Service.DocumentTransferManager
                     DeptId = departmentId,
                     OrganizationId = organizationId,
                     WorkflowId = workflowId,
-                    DocumentTransferId = documentTransferId
+                    DocumentTransferId = documentTransferId,
+                    DocumentName = document.DocumentName,
+                    Status = DocumentStatus.Create
+                    
                 };
                 unitOfWork.DocumentRepository.Add(documentArrive);  
+                await unitOfWork.SaveChangesAsync(); // Save document first to get the ID
                
                 // Copy all file uploads from the original document to the new document
                 if (document.FileUploads.Any())
                 {
-                    foreach (var fileUpload in document.FileUploads)
+                    var fileUploadsToCopy = document.FileUploads.ToList(); // Create a copy of the collection
+                    foreach (var fileUpload in fileUploadsToCopy)
                     {
-                        await CopyExistingFile(documentArrive, fileUpload, created);
+                        await CopyExistingFile(documentArrive.Id, fileUpload, created);
                     }
                 }
 
                 documentTransfer.Status = DocumentTransferStatus.Accepted;
                 unitOfWork.DocumentTransferRepository.Update(documentTransfer);
-                await unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync(); // Save file uploads and updated transfer status
 
                 logger.LogInformation("Successfully accepted document transfer {TransferId} by user {CreatedBy}, created document {DocumentId}", documentTransferId, created, documentArrive.Id);
                 return Result<bool>.Success(true);
@@ -560,54 +516,39 @@ namespace Project.Service.Service.DocumentTransferManager
                 return Result<bool>.Failure($"Error when accepting document transfer: {ex.Message}");
             }
         }
-        public async Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId)
-        {
-            // Đọc nội dung file gốc
-            using var ms = new MemoryStream();
-            await file.CopyToAsync(ms);
-            var contentBytes = ms.ToArray();
+       
 
-            // Upload file gốc lên Azure Blob (không mã hóa)
-            var filePath = await fileService.SaveUnEncryptedFileToDiskAsync(contentBytes, file.FileName); // hoặc đổi tên method cho đúng, ví dụ: SaveRawFileToDiskAsync
-
-            // Tạo entity không mã hóa
-            var fileUpload = new FileUpload
-            {
-                DocumentId = document.Id,
-                Version = "1.0",
-                Path = filePath,
-                FileSize = file.Length,
-                IsEncryptedFile = false,
-                EncryptedKey = "",
-                EncryptedFileName = file.FileName,
-                IsRelatedDoc = isRelated,
-                CreatedDate = DateTime.UtcNow,
-                ModifiedDate = DateTime.UtcNow,
-                CreatedBy = userId
-            };
-
-            unitOfWork.FileUploadRepository.Add(fileUpload);
-            await unitOfWork.SaveChangesAsync();
-
-        }
-
-        private async Task CopyExistingFile(Document newDocument, FileUpload existingFile, int userId)
+        private async Task CopyExistingFile(int newDocumentId, FileUpload existingFile, int userId)
         {
             try
             {
-                // Generate new file path for the copied file
-                var fileName = Path.GetFileName(existingFile.EncryptedFileName);
-                var newFilePath = await fileService.SaveUnEncryptedFileToDiskAsync(
-                    await GetFileBytes(existingFile.Path), 
-                    fileName
-                );
+                // For Azure Blob, we need to download the existing file and upload to new location
+                // The existingFile.Path contains the blob name
+                var fileName = existingFile.EncryptedFileName;
+                
+                // Download file content from existing blob
+                byte[] fileContent;
+                if (existingFile.IsEncryptedFile)
+                {
+                    // If file is encrypted, decrypt it first
+                    var (content, _, _) = await fileService.DownloadDecryptedFileAsync(existingFile, (EncryptionService)encryptService);
+                    fileContent = content;
+                }
+                else
+                {
+                    // If file is not encrypted, download directly
+                    fileContent = await fileService.DownloadEncryptedFileAsync(existingFile.Path);
+                }
+                
+                // Upload to new blob location
+                var newBlobPath = await fileService.SaveUnEncryptedFileToDiskAsync(fileContent, fileName);
 
-                // Create new FileUpload record
+                // Create new FileUpload record with the new blob path
                 var newFileUpload = new FileUpload
                 {
-                    DocumentId = newDocument.Id,
+                    DocumentId = newDocumentId,
                     Version = existingFile.Version,
-                    Path = newFilePath,
+                    Path = newBlobPath, // New blob path
                     FileSize = existingFile.FileSize,
                     IsEncryptedFile = existingFile.IsEncryptedFile,
                     EncryptedKey = existingFile.EncryptedKey,
@@ -622,23 +563,63 @@ namespace Project.Service.Service.DocumentTransferManager
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error copying file {FileName} for document {DocumentId}", 
-                    existingFile.EncryptedFileName, newDocument.Id);
+                logger.LogError(ex, "Error copying Azure Blob file {FileName} for document {DocumentId}", 
+                    existingFile.EncryptedFileName, newDocumentId);
                 throw;
             }
-        }
 
-        private async Task<byte[]> GetFileBytes(string filePath)
+        }
+        private async Task SendDocumentTransferEmailAsync(AppUser senderUser, Document documentDetails, AppUser recipient)
         {
-            // Read file content from existing path
-            if (File.Exists(filePath))
+            try
             {
-                return await File.ReadAllBytesAsync(filePath);
+                // Lấy template email
+                var templateDetailsResponse = await emailTemplateService.GetTemplateByKeywordAsync("DOCUMENT_TRANSFER_EMAIL");
+                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
+                {
+                    logger.LogError("Failed to retrieve email template 'DOCUMENT_TRANSFER_EMAIL'. Error: {Error}", templateDetailsResponse.Message);
+                    return; // Không thể gửi email nếu không có template
+                }
+                var templateDetails = templateDetailsResponse.Data;
+
+                var additionalParams = new Dictionary<string, object>
+          {
+              { "SenderName", senderUser.FullName },
+              { "SenderOrganizationName", senderUser.Organization?.Name ?? "N/A" }, // Đảm bảo có kiểm tra null
+              { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary : documentDetails.DocumentName },
+              { "DocumentLink", $"{configure["App:BaseUrl"]}/documents/{documentDetails.Id}" },
+              { "RecipientName", recipient.FullName },
+              { "RecipientEmail", recipient.Email }
+          };
+
+                var emailRequest = new EmailRequestDto
+                {
+                    TemplateKeyword = "DOCUMENT_TRANSFER_EMAIL",
+                    Parameters = EmailTemplateParameterBuilder.BuildParameters(
+                        new { Sender = senderUser, Document = documentDetails, Recipient = recipient }, // Truyền đối tượng ẩn danh
+                        templateDetails.AvailablePlaceholders,
+                        additionalParams
+                    ),
+                    OverrideToList = recipient.Email
+                };
+
+                var emailResponse = await emailTemplateService.SendEmailAsync(emailRequest);
+                if (!emailResponse.IsSuccess)
+                {
+                    logger.LogError("Failed to queue document transfer email for recipient {RecipientEmail}. Error: {Error}",
+                        recipient.Email, emailResponse.Message);
+                }
+                else
+                {
+                    logger.LogInformation("Successfully queued document transfer email for recipient {RecipientEmail} for document {DocumentId}",
+                        recipient.Email, documentDetails.Id);
+                }
             }
-            
-            // If file doesn't exist on disk, try to get from file service
-            // This depends on your file service implementation
-            throw new FileNotFoundException($"File not found at path: {filePath}");
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error sending document transfer email to {RecipientEmail} for document {DocumentId}",
+                    recipient.Email, documentDetails.Id);
+            }
         }
     }
 }

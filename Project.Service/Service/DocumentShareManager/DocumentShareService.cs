@@ -338,13 +338,13 @@ namespace Project.Service.Service.DocumentShareManager
 
                 if (accessDto.CanView)
                 {
-                    var viewPerm = await permissionService.HasPermissionAsync(userId, "VIEW_DOCUMENT");
+                    var viewPerm = await permissionService.HasPermissionAsync(userId, "VIEW_OUTGOING_DOCUMENT");
                     accessDto.CanView = viewPerm.IsSuccess && viewPerm.Data;
                 }
 
                 if (accessDto.CanEdit)
                 {
-                    var editPerm = await permissionService.HasPermissionAsync(userId, "EDIT_DOCUMENT");
+                    var editPerm = await permissionService.HasPermissionAsync(userId, "EDIT_OUTGOING_DOCUMENT");
                     accessDto.CanEdit = editPerm.IsSuccess && editPerm.Data;
                 }
 

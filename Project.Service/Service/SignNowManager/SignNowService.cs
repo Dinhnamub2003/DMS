@@ -68,7 +68,7 @@ namespace Project.Service.Service.SignNowManager
             {
                 var user = await _unitOfWork.SignNowAccountRepository
                     .GetQuery()
-                    .FirstOrDefaultAsync(u => u.CreatedBy == created);
+                    .FirstOrDefaultAsync();
                 if (user == null)
                 {
                     return Result<string>.Failure("SignNow account not found for the specified user. ");

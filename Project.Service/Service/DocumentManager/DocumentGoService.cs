@@ -97,14 +97,7 @@ namespace Project.Service.Service.DocumentManager
 
                 await unitOfWork.SaveChangesAsync();
 
-                await notificationService.CreateNotificationAsync(
-                    userId,
-                    NotificationType.DocumentCreate,
-                    $"Công văn mới đã được tạo: {model.Summary}",
-                    userId,
-                    document.Id,
-                    "Document"
-                );
+
 
 
                 logger.LogInformation("Successfully added document {DocumentId} for user {UserId}", document.Id, userId);
@@ -231,15 +224,7 @@ namespace Project.Service.Service.DocumentManager
                 unitOfWork.DocumentRepository.Update(document);
                 await unitOfWork.SaveChangesAsync();
 
-  
-                await notificationService.CreateNotificationAsync(
-                        document.CreatedBy,
-                        NotificationType.DocumentDelete,
-                        $"Công văn đã bị xóa: {document.Summary}",
-                        document.CreatedBy,
-                        document.Id,
-                        "Document"
-                    );
+
 
                 logger.LogInformation("Successfully deleted document {DocumentId}", documentId);
                 return Result<bool>.Success(true);
@@ -297,7 +282,7 @@ namespace Project.Service.Service.DocumentManager
                             FileSize = file.FileSize,
                             IsRelated = file.IsRelatedDoc,
                             Version = file.Version,
-                            ViewUrl = fileUrlView.Data.ToString()
+                            ViewUrl = fileUrlView?.Data?.ToString() ?? string.Empty
                         });
                     }
                     catch (Exception ex)
@@ -346,7 +331,7 @@ namespace Project.Service.Service.DocumentManager
                     var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
                     return Result<bool>.Failure(errors);
                 }
-                
+
                 // 2. Lấy document hiện tại
                 var existingDocument = await unitOfWork.DocumentRepository.GetQuery()
                     .Include(d => d.FileUploads)
@@ -356,9 +341,9 @@ namespace Project.Service.Service.DocumentManager
                     return Result<bool>.Failure("Không tìm thấy công văn.");
                 }
 
-                if(document.FileUploadUpdate != null && document.FileUploadUpdate.Count > 0)
+                if (document.FileUploadUpdate != null && document.FileUploadUpdate.Count > 0)
                 {
-                    
+
                     var allFilesInDb = existingDocument.FileUploads.Where(f => !f.IsDeleted).ToList();
 
                     // 3. Xác định file cần xóa
@@ -375,7 +360,7 @@ namespace Project.Service.Service.DocumentManager
                             logger.LogWarning("Could not delete blob {BlobName}: {Error}", file, deleteResult.Errors.FirstOrDefault());
                     }
                 }
-                
+
                 // 4. Cập nhật thông tin
                 existingDocument.Summary = document.Summary;
                 existingDocument.ProcessingContent = document.ProcessingContent;
@@ -393,7 +378,7 @@ namespace Project.Service.Service.DocumentManager
 
                 unitOfWork.DocumentRepository.Update(existingDocument);
 
-                
+
                 if (document.Files != null && document.Files.Any())
                 {
                     foreach (var file in document.Files)
@@ -413,18 +398,7 @@ namespace Project.Service.Service.DocumentManager
 
                 await unitOfWork.SaveChangesAsync();
 
-            if(existingDocument.Id != 0)
-            {
-                await notificationService.CreateNotificationAsync(
-                    userId,
-                    NotificationType.DocumentUpdate,
-                    $"Công văn đã được cập nhật: {document.Summary}",
-                    userId,
-                    existingDocument.Id,
-                    "Document"
-                );
-                await unitOfWork.SaveChangesAsync();
-               }
+
                 logger.LogInformation("Successfully updated document {DocumentId} for user {UserId}", document.Id, userId);
                 return Result<bool>.Success(true);
             }
