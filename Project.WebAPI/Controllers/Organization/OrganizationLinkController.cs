@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.OrganizationLink;
 using Project.Model.Model.OrganizationModel.OrganizationInvitationModel;
 using Project.Model.Model.OrganizationModel.OrganizationModel;
 using Project.Service.Service.OrganizationManager.OrganizationAndLink;
+using Project.Service.Service.Permissons;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Organization
@@ -15,13 +17,14 @@ namespace Project.WebAPI.Controllers.Organization
     {
         private readonly IOrganizationLinkService _organizationLinkService;
         private readonly ILogger<OrganizationLinkController> _logger;
-
+        private readonly IPermissionService _permissionService;
         public OrganizationLinkController(
             IOrganizationLinkService organizationLinkService,
-            ILogger<OrganizationLinkController> logger)
+            ILogger<OrganizationLinkController> logger, IPermissionService permissionService)
         {
             _organizationLinkService = organizationLinkService;
             _logger = logger;
+            _permissionService = permissionService;
         }
 
         #region Organization Invitations
@@ -39,8 +42,11 @@ namespace Project.WebAPI.Controllers.Organization
                 var userId = GetCurrentUserId();
                 if (userId == 0)
                 {
-                    return Unauthorized("Không thể xác định người dùng.");
+                    return Unauthorized("Không thể xác định người dùng.Hãy đăng nhập trước");
                 }
+
+
+             
 
                 var result = await _organizationLinkService.SendInvitationAsync(model, userId);
 
@@ -111,6 +117,8 @@ namespace Project.WebAPI.Controllers.Organization
                     return Unauthorized("Không thể xác định người dùng.");
                 }
 
+                
+
                 var tokenModel = await _organizationLinkService.ValidateInvitationTokenAsync(model.Token);
                 if (tokenModel == null)
                 {
@@ -161,6 +169,9 @@ namespace Project.WebAPI.Controllers.Organization
                 {
                     return Unauthorized("Không thể xác định người dùng.");
                 }
+
+
+              
 
                 var result = await _organizationLinkService.CancelInvitationAsync(invitationId, userId);
 
@@ -231,6 +242,11 @@ namespace Project.WebAPI.Controllers.Organization
                     return Unauthorized("Không thể xác định người dùng.");
                 }
 
+
+            
+
+
+
                 var result = await _organizationLinkService.GetInvitationDetailAsync(invitationId, userId);
 
                 if (result.IsSuccess)
@@ -268,6 +284,10 @@ namespace Project.WebAPI.Controllers.Organization
         {
             try
             {
+
+
+
+
                 var result = await _organizationLinkService.GetOrganizationLinksAsync(organizationId, pageIndex, pageSize);
 
                 if (result.IsSuccess)
@@ -299,6 +319,10 @@ namespace Project.WebAPI.Controllers.Organization
                 {
                     return Unauthorized("Không thể xác định người dùng.");
                 }
+
+
+              
+
 
                 var result = await _organizationLinkService.GetLinkDetailAsync(linkId, userId);
 
@@ -333,6 +357,9 @@ namespace Project.WebAPI.Controllers.Organization
                 {
                     return Unauthorized("Không thể xác định người dùng.");
                 }
+
+
+               
 
                 var result = await _organizationLinkService.TerminateLinkAsync(linkId, userId);
 

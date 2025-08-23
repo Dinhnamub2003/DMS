@@ -58,7 +58,13 @@ namespace Project.Data.Data
                 new AppRole { Id = 7, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban", OrganizationId = 2, IsCustom = true },
                 new AppRole { Id = 8, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên", OrganizationId = 2, IsCustom = true },
                 new AppRole { Id = 9, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư", OrganizationId = 2, IsCustom = true },
-                new AppRole { Id = 10, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 2, IsCustom = true }
+                new AppRole { Id = 10, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 2, IsCustom = true },
+
+                // Role full permission 
+                //President
+                new AppRole { Id = 11, Name = "PRESIDENT", DisplayName = "Chủ tịch", Description = "Chủ tịch tổ chức FPT", OrganizationId = 1, IsCustom = true },
+                new AppRole { Id = 12, Name = "PRESIDENT", DisplayName = "Chủ tịch", Description = "Chủ tịch tổ chức Greenwich", OrganizationId = 2, IsCustom = true }
+
             );
         }
 
@@ -166,10 +172,10 @@ namespace Project.Data.Data
                 new Permission { Id = 27, Code = "EDIT_ROLE", DisplayName = "Chỉnh sửa vai trò", Description = "Quyền chỉnh sửa vai trò" },
                 new Permission { Id = 28, Code = "DELETE_ROLE", DisplayName = "Xóa vai trò", Description = "Quyền xóa vai trò" },
                 new Permission { Id = 29, Code = "ASSIGN_ROLE", DisplayName = "Phân vai trò", Description = "Quyền phân vai trò cho người dùng" },
-                new Permission { Id = 30, Code = "ASSIGN_PERMISSION", DisplayName = "Phân quyền", Description = "Quyền phân quyền cho vai trò" }
+                new Permission { Id = 30, Code = "ASSIGN_PERMISSION", DisplayName = "Phân quyền", Description = "Quyền phân quyền cho vai trò" },
+                new Permission { Id = 31, Code = "VIEW_BPMN", DisplayName = "Xem biểu đồ quy trình", Description = "Quyền xem biểu đồ quy trình" }
             );
         }
-
 
 
 
@@ -182,116 +188,144 @@ namespace Project.Data.Data
             var rolePermissions = new List<RolePermission>();
             int id = 1;
 
-            // FPT University (Organization 1)
-
-            // ORG_LEADER (Role ID: 1)
-            rolePermissions.AddRange(new[]
+            // Helper local function để thêm nhanh
+            void AddPermissions(int roleId, string roleName, params int[] permissionIds)
             {
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
-                new RolePermission { Id = id++, RoleId = 1, RoleName = "ORG_LEADER", PermissionId = 22, PermissionName = "ACCEPT_INVITE" }
-            });
+                foreach (var pid in permissionIds)
+                {
+                    rolePermissions.Add(new RolePermission
+                    {
+                        Id = id++,
+                        RoleId = roleId,
+                        RoleName = roleName,
+                        PermissionId = pid,
+                        PermissionName = GetPermissionName(pid)
+                    });
+                }
+            }
 
-            // DEPT_LEADER (Role ID: 2)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 2, RoleName = "DEPT_LEADER", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" }
-            });
+            // ======================
+            // ORG 1: FPT University
+            // ======================
 
-            // DOC_HANDLER (Role ID: 3)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 3, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
-            });
+            // ORG_LEADER (RoleId=1)
+            AddPermissions(1, "ORG_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, // văn bản
+                26, 27, 28, 29, 30,               // role
+                24, 25                            // liên kết tổ chức
+            );
 
-            // DOC_OFFICER (Role ID: 4)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 4, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
-            });
+            // DEPT_LEADER (RoleId=2)
+            AddPermissions(2, "DEPT_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
 
+            // DOC_HANDLER (RoleId=3)
+            AddPermissions(3, "DOC_HANDLER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
 
+            // DOC_OFFICER (RoleId=4)
+            AddPermissions(4, "DOC_OFFICER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 11,   // văn bản
+                12, 13, 14, 15, 16,              // sổ công văn
+                24                               // mời đơn vị khác
+            );
 
+            // ADMIN_ORG (RoleId=5)
+            AddPermissions(5, "ADMIN_ORG",
+                17, 18, 19, 20,       // workflow
+                31, 21, 22, 23,       // bpmn (VIEW=31 để đúng theo GetPermissionName)
+                26, 27, 28, 29, 30    // role
+            );
 
-            ///======================================================================================
-
-            // Greenwich University (Organization 2)
-            // ORG_LEADER (Role ID: 6)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 7, PermissionName = "SIGN_FINAL_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 20, PermissionName = "DELEGATE_PROCESS" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 21, PermissionName = "INVITE_ORGANIZATION" },
-                new RolePermission { Id = id++, RoleId = 6, RoleName = "ORG_LEADER", PermissionId = 22, PermissionName = "ACCEPT_INVITE" }
-            });
-
-            // DEPT_LEADER (Role ID: 7)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 7, RoleName = "DEPT_LEADER", PermissionId = 8, PermissionName = "SIGN_DOCUMENT" }
-            });
-
-            // DOC_HANDLER (Role ID: 8)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 1, PermissionName = "CREATE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 2, PermissionName = "VIEW_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 3, PermissionName = "EDIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 4, PermissionName = "DELETE_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 5, PermissionName = "SUBMIT_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 8, RoleName = "DOC_HANDLER", PermissionId = 6, PermissionName = "PROCESS_DOCUMENT" }
-            });
-
-            // DOC_OFFICER (Role ID: 9)
-            rolePermissions.AddRange(new[]
-            {
-                new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 9, PermissionName = "PUBLISH_DOCUMENT" },
-                new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 10, PermissionName = "CREATE_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 11, PermissionName = "VIEW_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 12, PermissionName = "EDIT_DOC_BOOK" },
-                new RolePermission { Id = id++, RoleId = 9, RoleName = "DOC_OFFICER", PermissionId = 14, PermissionName = "WRITE_DOC_BOOK" }
-            });
+            // PRESIDENT (RoleId=11) full quyền
+            AddPermissions(11, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
 
 
+            // ======================
+            // ORG 2: Greenwich
+            // ======================
 
+            // ORG_LEADER (RoleId=6)
+            AddPermissions(6, "ORG_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                26, 27, 28, 29, 30,
+                24, 25
+            );
+
+            // DEPT_LEADER (RoleId=7)
+            AddPermissions(7, "DEPT_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
+
+            // DOC_HANDLER (RoleId=8)
+            AddPermissions(8, "DOC_HANDLER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
+
+            // DOC_OFFICER (RoleId=9)
+            AddPermissions(9, "DOC_OFFICER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 11,
+                12, 13, 14, 15, 16,
+                24
+            );
+
+            // ADMIN_ORG (RoleId=10)
+            AddPermissions(10, "ADMIN_ORG",
+                17, 18, 19, 20,
+                31, 21, 22, 23,
+                26, 27, 28, 29, 30
+            );
+
+            // PRESIDENT (RoleId=12) full quyền
+            AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
+
+            // Commit seed
             modelBuilder.Entity<RolePermission>().HasData(rolePermissions);
         }
 
 
+
+        private static string GetPermissionName(int permissionId)
+        {
+           
+            switch (permissionId)
+            {
+                case 1: return "CREATE_OUTGOING_DOCUMENT";
+                case 2: return "VIEW_OUTGOING_DOCUMENT";
+                case 3: return "EDIT_OUTGOING_DOCUMENT";
+                case 4: return "CREATE_INCOMING_DOCUMENT";
+                case 5: return "VIEW_INCOMING_DOCUMENT";
+                case 6: return "EDIT_INCOMING_DOCUMENT";
+                case 7: return "DELETE_DOCUMENT";
+                case 8: return "SUBMIT_DOCUMENT";
+                case 9: return "PROCESS_DOCUMENT";
+                case 10: return "SIGN_FINAL_DOCUMENT";
+                case 11: return "PUBLISH_DOCUMENT";
+                case 12: return "CREATE_DOC_BOOK";
+                case 13: return "VIEW_DOC_BOOK";
+                case 14: return "EDIT_DOC_BOOK";
+                case 15: return "FOLLOW_DOC_BOOK";
+                case 16: return "WRITE_DOC_BOOK";
+                case 17: return "VIEW_WORKFLOW";
+                case 18: return "APPLY_WORKFLOW";
+                case 19: return "EDIT_WORKFLOW";
+                case 20: return "DELETE_WORKFLOW";
+                case 21: return "CREATE_BPMN";
+                case 22: return "EDIT_BPMN";
+                case 23: return "DELETE_BPMN";
+                case 24: return "INVITE_ORGANIZATION";
+                case 25: return "ACCEPT_INVITE";
+                case 26: return "CREATE_ROLE";
+                case 27: return "EDIT_ROLE";
+                case 28: return "DELETE_ROLE";
+                case 29: return "ASSIGN_ROLE";
+                case 30: return "ASSIGN_PERMISSION";
+                case 31: return "VIEW_BPMN";
+                default: return "UNKNOWN_PERMISSION";
+            }
+        }
 
 
 
@@ -428,6 +462,72 @@ namespace Project.Data.Data
             var users = new List<AppUser>();
             int userId = 1;
 
+
+
+            // PRESIDENT for FPT University (Organization 1)
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "president.fpt",
+                NormalizedUserName = "PRESIDENT.FPT",
+                Email = "president.fpt@fpt.edu.vn",
+                NormalizedEmail = "PRESIDENT.FPT@FPT.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Lý Văn",
+                LastName = "Chủ tịch",
+                Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                Dob = new DateTime(1965, 1, 1),
+                Gender = true,
+                Status = 1,
+                OrganizationId = 1,
+                DeptId = 1, // Hoặc một DeptId phù hợp nếu có
+                RoleId = 11, // RoleId cho PRESIDENT của FPT University
+                PhoneNumber = "0900000001",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
+
+            // PRESIDENT for Greenwich University (Organization 2)
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "president.greenwich",
+                NormalizedUserName = "PRESIDENT.GREENWICH",
+                Email = "president.greenwich@greenwich.edu.vn",
+                NormalizedEmail = "PRESIDENT.GREENWICH@GREENWICH.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Trần Thị",
+                LastName = "Chủ tịch",
+                Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                Dob = new DateTime(1968, 2, 2),
+                Gender = false,
+                Status = 1,
+                OrganizationId = 2,
+                DeptId = 4, // Hoặc một DeptId phù hợp nếu có (DeptId của Alpha Greenwich)
+                RoleId = 12, // RoleId cho PRESIDENT của Greenwich University
+                PhoneNumber = "0900000002",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
+
+
+
+
+
             // FPT University Users
             // ORG_LEADER
             users.Add(new AppUser
@@ -493,6 +593,9 @@ namespace Project.Data.Data
                     ConcurrencyStamp = Guid.NewGuid().ToString()
                 });
             }
+
+
+
 
             // DOC_HANDLERS for FPT University (2 per department = 6 users)
             string[] fptHandlerNames = { "Hương", "Lan", "Mai", "Nga", "Oanh", "Phương" };
@@ -717,7 +820,7 @@ namespace Project.Data.Data
                 new Document
                 {
                     Id = 1,
-                    Summary = "Document A - FPT University",
+                    Summary = "Công văn đề nghị tổ chức hội thảo khoa học quốc tế",
                     Urgency = UrgencyLevel.Normal,
                     Security = SecurityLevel.Normal,
                     Type = DocumentType.IncommingDocument,
@@ -731,7 +834,7 @@ namespace Project.Data.Data
                 new Document
                 {
                     Id = 2,
-                    Summary = "Document B - FPT University",
+                    Summary = "Chỉ thị về việc tăng cường biện pháp an ninh mạng nội bộ",
                     Urgency = UrgencyLevel.Fast,
                     Security = SecurityLevel.Confidential,
                     Type = DocumentType.OutgoingDocument,
@@ -747,7 +850,7 @@ namespace Project.Data.Data
                 new Document
                 {
                     Id = 3,
-                    Summary = "Document C - Greenwich University",
+                    Summary = "Công văn phúc đáp về kế hoạch tuyển sinh năm học 2025-2026",
                     Urgency = UrgencyLevel.Normal,
                     Security = SecurityLevel.Normal,
                     Type = DocumentType.IncommingDocument,
@@ -757,10 +860,39 @@ namespace Project.Data.Data
                     DeptId = 4, // ALPHA - Greenwich
                     OrganizationId = 2,
                     CreatedBy = 18 // ORG_LEADER of Greenwich
+                },
+                // New Document for FPT University
+                new Document
+                {
+                    Id = 4, // ID mới
+                    Summary = "Công văn về việc triển khai chương trình đào tạo liên kết quốc tế", // Tên công văn mới cho FPT
+                    Urgency = UrgencyLevel.Normal,
+                    Security = SecurityLevel.Confidential,
+                    Type = DocumentType.OutgoingDocument,
+                    ProcessingEndDate = DateTime.Now.AddDays(10),
+                    ProcessingContent = "Triển khai các bước hợp tác với đối tác nước ngoài.",
+                    CategoryId = 1, // Category phù hợp với FPT
+                    DeptId = 1, // Phòng ban Alpha của FPT
+                    OrganizationId = 1, // FPT University
+                    CreatedBy = 1 // ORG_LEADER của FPT
+                },
+                // New Document for Greenwich University
+                new Document
+                {
+                    Id = 5, // ID mới
+                    Summary = "Công văn thông báo về việc thay đổi quy chế học vụ", // Tên công văn mới cho Greenwich
+                    Urgency = UrgencyLevel.Fast,
+                    Security = SecurityLevel.Normal,
+                    Type = DocumentType.IncommingDocument,
+                    ProcessingEndDate = DateTime.Now.AddDays(5),
+                    ProcessingContent = "Cập nhật và phổ biến quy chế mới cho sinh viên.",
+                    CategoryId = 4, // Category phù hợp với Greenwich
+                    DeptId = 4, // Phòng ban Alpha của Greenwich
+                    OrganizationId = 2, // Greenwich University
+                    CreatedBy = 18 // ORG_LEADER của Greenwich
                 }
             );
         }
-
 
 
 
@@ -984,7 +1116,28 @@ namespace Project.Data.Data
                     CreatedBy = 18,
                     ModifiedBy = 18,
                     IsDeleted = false
-                }
+                },
+
+
+                  new TrackingBook
+                  {
+                      Id = 4,
+                      Name = "Sổ công văn đi năm 2025 - Greenwich University",
+                      Status = TrackingBookStatus.Active,
+                      Type = TrackingBookType.IncomingTrackingBook,
+                      StartNumber = 1,
+                      DisplayOrderNumber = 1,
+                      ResetBook = false,
+                      StartDate = new DateTime(2025, 1, 1),
+                      EndDate = new DateTime(2025, 12, 31),
+                      OrganizationId = 2,
+                      CreatedDate = DateTime.UtcNow,
+                      ModifiedDate = DateTime.UtcNow,
+                      CreatedBy = 18,
+                      ModifiedBy = 18,
+                      IsDeleted = false
+                  }
+
             );
         }
 
