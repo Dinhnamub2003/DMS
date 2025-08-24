@@ -80,7 +80,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
             else
             {
-                var sharedAccessResult = await documentShareService.GetDocumentSharedAccessGoAsync(UserId, documentId);
+                var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
                 if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, new
