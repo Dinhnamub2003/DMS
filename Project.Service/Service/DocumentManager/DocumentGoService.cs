@@ -486,6 +486,9 @@ namespace Project.Service.Service.DocumentManager
                     var viewModel = new DocumentGoListModel
                     {
                         DocumentStatus = dtb?.Status,
+
+                        UrgencyLevel = dtb?.Urgency,
+
                         // Trích yếu (từ Document)
                         Summary = dtb?.Summary,
                         
