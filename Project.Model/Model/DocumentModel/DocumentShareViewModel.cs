@@ -27,7 +27,7 @@ namespace Project.Model.Model.DocumentModel
 
         public string? CreatedDate { get; set; }
        
-        public DocumentGoViewModel? DocumentDetail { get; set; }
+        public DocumentViewModel? DocumentDetail { get; set; }
 
         /// <summary>
         /// Lịch sử hoàn chỉnh của document (kết hợp từ DocumentShare và DocumentProcess)

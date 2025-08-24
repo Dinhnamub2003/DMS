@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Identity.Client;
 using Project.Data.Entity;
 using Project.Data.Enum;
@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Project.Model.Model.DocumentModel
 {
-    public class DocumentGoViewModel
+    public class DocumentViewModel
     {
         public int Id { get; set; }
         public DocumentStatus Status { get; set; }

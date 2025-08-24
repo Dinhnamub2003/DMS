@@ -300,7 +300,7 @@ namespace Project.Service.Service.DocumentManager
                     IsDeletable = true,
                     CreatedDate = document.CreatedDate.ToString("dd/MM/yyyy HH:mm"),
                     Status = (DocumentShareStatus?)document.Status,
-                    DocumentDetail = mapper.Map<DocumentGoViewModel>(document),
+                    DocumentDetail = mapper.Map<DocumentViewModel>(document),
                 };
                 
                 // Set FileUploads vào DocumentDetail

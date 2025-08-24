@@ -263,6 +263,27 @@ namespace Project.Service.Service.DocumentManager
                     }
                 }
 
+                // Map DocumentViewModel và populate ViewUrl cho FileUploads
+                var documentViewModel = mapper.Map<DocumentViewModel>(document);
+                
+                // Populate ViewUrl cho tất cả FileUploads trong DocumentViewModel
+                if (documentViewModel.FileUploads != null)
+                {
+                    foreach (var fileUpload in documentViewModel.FileUploads)
+                    {
+                        try
+                        {
+                            var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(fileUpload.Id);
+                            fileUpload.ViewUrl = fileUrlView.Data?.ToString();
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.LogWarning(ex, "Error generating file preview URL for file {FileId}", fileUpload.Id);
+                            fileUpload.ViewUrl = null;
+                        }
+                    }
+                }
+
                 var viewModel = new DocumentArriveDetailViewModel
                 {
                     // STT từ TrackingBookNumber
@@ -271,33 +292,15 @@ namespace Project.Service.Service.DocumentManager
                         .Select(tbn => tbn.Number)
                         .FirstOrDefault() ?? 0,
 
-                    // Trích yếu (từ Document)
-                    Summary = document.Summary,
-
                     // Số ký hiệu (từ DocumentTrackingBook)
                     SymbolNumber = document.DocumentTrackingBooks?.Select(d => d.SymbolNumber).FirstOrDefault(),
 
-
-                    // Ngày soạn thảo (từ Document)
-                    CreatedDate = document.CreatedDate,
-                    CategoryName = document.Category.Name,
-
-                    // Security level
-                    Security = document.Security,
-                    Urgency = document.Urgency,
                     ArriveDate = document.DocumentTrackingBooks.Select(d => d.ArriveDate).FirstOrDefault(),
 
+                    DocumentDetail = documentViewModel,
 
-
-
-                    DepartmentName = document.Department?.Name,
-                    OrganizationName = document.Organization.Name,
                     UserId = userId,
 
-                    // Files (từ Document - FileUploads) - sử dụng preview URLs
-                    FileUploads = fileUploadViewModels,
-                    DocumentId = document.Id,
-                    DocumentStatus = document.Status,
                     DocumentHistory = completeHistory
                 };
 

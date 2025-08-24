@@ -35,7 +35,7 @@ namespace Project.Common.AutoMapper
 
 
 
-            CreateMap<Document, DocumentGoViewModel>()
+            CreateMap<Document, DocumentViewModel>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
 
             .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.Category.Id))
