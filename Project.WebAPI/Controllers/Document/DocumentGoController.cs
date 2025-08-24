@@ -108,7 +108,7 @@ namespace Project.WebAPI.Controllers.Document
                 return BadRequest(new { success = false, message = result.Error });
             }
         }
-        [HttpGet("get-document-created")]
+        [HttpGet("list-document-go")]
         public async Task<IActionResult> GetDocumentCreated([FromQuery] DocumentFilterModel filterModel)
         {
             logger.LogInformation("Getting documents created by user {UserId}, page {PageIndex}, size {PageSize}", UserId, filterModel.PageIndex, filterModel.PageSize);

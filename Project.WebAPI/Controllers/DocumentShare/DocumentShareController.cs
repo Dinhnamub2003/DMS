@@ -5,6 +5,7 @@ using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.FilterModel;
 using Project.Model.Model.WorkflowModel;
+using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Permissons;
 using Project.Service.Service.WorkflowManager;
@@ -16,7 +17,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
     [Route("api/[controller]")]
     public class DocumentShareController(IDocumentShareService documentShareService,
         IPermissionService permissionService,
-        IWorkflowService workflowService, ILogger<DocumentShareController> logger) : ControllerBase
+        IWorkflowService workflowService, ILogger<DocumentShareController> logger, IDocumentArriveService documentArriveService) : ControllerBase
     {
         private int UserId
         {
@@ -69,22 +70,32 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền xem công văn "
                 });
             }
-
-            var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
-            if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
+            var document =  documentArriveService.GetDocumentById(documentId, UserId);
+            if (document != null)
             {
-                return StatusCode(StatusCodes.Status403Forbidden, new
-                {
-                    success = false,
-                    message = "Bạn không có quyền xem công văn này"
-                });
+                var resultArrive = await documentArriveService.GetDocumentById(documentId, UserId);
+                return resultArrive.IsSuccess
+                    ? Ok(new { success = true, data = resultArrive.Data, message = "Xem chi tiết thành công." })
+                    : BadRequest(new { success = false, message = resultArrive.Error });
             }
+            else
+            {
+                var sharedAccessResult = await documentShareService.GetDocumentSharedAccessGoAsync(UserId, documentId);
+                if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden, new
+                    {
+                        success = false,
+                        message = "Bạn không có quyền xem công văn này"
+                    });
+                }
 
-            // Lấy chi tiết
-            var result = await documentShareService.GetSharedDocumentById(documentId);
-            return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
-                : BadRequest(new { success = false, message = result.Error });
+                // Lấy chi tiết
+                var result = await documentShareService.GetSharedDocumentById(documentId);
+                return result.IsSuccess
+                    ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
+                    : BadRequest(new { success = false, message = result.Error });
+            }
         }
 
 

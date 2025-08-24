@@ -366,6 +366,7 @@ namespace Project.Service.Service.DocumentManager
                         .ThenInclude(dtb => dtb.TrackingBook)
                             .ThenInclude(tb => tb.TrackingBookNumbers)
                     .Include(d => d.FileUploads)
+                    .Include( d => d.DocumentTransfer)
                     .Include(d => d.Department) // Include Department
                     .Where(dtb => dtb.CreatedBy == userId);
 
@@ -437,11 +438,12 @@ namespace Project.Service.Service.DocumentManager
                     {
                         DocumentStatus = dtb?.Status,
 
+                        TransferId = dtb?.DocumentTransferId,
                         // Trích yếu (từ Document)
                         Summary = dtb?.Summary,
 
                         // Số ký hiệu (từ DocumentTrackingBook)
-                        ValueReferenceNumber = dtb.DocumentTrackingBooks.Select(d => d.ValueReferenceNumber).FirstOrDefault(),
+                        ValueReferenceNumber = dtb.DocumentTrackingBooks.Select(d => d.SymbolNumber).FirstOrDefault(),
 
                         // Ngày ban hành (từ DocumentTrackingBook)
                         PublishDate = dtb.DocumentTrackingBooks.Select(d => d.PublishDate).FirstOrDefault(),
@@ -454,12 +456,14 @@ namespace Project.Service.Service.DocumentManager
                         DocumentId = dtb.Id,
                         DepartmentId = dtb.DeptId,
                         DepartmentName = dtb.Department?.Name ?? "Không xác định",
+                       
                         
                         // STT từ TrackingBookNumbers.Number
                         STT = dtb.DocumentTrackingBooks
                             .SelectMany(d => d.TrackingBook?.TrackingBookNumbers ?? new List<TrackingBookNumber>())
                             .Select(tbn => tbn.Number)
-                            .FirstOrDefault()
+                            .FirstOrDefault(),
+
                     };
 
                     viewModels.Add(viewModel);

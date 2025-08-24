@@ -29,6 +29,7 @@ namespace Project.Model.Model.DocumentModel
 
         // Files (từ Document - FileUploads)
         public string? FilePaths { get; set; }
+        public int? TransferId { get; set; }
 
         public DocumentStatus? DocumentStatus { get; set; }
     }

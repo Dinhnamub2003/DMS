@@ -420,6 +420,8 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
 
+       
+
         private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
         {
             try
