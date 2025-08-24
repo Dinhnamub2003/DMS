@@ -219,8 +219,10 @@ namespace Project.Service.Service.DocumentManager
                 bool isConfidential = document.Security != SecurityLevel.Normal;
 
                 var completeHistory = await GenerateCompleteHistoryAsync(documentId);
+
                 var fileUploadViewModels = new List<FileUploadViewModel>();
 
+                // Tạo fileUploadViewModels với đầy đủ thông tin
                 foreach (var file in document.FileUploads)
                 {
                     // Nếu là công văn mật và không phải quản lý => ẩn file
@@ -263,26 +265,12 @@ namespace Project.Service.Service.DocumentManager
                     }
                 }
 
-                // Map DocumentViewModel và populate ViewUrl cho FileUploads
+                // Map DocumentViewModel và gán FileUploads đã được populate
                 var documentViewModel = mapper.Map<DocumentViewModel>(document);
-                
-                // Populate ViewUrl cho tất cả FileUploads trong DocumentViewModel
-                if (documentViewModel.FileUploads != null)
-                {
-                    foreach (var fileUpload in documentViewModel.FileUploads)
-                    {
-                        try
-                        {
-                            var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(fileUpload.Id);
-                            fileUpload.ViewUrl = fileUrlView.Data?.ToString();
-                        }
-                        catch (Exception ex)
-                        {
-                            logger.LogWarning(ex, "Error generating file preview URL for file {FileId}", fileUpload.Id);
-                            fileUpload.ViewUrl = null;
-                        }
-                    }
-                }
+                documentViewModel.FileUploads = fileUploadViewModels;
+
+      
+           
 
                 var viewModel = new DocumentArriveDetailViewModel
                 {
