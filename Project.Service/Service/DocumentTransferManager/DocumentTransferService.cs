@@ -363,6 +363,8 @@ namespace Project.Service.Service.DocumentTransferManager
                         
                         // Độ khẩn (từ Document)
                         Urgency = document?.Urgency ?? UrgencyLevel.Normal,
+
+                        Security = document?.Security ?? SecurityLevel.Normal,
                         
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,

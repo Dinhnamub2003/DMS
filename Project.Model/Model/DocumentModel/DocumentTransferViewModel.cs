@@ -28,6 +28,8 @@ namespace Project.Model.Model.DocumentModel
         
         // Độ khẩn (từ Document)
         public UrgencyLevel Urgency { get; set; }
+
+        public SecurityLevel Security { get; set; }
         
         // Files (từ Document - FileUploads)
         public List<string> FilePaths { get; set; } = new List<string>();
