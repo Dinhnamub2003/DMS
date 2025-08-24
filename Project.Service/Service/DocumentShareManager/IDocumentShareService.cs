@@ -32,8 +32,8 @@ namespace Project.Service.Service.DocumentShareManager
         Task<Result<List<DocumentGoListModel>>> GetListDocumentByStatusAsync(DocumentShareFilterModel filter);
         
         Task<Result<DocumentSharedAccessModel>> GetDocumentSharedAccessAsync(int created, int documentSharedId);
-      
 
+    
         Task<Result<bool>> UpdateStatusToProcessing(int userId, int documentId);
     }
 }

@@ -13,8 +13,24 @@ namespace Project.Model.Model.DocumentModel
     {
         public int STT { get; set; }
         public int? DocumentId { get; set; }
-        public int? DepartmentId { get; set; }
 
+        public int Id { get; set; }
+        public string? CategoryName {get;set;}
+        public DocumentShareStatus? Status { get; set; }
+        public UrgencyLevel? Urgency { get; set; }
+        public int UserId { get; set; }
+
+        public bool? IsViewable { get; set; }
+
+        public bool? IsEditable { get; set; }
+
+
+        public bool? IsDeletable { get; set; }
+        public string? OrganizationName { get; set; }
+        /// <summary>
+        /// Lịch sử hoàn chỉnh của document (kết hợp từ DocumentShare và DocumentProcess)
+        /// </summary>
+        public List<DocumentHistoryModel>? DocumentHistory { get; set; }
         // Trích yếu (từ Document)
         public string? Summary { get; set; }
 
@@ -22,11 +38,12 @@ namespace Project.Model.Model.DocumentModel
         public string? SymbolNumber { get; set; }
 
         // Ngày ban hành (từ DocumentTrackingBook)
-        public DateTimeOffset? PublishDate { get; set; }
+        public DateTimeOffset? ArriveDate { get; set; }
 
         // Ngày soạn thảo (từ Document)
         public DateTimeOffset CreatedDate { get; set; }
         public SecurityLevel? Security { get; set; }
+       
 
         public string? DepartmentName { get; set; }
 
@@ -34,6 +51,6 @@ namespace Project.Model.Model.DocumentModel
         public List<FileUploadViewModel> FileUploads { get; set; }
 
         public DocumentStatus? DocumentStatus { get; set; }
-        public List<DocumentHistoryModel>? DocumentHistory { get; set; }
+
     }
 }

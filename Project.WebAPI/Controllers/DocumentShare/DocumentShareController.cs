@@ -70,16 +70,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     message = "Bạn không có quyền xem công văn "
                 });
             }
-            var document =  documentArriveService.GetDocumentById(documentId, UserId);
-            if (document != null)
-            {
-                var resultArrive = await documentArriveService.GetDocumentById(documentId, UserId);
-                return resultArrive.IsSuccess
-                    ? Ok(new { success = true, data = resultArrive.Data, message = "Xem chi tiết thành công." })
-                    : BadRequest(new { success = false, message = resultArrive.Error });
-            }
-            else
-            {
+
                 var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
                 if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
                 {
@@ -96,8 +87,33 @@ namespace Project.WebAPI.Controllers.DocumentShare
                     ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
                     : BadRequest(new { success = false, message = result.Error });
             }
-        }
 
+        [HttpGet("detail-shared-document-arrive/{documentId}")]
+        public async Task<IActionResult> GetSharedDocumentArrive(int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+
+            var hasPermission = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
+            if (!hasPermission.IsSuccess || !hasPermission.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền xem công văn "
+                });
+            }
+
+           
+            // Lấy chi tiết
+            var result = await documentArriveService.GetDocumentById(documentId, UserId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
+                : BadRequest(new { success = false, message = result.Error });
+        }
 
         [HttpGet("get-shared-document-by-me")]
         public async Task<IActionResult> GetSharedDocumentByUser([FromQuery] DocumentShareFilterModel model)

@@ -171,6 +171,22 @@ namespace Project.Service.Service.DocumentManager
             unitOfWork.FileUploadRepository.Add(fileUpload);
         }
 
+        private async Task<string> GetOrganizationNameAsync(int organizationId)
+        {
+            if (organizationId <= 0) return "Không xác định";
+            
+            try
+            {
+                var organization = await unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
+                return organization?.Name ?? "Không xác định";
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Error getting organization name for ID {OrganizationId}", organizationId);
+                return "Không xác định";
+            }
+        }
+
         public async Task<Result<DocumentArriveDetailViewModel>> GetDocumentById(int documentId, int userId)
         {
             logger.LogInformation("Getting document arrive by ID {DocumentId}", documentId);
@@ -182,6 +198,7 @@ namespace Project.Service.Service.DocumentManager
                     .Include(d => d.DocumentTrackingBooks)
                     .ThenInclude(dtb => dtb.TrackingBook)
                     .ThenInclude(tb => tb.TrackingBookNumbers)
+                    .Include(d => d.Category)
                     .FirstOrDefaultAsync(d => d.Id == documentId);
 
                 if (document == null)
@@ -231,6 +248,7 @@ namespace Project.Service.Service.DocumentManager
 
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
+                            Id = file.Id,
                             FileName = fileName,
                             FileSize = file.FileSize,
                             IsRelated = file.IsRelatedDoc,
@@ -259,17 +277,22 @@ namespace Project.Service.Service.DocumentManager
                     // Số ký hiệu (từ DocumentTrackingBook)
                     SymbolNumber = document.DocumentTrackingBooks?.Select(d => d.SymbolNumber).FirstOrDefault(),
 
-                  
 
                     // Ngày soạn thảo (từ Document)
                     CreatedDate = document.CreatedDate,
+                    CategoryName = document.Category.Name,
 
                     // Security level
                     Security = document.Security,
+                    Urgency = document.Urgency,
+                    ArriveDate = document.DocumentTrackingBooks.Select(d => d.ArriveDate).FirstOrDefault(),
 
-                    // Department info
-                    DepartmentId = document.DeptId,
-                    DepartmentName = document.Department?.Name ?? "Không xác định",
+
+
+
+                    DepartmentName = document.Department?.Name,
+                    OrganizationName = document.Organization.Name,
+                    UserId = userId,
 
                     // Files (từ Document - FileUploads) - sử dụng preview URLs
                     FileUploads = fileUploadViewModels,
@@ -366,7 +389,7 @@ namespace Project.Service.Service.DocumentManager
                         .ThenInclude(dtb => dtb.TrackingBook)
                             .ThenInclude(tb => tb.TrackingBookNumbers)
                     .Include(d => d.FileUploads)
-                    .Include( d => d.DocumentTransfer)
+                    .Include(d => d.DocumentTransfer)
                     .Include(d => d.Department) // Include Department
                     .Where(dtb => dtb.CreatedBy == userId);
 
@@ -454,9 +477,8 @@ namespace Project.Service.Service.DocumentManager
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,
                         DocumentId = dtb.Id,
-                        DepartmentId = dtb.DeptId,
-                        DepartmentName = dtb.Department?.Name ?? "Không xác định",
-                       
+                        OrganizationSenderId = dtb.DocumentTransfer?.OrganizationSenderId ?? 0,
+                        OrganizationSenderName = await GetOrganizationNameAsync(dtb.DocumentTransfer?.OrganizationSenderId ?? 0),
                         
                         // STT từ TrackingBookNumbers.Number
                         STT = dtb.DocumentTrackingBooks

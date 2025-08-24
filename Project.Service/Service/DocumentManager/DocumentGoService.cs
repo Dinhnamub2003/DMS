@@ -502,7 +502,7 @@ namespace Project.Service.Service.DocumentManager
                         FilePaths = filePaths,
                         DocumentId = dtb.Id,
                         DepartmentId = dtb.DeptId,
-                        DepartmentName = dtb.Department?.Name ?? "Không xác định",   
+                        DepartmentName = dtb.Department?.Name,   
                     };
 
                     viewModels.Add(viewModel);
