@@ -12,7 +12,7 @@ namespace Project.WebAPI.Controllers.Doc
     [Route("api/[controller]")]
     public class DocumentTrackingBookController(
         IDocumentTrackingBookService documentTrackingBookService,
-        IPermissionService permissionService,ITrackingBookNumberService trackingBookNumberService) : ControllerBase
+        IPermissionService permissionService, ITrackingBookNumberService trackingBookNumberService) : ControllerBase
     {
 
         private int UserId
@@ -53,7 +53,7 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Invalid document or tracking book id"
                 });
             }
-            int numberSequence =  trackingBookNumberService.ReassignMinExpiredNumberAsync(model.TrackingBookId, UserId).Result.Data;
+            int numberSequence = trackingBookNumberService.ReassignMinExpiredNumberAsync(model.TrackingBookId, UserId).Result.Data;
             var checkExisting = await trackingBookNumberService.CheckNumberExistsAsync(UserId, model.TrackingBookId, numberSequence);
             if (!checkExisting.IsSuccess)
             {
@@ -204,7 +204,7 @@ namespace Project.WebAPI.Controllers.Doc
                 message = result.Error
             });
         }
-         [HttpPost("publish-document-tracking-book")]
+        [HttpPost("publish-document-tracking-book")]
         public async Task<IActionResult> PublishDocumentTrackingBook(int documentId)
         {
             if (UserId <= 0)
@@ -248,6 +248,42 @@ namespace Project.WebAPI.Controllers.Doc
                 });
             }
 
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
+        [HttpGet("get-document-tracking-book-detail")]
+        public async Task<IActionResult> GetDocumentTrackingBookDetail(int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to view document tracking book"
+                });
+            }
+            var result = await documentTrackingBookService.GetDocumentTrackingBookDetail(documentId);
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Get document tracking book detail successfully",
+                    data = result.Data
+                });
+            }
             return StatusCode(StatusCodes.Status400BadRequest, new
             {
                 success = false,

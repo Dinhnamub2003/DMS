@@ -745,7 +745,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<DocumentTrackingBookListViewModel>> GetDocumentTrackingBookDetail(int documentId)
+        public async Task<Result<DocumentTrackingBookDetailViewModel>> GetDocumentTrackingBookDetail(int documentId)
         {
             try
             {
@@ -755,7 +755,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
                 if (documentTrackingBook == null)
                 {
-                    return Result<DocumentTrackingBookListViewModel>.Failure("Document tracking book not found.");
+                    return Result<DocumentTrackingBookDetailViewModel>.Failure("Document tracking book not found.");
                 }
 
                 var trackingBook = await unitOfWork.TrackingBookRepository.GetQuery()
@@ -764,23 +764,21 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
                 if (trackingBook == null)
                 {
-                    return Result<DocumentTrackingBookListViewModel>.Failure("Tracking book not found.");
+                    return Result<DocumentTrackingBookDetailViewModel>.Failure("Tracking book not found.");
                 }
-                var viewModel = new DocumentTrackingBookListViewModel
+                var viewModel = new DocumentTrackingBookDetailViewModel
                 {
                     DocumentId = documentTrackingBook.DocumentId,
-                    TrackingBookId = documentTrackingBook.TrackingBookId,
+                    TrackingBookName = trackingBook.Name,
                     ValueReferenceNumber = documentTrackingBook.ValueReferenceNumber,
-                    PublishDate = documentTrackingBook.PublishDate,
-                    CreatedDate = documentTrackingBook.CreatedDate,
-
+                    Signer = documentTrackingBook.Signer,
                 };
 
-                return Result<DocumentTrackingBookListViewModel>.Success(viewModel);
+                return Result<DocumentTrackingBookDetailViewModel>.Success(viewModel);
             }
             catch (Exception ex)
             {
-                return Result<DocumentTrackingBookListViewModel>.Failure($"Lỗi khi lấy thông tin document tracking book: {ex.Message}");
+                return Result<DocumentTrackingBookDetailViewModel>.Failure($"Lỗi khi lấy thông tin document tracking book: {ex.Message}");
             }
       
         }

@@ -16,7 +16,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
         Task<Result<List<DocumentTrackingBookListViewModel>>> GetAllDocumentTrackingBooksAsync(int pageSize, int pageIndex);
         Task<Result<bool>> PublishDocumentTrackingBook(int documentId, int userId);
         Task<Result<StampInfoModel>> GetStampInfoAsync(int documentId);
-        Task<Result<DocumentTrackingBookListViewModel>> GetDocumentTrackingBookDetail(int documentId);
+        Task<Result<DocumentTrackingBookDetailViewModel>> GetDocumentTrackingBookDetail(int documentId);
         
     }
 }

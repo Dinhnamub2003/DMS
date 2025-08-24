@@ -12,7 +12,7 @@ namespace Project.Model.Model.DocumentTrackingBookModel
         
      
         public int DocumentId { get; set; }
-        public int TrackingBookId { get; set; }
+        public string? TrackingBookName { get; set; }
         public string? Signer { get; set; }
         public int? NumberPage { get; set; }
         
