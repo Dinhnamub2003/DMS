@@ -4,14 +4,15 @@ using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Service.Service.ReferenceTemplateManager;
 using System.Security.Claims;
 using Project.Service.Service.Permissons;
+using Project.Service.Service.TrackingBookNumberManager;
 
 namespace Project.WebAPI.Controllers.Doc
 {
     [ApiController]
     [Route("api/[controller]")]
     public class DocumentTrackingBookController(
-        IDocumentTrackingBookService documentTrackingBookService, 
-        IPermissionService permissionService) : ControllerBase
+        IDocumentTrackingBookService documentTrackingBookService,
+        IPermissionService permissionService,ITrackingBookNumberService trackingBookNumberService) : ControllerBase
     {
 
         private int UserId
@@ -22,7 +23,7 @@ namespace Project.WebAPI.Controllers.Doc
                 return int.TryParse(claim, out int id) ? id : 0;
             }
         }
-    
+
 
         [HttpPost("store-document-go-into-tracking-book")]
         public async Task<IActionResult> StoreDocumentGoIntoTrackingBook([FromBody] DocumentTrackingBookAddModel model)
@@ -52,7 +53,16 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Invalid document or tracking book id"
                 });
             }
-
+            int numberSequence =  trackingBookNumberService.ReassignMinExpiredNumberAsync(model.TrackingBookId, UserId).Result.Data;
+            var checkExisting = await trackingBookNumberService.CheckNumberExistsAsync(UserId, model.TrackingBookId, numberSequence);
+            if (!checkExisting.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Number has expired, please try again"
+                });
+            }
             var result = await documentTrackingBookService.StoreDocumentGoIntoTrackingBook(model, UserId);
             if (result.IsSuccess)
             {
@@ -113,7 +123,7 @@ namespace Project.WebAPI.Controllers.Doc
                 message = result.Error
             });
         }
-      
+
         [HttpGet("get-documents-in-tracking-book")]
         public async Task<IActionResult> GetListDocumentsInDocumentTrackingBook(int pageSize = 10, int pageIndex = 1)
         {
@@ -134,7 +144,7 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "You don't have permission to view document book"
                 });
             }
-          
+
             var result = await documentTrackingBookService.GetAllDocumentTrackingBooksAsync(pageSize, pageIndex);
             return StatusCode(StatusCodes.Status200OK, new
             {
@@ -194,6 +204,55 @@ namespace Project.WebAPI.Controllers.Doc
                 message = result.Error
             });
         }
+         [HttpPost("publish-document-tracking-book")]
+        public async Task<IActionResult> PublishDocumentTrackingBook(int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
 
+            // Check WRITE_DOC_BOOK permission
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to publish document tracking book"
+                });
+            }
+
+            if (documentId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document id"
+                });
+            }
+
+            var result = await documentTrackingBookService.PublishDocumentTrackingBook(documentId, UserId);
+
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Document tracking book published successfully",
+                    data = result.Data
+                });
+            }
+
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
     }
 }

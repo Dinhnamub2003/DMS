@@ -21,16 +21,6 @@ namespace Project.Service.Service.TrackingBookNumberManager
 			_documentTrackingBookService = documentTrackingBookService;
 		}
 
-
-
-
-
-
-
-
-
-
-
         public async Task<Result<int>> AutoExpireAsync()
         {
             try

@@ -314,10 +314,10 @@ namespace Project.Service.Service.DocumentTransferManager
                     .Take(pageSize)
                     .Include(dt => dt.Documents)
                     .ToListAsync();
-                
+
                 if (documentTransfers == null || !documentTransfers.Any())
                 {
-                    return Result<List<DocumentTransferViewModel>>.Success(new List<DocumentTransferViewModel>());
+                    return Result<List<DocumentTransferViewModel>>.Failure("No document transfers found");
                 }
                 
                 // Convert to ViewModel
@@ -336,11 +336,27 @@ namespace Project.Service.Service.DocumentTransferManager
                     // Get Organization Sender information
                     var organizationSender = await unitOfWork.OrganizationRepository.GetByIdAsync(transfer.OrganizationSenderId);
                     
-                    // Get File paths
+                    // Get File view URLs
                     var filePaths = new List<string>();
                     if (document?.FileUploads != null)
                     {
-                        filePaths = document.FileUploads.Select(f => f.Path).ToList();
+                        foreach (var file in document.FileUploads)
+                        {
+                            try
+                            {
+                                var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                                var viewUrl = fileUrlView?.Data?.ToString() ?? string.Empty;
+                                if (!string.IsNullOrEmpty(viewUrl))
+                                {
+                                    filePaths.Add(viewUrl);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                // Log error nhưng không dừng việc xử lý các file khác
+                                logger.LogWarning("Error generating view URL for file {FileId}: {Error}", file.Id, ex.Message);
+                            }
+                        }
                     }
                     
                     var viewModel = new DocumentTransferViewModel
@@ -368,6 +384,7 @@ namespace Project.Service.Service.DocumentTransferManager
                         
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,
+                        TransferId = transfer.Id,
                         
                         // Thông tin bổ sung
                         DocumentId = transfer.DocumentId,
@@ -571,57 +588,6 @@ namespace Project.Service.Service.DocumentTransferManager
             }
 
         }
-        private async Task SendDocumentTransferEmailAsync(AppUser senderUser, Document documentDetails, AppUser recipient)
-        {
-            try
-            {
-                // Lấy template email
-                var templateDetailsResponse = await emailTemplateService.GetTemplateByKeywordAsync("DOCUMENT_TRANSFER_EMAIL");
-                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
-                {
-                    logger.LogError("Failed to retrieve email template 'DOCUMENT_TRANSFER_EMAIL'. Error: {Error}", templateDetailsResponse.Message);
-                    return; // Không thể gửi email nếu không có template
-                }
-                var templateDetails = templateDetailsResponse.Data;
-
-                var additionalParams = new Dictionary<string, object>
-          {
-              { "SenderName", senderUser.FullName },
-              { "SenderOrganizationName", senderUser.Organization?.Name ?? "N/A" }, // Đảm bảo có kiểm tra null
-              { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary : documentDetails.DocumentName },
-              { "DocumentLink", $"{configure["App:BaseUrl"]}/documents/{documentDetails.Id}" },
-              { "RecipientName", recipient.FullName },
-              { "RecipientEmail", recipient.Email }
-          };
-
-                var emailRequest = new EmailRequestDto
-                {
-                    TemplateKeyword = "DOCUMENT_TRANSFER_EMAIL",
-                    Parameters = EmailTemplateParameterBuilder.BuildParameters(
-                        new { Sender = senderUser, Document = documentDetails, Recipient = recipient }, // Truyền đối tượng ẩn danh
-                        templateDetails.AvailablePlaceholders,
-                        additionalParams
-                    ),
-                    OverrideToList = recipient.Email
-                };
-
-                var emailResponse = await emailTemplateService.SendEmailAsync(emailRequest);
-                if (!emailResponse.IsSuccess)
-                {
-                    logger.LogError("Failed to queue document transfer email for recipient {RecipientEmail}. Error: {Error}",
-                        recipient.Email, emailResponse.Message);
-                }
-                else
-                {
-                    logger.LogInformation("Successfully queued document transfer email for recipient {RecipientEmail} for document {DocumentId}",
-                        recipient.Email, documentDetails.Id);
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error sending document transfer email to {RecipientEmail} for document {DocumentId}",
-                    recipient.Email, documentDetails.Id);
-            }
-        }
+       
     }
 }

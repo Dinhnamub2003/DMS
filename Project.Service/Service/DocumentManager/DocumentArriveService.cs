@@ -254,50 +254,133 @@ namespace Project.Service.Service.DocumentManager
             }
         }
 
-
-        public async Task<Result<PaginatedList<DocumentArriveViewModel>>> GetAllDocumentArriveByCreated(DocumentFilterModel filterModel, int created)
+        public async Task<Result<List<DocumentArriveListViewModel>>> GetAllDocumentArriveByCreated(DocumentFilterModel filter, int userId)
         {
-            logger.LogInformation("Getting all document arrives for user {UserId}, page {PageIndex}, size {PageSize}", created, filterModel.PageIndex, filterModel.PageSize);
+            logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", filter.CreatedBy, filter.PageIndex, filter.PageSize);
             try
             {
-                var query = unitOfWork.DocumentRepository.GetQuery(d => d.CreatedBy == created && d.Type == DocumentType.IncommingDocument);
+                // Query từ DocumentTrackingBook để lấy các document đã được thêm vào sổ
+                var query = unitOfWork.DocumentRepository.GetQuery(dtb => !dtb.IsDeleted)
+                    .Include(d => d.DocumentTrackingBooks)
+                        .ThenInclude(dtb => dtb.TrackingBook)
+                            .ThenInclude(tb => tb.TrackingBookNumbers)
+                    .Include(d => d.FileUploads)
+                    .Include(d => d.Department) // Include Department
+                    .Where(dtb => dtb.CreatedBy == userId);
 
-                var filterSummary = filterModel.Summary?.Trim();
+                // Apply filters
+                if (!string.IsNullOrWhiteSpace(filter.Summary))
+                    query = query.Where(dtb => dtb.Summary.Contains(filter.Summary));
 
-                if (!string.IsNullOrWhiteSpace(filterSummary))
-                    query = query.Where(x => x.Summary.Contains(filterSummary));
+                if (filter.FromDate.HasValue)
+                    query = query.Where(dtb => dtb.CreatedDate >= filter.FromDate.Value);
 
-                if (filterModel.FromDate.HasValue)
-                    query = query.Where(x => x.CreatedDate >= filterModel.FromDate.Value);
+                if (filter.ToDate.HasValue)
+                    query = query.Where(dtb => dtb.ModifiedDate <= filter.ToDate.Value);
 
-                if (filterModel.ToDate.HasValue)
-                    query = query.Where(x => x.ModifiedDate <= filterModel.ToDate.Value);
+                if (filter.Category.HasValue)
+                    query = query.Where(dtb => dtb.CategoryId == filter.Category);
 
-                if (filterModel.Category.HasValue)
-                    query = query.Where(x => x.CategoryId == filterModel.Category);
+                if (filter.Status.HasValue)
+                    query = query.Where(dtb => dtb.Status == filter.Status);
 
-                if (filterModel.Urgency.HasValue)
-                    query = query.Where(x => x.Urgency == filterModel.Urgency);
-                if(filterModel.Status.HasValue)
-                    query = query.Where(x => x.Status == filterModel.Status);
+                if (filter.Type.HasValue)
+                    query = query.Where(dtb => dtb.Type == filter.Type);
 
-                // Project to ViewModel BEFORE paging
-                var projectedQuery = query
-                     .OrderByDescending(x => x.CreatedDate)
-                     .ProjectTo<DocumentArriveViewModel>(mapper.ConfigurationProvider);
+                // Get total count for pagination
+                var totalCount = await query.CountAsync();
 
-                var paginatedResult = await PaginatedList<DocumentArriveViewModel>.CreateAsync(projectedQuery, filterModel.PageIndex, filterModel.PageSize);
+                // Apply pagination
+                var documentTrackingBooks = await query
+                    .OrderByDescending(dtb => dtb.CreatedDate)
+                    .Skip((filter.PageIndex - 1) * filter.PageSize)
+                    .Take(filter.PageSize)
+                    .ToListAsync();
 
-                logger.LogInformation("Successfully searched document arrives for user {CreatedBy}, found {Count} results", created, paginatedResult.Count);
-                return Result<PaginatedList<DocumentArriveViewModel>>.Success(paginatedResult);
+                // Convert to ViewModel
+                var viewModels = new List<DocumentArriveListViewModel>();
+                int sequenceNumber = (filter.PageIndex - 1) * filter.PageSize + 1;
+       
+
+                foreach (var dtb in documentTrackingBooks)
+                {
+                    // Get file paths
+                    var filePaths = "";
+                    if (dtb?.FileUploads != null && dtb.FileUploads.Any())
+                    {
+                        try
+                        {
+                            var previewUrls = new List<string>();
+                            foreach (var file in dtb.FileUploads)
+                            {
+                                var previewUrlResult = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                                if (previewUrlResult.IsSuccess && !string.IsNullOrEmpty(previewUrlResult.Data))
+                                {
+                                    previewUrls.Add(previewUrlResult.Data);
+                                }
+                            }
+                            if (previewUrls.Any())
+                            {
+                                filePaths = string.Join(", ", previewUrls);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.LogWarning(ex, "Error generating file preview URLs for document {DocumentId}", dtb.Id);
+                            // Fallback to direct paths if preview generation fails
+                            filePaths = string.Join(", ", dtb.FileUploads.Select(f => f.Path));
+                        }
+                    }
+
+                    var viewModel = new DocumentArriveListViewModel
+                    {
+                        DocumentStatus = dtb?.Status,
+
+                        // Trích yếu (từ Document)
+                        Summary = dtb?.Summary,
+
+                        // Số ký hiệu (từ DocumentTrackingBook)
+                        ValueReferenceNumber = dtb.DocumentTrackingBooks.Select(d => d.ValueReferenceNumber).FirstOrDefault(),
+
+                        // Ngày ban hành (từ DocumentTrackingBook)
+                        PublishDate = dtb.DocumentTrackingBooks.Select(d => d.PublishDate).FirstOrDefault(),
+
+                        // Ngày soạn thảo (từ Document)
+                        CreatedDate = dtb.CreatedDate,
+
+                        // Files (từ Document - FileUploads)
+                        FilePaths = filePaths,
+                        DocumentId = dtb.Id,
+                        DepartmentId = dtb.DeptId,
+                        DepartmentName = dtb.Department?.Name ?? "Không xác định",
+                        
+                        // STT từ TrackingBookNumbers.Number
+                        STT = dtb.DocumentTrackingBooks
+                            .SelectMany(d => d.TrackingBook?.TrackingBookNumbers ?? new List<TrackingBookNumber>())
+                            .Select(tbn => tbn.Number)
+                            .FirstOrDefault()
+                    };
+
+                    viewModels.Add(viewModel);
+                }
+
+                // Create paginated result
+                var paginatedResult = new PaginatedList<DocumentArriveListViewModel>(
+                    viewModels,
+                    totalCount,
+                    filter.PageIndex,
+                    filter.PageSize
+                );
+
+                logger.LogInformation("Successfully searched documents for user {CreatedBy}, found {Count} results", filter.CreatedBy, paginatedResult.Count);
+                return Result<List<DocumentArriveListViewModel>>.Success(paginatedResult);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error getting document arrives for user {UserId}", created);
-                return Result<PaginatedList<DocumentArriveViewModel>>.Failure($"Lỗi: {ex.Message}");
+                logger.LogError(ex, "Error getting documents created by user {CreatedBy}", filter.CreatedBy);
+                return Result<List<DocumentArriveListViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
         }
 
-      
     }
 }

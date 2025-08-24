@@ -176,11 +176,11 @@ namespace Project.Service.Service.DocumentShareManager
                 await documentProcessService.InsertDocumentProcess(documentProcessModel);
 
                 await notificationService.CreateNotificationAsync(
-                    created,
-                    NotificationType.DocumentSendBack,
-                    $"Công văn {model.DocumentId} đã được gửi lại.",
                     model.Model.First().UserId,
-                    model.DocumentId,
+                    NotificationType.DocumentSendBack,
+                    $"Công văn {document.DocumentName} đã được gửi lại.",
+                     created,
+                     model.DocumentId,
                     "Document"
                 );
 

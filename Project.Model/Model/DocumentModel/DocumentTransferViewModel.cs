@@ -35,6 +35,7 @@ namespace Project.Model.Model.DocumentModel
         public List<string> FilePaths { get; set; } = new List<string>();
         
         // Thông tin bổ sung
+        public int TransferId { get; set; }
         public int DocumentId { get; set; }
         public int OrganizationId { get; set; }
         public DocumentTransferStatus Status { get; set; }

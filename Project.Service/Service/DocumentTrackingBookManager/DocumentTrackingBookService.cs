@@ -1,21 +1,32 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Project.Business.Infrastructure;
+using Project.Common.Helper;
 using Project.Data.Entity;
 using Project.Data.Enum;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
+using Project.Model.Model.EmailModel;
 using Project.Model.Model.StamModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
+using Project.Service.Service.Email.TemplateService;
+using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
+using Project.Service.Service.TrackingBookNumberManager;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
-    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, INotificationService notificationService, IDocumentStatusManager documentStatusManager, IFileService fileService) : IDocumentTrackingBookService
+    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, IEmailTemplateService emailTemplateService,
+    IConfiguration configuration, IDocumentStatusManager documentStatusManager,
+    IFileService fileService, ILogger<DocumentTrackingBookService> logger,
+    IEncryptService encryptService, INotificationService notificationService,
+    IConfiguration _configuration, ITrackingBookNumberService trackingBookNumberService) : IDocumentTrackingBookService
     {
       
         public async Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model, int userId)
@@ -54,6 +65,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     return Result<DocumentTrackingBook>.Failure("Document already in the tracking book.");
                 }
 
+               
                 if (document.Status == DocumentStatus.Signed)
                 {
                     var documentTrackingBook = new DocumentTrackingBook
@@ -338,11 +350,27 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
                 foreach (var dtb in documentTrackingBooks)
                 {
-                    // Lấy file paths
+                    // Lấy file view URLs
                     var filePaths = new List<string>();
                     if (dtb.Document?.FileUploads != null)
                     {
-                        filePaths = dtb.Document.FileUploads.Select(f => f.Path).ToList();
+                        foreach (var file in dtb.Document.FileUploads)
+                        {
+                            try
+                            {
+                                var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                                var viewUrl = fileUrlView?.Data?.ToString() ?? string.Empty;
+                                if (!string.IsNullOrEmpty(viewUrl))
+                                {
+                                    filePaths.Add(viewUrl);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                // Log error nhưng không dừng việc xử lý các file khác
+                                logger.LogWarning("Error generating view URL for file {FileId}: {Error}", file.Id, ex.Message);
+                            }
+                        }
                     }
 
                     // Lấy thông tin user tạo công văn
@@ -401,21 +429,278 @@ namespace Project.Service.Service.DocumentTrackingBookManager
         {
             try
             {
-                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted).FirstOrDefaultAsync();
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
+                    .Include(dtb => dtb.Document)
+                        .ThenInclude(d => d.DocumentTrackingBooks)
+                    .FirstOrDefaultAsync();
+                
                 if(documentTrackingBook == null)
                 {
                     return Result<bool>.Failure("Document tracking book not found.");
                 }
-                documentTrackingBook.PublishDate = DateTime.Now;
-                documentTrackingBook.ModifiedDate = DateTime.Now;
-                documentTrackingBook.ModifiedBy = userId;
+
+                // Parse ReceiversInfor để lấy danh sách người nhận
+                if (!string.IsNullOrEmpty(documentTrackingBook.ReceiversInfor))
+                {
+                    var receivers = JsonConvert.DeserializeObject<List<ReceiverInfo>>(documentTrackingBook.ReceiversInfor);
+                    var senderUser = await unitOfWork.AppUserRepository.GetByIdAsync(userId);
+                    
+                    // Tạo danh sách tất cả người nhận (bao gồm cả người trong phòng ban)
+                    var allRecipients = new List<AppUser>();
+                    
+                    foreach (var receiver in receivers)
+                    {
+                        var recipients = await GetRecipientsFromReceiverInfo(receiver);
+                        allRecipients.AddRange(recipients);
+                    }
+                    
+                    // Loại bỏ duplicate users (nếu có người vừa được gửi trực tiếp vừa thuộc phòng ban)
+                    var uniqueRecipients = allRecipients.GroupBy(u => u.Id).Select(g => g.First()).ToList();
+                    
+                    // Lọc bỏ những user không có email
+                    var validRecipients = uniqueRecipients.Where(u => !string.IsNullOrWhiteSpace(u.Email)).ToList();
+                    
+                    logger.LogInformation("Found {TotalRecipients} total recipients, {ValidRecipients} have valid email addresses", 
+                        uniqueRecipients.Count, validRecipients.Count);
+                    
+                    if (!validRecipients.Any())
+                    {
+                        logger.LogWarning("No recipients with valid email addresses found for document {DocumentId}", documentId);
+                        return Result<bool>.Success(true); // Không có email nào để gửi, nhưng không phải lỗi
+                    }
+
+                    // Gửi email cho từng người nhận
+                    foreach (var recipient in validRecipients)
+                    {
+                        var result = await SendDocumentTransferEmailAsync(senderUser, documentTrackingBook.Document, recipient);
+                        if (!result.IsSuccess)
+                        {
+                            logger.LogError("Failed to send email to recipient {RecipientId}: {Error}", recipient.Id, result.Error);
+                            // Không return failure ngay, tiếp tục gửi cho các recipient khác
+                        }
+                        await notificationService.CreateNotificationAsync(recipient.Id, NotificationType.DocumentPublish,
+                         $"Công văn {documentTrackingBook.Document.DocumentName} đã được chia sẻ với bạn.",
+                         userId,
+                         documentTrackingBook.Document.Id,
+                         "Document",
+                          $"{_configuration["App:BaseUrl"]}/incoming/pending/{documentTrackingBook.Document.Id}");
+                    }
+
+                }
+
                 await unitOfWork.SaveChangesAsync();
                 return Result<bool>.Success(true);
             }
-        catch (Exception ex)
-        {
-            return Result<bool>.Failure($"Lỗi khi xuất bản document tracking book: {ex.Message}");
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Lỗi khi xuất bản document tracking book: {ex.Message}");
+            }
         }
+
+        private async Task<List<AppUser>> GetRecipientsFromReceiverInfo(ReceiverInfo receiver)
+        {
+            try
+            {
+                List<AppUser> recipients = new List<AppUser>();
+
+                switch (receiver.Type.ToLower())
+                {
+                    case "user":
+                        // Gửi cho người dùng cụ thể
+                        if (receiver.UserId.HasValue)
+                        {
+                            var user = await unitOfWork.AppUserRepository.GetByIdAsync(receiver.UserId.Value);
+                            if (user != null && !user.IsDeleted && !string.IsNullOrWhiteSpace(user.Email))
+                            {
+                                recipients.Add(user);
+                            }
+                        }
+                        break;
+
+                    case "department":
+                        // Gửi cho tất cả người trong phòng ban
+                        if (receiver.DepartmentId.HasValue)
+                        {
+                            var departmentUsers = await unitOfWork.AppUserRepository.GetQuery(u => u.DeptId == receiver.DepartmentId.Value && !u.IsDeleted && !string.IsNullOrWhiteSpace(u.Email))
+                                .ToListAsync();
+                            recipients.AddRange(departmentUsers);
+                        }
+                        break;
+
+                    case "organization":
+                        // Gửi cho tất cả người trong tổ chức
+                        if (receiver.OrganizationId.HasValue)
+                        {
+                            var organizationUsers = await unitOfWork.AppUserRepository.GetQuery(u => u.OrganizationId == receiver.OrganizationId.Value && !u.IsDeleted && !string.IsNullOrWhiteSpace(u.Email))
+                                .ToListAsync();
+                            recipients.AddRange(organizationUsers);
+                        }
+                        break;
+                }
+
+                return recipients;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error getting recipients for receiver type {Type}, ID {Id}", receiver.Type, receiver.DepartmentId ?? receiver.OrganizationId ?? receiver.UserId);
+                return new List<AppUser>();
+            }
+        }
+
+        // Model để parse JSON ReceiversInfor
+        private class ReceiverInfo
+        {
+            public string Type { get; set; }
+            public int? OrganizationId { get; set; }
+            public string OrganizationNames { get; set; }
+            public int? DepartmentId { get; set; }
+            public string DepartmentNames { get; set; }
+            public int? UserId { get; set; }
+            public string UserNames { get; set; }
+        }
+             private async Task<Result<bool>> SendDocumentTransferEmailAsync(AppUser senderUser, Document documentDetails, AppUser recipient)
+        {
+            try
+            {
+                // Kiểm tra email của recipient
+                if (string.IsNullOrWhiteSpace(recipient.Email))
+                {
+                    logger.LogWarning("Recipient {RecipientId} has no valid email address", recipient.Id);
+                    return Result<bool>.Failure("Recipient has no valid email address");
+                }
+
+                // Lấy template email
+                var templateDetailsResponse = await emailTemplateService.GetTemplateByKeywordAsync("DOCUMENT_TRANSFER_EMAIL");
+                if (!templateDetailsResponse.IsSuccess || templateDetailsResponse.Data == null)
+                {
+                    logger.LogError("Failed to retrieve email template 'DOCUMENT_TRANSFER_EMAIL'. Error: {Error}", templateDetailsResponse.Message);
+                    return Result<bool>.Failure("Failed to retrieve email template 'DOCUMENT_TRANSFER_EMAIL'.");
+                }
+                var templateDetails = templateDetailsResponse.Data;
+
+                // Kiểm tra AvailablePlaceholders
+                if (templateDetails.AvailablePlaceholders == null)
+                {
+                    logger.LogWarning("Template 'DOCUMENT_TRANSFER_EMAIL' has no AvailablePlaceholders defined");
+                    templateDetails.AvailablePlaceholders = new List<PlaceholderInfo>();
+                }
+
+                // Lấy danh sách file để đính kèm
+                var attachments = new List<AttachmentInfo>();
+                var fileUploads = unitOfWork.FileUploadRepository.GetQuery(f => f.DocumentId == documentDetails.Id && !f.IsRelatedDoc).ToList();
+                
+                if (fileUploads.Any())
+                {
+                    foreach (var fileUpload in fileUploads)
+                    {
+                        try
+                        {
+                            // Lấy nội dung file
+                            byte[] fileContent;
+                            string fileName;
+
+                            if (fileUpload.IsEncryptedFile)
+                            {
+                                // Nếu file đã mã hóa, giải mã trước
+                                var (content, _, originalFileName) = await fileService.DownloadDecryptedFileAsync(fileUpload, (EncryptionService)encryptService);
+                                fileContent = content;
+                                fileName = originalFileName ?? fileUpload.EncryptedFileName;
+                            }
+                            else
+                            {
+                                // Nếu file không mã hóa, download trực tiếp
+                                fileContent = await fileService.DownloadEncryptedFileAsync(fileUpload.Path);
+                                fileName = fileUpload.EncryptedFileName;
+                            }
+
+                            // Thêm file vào danh sách đính kèm
+                            attachments.Add(new AttachmentInfo
+                            {
+                                FileName = fileName,
+                                Content = Convert.ToBase64String(fileContent),
+                                ContentType = GetContentType(fileName)
+                            });
+                        }
+                        catch (Exception ex)    
+                        {
+                            logger.LogWarning("Error preparing file attachment {FileName}: {Error}", fileUpload.EncryptedFileName, ex.Message);
+                        }
+                    }
+                }
+
+                var additionalParams = new Dictionary<string, object>
+                {
+                    { "SenderName", senderUser.FullName ?? "N/A" },
+                    { "SenderOrganizationName", senderUser.Organization?.Name ?? "N/A" },
+                    { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary ?? "N/A" : documentDetails.DocumentName },
+                    { "DocumentSymbolNumber", documentDetails.DocumentTrackingBooks?.FirstOrDefault()?.SymbolNumber ?? "N/A" },
+                    { "DocumentLink", $"{configuration["App:BaseUrl"]}/documents/{documentDetails.Id}" },
+                    { "RecipientName", recipient.FullName ?? "N/A" },
+                    { "RecipientEmail", recipient.Email }
+                };
+
+                // Tạo parameters cho email
+                Dictionary<string, object> emailParameters;
+                try
+                {
+                    emailParameters = EmailTemplateParameterBuilder.BuildParameters(
+                        new { Sender = senderUser, Document = documentDetails, Recipient = recipient },
+                        templateDetails.AvailablePlaceholders,
+                        additionalParams
+                    );
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Error building email parameters for template 'DOCUMENT_TRANSFER_EMAIL'");
+                    // Fallback: sử dụng trực tiếp additionalParams
+                    emailParameters = additionalParams;
+                }
+
+                var emailRequest = new EmailRequestDto
+                {
+                    TemplateKeyword = "DOCUMENT_TRANSFER_EMAIL",
+                    Parameters = emailParameters,
+                    OverrideToList = recipient.Email,
+                    Attachments = attachments
+                };
+
+                var emailResponse = await emailTemplateService.SendEmailAsync(emailRequest);
+                if (!emailResponse.IsSuccess)
+                {
+                    logger.LogError("Failed to queue document transfer email for recipient {RecipientEmail}. Error: {Error}",
+                        recipient.Email, emailResponse.Message);
+                }
+                else
+                {
+                    logger.LogInformation("Successfully queued document transfer email for recipient {RecipientEmail} for document {DocumentId} with {AttachmentCount} attachments",
+                        recipient.Email, documentDetails.Id, attachments.Count);
+                }
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error sending document transfer email to {RecipientEmail} for document {DocumentId}",
+                    recipient.Email, documentDetails.Id);
+                return Result<bool>.Failure($"Error sending email: {ex.Message}");
+            }
+        }
+
+        // Helper method để xác định ContentType của file
+        private string GetContentType(string fileName)
+        {
+            var extension = Path.GetExtension(fileName)?.ToLowerInvariant();
+            return extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".doc" => "application/msword",
+                ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                ".xls" => "application/vnd.ms-excel",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                ".txt" => "text/plain",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => "application/octet-stream"
+            };
         }
 
         public async Task<Result<StampInfoModel>> GetStampInfoAsync(int documentId)
