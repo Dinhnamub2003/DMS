@@ -40,7 +40,7 @@ namespace Project.Service.Service.DocumentShareManager
 
     {
 
-        public async Task<Result<bool>> SubmitDocument(DocumentShareAddModel model, int created)
+        public async Task<Result<bool>> SubmitDocumentGo(DocumentShareAddModel model, int created)
         {
             logger.LogInformation("Starting to submit document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
             try
@@ -99,7 +99,65 @@ namespace Project.Service.Service.DocumentShareManager
                 return Result<bool>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
             }
         }
+        public async Task<Result<bool>> SubmitDocumentArrive(DocumentShareAddModel model, int created)
+        {
+            logger.LogInformation("Starting to submit document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
+            try
+            {
+                // Chỉ add 1 document share
+                var documentShare = new DocumentShared
+                {
+                    DocumentId = model.DocumentId,
+                    UserId = model.Model.First().UserId, // Lấy user đầu tiên
+                    Status = DocumentShareStatus.Pending, // Để trạng thái Pending
+                    IsViewable = model.Model.First().IsViewable,
+                    IsEditable = model.Model.First().IsEditable,
+                    IsDeletable = model.Model.First().IsDeletable,
+                    CreatedBy = created,
+                    ModifiedDate = DateTime.Now,
+                    CreatedDate = DateTime.Now
+                };
 
+                unitOfWork.DocumentShareRepository.Add(documentShare);
+                await unitOfWork.SaveChangesAsync();
+
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .Where(d => d.Id == model.DocumentId)
+                    .Select(d => new { d.DocumentName, d.Status })
+                    .FirstOrDefaultAsync();
+                var documentProcessModel = new DocumentProcessAddModel
+                {
+                    DocumentName = document.DocumentName,
+                    UserNameId = model.Model.First().UserId,
+                    CreatedBy = created,
+                    DocumentShareId = documentShare.Id
+                };
+                await documentProcessService.InsertDocumentProcess(documentProcessModel);
+
+                if (document.Status == DocumentStatus.SaveTrackingBook)
+                {
+                    await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.Processing);
+                }
+
+                // Create notification
+                await notificationService.CreateNotificationAsync(
+                    model.Model.First().UserId,
+                    NotificationType.DocumentSubmit,
+                    $"Công văn {documentProcessModel.DocumentName} đã được chia sẻ với bạn.",
+                    created,
+                    model.DocumentId,
+                    "Document"
+                );
+
+                logger.LogInformation("Successfully submitted document {DocumentId} and created document process by user {CreatedBy}", model.DocumentId, created);
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error submitting document {DocumentId} by user {CreatedBy}", model.DocumentId, created);
+                return Result<bool>.Failure($"Lỗi khi chia sẻ công văn: {ex.Message}");
+            }
+        }
         public async Task<Result<bool>> FinishDocument(int documentShareId)
         {
             logger.LogInformation("Starting to finish document share {DocumentShareId}", documentShareId);

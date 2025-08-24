@@ -25,8 +25,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
     public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, IEmailTemplateService emailTemplateService,
     IConfiguration configuration, IDocumentStatusManager documentStatusManager,
     IFileService fileService, ILogger<DocumentTrackingBookService> logger,
-    IEncryptService encryptService, INotificationService notificationService,
-    IConfiguration _configuration, ITrackingBookNumberService trackingBookNumberService) : IDocumentTrackingBookService
+    IEncryptService encryptService, INotificationService notificationService) : IDocumentTrackingBookService
     {
       
         public async Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model, int userId)
@@ -483,7 +482,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                          userId,
                          documentTrackingBook.Document.Id,
                          "Document",
-                          $"{_configuration["App:BaseUrl"]}/incoming/pending/{documentTrackingBook.Document.Id}");
+                          $"{configuration["App:BaseUrl"]}/incoming/pending/{documentTrackingBook.Document.Id}");
                     }
 
                 }
@@ -745,5 +744,46 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 return Result<StampInfoModel>.Failure($"Lỗi khi lấy thông tin document tracking book: {ex.Message}");
             }
         }
+
+        public async Task<Result<DocumentTrackingBookListViewModel>> GetDocumentTrackingBookDetail(int documentId)
+        {
+            try
+            {
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                    .Where(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (documentTrackingBook == null)
+                {
+                    return Result<DocumentTrackingBookListViewModel>.Failure("Document tracking book not found.");
+                }
+
+                var trackingBook = await unitOfWork.TrackingBookRepository.GetQuery()
+                    .Where(tb => tb.Id == documentTrackingBook.TrackingBookId && !tb.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (trackingBook == null)
+                {
+                    return Result<DocumentTrackingBookListViewModel>.Failure("Tracking book not found.");
+                }
+                var viewModel = new DocumentTrackingBookListViewModel
+                {
+                    DocumentId = documentTrackingBook.DocumentId,
+                    TrackingBookId = documentTrackingBook.TrackingBookId,
+                    ValueReferenceNumber = documentTrackingBook.ValueReferenceNumber,
+                    PublishDate = documentTrackingBook.PublishDate,
+                    CreatedDate = documentTrackingBook.CreatedDate,
+
+                };
+
+                return Result<DocumentTrackingBookListViewModel>.Success(viewModel);
+            }
+            catch (Exception ex)
+            {
+                return Result<DocumentTrackingBookListViewModel>.Failure($"Lỗi khi lấy thông tin document tracking book: {ex.Message}");
+            }
+      
+        }
+
     }
 }

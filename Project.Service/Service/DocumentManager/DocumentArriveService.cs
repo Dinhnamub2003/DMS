@@ -171,18 +171,22 @@ namespace Project.Service.Service.DocumentManager
             unitOfWork.FileUploadRepository.Add(fileUpload);
         }
 
-        public async Task<Result<DocumentArriveViewModel>> GetDocumentById(int documentId, int userId)
+        public async Task<Result<DocumentArriveDetailViewModel>> GetDocumentById(int documentId, int userId)
         {
             logger.LogInformation("Getting document arrive by ID {DocumentId}", documentId);
             try
             {
                 var document = await unitOfWork.DocumentRepository.GetQuery()
                     .Include(d => d.FileUploads)
+                    .Include(d => d.Department)
+                    .Include(d => d.DocumentTrackingBooks)
+                    .ThenInclude(dtb => dtb.TrackingBook)
+                    .ThenInclude(tb => tb.TrackingBookNumbers)
                     .FirstOrDefaultAsync(d => d.Id == documentId);
 
                 if (document == null)
                 {
-                    return Result<DocumentArriveViewModel>.Failure("Không tìm thấy công văn");
+                    return Result<DocumentArriveDetailViewModel>.Failure("Không tìm thấy công văn");
                 }
 
                 // Lấy thông tin user
@@ -191,13 +195,13 @@ namespace Project.Service.Service.DocumentManager
 
                 if (user == null)
                 {
-                    return Result<DocumentArriveViewModel>.Failure("Không tìm thấy người dùng");
+                    return Result<DocumentArriveDetailViewModel>.Failure("Không tìm thấy người dùng");
                 }
 
                 // Kiểm tra quyền xem nếu công văn mật
                 bool isConfidential = document.Security != SecurityLevel.Normal;
 
-
+                var completeHistory = await GenerateCompleteHistoryAsync(documentId);
                 var fileUploadViewModels = new List<FileUploadViewModel>();
 
                 foreach (var file in document.FileUploads)
@@ -205,19 +209,18 @@ namespace Project.Service.Service.DocumentManager
                     // Nếu là công văn mật và không phải quản lý => ẩn file
                     if (isConfidential)
                     {
-                        return Result<DocumentArriveViewModel>.Failure("Tài liệu mật không có quyền xem");
+                        return Result<DocumentArriveDetailViewModel>.Failure("Tài liệu mật không có quyền xem");
                     }
 
                     try
                     {
                         string fileName = null;
-                        byte[] decryptedContent = null;
-                        string contentType = null;
 
                         if (file.IsEncryptedFile)
                         {
-                            (decryptedContent, contentType, fileName) =
+                            var (decryptedContent, contentType, originalFileName) =
                                 await fileService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
+                            fileName = originalFileName ?? file.EncryptedFileName;
                         }
                         else
                         {
@@ -237,23 +240,121 @@ namespace Project.Service.Service.DocumentManager
                     }
                     catch (Exception ex)
                     {
-                        return Result<DocumentArriveViewModel>.Failure($"Error when view file upload: {ex.Message}");
+                        logger.LogWarning(ex, "Error when processing file upload {FileId} for document {DocumentId}", file.Id, documentId);
+                        // Continue with other files instead of returning failure
                     }
                 }
 
-                var viewModel = mapper.Map<DocumentArriveViewModel>(document);
-                viewModel.FileUploads = fileUploadViewModels;
+                var viewModel = new DocumentArriveDetailViewModel
+                {
+                    // STT từ TrackingBookNumber
+                    STT = document.DocumentTrackingBooks?
+                        .SelectMany(dtb => dtb.TrackingBook?.TrackingBookNumbers ?? new List<TrackingBookNumber>())
+                        .Select(tbn => tbn.Number)
+                        .FirstOrDefault() ?? 0,
+
+                    // Trích yếu (từ Document)
+                    Summary = document.Summary,
+
+                    // Số ký hiệu (từ DocumentTrackingBook)
+                    SymbolNumber = document.DocumentTrackingBooks?.Select(d => d.SymbolNumber).FirstOrDefault(),
+
+                  
+
+                    // Ngày soạn thảo (từ Document)
+                    CreatedDate = document.CreatedDate,
+
+                    // Security level
+                    Security = document.Security,
+
+                    // Department info
+                    DepartmentId = document.DeptId,
+                    DepartmentName = document.Department?.Name ?? "Không xác định",
+
+                    // Files (từ Document - FileUploads) - sử dụng preview URLs
+                    FileUploads = fileUploadViewModels,
+                    DocumentId = document.Id,
+                    DocumentStatus = document.Status,
+                    DocumentHistory = completeHistory
+                };
 
                 logger.LogInformation("Successfully retrieved document arrive {DocumentId}", documentId);
-                return Result<DocumentArriveViewModel>.Success(viewModel);
+                return Result<DocumentArriveDetailViewModel>.Success(viewModel);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error getting document arrive {DocumentId}", documentId);
-                return Result<DocumentArriveViewModel>.Failure($"Lỗi: {ex.Message}");
+                return Result<DocumentArriveDetailViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
+        private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
+        {
+            try
+            {
+                var completeHistory = new List<DocumentHistoryModel>();
 
+                // Left join từ DocumentShare sang DocumentProcess theo DocumentId
+                var documentProcesses = await unitOfWork.DocumentShareRepository.GetQuery()
+                    .GroupJoin(
+                        unitOfWork.DocumentProcessRepository.GetQuery(),
+                        ds => ds.Id,
+                        dp => dp.DocumentShareId,
+                        (ds, dps) => new { DocumentShare = ds, DocumentProcesses = dps }
+                    )
+                    .SelectMany(
+                        x => x.DocumentProcesses.DefaultIfEmpty(),
+                        (x, dp) => new { DocumentShare = x.DocumentShare, DocumentProcess = dp }
+                    )
+                    .Where(x => x.DocumentShare.DocumentId == documentId && !x.DocumentShare.IsDeleted)
+                    .OrderByDescending(x => x.DocumentProcess.Id)
+                    .ToListAsync();
+
+                foreach (var item in documentProcesses)
+                {
+                    // Thêm thông tin từ DocumentShare
+                    var shareStatus = item.DocumentShare.Status;
+
+                    string processActionText = null;
+                    if (item.DocumentProcess.Status != null)
+                    {
+                        var processText = item.DocumentProcess.Status switch
+                        {
+                            ProcessStatus.Accepted => "Đã trình công văn lên",
+                            ProcessStatus.Rejected => "Đã trả công văn về",
+                            //ProcessStatus.Signed => "Đã ký công văn",
+                            ProcessStatus.Publish => "Đã ban hành công văn",
+                            ProcessStatus.Assign => "Đã ủy quyền cho",
+                        };
+                        processActionText = $"{processText} {item.DocumentProcess.TargetName}";
+                    }
+
+                    string request = null;
+                    if (item.DocumentProcess.Request != null)
+                    {
+                        request = item.DocumentProcess.Request.ToString();
+                    }
+
+                    completeHistory.Add(new DocumentHistoryModel
+                    {
+                        Id = item.DocumentShare.Id,
+                        Status = item.DocumentShare.Status,
+                        Date = item.DocumentShare.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss"),
+                        Action = processActionText,
+                        Request = request,
+                        UserName = item.DocumentProcess.UserName,
+                        TargetName = item.DocumentProcess.TargetName
+                    });
+                }
+
+                // 3. Sắp xếp theo thời gian
+                return completeHistory.OrderByDescending(h => h.Id).ToList();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error generating complete history for document {DocumentId}", documentId);
+                return new List<DocumentHistoryModel>();
+            }
+        }
         public async Task<Result<List<DocumentArriveListViewModel>>> GetAllDocumentArriveByCreated(DocumentFilterModel filter, int userId)
         {
             logger.LogInformation("Getting all documents created by user {CreatedBy}, page {PageIndex}, size {PageSize}", filter.CreatedBy, filter.PageIndex, filter.PageSize);

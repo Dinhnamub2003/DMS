@@ -133,8 +133,8 @@ namespace Project.WebAPI.Controllers.DocumentShare
 
 
 
-        [HttpPost("submit-document")]
-        public async Task<IActionResult> SubmitDocument([FromBody] DocumentShareAddModel shareModel)
+        [HttpPost("submit-document-go")]
+        public async Task<IActionResult> SubmitDocumentGo([FromBody] DocumentShareAddModel shareModel)
         {
             logger.LogInformation("Submitting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
             if (UserId <= 0)
@@ -168,7 +168,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 return BadRequest(new { success = false, message = workflowResult.Error });
             }
 
-            var result = await documentShareService.SubmitDocument(shareModel, UserId);
+            var result = await documentShareService.SubmitDocumentGo(shareModel, UserId);
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully submitted document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
@@ -181,7 +181,53 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
         }
 
-     
+        [HttpPost("submit-document-arrive")]
+        public async Task<IActionResult> SubmitDocumentArrive([FromBody] DocumentShareAddModel shareModel)
+        {
+            logger.LogInformation("Submitting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "SUBMIT_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "Bạn không có quyền thực hiện chức năng này"
+                });
+            }
+            // Find user with IsViewable and IsEditable permissions
+            var processUser = shareModel.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? -1;
+
+            var startWorkflowRequest = new StartWorkflowRequest
+            {
+                WorkflowId = (long)shareModel.WorkflowId,
+                DocumentId = (long)shareModel.DocumentId,
+                Condition = shareModel.Condition,
+                StartUser = UserId,
+                ProcessUser = processUser
+            };
+
+            var workflowResult = await workflowService.StartProcess(startWorkflowRequest);
+            if (!workflowResult.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = workflowResult.Error });
+            }
+
+            var result = await documentShareService.SubmitDocumentArrive(shareModel, UserId);
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully submitted document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
+                return Ok(new { success = true, message = "Chia sẻ thành công." });
+            }
+            else
+            {
+                logger.LogWarning("Failed to submit document {DocumentId} by user {UserId}: {Error}", shareModel.DocumentId, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
+        }
         [HttpGet("list-document-by-status")]
         public async Task<IActionResult> GetListDocumentPending([FromQuery] DocumentShareFilterModel filter)
         {

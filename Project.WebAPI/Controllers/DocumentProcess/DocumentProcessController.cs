@@ -29,8 +29,8 @@ namespace Project.WebAPI.Controllers.DocumentProcess
         }
 
 
-        [HttpPost("accept-document")]
-        public async Task<IActionResult> AcceptDocument([FromBody] DocumentShareAddModel shareModel)
+        [HttpPost("accept-document-go")]
+        public async Task<IActionResult> AcceptDocumentGo([FromBody] DocumentShareAddModel shareModel)
         {
             logger.LogInformation("Accepting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
             if (UserId <= 0)
@@ -62,8 +62,76 @@ namespace Project.WebAPI.Controllers.DocumentProcess
                 return BadRequest(new { success = false, message = processResult.Error });
             }
 
-            var result = await documentShareService.SubmitDocument(shareModel, UserId);
+            var result = await documentShareService.SubmitDocumentGo(shareModel, UserId);
             if(result.IsSuccess)
+            {
+                var updateModel = new DocumentProcessUpdateModel
+                {
+                    DocumentShareId = shareModel.Id,
+                    Status = Data.Enum.ProcessStatus.Accepted,
+                    TargetNameId = shareModel.Model.First().UserId
+                };
+                var resultProcess = await documentProcessService.UpdateDocumentProcess(updateModel);
+                if (resultProcess.IsSuccess)
+                {
+                    await documentShareService.FinishDocument((int)shareModel.Id);
+                }
+                else
+                {
+                    return BadRequest(new { success = false, message = resultProcess.Error });
+                }
+            }
+            else
+            {
+                return BadRequest(new { success = false, message = result.Error });
+            }
+            if (result.IsSuccess)
+            {
+                logger.LogInformation("Successfully accepted document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
+                return Ok(new { success = true, message = "Accpet document successful!" });
+            }
+            else
+            {
+                logger.LogWarning("Failed to accept document {DocumentId} by user {UserId}: {Error}", shareModel.DocumentId, UserId, result.Error);
+                return BadRequest(new { success = false, message = result.Error });
+            }
+        }
+
+        [HttpPost("accept-document-arrvie")]
+        public async Task<IActionResult> AcceptDocumentArrive([FromBody] DocumentShareAddModel shareModel)
+        {
+            logger.LogInformation("Accepting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "PROCESS_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have this permisison to do this action"
+                });
+            }
+
+            var documentId = (long)shareModel.DocumentId;
+            var processUser = shareModel.Model.FirstOrDefault(u => u.IsViewable && u.IsEditable)?.UserId ?? -1;
+
+            var processTaskRequest = new ProcessTaskRequest
+            {
+                Condition = shareModel.Condition,
+                ProcessUser = processUser
+            };
+
+            var processResult = await workflowService.ProcessTask(documentId, processTaskRequest);
+            if (!processResult.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = processResult.Error });
+            }
+
+            var result = await documentShareService.SubmitDocumentArrive(shareModel, UserId);
+            if (result.IsSuccess)
             {
                 var updateModel = new DocumentProcessUpdateModel
                 {

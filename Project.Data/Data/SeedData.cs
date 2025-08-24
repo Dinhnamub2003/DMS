@@ -943,6 +943,65 @@ namespace Project.Data.Data
                 }
               ]
             }";
+
+            // JSON cho template email thông báo chuyển giao công văn
+            var documentTransferEmailJson = @"
+            {
+              ""Key"": ""DOCUMENT_TRANSFER_EMAIL"",
+              ""Name"": ""Email Thông báo Chuyển giao Công văn"",
+              ""Description"": ""Template email gửi khi một công văn được chuyển giao đến tổ chức hoặc người dùng khác."",
+              ""Subject"": ""Công văn mới từ {{SenderOrganizationName}}: {{DocumentSummary}}"",
+              ""ToList"": ""{{RecipientEmail}}"",
+              ""CcList"": """",
+              ""BccList"": """",
+              ""MsgBody"": ""<div style='font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f4; padding: 20px;'><div style='max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.05); overflow: hidden;'><div style='background-color: #007bff; color: #ffffff; padding: 25px 20px; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;'><h1 style='margin: 0; font-size: 32px; font-weight: bold;'>DMS</h1><p style='margin: 5px 0 0; font-size: 15px; opacity: 0.9;'>Giải pháp quản lý doanh nghiệp toàn diện</p></div><div style='padding: 30px;'><h2 style='color: #007bff; margin-top: 0; font-size: 24px;'>Thông báo Công văn Chuyển giao</h2><p style='font-size: 16px;'>Kính gửi {{RecipientName}},</p><p style='font-size: 16px;'>Bạn đã nhận được một công văn mới từ tổ chức <strong>{{SenderOrganizationName}}</strong> thông qua hệ thống của DMS.</p><div style='background-color: #f9f9f9; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0; border-radius: 4px;'><p style='margin: 0 0 10px; font-size: 15px;'><strong>Thông tin chi tiết công văn:</strong></p><ul style='list-style: none; padding: 0; margin: 0; font-size: 15px;'><li style='margin-bottom: 8px;'><strong>Người gửi:</strong> {{SenderName}} ({{SenderOrganizationName}})</li><li style='margin-bottom: 8px;'><strong>Tóm tắt:</strong> {{DocumentSummary}}</li><li><strong>Số ký hiệu:</strong> {{DocumentSymbolNumber}}</li></ul></div><p style='margin-top: 25px; font-size: 16px;'>Để xem chi tiết công văn, vui lòng click vào nút dưới đây:</p><p style='text-align: center; margin-top: 35px; margin-bottom: 35px;'><a href='{{DocumentLink}}' style='background-color: #007bff; color: white; padding: 18px 35px; text-decoration: none; border-radius: 6px; font-size: 19px; font-weight: bold; display: inline-block; box-shadow: 0 4px 8px rgba(0,123,255,0.2); transition: background-color 0.3s ease;'>Xem công văn</a></p><p style='font-size: 13px; color: #666666; text-align: center;'><em>Lưu ý: Đây là thông báo tự động, vui lòng không trả lời email này.</em></p></div><div style='background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top: 1px solid #e0e0e0;'><p style='margin: 0;'>&copy; 2025 DMS. All rights reserved.</p><p style='margin: 5px 0 0;'>Giải pháp Quản lý Doanh nghiệp Toàn diện</p><p style='margin: 0;'>Liên hệ hỗ trợ: <a href='mailto:[email_ho_tro_DMS]' style='color: #007bff; text-decoration: none;'>[email_ho_tro_DMS]</a></p></div></div></div>"",
+              ""IsHtml"": true,
+              ""Retry"": true,
+              ""AvailablePlaceholders"": [
+                {
+                  ""Key"": ""SenderName"",
+                  ""Description"": ""Tên đầy đủ của người gửi công văn"",
+                  ""SampleValue"": ""Nguyễn Văn A"",
+                  ""IsRequired"": true
+                },
+                {
+                  ""Key"": ""SenderOrganizationName"",
+                  ""Description"": ""Tên tổ chức của người gửi công văn"",
+                  ""SampleValue"": ""Công ty ABC"",
+                  ""IsRequired"": true
+                },
+                {
+                  ""Key"": ""DocumentSummary"",
+                  ""Description"": ""Tóm tắt nội dung của công văn"",
+                  ""SampleValue"": ""Báo cáo tài chính quý 2"",
+                  ""IsRequired"": true
+                },
+                {
+                  ""Key"": ""DocumentSymbolNumber"",
+                  ""Description"": ""Số ký hiệu của công văn"",
+                  ""SampleValue"": ""CV-2025-001"",
+                  ""IsRequired"": false
+                },
+                {
+                  ""Key"": ""DocumentLink"",
+                  ""Description"": ""Đường dẫn URL để xem chi tiết công văn"",
+                  ""SampleValue"": ""https://your-app.com/documents/123"",
+                  ""IsRequired"": true
+                },
+                {
+                  ""Key"": ""RecipientName"",
+                  ""Description"": ""Tên đầy đủ của người nhận email"",
+                  ""SampleValue"": ""Trần Thị B"",
+                  ""IsRequired"": true
+                },
+                {
+                  ""Key"": ""RecipientEmail"",
+                  ""Description"": ""Địa chỉ email của người nhận"",
+                  ""SampleValue"": ""tranb@example.com"",
+                  ""IsRequired"": true
+                }
+              ]
+            }";
         }
 
 

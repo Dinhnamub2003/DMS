@@ -15,8 +15,8 @@ namespace Project.Service.Service.DocumentShareManager
 {
     public interface IDocumentShareService
     {
-        Task<Result<bool>> SubmitDocument( DocumentShareAddModel model, int createdBy);
-
+        Task<Result<bool>> SubmitDocumentGo( DocumentShareAddModel model, int createdBy);
+        Task<Result<bool>> SubmitDocumentArrive(DocumentShareAddModel model, int createdBy);
         Task<Result<PaginatedList<DocumentShareViewModel>>> GetSharedDocumentsForUserAsync(DocumentShareFilterModel model, int userId);
         
         Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId);

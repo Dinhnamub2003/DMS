@@ -14,11 +14,9 @@ namespace Project.Service.Service.TrackingBookNumberManager
 	public class TrackingBookNumberService : ITrackingBookNumberService
 	{
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IDocumentTrackingBookService _documentTrackingBookService;
-		public TrackingBookNumberService(IUnitOfWork unitOfWork, IDocumentTrackingBookService documentTrackingBookService)
+		public TrackingBookNumberService(IUnitOfWork unitOfWork)
 		{
 			_unitOfWork = unitOfWork;
-			_documentTrackingBookService = documentTrackingBookService;
 		}
 
         public async Task<Result<int>> AutoExpireAsync()
@@ -99,12 +97,10 @@ namespace Project.Service.Service.TrackingBookNumberManager
                 }
 
                 // 3) Nếu không có số hết hạn, tạo mới
-                var countResult = await _documentTrackingBookService.CountByTrackingBookIdAsync(trackingBookId);
-                if (!countResult.IsSuccess)
-                {
-                    return Result<int>.Failure(countResult.Error);
-                }
-                var computedNumber = countResult.Data + 1;
+                var count = await _unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                    .Where(x => x.TrackingBookId == trackingBookId && !x.IsDeleted)
+                    .CountAsync();
+                var computedNumber = count + 1;
 
                 var newEntity = new TrackingBookNumber
                 {

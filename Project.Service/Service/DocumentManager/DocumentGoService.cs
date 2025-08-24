@@ -301,8 +301,6 @@ namespace Project.Service.Service.DocumentManager
                     CreatedDate = document.CreatedDate.ToString("dd/MM/yyyy HH:mm"),
                     Status = (DocumentShareStatus?)document.Status,
                     DocumentDetail = mapper.Map<DocumentGoViewModel>(document),
-           
-
                 };
                 
                 // Set FileUploads vào DocumentDetail
