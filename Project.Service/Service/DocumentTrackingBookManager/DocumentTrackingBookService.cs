@@ -144,7 +144,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int createdBy)
+        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int createdBy, int sequenceNumber)
         {
             try
             {
@@ -267,7 +267,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 var originalDocumentId = documentTransfer?.DocumentId;
                 
                 // Lấy SymbolNumber từ DocumentTrackingBook của document gốc
-                var symbolNumber = "N/A";
+             
                 int numberPage = 0;
                 if (originalDocumentId.HasValue)
                 {
@@ -275,7 +275,6 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         .Where(dtb => dtb.DocumentId == originalDocumentId.Value)
                         .FirstOrDefaultAsync();
                     
-                    symbolNumber = originalTrackingBook?.ValueReferenceNumber ?? "N/A";
                     numberPage = (int)originalTrackingBook.NumberPage;
 
                 }
@@ -291,7 +290,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     ModifiedBy = createdBy, // Set ModifiedBy để thỏa mãn constraint
                     CreatedDate = DateTimeOffset.UtcNow,
                     ModifiedDate = DateTimeOffset.UtcNow,
-                    SymbolNumber = symbolNumber,
+                    SymbolNumber = sequenceNumber,
                     Signer = document.DocumentTransfer.Signer,
                     NumberPage = numberPage
                     

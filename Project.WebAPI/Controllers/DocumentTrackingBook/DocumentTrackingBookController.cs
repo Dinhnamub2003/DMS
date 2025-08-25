@@ -80,7 +80,7 @@ namespace Project.WebAPI.Controllers.Doc
         }
 
         [HttpPost("store-document-arrive-into-tracking-book")]
-        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId)
+        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int sequenceNumber)
         {
             if (UserId <= 0)
             {
@@ -107,7 +107,7 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Invalid document id"
                 });
             }
-            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(documentId, trackingBook, UserId);
+            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(documentId, trackingBook, UserId, sequenceNumber);
             if (result.IsSuccess)
             {
                 return StatusCode(StatusCodes.Status200OK, new
