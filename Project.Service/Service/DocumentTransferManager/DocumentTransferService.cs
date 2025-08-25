@@ -34,8 +34,8 @@ using System.Threading.Tasks;
 
 namespace Project.Service.Service.DocumentTransferManager
 {
-    public class DocumentTransferService(IUnitOfWork unitOfWork, INotificationService notificationService, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
-        IConfiguration configure, IEmailTemplateService emailTemplateService, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService, 
+    public class DocumentTransferService(IUnitOfWork unitOfWork, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
+        IDocumentShareService documentShareService, IDocumentProcessService documentProcessService, 
         IDocumentTrackingBookService documentTrackingBookService, IFileService fileService, IEncryptService encryptService) : IDocumentTransferService
     {
 
@@ -231,7 +231,66 @@ namespace Project.Service.Service.DocumentTransferManager
                             });
                         }
                     }
-                    
+                    // Nếu document có độ mật khác Normal, mã hóa tất cả file uploads
+                    if (documentDetails.Security != SecurityLevel.Normal)
+                    {
+                        var fileUploads = await unitOfWork.FileUploadRepository
+                            .GetQuery(f => f.DocumentId == documentDetails.Id)
+                            .ToListAsync();
+
+                        foreach (var fileUpload in fileUploads)
+                        {
+                            try
+                            {
+                                // Nếu file chưa được mã hóa, thực hiện mã hóa
+                                if (!fileUpload.IsEncryptedFile)
+                                {
+                                    // Download file gốc từ blob
+                                    byte[] fileContent;
+                                    if (string.IsNullOrEmpty(fileUpload.Path))
+                                    {
+                                        logger.LogWarning("File {FileId} has no path, skipping encryption", fileUpload.Id);
+                                        continue;
+                                    }
+
+                                    fileContent = await fileService.DownloadEncryptedFileAsync(fileUpload.Path);
+
+                                    // Tạo key mới và mã hóa
+                                    var key = encryptService.GenerateKey();
+                                    var keyString = encryptService.KeyToString(key);
+
+                                    // Mã hóa nội dung file
+                                    var encryptedBase64 = encryptService.EncryptToBase64(fileContent, key);
+                                    var encryptedBytes = System.Text.Encoding.UTF8.GetBytes(encryptedBase64);
+
+                                    // Mã hóa tên file
+                                    var encryptedFileName = encryptService.EncryptToBase64(System.Text.Encoding.UTF8.GetBytes(fileUpload.EncryptedFileName), key);
+
+                                    // Lưu file đã mã hóa lên blob mới
+                                    var newEncryptedPath = await fileService.SaveEncryptedFileToDiskAsync(encryptedBytes, fileUpload.EncryptedFileName);
+
+                                    // Cập nhật thông tin file trong database
+                                    fileUpload.Path = newEncryptedPath;
+                                    fileUpload.IsEncryptedFile = true;
+                                    fileUpload.EncryptedKey = keyString;
+                                    fileUpload.EncryptedFileName = encryptedFileName;
+                                    fileUpload.ModifiedDate = DateTime.UtcNow;
+
+                                    unitOfWork.FileUploadRepository.Update(fileUpload);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                logger.LogError(ex, "Error encrypting file {FileId} for document {DocumentId}", fileUpload.Id, documentDetails.Id);
+                                // Tiếp tục với file khác thay vì dừng toàn bộ quá trình
+                            }
+                        }
+
+                        // Lưu thay đổi vào database
+                        await unitOfWork.SaveChangesAsync();
+                    }
+                 
+
                     // Update status và lưu vào database
                     await documentStatusManager.UpdateStatusDocument(documentTransfer.DocumentId, DocumentStatus.Published);
                     
@@ -546,15 +605,16 @@ namespace Project.Service.Service.DocumentTransferManager
         {
             try
             {
-                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(ds => ds.DocumentId == documentId && ds.UserIds.Contains(userId.ToString()) && ds.Status == DocumentTransferStatus.Accepted).Include(ds => ds.Documents)
-                    .ThenInclude(d => d.DocumentTrackingBooks)
-                    .ThenInclude(dtb => dtb.TrackingBook)
+                var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == documentId)
+                    .Where(d => d.DocumentTransfer.Id == d.DocumentTransferId).FirstOrDefaultAsync();
+                var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(dt => dt.Id == document.DocumentTransferId  && dt.Status == DocumentTransferStatus.Accepted)
                     .FirstOrDefaultAsync();
+
                 if (documentTransfer == null)
                 {
                     return Result<DocumentTransferDetailViewModel>.Failure("Document transfer not found for this document.");
                 }
-                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentTransfer.DocumentId && !dtb.IsDeleted)
                     .Include(dtb => dtb.TrackingBook)
                     .FirstOrDefaultAsync();
                 if (documentTrackingBook == null)

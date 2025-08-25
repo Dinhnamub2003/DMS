@@ -87,12 +87,7 @@ namespace Project.Service.Service.DocumentManager
                
                     // 5. Lưu DB
                     await unitOfWork.SaveChangesAsync();
-                await notificationService.CreateNotificationAsync(
-                    userId,
-                    NotificationType.DocumentCreate,
-                    $"Công văn đến mới được tạo: {model.Summary}",
-                    userId,
-                    document.Id);
+
                 logger.LogInformation("Successfully stored document arrive {DocumentId} for user {UserId}", document.Id, userId);
                 return Result<bool>.Success(true);
             }
