@@ -51,7 +51,7 @@ namespace Project.Service.Service.FileUploadManager
             try
             {
                 var extension = Path.GetExtension(originalFileName);
-                var uniqueName = $"{Guid.NewGuid()}{extension}.enc";
+                var uniqueName = $"{Guid.NewGuid()}{extension}";
                 var blobClient = _containerClient.GetBlobClient(uniqueName);
 
                 using var stream = new MemoryStream(content);
@@ -550,16 +550,32 @@ namespace Project.Service.Service.FileUploadManager
                 if (file == null)
                     return Result<string>.Failure("File not found.");
 
-                //if (file.IsEncryptedFile)
-                //    return Result<string>.Failure("Cannot preview encrypted files directly. Please decrypt first.");
+                string blobUrl;
+                
+                // Nếu file đã mã hóa, giải mã trước khi tạo preview
+                if (file.IsEncryptedFile)
+                {
+                    try
+                    {
+                        // Sử dụng hàm có sẵn để lấy SAS URL của file đã giải mã
+                        blobUrl = await GetDecryptedFileSasUrlAsync(file, (EncryptionService)_encryptService);
+                    }
+                    catch (Exception ex)
+                    {
+                        return Result<string>.Failure($"Cannot decrypt file for preview: {ex.Message}");
+                    }
+                }
+                else
+                {
+                    // File chưa mã hóa, tạo SAS URL trực tiếp
+                    var sasUrlResult = await GenerateBlobSasUrlAsync(file.Path, TimeSpan.FromHours(1));
+                    if (!sasUrlResult.IsSuccess)
+                        return Result<string>.Failure(sasUrlResult.Errors);
+                    
+                    blobUrl = sasUrlResult.Data;
+                }
 
-                // Tạo SAS URL với thời gian hết hạn 1 giờ
-                var sasUrlResult = await GenerateBlobSasUrlAsync(file.Path, TimeSpan.FromHours(1));
-                if (!sasUrlResult.IsSuccess)
-                    return Result<string>.Failure(sasUrlResult.Errors);
-
-                var blobUrl = sasUrlResult.Data;
-
+                // Xác định extension từ tên file gốc (không phải từ Path đã mã hóa)
                 var extension = Path.GetExtension(file.Path)?.ToLower();
                 string previewUrl;
 

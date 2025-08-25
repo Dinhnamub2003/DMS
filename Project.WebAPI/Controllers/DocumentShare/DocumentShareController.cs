@@ -82,7 +82,7 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 }
 
                 // Lấy chi tiết
-                var result = await documentShareService.GetSharedDocumentById(documentId);
+                var result = await documentShareService.GetSharedDocumentById(documentId, UserId);
                 return result.IsSuccess
                     ? Ok(new { success = true, data = result.Data, message = "Xem chi tiết thành công." })
                     : BadRequest(new { success = false, message = result.Error });

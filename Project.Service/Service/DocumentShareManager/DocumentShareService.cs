@@ -424,13 +424,27 @@ namespace Project.Service.Service.DocumentShareManager
 
        
 
-            private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
+            private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId, int userId)
         {
             try
             {
                 var completeHistory = new List<DocumentHistoryModel>();
 
+                // Lấy organization của user hiện tại
+                var currentUser = await unitOfWork.AppUserRepository.GetQuery(u => u.Id == userId)
+                    .Include(u => u.Organization)
+                    .FirstOrDefaultAsync();
+                
+                if (currentUser?.Organization == null)
+                {
+                    logger.LogWarning("User {UserId} does not belong to any organization", userId);
+                    return completeHistory;
+                }
+
+                var userOrganizationId = currentUser.Organization.Id;
+
                 // Left join từ DocumentShare sang DocumentProcess theo DocumentId
+                // Chỉ lấy lịch sử trong organization của user hiện tại
                 var documentProcesses = await unitOfWork.DocumentShareRepository.GetQuery()
                     .GroupJoin(
                         unitOfWork.DocumentProcessRepository.GetQuery(),
@@ -442,7 +456,9 @@ namespace Project.Service.Service.DocumentShareManager
                         x => x.DocumentProcesses.DefaultIfEmpty(),
                         (x, dp) => new { DocumentShare = x.DocumentShare, DocumentProcess = dp }
                     )
-                    .Where(x => x.DocumentShare.DocumentId == documentId && !x.DocumentShare.IsDeleted)
+                    .Where(x => x.DocumentShare.DocumentId == documentId && 
+                               !x.DocumentShare.IsDeleted &&
+                               x.DocumentShare.User.OrganizationId == userOrganizationId)
                     .OrderByDescending(x => x.DocumentProcess != null ? x.DocumentProcess.Id : 0)
                     .ToListAsync();
 
@@ -578,7 +594,7 @@ namespace Project.Service.Service.DocumentShareManager
                 }
 
                 // Lấy lịch sử hoàn chỉnh
-                var completeHistory = await GenerateCompleteHistoryAsync(documentId);
+                var completeHistory = await GenerateCompleteHistoryAsync(documentId, createdBy);
 
                 // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();
@@ -674,9 +690,9 @@ namespace Project.Service.Service.DocumentShareManager
             }
         }
         
-        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId)
+        public async Task<Result<DocumentShareViewModel>> GetSharedDocumentById(int documentId, int userId)
         {
-            logger.LogInformation("Getting shared document {DocumentId}", documentId);
+            logger.LogInformation("Getting shared document {DocumentId} for user {UserId}", documentId, userId);
             try
             {
                 // Lấy danh sách chia sẻ do người dùng tạo
@@ -699,7 +715,7 @@ namespace Project.Service.Service.DocumentShareManager
                 var firstShared = sharedList.First();
 
                 // Lấy lịch sử hoàn chỉnh
-                var completeHistory = await GenerateCompleteHistoryAsync(documentId);
+                var completeHistory = await GenerateCompleteHistoryAsync(documentId, userId);
 
                 // Map các file uploads
                 var fileUploadViewModels = new List<FileUploadViewModel>();

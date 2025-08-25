@@ -270,12 +270,12 @@ namespace Project.Service.Service.DocumentManager
                 
                 // Thêm người tạo văn bản vào danh sách được phép
                 authorizedUserIds.Add(document.CreatedBy);
-                
+                authorizedUserIds.Add(document.ModifiedBy);
                 // Loại bỏ duplicate và kiểm tra quyền
                 authorizedUserIds = authorizedUserIds.Distinct().ToList();
                 bool hasPermission = authorizedUserIds.Contains(userId);
 
-                var completeHistory = await GenerateCompleteHistoryAsync(documentId);
+                var completeHistory = await GenerateCompleteHistoryAsync(documentId, userId);
 
                 var fileUploadViewModels = new List<FileUploadViewModel>();
 
@@ -358,13 +358,27 @@ namespace Project.Service.Service.DocumentManager
                 return Result<DocumentArriveDetailViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
-        private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
+        private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId, int userId)
         {
             try
             {
                 var completeHistory = new List<DocumentHistoryModel>();
 
+                // Lấy organization của user hiện tại
+                var currentUser = await unitOfWork.AppUserRepository.GetQuery(u => u.Id == userId)
+                    .Include(u => u.Organization)
+                    .FirstOrDefaultAsync();
+                
+                if (currentUser?.Organization == null)
+                {
+                    logger.LogWarning("User {UserId} does not belong to any organization", userId);
+                    return completeHistory;
+                }
+
+                var userOrganizationId = currentUser.Organization.Id;
+
                 // Left join từ DocumentShare sang DocumentProcess theo DocumentId
+                // Chỉ lấy lịch sử trong organization của user hiện tại
                 var documentProcesses = await unitOfWork.DocumentShareRepository.GetQuery()
                     .GroupJoin(
                         unitOfWork.DocumentProcessRepository.GetQuery(),
@@ -376,7 +390,9 @@ namespace Project.Service.Service.DocumentManager
                         x => x.DocumentProcesses.DefaultIfEmpty(),
                         (x, dp) => new { DocumentShare = x.DocumentShare, DocumentProcess = dp }
                     )
-                    .Where(x => x.DocumentShare.DocumentId == documentId && !x.DocumentShare.IsDeleted)
+                    .Where(x => x.DocumentShare.DocumentId == documentId && 
+                               !x.DocumentShare.IsDeleted &&
+                               x.DocumentShare.User.OrganizationId == userOrganizationId)
                     .OrderByDescending(x => x.DocumentProcess.Id)
                     .ToListAsync();
 

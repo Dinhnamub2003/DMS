@@ -368,6 +368,7 @@ namespace Project.Service.Service.DocumentManager
                 existingDocument.DeptId = document.DeptId;
                 existingDocument.OrganizationId = document.OrganizationId;
                 existingDocument.ModifiedDate = DateTime.Now;
+                existingDocument.ModifiedBy = userId;
 
                 if (document.Security != null && document.Security != 0)
                 {
@@ -393,7 +394,7 @@ namespace Project.Service.Service.DocumentManager
                         await HandleFileUploadUnEncrypt(existingDocument, file, isRelated: true, userId);
                     }
                 }
-
+                
                 await unitOfWork.SaveChangesAsync();
 
 
