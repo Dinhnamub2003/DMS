@@ -12,7 +12,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
         Task<Result<DocumentTrackingBook>> StoreDocumentGoIntoTrackingBook(DocumentTrackingBookAddModel model, int userId);
         Task<Result<bool>> UpdateDocumentTrackingBook(DocumentTrackingBookUpdateModel model);
         Task<Result<int>> CountByTrackingBookIdAsync(int trackingBookId);
-        Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId, int sequenceNumber);
+        Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int userId, string sequenceNumber);
         Task<Result<List<DocumentTrackingBookListViewModel>>> GetAllDocumentTrackingBooksAsync(int pageSize, int pageIndex);
         Task<Result<bool>> PublishDocumentTrackingBook(int documentId, int userId);
         Task<Result<StampInfoModel>> GetStampInfoAsync(int documentId);

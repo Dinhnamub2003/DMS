@@ -80,7 +80,7 @@ namespace Project.WebAPI.Controllers.Doc
         }
 
         [HttpPost("store-document-arrive-into-tracking-book")]
-        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int sequenceNumber)
+        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, string sequenceNumber)
         {
             if (UserId <= 0)
             {

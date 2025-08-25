@@ -144,7 +144,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int createdBy, int sequenceNumber)
+        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int createdBy, string sequenceNumber)
         {
             try
             {
@@ -275,6 +275,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         .Where(dtb => dtb.DocumentId == originalDocumentId.Value)
                         .FirstOrDefaultAsync();
                     
+
                     numberPage = (int)originalTrackingBook.NumberPage;
 
                 }
