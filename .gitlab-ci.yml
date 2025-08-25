@@ -1,0 +1,71 @@
+stages:
+  - build
+  - test
+  - sonarqube
+
+variables:
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  GIT_DEPTH: "0"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  OPENCOVER_REPORT_GLOB: "**/TestResults/**/coverage.opencover.xml"
+
+before_script:
+  - dotnet --info
+
+build:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - dotnet restore Project.DMS.sln
+    - dotnet build Project.DMS.sln -c Release --no-restore
+  artifacts:
+    paths:
+      - .
+    expire_in: 1 hour
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+
+test:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - dotnet test Project.DMS.sln -c Release --no-build /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:CoverletOutput=TestResults/coverage/ /p:MergeWith=TestResults/coverage/coverage.opencover.xml
+  artifacts:
+    when: always
+    paths:
+      - "**/TestResults/**/coverage.opencover.xml"
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+
+sonarqube:
+  stage: sonarqube
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  needs: ["test"]
+  script:
+    - dotnet tool install --global dotnet-sonarscanner
+    - export PATH="$PATH:/root/.dotnet/tools"
+    - >
+      dotnet sonarscanner begin
+      /k:"phucnvhe171648_sep_490"
+      /n:"SEP490 Document Management System"
+      /v:"$CI_COMMIT_SHORT_SHA"
+      /d:sonar.host.url="$SONAR_HOST_URL"
+      /d:sonar.token="$SONAR_TOKEN"
+      /d:sonar.cs.opencover.reportsPaths="$OPENCOVER_REPORT_GLOB"
+      /d:sonar.coverage.exclusions="**/*.cshtml,**/*.razor,**/*.html,**/*.css,**/*.js"
+      /d:sonar.exclusions="**/bin/**,**/obj/**,**/Migrations/**,**/wwwroot/**"
+      /d:sonar.test.inclusions="**/*Test.cs,**/*Tests.cs"
+      /d:sonar.sourceEncoding=UTF-8
+      /d:sonar.projectDate=$CI_COMMIT_TIMESTAMP
+      /d:sonar.scm.revision=$CI_COMMIT_SHA
+      /d:sonar.scm.provider=git
+      /d:sonar.gitlab.project_id=$CI_PROJECT_ID
+      /d:sonar.gitlab.commit_sha=$CI_COMMIT_SHA
+      /d:sonar.gitlab.ref_name=$CI_COMMIT_REF_NAME
+    - dotnet build Project.DMS.sln -c Release --no-restore
+    - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+  allow_failure: true
