@@ -67,6 +67,23 @@ namespace Project.WebAPI.Controllers.User
                 : BadRequest(new { success = false, message = result.Error });
         }
 
+        [HttpPost("create-admin")]
+        public async Task<IActionResult> CreateAdmin([FromBody] AdminCreateModel model)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new { success = false, message = "Invalid model data", errors = ModelState });
+            }
+            var result = await userService.CreateAdminAsync(model, UserId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Tạo tài khoản admin thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
         [HttpPut("update-user/{id}")]
         public async Task<IActionResult> UpdateUser(int id, [FromBody] UserUpdateModel model)
         {
