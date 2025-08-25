@@ -340,6 +340,8 @@ namespace Project.Service.Service.DocumentShareManager
                         // Trích yếu (từ Document)
                         Summary = dtb?.Document.Summary,
 
+                        UrgencyLevel = dtb?.Document.Urgency,
+
                         // Số ký hiệu (từ DocumentTrackingBook)
                         ValueReferenceNumber = dtb.Document.DocumentTrackingBooks.Select(d => d.ValueReferenceNumber).FirstOrDefault(),
 
