@@ -16,6 +16,8 @@ using Project.Service.Service.Notifications;
 using Project.Service.Service.Paginiated;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
+using Newtonsoft.Json;
+using Project.Model.Model.CommonModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -217,6 +219,66 @@ namespace Project.Service.Service.DocumentManager
 
                 // Kiểm tra quyền xem nếu công văn mật
                 bool isConfidential = document.Security != SecurityLevel.Normal;
+                
+                // Lấy thông tin người được chia sẻ từ DocumentTrackingBook
+                var documentTrackingBook = document.DocumentTrackingBooks?.FirstOrDefault();
+                var authorizedUserIds = new List<int>();
+                
+                if (documentTrackingBook != null && !string.IsNullOrWhiteSpace(documentTrackingBook.ReceiversInfor))
+                {
+                    try
+                    {
+                        var receivers = JsonConvert.DeserializeObject<List<ReceiverInfoDto>>(documentTrackingBook.ReceiversInfor);
+                        if (receivers != null)
+                        {
+                            foreach (var receiver in receivers)
+                            {
+                                switch (receiver.Type?.ToLower())
+                                {
+                                    case "user":
+                                        if (receiver.UserId.HasValue)
+                                        {
+                                            authorizedUserIds.Add(receiver.UserId.Value);
+                                        }
+                                        break;
+                                    case "department":
+                                        if (receiver.DepartmentId.HasValue)
+                                        {
+                                            // Lấy tất cả user trong department
+                                            var deptUsers = await unitOfWork.AppUserRepository.GetQuery()
+                                                .Where(u => u.DeptId == receiver.DepartmentId.Value && !u.IsDeleted)
+                                                .Select(u => u.Id)
+                                                .ToListAsync();
+                                            authorizedUserIds.AddRange(deptUsers);
+                                        }
+                                        break;
+                                    case "organization":
+                                        if (receiver.OrganizationId.HasValue)
+                                        {
+                                            // Lấy tất cả user trong organization
+                                            var orgUsers = await unitOfWork.AppUserRepository.GetQuery()
+                                                .Where(u => u.OrganizationId == receiver.OrganizationId.Value && !u.IsDeleted)
+                                                .Select(u => u.Id)
+                                                .ToListAsync();
+                                            authorizedUserIds.AddRange(orgUsers);
+                                        }
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Failed to parse ReceiversInfor for document {DocumentId}", documentId);
+                    }
+                }
+                
+                // Thêm người tạo văn bản vào danh sách được phép
+                authorizedUserIds.Add(document.CreatedBy);
+                
+                // Loại bỏ duplicate và kiểm tra quyền
+                authorizedUserIds = authorizedUserIds.Distinct().ToList();
+                bool hasPermission = authorizedUserIds.Contains(userId);
 
                 var completeHistory = await GenerateCompleteHistoryAsync(documentId);
 
@@ -225,8 +287,8 @@ namespace Project.Service.Service.DocumentManager
                 // Tạo fileUploadViewModels với đầy đủ thông tin
                 foreach (var file in document.FileUploads)
                 {
-                    // Nếu là công văn mật và không phải quản lý => ẩn file
-                    if (isConfidential)
+                    // Nếu là công văn mật và không có quyền xem => ẩn file
+                    if (isConfidential && !hasPermission)
                     {
                         return Result<DocumentArriveDetailViewModel>.Failure("Tài liệu mật không có quyền xem");
                     }
@@ -499,6 +561,7 @@ namespace Project.Service.Service.DocumentManager
                 return Result<List<DocumentArriveListViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
         }
+        
 
     }
 }

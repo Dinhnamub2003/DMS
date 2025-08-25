@@ -422,7 +422,7 @@ namespace Project.Service.Service.DocumentShareManager
 
        
 
-        private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
+            private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId)
         {
             try
             {
@@ -441,7 +441,7 @@ namespace Project.Service.Service.DocumentShareManager
                         (x, dp) => new { DocumentShare = x.DocumentShare, DocumentProcess = dp }
                     )
                     .Where(x => x.DocumentShare.DocumentId == documentId && !x.DocumentShare.IsDeleted)
-                    .OrderByDescending(x => x.DocumentProcess.Id)
+                    .OrderByDescending(x => x.DocumentProcess != null ? x.DocumentProcess.Id : 0)
                     .ToListAsync();
 
                 foreach (var item in documentProcesses)
@@ -450,7 +450,7 @@ namespace Project.Service.Service.DocumentShareManager
                     var shareStatus = item.DocumentShare.Status;
 
                     string processActionText = null;
-                    if (item.DocumentProcess.Status != null)
+                    if (item.DocumentProcess?.Status != null)
                     {
                         var processText = item.DocumentProcess.Status switch
                         {
@@ -464,7 +464,7 @@ namespace Project.Service.Service.DocumentShareManager
                     }
 
                     string request = null;
-                    if(item.DocumentProcess.Request != null)
+                    if (item.DocumentProcess?.Request != null)
                     {
                         request = item.DocumentProcess.Request.ToString();
                     }
@@ -476,8 +476,8 @@ namespace Project.Service.Service.DocumentShareManager
                         Date = item.DocumentShare.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss"),
                         Action = processActionText,
                         Request = request,
-                        UserName = item.DocumentProcess.UserName,
-                        TargetName = item.DocumentProcess.TargetName
+                        UserName = item.DocumentProcess?.UserName,
+                        TargetName = item.DocumentProcess?.TargetName
                     });
                 }
 

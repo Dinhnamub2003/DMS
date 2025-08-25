@@ -8,9 +8,10 @@ namespace Project.Model.Model.DocumentTrackingBookModel
     public class DocumentTrackingBookDetailViewModel
     {
    
+        public int? STT { get; set; }
         public string? ValueReferenceNumber { get; set; }
-        
-     
+        public string? SymbolNumber { get; set; }
+
         public int DocumentId { get; set; }
         public string? TrackingBookName { get; set; }
         public string? Signer { get; set; }
@@ -18,6 +19,10 @@ namespace Project.Model.Model.DocumentTrackingBookModel
         
         // Thông tin user tạo công văn
         public int CreatedBy { get; set; }
+        public string? OrganizationSenderName { get; set; }
+
+        // Nhóm người nhận theo đơn vị/phòng ban/người dùng đích danh
+        public List<ReceiverGroupViewModel>? ReceiverGroups { get; set; }
 
     }
 }

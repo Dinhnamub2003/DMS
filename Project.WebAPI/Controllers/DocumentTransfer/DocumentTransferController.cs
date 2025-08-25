@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Project.Model.Model.DocumentModel;
 using Project.Service.Service.DocumentShareManager;
+using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.DocumentTransferManager;
 using Project.Service.Service.Permissons;
 using System.Security.Claims;
@@ -130,34 +131,49 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 return BadRequest(new { success = false, message = result.Error });
             }
         }
-        [HttpGet("get-document-by-transfer-id")]
-        public async Task<IActionResult> GetDocumentByTransferId([FromQuery] int id)
+        [HttpGet("get-infor-document-to-store-tracking-book")]
+        public async Task<IActionResult> GetInforDocumentToStoreTrackingBook(int documentId)
         {
-            logger.LogInformation("Getting document by transfer ID {TransferId} for user {UserId}", id, UserId);
             if (UserId <= 0)
             {
-                return Unauthorized(new { success = false, message = "Unauthorized access" });
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_INCOMING_DOCUMENT");
+            if (documentId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document id"
+                });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
             if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
                 {
                     success = false,
-                    message = "Bạn không có quyền thực hiện chức năng này"
+                    message = "You don't have permission to write document tracking book"
                 });
             }
-            var result = await documentTransferService.GetDocumentByDocumentTransferId(id);
+            var result = await documentTransferService.GetInforDocumentToStoreTrackingBook(documentId, UserId);
             if (result.IsSuccess)
             {
-                logger.LogInformation("Successfully retrieved document by transfer ID {TransferId} for user {UserId}", id, UserId);
-                return Ok(new { success = true, data = result.Data, message = "Lấy công văn chuyển giao thành công" });
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Get information document to store tracking book successfully",
+                    data = result.Data
+                });
             }
-            else
+            return StatusCode(StatusCodes.Status400BadRequest, new
             {
-                logger.LogWarning("Failed to get document by transfer ID {TransferId} for user {UserId}: {Error}", id, UserId, result.Error);
-                return BadRequest(new { success = false, message = result.Error });
-            }
+                success = false,
+                message = result.Error
+            });
         }
     }
 }

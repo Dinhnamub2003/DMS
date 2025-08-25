@@ -265,16 +265,24 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "Unauthorized"
                 });
             }
-            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOC_BOOK");
-            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            if (documentId <= 0)
             {
-                return StatusCode(StatusCodes.Status403Forbidden, new
+                return StatusCode(StatusCodes.Status400BadRequest, new
                 {
                     success = false,
-                    message = "You don't have permission to view document tracking book"
+                    message = "Invalid document id"
                 });
             }
-            var result = await documentTrackingBookService.GetDocumentTrackingBookDetail(documentId);
+                var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_DOC_BOOK");
+                if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+                {
+                    return StatusCode(StatusCodes.Status403Forbidden, new
+                    {
+                        success = false,
+                        message = "You don't have permission to view document tracking book"
+                    });
+                }
+            var result = await documentTrackingBookService.GetDocumentTrackingBookDetail(documentId, UserId);
             if (result.IsSuccess)
             {
                 return StatusCode(StatusCodes.Status200OK, new
@@ -290,5 +298,6 @@ namespace Project.WebAPI.Controllers.Doc
                 message = result.Error
             });
         }
+      
     }
 }
