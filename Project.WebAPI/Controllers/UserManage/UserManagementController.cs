@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Project.Model.Model.UserModel;
+using Project.Model.Model.UserModel.PermissionModel;
 using Project.Service.Service.UserManager;
+using Project.Service.Service.Permissons;
 using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.User
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class UserManagementController(IUserService userService) : ControllerBase
+    public class UserManagementController(IUserService userService, IPermissionService permissionService) : ControllerBase
     {
         private int UserId
         {
@@ -74,6 +76,19 @@ namespace Project.WebAPI.Controllers.User
             {
                 return Unauthorized(new { success = false, message = "Unauthorized access" });
             }
+
+
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "CREATE_USER");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to create new user for this organization"
+                });
+            }
+
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(new { success = false, message = "Invalid model data", errors = ModelState });
@@ -141,6 +156,28 @@ namespace Project.WebAPI.Controllers.User
             var result = await userService.RestoreUserManagementAsync(id, UserId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Khôi phục người dùng thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        /// <summary>
+        /// Lấy danh sách quyền của user theo userId có phân trang
+        /// </summary>
+        [HttpPost("get-user-permissions-paged")]
+        public async Task<IActionResult> GetUserPermissionsPaged([FromBody] UserPermissionPagingRequest request)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new { success = false, message = "Invalid model data", errors = ModelState });
+            }
+
+            var result = await permissionService.GetUserPermissionsByUserIdPagedAsync(request);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách quyền của user thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
     }

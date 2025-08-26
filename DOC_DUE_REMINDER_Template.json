@@ -1,0 +1,56 @@
+{
+  "keyword": "DOC_DUE_REMINDER",
+  "name": "Nhắc nhở hạn xử lý công văn",
+  "description": "Template email nhắc nhở người xử lý về công văn sắp đến hạn xử lý",
+  "subject": "Nhắc nhở: Công văn #{DocumentId} sắp đến hạn xử lý",
+  "toList": "{RecipientEmail}",
+  "ccList": "",
+  "bccList": "",
+  "msgBody": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Nhắc nhở hạn xử lý công văn</title>\n    <style>\n        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\n        .container { max-width: 600px; margin: 0 auto; padding: 20px; }\n        .header { background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }\n        .content { background-color: #ffffff; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px; }\n        .alert { background-color: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 15px; border-radius: 5px; margin: 15px 0; }\n        .info-box { background-color: #e7f3ff; border: 1px solid #b3d9ff; padding: 15px; border-radius: 5px; margin: 15px 0; }\n        .footer { text-align: center; margin-top: 30px; color: #6c757d; font-size: 14px; }\n        .btn { display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; margin: 10px 0; }\n        .urgent { background-color: #dc3545; }\n        .warning { background-color: #ffc107; }\n        .info { background-color: #17a2b8; }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"header\">\n            <h2 style=\"margin: 0; color: #495057;\">📋 Hệ thống Quản lý Văn bản</h2>\n            <p style=\"margin: 5px 0 0 0; color: #6c757d;\">Thông báo nhắc nhở hạn xử lý</p>\n        </div>\n        \n        <div class=\"content\">\n            <h3 style=\"color: #dc3545; margin-top: 0;\">⚠️ Nhắc nhở: Công văn sắp đến hạn xử lý</h3>\n            \n            <p>Kính gửi <strong>{HandlerName}</strong>,</p>\n            \n            <p>Hệ thống phát hiện có công văn sắp đến hạn xử lý cần sự chú ý của bạn:</p>\n            \n            <div class=\"info-box\">\n                <h4 style=\"margin-top: 0; color: #0056b3;\">📄 Thông tin công văn</h4>\n                <p><strong>Mã công văn:</strong> #{DocumentId}</p>\n                <p><strong>Trích yếu:</strong> {Summary}</p>\n                <p><strong>Hạn xử lý:</strong> <span style=\"color: #dc3545; font-weight: bold;\">{DueDate}</span></p>\n            </div>\n            \n            <div class=\"alert\">\n                <p style=\"margin: 0;\"><strong>⏰ Thời gian còn lại:</strong> <span style=\"color: #dc3545; font-weight: bold;\">{DaysRemaining} ngày</span></p>\n            </div>\n            \n            <p>Vui lòng kiểm tra và xử lý công văn này trước khi hết hạn để đảm bảo hiệu quả công việc.</p>\n            \n            <div style=\"text-align: center; margin: 30px 0;\">\n                <a href=\"{BaseUrl}/documents/{DocumentId}\" class=\"btn urgent\">Xem chi tiết công văn</a>\n            </div>\n            \n            <div style=\"background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0;\">\n                <h4 style=\"margin-top: 0; color: #495057;\">💡 Lưu ý:</h4>\n                <ul style=\"margin: 10px 0; padding-left: 20px;\">\n                    <li>Kiểm tra tài liệu đính kèm và thông tin liên quan</li>\n                    <li>Cập nhật trạng thái xử lý trong hệ thống</li>\n                    <li>Liên hệ với người phụ trách nếu cần hỗ trợ</li>\n                </ul>\n            </div>\n        </div>\n        \n        <div class=\"footer\">\n            <p>Email này được gửi tự động từ hệ thống DMS.</p>\n            <p>Vui lòng không trả lời email này.</p>\n            <p>© 2024 Hệ thống Quản lý Văn bản. All rights reserved.</p>\n        </div>\n    </div>\n</body>\n</html>",
+  "isHtml": true,
+  "retry": true,
+  "availablePlaceholders": [
+    {
+      "key": "RecipientEmail",
+      "description": "Email của người nhận",
+      "sampleValue": "user@example.com",
+      "isRequired": true
+    },
+    {
+      "key": "DocumentId",
+      "description": "ID của công văn",
+      "sampleValue": "12345",
+      "isRequired": true
+    },
+    {
+      "key": "Summary",
+      "description": "Trích yếu của công văn",
+      "sampleValue": "Về việc triển khai dự án mới",
+      "isRequired": true
+    },
+    {
+      "key": "DueDate",
+      "description": "Hạn xử lý của công văn",
+      "sampleValue": "25/12/2024 17:00",
+      "isRequired": true
+    },
+    {
+      "key": "DaysRemaining",
+      "description": "Số ngày còn lại đến hạn",
+      "sampleValue": "3",
+      "isRequired": true
+    },
+    {
+      "key": "HandlerName",
+      "description": "Tên đầy đủ của người xử lý",
+      "sampleValue": "Nguyễn Văn A",
+      "isRequired": true
+    },
+    {
+      "key": "BaseUrl",
+      "description": "URL cơ sở của hệ thống",
+      "sampleValue": "https://dms.example.com",
+      "isRequired": false
+    }
+  ]
+}

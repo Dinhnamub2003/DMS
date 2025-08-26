@@ -1023,6 +1023,7 @@ namespace Project.Service.Service.TrackingBookManager
                         dtb.Id,
                         dtb.DocumentId,
                         dtb.TrackingBookId,
+                        dtb.ValueReferenceNumber,
                         dtb.PublishDate,
                         dtb.NumberPage,
                         dtb.Signer,
@@ -1051,8 +1052,13 @@ namespace Project.Service.Service.TrackingBookManager
 
                 var entries = await query.ToListAsync();
 
-                // Lấy thêm thông tin file và các collection khác một cách riêng biệt
-                var documentIds = entries.Select(e => e.DocumentId).ToList();
+                // Thu thập các documentId để lấy thông tin liên quan
+                var documentIds = entries.Select(e => e.DocumentId).Distinct().ToList();
+
+                // Lấy thông tin tổ chức hiện tại
+                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
+
+                // Lấy tài liệu và lập từ điển phục vụ thống kê file/share
                 var documents = await _unitOfWork.DocumentRepository.GetQuery()
                     .Where(d => documentIds.Contains(d.Id))
                     .Include(d => d.FileUploads)
@@ -1060,7 +1066,43 @@ namespace Project.Service.Service.TrackingBookManager
                     .ToListAsync();
 
                 var documentDict = documents.ToDictionary(d => d.Id);
-                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
+
+                // Lấy thông tin chuyển giao mới nhất cho từng văn bản để lấy phòng ban và đơn vị nhận
+                var transfers = await _unitOfWork.DocumentTransferRepository.GetQuery()
+                    .Where(t => documentIds.Contains(t.DocumentId))
+                    .OrderByDescending(t => t.CreatedDate)
+                    .ToListAsync();
+
+                var latestTransferByDoc = transfers
+                    .GroupBy(t => t.DocumentId)
+                    .ToDictionary(g => g.Key, g => g.First());
+
+                // Tập hợp tất cả DepartmentIds cần truy vấn tên
+                var allDeptIdStrings = latestTransferByDoc.Values
+                    .Where(t => !string.IsNullOrWhiteSpace(t.DepartmentIds))
+                    .SelectMany(t => t.DepartmentIds!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    .Distinct()
+                    .ToList();
+
+                var deptIdInts = new List<int>();
+                foreach (var s in allDeptIdStrings)
+                {
+                    if (int.TryParse(s, out var id)) deptIdInts.Add(id);
+                }
+
+                var departmentsDict = await _unitOfWork.DepartmentRepository.GetQuery()
+                    .Where(d => deptIdInts.Contains(d.Id))
+                    .ToDictionaryAsync(d => d.Id, d => d.Name);
+
+                // Tập hợp tất cả organizationId nhận
+                var receiverOrgIds = latestTransferByDoc.Values
+                    .Select(t => t.OrganizationId)
+                    .Distinct()
+                    .ToList();
+
+                var receiverOrgDict = await _unitOfWork.OrganizationRepository.GetQuery()
+                    .Where(o => receiverOrgIds.Contains(o.Id))
+                    .ToDictionaryAsync(o => o.Id, o => o.Name);
 
                 using (var workbook = new XLWorkbook())
                 {
@@ -1250,6 +1292,7 @@ namespace Project.Service.Service.TrackingBookManager
                         dtb.Id,
                         dtb.DocumentId,
                         dtb.SymbolNumber,
+                        dtb.ValueReferenceNumber,
                         dtb.TrackingBookId,
                         dtb.PublishDate,
                         dtb.Signer,
@@ -1260,36 +1303,38 @@ namespace Project.Service.Service.TrackingBookManager
                         DocumentSecurity = dtb.Document.Security,
                         CategoryName = dtb.Document.Category.Name,
                         CreatorFirstName = dtb.Document.User.FirstName,
-                        CreatorLastName = dtb.Document.User.LastName,
-                        // Receiver via transfer
-                        DocumentTransfer = dtb.Document.DocumentTransfer
+                        CreatorLastName = dtb.Document.User.LastName
                     })
                     .OrderBy(x => x.PublishDate);
 
                 var entries = await query.ToListAsync();
 
-                // Prepare receiver lookups
+                // Lấy transfer mới nhất theo DocumentId
+                var documentIds = entries.Select(e => e.DocumentId).Distinct().ToList();
+                var transfers = await _unitOfWork.DocumentTransferRepository.GetQuery()
+                    .Where(t => documentIds.Contains(t.DocumentId))
+                    .OrderByDescending(t => t.CreatedDate)
+                    .ToListAsync();
+
+                var latestTransferByDoc = transfers
+                    .GroupBy(t => t.DocumentId)
+                    .ToDictionary(g => g.Key, g => g.First());
+
+                // Chuẩn bị tra cứu người nhận và phòng ban nhận
                 var deptIdSet = new HashSet<int>();
                 var userIdSet = new HashSet<int>();
-
-                foreach (var e in entries)
+                foreach (var t in latestTransferByDoc.Values)
                 {
-                    var transfer = e.DocumentTransfer;
-                    if (transfer == null) continue;
-
-                    // Departments
-                    if (!string.IsNullOrWhiteSpace(transfer.DepartmentIds))
+                    if (!string.IsNullOrWhiteSpace(t.DepartmentIds))
                     {
-                        foreach (var s in transfer.DepartmentIds.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                        foreach (var s in t.DepartmentIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                         {
                             if (int.TryParse(s, out var id)) deptIdSet.Add(id);
                         }
                     }
-
-                    // Users
-                    if (!string.IsNullOrWhiteSpace(transfer.UserIds))
+                    if (!string.IsNullOrWhiteSpace(t.UserIds))
                     {
-                        foreach (var s in transfer.UserIds.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                        foreach (var s in t.UserIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                         {
                             if (int.TryParse(s, out var id)) userIdSet.Add(id);
                         }
@@ -1365,8 +1410,8 @@ namespace Project.Service.Service.TrackingBookManager
                             ? ($"{entry.CreatorFirstName} {entry.CreatorLastName}").Trim()
                             : string.Empty;
 
-                        // Receiver info
-                        var transfer = entry.DocumentTransfer;
+                        // Receiver info (transfer mới nhất)
+                        latestTransferByDoc.TryGetValue(entry.DocumentId, out var transfer);
                         string receiversStr = string.Empty;
                         string departmentsStr = string.Empty;
                         string receiverOrgName = string.Empty;
@@ -1419,7 +1464,7 @@ namespace Project.Service.Service.TrackingBookManager
 
                         ws.Cell(dataRow, idxStt).Value = index++;
                         ws.Cell(dataRow, idxDocId).Value = entry.DocumentId;
-                        ws.Cell(dataRow, idxSymbol).Value = entry.SymbolNumber ?? string.Empty;
+                        ws.Cell(dataRow, idxSymbol).Value = entry.ValueReferenceNumber ?? string.Empty;
                         ws.Cell(dataRow, idxSummary).Value = entry.DocumentSummary ?? string.Empty;
                         ws.Cell(dataRow, idxCategory).Value = entry.CategoryName ?? string.Empty;
                         ws.Cell(dataRow, idxUrgency).Value = entry.DocumentUrgency.ToString();
@@ -1488,6 +1533,8 @@ namespace Project.Service.Service.TrackingBookManager
                     {
                         dtb.Id,
                         dtb.DocumentId,
+                        dtb.SymbolNumber,
+                        dtb.ValueReferenceNumber,
                         dtb.TrackingBookId,
                         dtb.PublishDate,
                         dtb.NumberPage,
@@ -1517,16 +1564,48 @@ namespace Project.Service.Service.TrackingBookManager
 
                 var entries = await query.ToListAsync();
 
-                // Lấy thêm thông tin file và các collection khác một cách riêng biệt
-                var documentIds = entries.Select(e => e.DocumentId).ToList();
-                var documents = await _unitOfWork.DocumentRepository.GetQuery()
-                    .Where(d => documentIds.Contains(d.Id))
-                    .Include(d => d.FileUploads)
-                    .Include(d => d.DocumentShared)
+                // Thu thập các documentId để lấy thông tin liên quan
+                var documentIds = entries.Select(e => e.DocumentId).Distinct().ToList();
+
+                // Lấy thông tin tổ chức hiện tại
+                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
+
+                // Lấy thông tin chuyển giao mới nhất cho từng văn bản để lấy phòng ban và đơn vị nhận
+                var transfers = await _unitOfWork.DocumentTransferRepository.GetQuery()
+                    .Where(t => documentIds.Contains(t.DocumentId))
+                    .OrderByDescending(t => t.CreatedDate)
                     .ToListAsync();
 
-                var documentDict = documents.ToDictionary(d => d.Id);
-                var organization = await _unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
+                var latestTransferByDoc = transfers
+                    .GroupBy(t => t.DocumentId)
+                    .ToDictionary(g => g.Key, g => g.First());
+
+                // Tập hợp tất cả DepartmentIds cần truy vấn tên
+                var allDeptIdStrings = latestTransferByDoc.Values
+                    .Where(t => !string.IsNullOrWhiteSpace(t.DepartmentIds))
+                    .SelectMany(t => t.DepartmentIds!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    .Distinct()
+                    .ToList();
+
+                var deptIdInts = new List<int>();
+                foreach (var s in allDeptIdStrings)
+                {
+                    if (int.TryParse(s, out var id)) deptIdInts.Add(id);
+                }
+
+                var departmentsDict = await _unitOfWork.DepartmentRepository.GetQuery()
+                    .Where(d => deptIdInts.Contains(d.Id))
+                    .ToDictionaryAsync(d => d.Id, d => d.Name);
+
+                // Tập hợp tất cả organizationId nhận
+                var receiverOrgIds = latestTransferByDoc.Values
+                    .Select(t => t.OrganizationId)
+                    .Distinct()
+                    .ToList();
+
+                var receiverOrgDict = await _unitOfWork.OrganizationRepository.GetQuery()
+                    .Where(o => receiverOrgIds.Contains(o.Id))
+                    .ToDictionaryAsync(o => o.Id, o => o.Name);
 
                 using (var workbook = new XLWorkbook())
                 {
@@ -1548,27 +1627,23 @@ namespace Project.Service.Service.TrackingBookManager
 
                     int headerRow = 4;
                     int col = 1;
-                    // Headers cho sổ công văn đến
+                    // Headers theo yêu cầu
                     int idxStt = col; ws.Cell(headerRow, col++).Value = "STT";
-                    int idxPublishDate = col; ws.Cell(headerRow, col++).Value = "Ngày nhận";
-                    int idxSymbol = col; ws.Cell(headerRow, col++).Value = "Số hiệu";
+                    int idxSymbolNumber = col; ws.Cell(headerRow, col++).Value = "Số ký hiệu đến";
+                    int idxDocumentId = col; ws.Cell(headerRow, col++).Value = "Công văn (DocumentId)";
+                    int idxValueRef = col; ws.Cell(headerRow, col++).Value = "Số ký hiệu";
                     int idxSummary = col; ws.Cell(headerRow, col++).Value = "Trích yếu";
-                    int idxCategory = col; ws.Cell(headerRow, col++).Value = "Loại văn bản";
-                    int idxDepartment = col; ws.Cell(headerRow, col++).Value = "Phòng ban";
-                    int idxOrganization = col; ws.Cell(headerRow, col++).Value = "Tổ chức";
+                    int idxCategory = col; ws.Cell(headerRow, col++).Value = "Thể loại";
                     int idxUrgency = col; ws.Cell(headerRow, col++).Value = "Độ khẩn";
                     int idxSecurity = col; ws.Cell(headerRow, col++).Value = "Độ mật";
-                    int idxType = col; ws.Cell(headerRow, col++).Value = "Loại";
-                    int idxStatus = col; ws.Cell(headerRow, col++).Value = "Trạng thái";
+                    int idxType = col; ws.Cell(headerRow, col++).Value = "Hình thức";
+                    int idxPublishDate = col; ws.Cell(headerRow, col++).Value = "Ngày ban hành";
                     int idxSigner = col; ws.Cell(headerRow, col++).Value = "Người ký";
                     int idxPages = col; ws.Cell(headerRow, col++).Value = "Số trang";
-                    int idxProcessingEndDate = col; ws.Cell(headerRow, col++).Value = "Hạn xử lý";
-                    int idxProcessingContent = col; ws.Cell(headerRow, col++).Value = "Nội dung xử lý";
-                    int idxCreatorName = col; ws.Cell(headerRow, col++).Value = "Người tạo";
-                    int idxCreatorEmail = col; ws.Cell(headerRow, col++).Value = "Email người tạo";
-                    int idxFileCount = col; ws.Cell(headerRow, col++).Value = "Số file";
-                    int idxTotalFileSize = col; ws.Cell(headerRow, col++).Value = "Tổng dung lượng (MB)";
-                    int idxShareCount = col; ws.Cell(headerRow, col++).Value = "Số lần chia sẻ";
+                    int idxOrganization = col; ws.Cell(headerRow, col++).Value = "Đơn vị ban hành";
+                    int idxCreatorName = col; ws.Cell(headerRow, col++).Value = "Người vào sổ";
+                    int idxReceiverDept = col; ws.Cell(headerRow, col++).Value = "Phòng ban nhận";
+                    int idxReceiverOrg = col; ws.Cell(headerRow, col++).Value = "Đơn vị nhận";
 
                     int totalColumns = col - 1;
 
@@ -1585,47 +1660,62 @@ namespace Project.Service.Service.TrackingBookManager
                     int index = 1;
                     foreach (var entry in entries)
                     {
-                        var docWithDetails = documentDict.GetValueOrDefault(entry.DocumentId);
-                        
-                        var creatorName = !string.IsNullOrEmpty(entry.CreatorFirstName) && !string.IsNullOrEmpty(entry.CreatorLastName) 
+                        var creatorName = !string.IsNullOrEmpty(entry.CreatorFirstName) && !string.IsNullOrEmpty(entry.CreatorLastName)
                             ? ($"{entry.CreatorFirstName} {entry.CreatorLastName}") : string.Empty;
-                        var creatorEmail = entry.CreatorEmail ?? string.Empty;
-                        
-                        var fileCount = docWithDetails?.FileUploads?.Count ?? 0;
-                        var totalFileSizeMb = docWithDetails?.FileUploads != null ? Math.Round(docWithDetails.FileUploads.Sum(f => (double)f.FileSize) / (1024.0 * 1024.0), 2) : 0.0;
-                        var shareCount = docWithDetails?.DocumentShared?.Count ?? 0;
+
+                        // Xác định hình thức: Nội bộ/Ngoại tuyến theo tổ chức ban hành
+                        var hinhThuc = (entry.OrganizationName != null && organization != null && entry.OrganizationName == organization.Name)
+                            ? "Nội bộ" : "Ngoại tuyến";
+
+                        // Lấy thông tin nhận từ chuyển giao mới nhất
+                        latestTransferByDoc.TryGetValue(entry.DocumentId, out var transfer);
+                        string receiverDeptNames = string.Empty;
+                        string receiverOrgName = string.Empty;
+                        if (transfer != null)
+                        {
+                            // Tên phòng ban nhận
+                            if (!string.IsNullOrWhiteSpace(transfer.DepartmentIds))
+                            {
+                                var names = new List<string>();
+                                foreach (var s in transfer.DepartmentIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                {
+                                    if (int.TryParse(s, out var did) && departmentsDict.TryGetValue(did, out var dname))
+                                    {
+                                        names.Add(dname);
+                                    }
+                                }
+                                receiverDeptNames = string.Join(", ", names);
+                            }
+
+                            // Tên đơn vị nhận
+                            receiverOrgDict.TryGetValue(transfer.OrganizationId, out receiverOrgName);
+                        }
 
                         ws.Cell(dataRow, idxStt).Value = index++;
-                        ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate?.LocalDateTime ?? DateTime.MinValue;
-                        ws.Cell(dataRow, idxSymbol).Value = $"CV/{entry.Id:0000}";
+                        ws.Cell(dataRow, idxSymbolNumber).Value = entry.SymbolNumber ?? string.Empty; // Số ký hiệu đến từ bảng documenttrackingbooks
+                        ws.Cell(dataRow, idxDocumentId).Value = entry.DocumentId;
+                        ws.Cell(dataRow, idxValueRef).Value = entry.ValueReferenceNumber ?? string.Empty;
                         ws.Cell(dataRow, idxSummary).Value = entry.DocumentSummary ?? string.Empty;
                         ws.Cell(dataRow, idxCategory).Value = entry.CategoryName ?? string.Empty;
-                        ws.Cell(dataRow, idxDepartment).Value = entry.DepartmentName ?? string.Empty;
-                        ws.Cell(dataRow, idxOrganization).Value = entry.OrganizationName ?? string.Empty;
                         ws.Cell(dataRow, idxUrgency).Value = entry.DocumentUrgency.ToString();
                         ws.Cell(dataRow, idxSecurity).Value = entry.DocumentSecurity.ToString();
-                        ws.Cell(dataRow, idxType).Value = entry.DocumentType.ToString();
-                        ws.Cell(dataRow, idxStatus).Value = entry.DocumentStatus.ToString();
+                        ws.Cell(dataRow, idxType).Value = hinhThuc;
+                        ws.Cell(dataRow, idxPublishDate).Value = entry.PublishDate?.LocalDateTime ?? DateTime.MinValue;
                         ws.Cell(dataRow, idxSigner).Value = entry.Signer ?? string.Empty;
                         ws.Cell(dataRow, idxPages).Value = entry.NumberPage;
-                        ws.Cell(dataRow, idxProcessingEndDate).Value = entry.DocumentProcessingEndDate;
-                        ws.Cell(dataRow, idxProcessingContent).Value = entry.DocumentProcessingContent ?? string.Empty;
+                        ws.Cell(dataRow, idxOrganization).Value = entry.OrganizationName ?? string.Empty;
                         ws.Cell(dataRow, idxCreatorName).Value = creatorName;
-                        ws.Cell(dataRow, idxCreatorEmail).Value = creatorEmail;
-                        ws.Cell(dataRow, idxFileCount).Value = fileCount;
-                        ws.Cell(dataRow, idxTotalFileSize).Value = totalFileSizeMb;
-                        ws.Cell(dataRow, idxShareCount).Value = shareCount;
+                        ws.Cell(dataRow, idxReceiverDept).Value = receiverDeptNames;
+                        ws.Cell(dataRow, idxReceiverOrg).Value = receiverOrgName ?? string.Empty;
                         dataRow++;
                     }
 
                     // Formats
                     ws.Column(idxPublishDate).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
-                    ws.Column(idxProcessingEndDate).Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
-                    ws.Column(idxTotalFileSize).Style.NumberFormat.Format = "0.00";
 
-                    // Wrap text for long columns
+                    // Wrap text cho các cột dài
                     ws.Column(idxSummary).Style.Alignment.WrapText = true;
-                    ws.Column(idxProcessingContent).Style.Alignment.WrapText = true;
+                    ws.Column(idxReceiverDept).Style.Alignment.WrapText = true;
 
                     // Auto filter and freeze panes
                     ws.Range(headerRow, 1, dataRow - 1, totalColumns).SetAutoFilter();

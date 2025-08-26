@@ -940,6 +940,7 @@ namespace Project.Service.Service.UserManager
 
         public async Task<Result<UserManageModel>> CreateAdminAsync(AdminCreateModel model, int createdBy)
         {
+
             _logger.LogInformation("Creating admin user: {Email} by user {CreatedBy}", model.Email, createdBy);
 
             try

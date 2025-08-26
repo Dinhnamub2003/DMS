@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Project.Model.Model.UserModel.PermissionModel;
+using Project.Model.Model.CommonModel;
 using Project.Shared.Common;
 
 namespace Project.Service.Service.Permissons
@@ -68,6 +69,11 @@ namespace Project.Service.Service.Permissons
         /// Lấy tất cả quyền của user
         /// </summary>
         Task<Result<List<PermissionViewModel>>> GetUserAllPermissionsAsync(int userId);
+
+        /// <summary>
+        /// Lấy quyền của user theo userId có phân trang
+        /// </summary>
+        Task<Result<PagingResponse<UserPermissionViewModel>>> GetUserPermissionsByUserIdPagedAsync(UserPermissionPagingRequest request);
     }
 
 }

@@ -35,7 +35,8 @@ namespace Project.Data.Data
 
             SeedEmailTemplates(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
-           
+            //SeedDocumentsAndRelated(modelBuilder);
+
 
             SeedOrganizationLinks(modelBuilder);
             //SeedDocumentProcess(modelBuilder);
@@ -114,7 +115,10 @@ namespace Project.Data.Data
                 new Permission { Id = 28, Code = "DELETE_ROLE", DisplayName = "Xóa vai trò", Description = "Quyền xóa vai trò" },
                 new Permission { Id = 29, Code = "ASSIGN_ROLE", DisplayName = "Phân vai trò", Description = "Quyền phân vai trò cho người dùng" },
                 new Permission { Id = 30, Code = "ASSIGN_PERMISSION", DisplayName = "Phân quyền", Description = "Quyền phân quyền cho vai trò" },
-                new Permission { Id = 31, Code = "VIEW_BPMN", DisplayName = "Xem biểu đồ quy trình", Description = "Quyền xem biểu đồ quy trình" }
+                new Permission { Id = 31, Code = "VIEW_BPMN", DisplayName = "Xem biểu đồ quy trình", Description = "Quyền xem biểu đồ quy trình" },
+
+                new Permission { Id = 32, Code = "CREATE_USER", DisplayName = "Tạo thành viên tổ chức", Description = "Quyền tạo thành viên mới cho tổ chức" }
+
             );
         }
 
@@ -154,6 +158,7 @@ namespace Project.Data.Data
                 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, // văn bản
                 26, 27, 28, 29, 30,               // role
                 24, 25                            // liên kết tổ chức
+                ,32 // tạo thành viên mới
             );
 
             // DEPT_LEADER (RoleId=2)
@@ -178,10 +183,12 @@ namespace Project.Data.Data
                 17, 18, 19, 20,       // workflow
                 31, 21, 22, 23,       // bpmn (VIEW=31 để đúng theo GetPermissionName)
                 26, 27, 28, 29, 30    // role
+                , 32 // tạo thành viên mới
+
             );
 
             // PRESIDENT (RoleId=11) full quyền
-            AddPermissions(11, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
+            AddPermissions(11, "PRESIDENT", Enumerable.Range(1, 32).ToArray());
 
 
             // ======================
@@ -193,6 +200,8 @@ namespace Project.Data.Data
                 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
                 26, 27, 28, 29, 30,
                 24, 25
+                , 32 // tạo thành viên mới
+
             );
 
             // DEPT_LEADER (RoleId=7)
@@ -217,10 +226,12 @@ namespace Project.Data.Data
                 17, 18, 19, 20,
                 31, 21, 22, 23,
                 26, 27, 28, 29, 30
+                , 32 // tạo thành viên mới
+
             );
 
             // PRESIDENT (RoleId=12) full quyền
-            AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
+            AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 32).ToArray());
 
             // Commit seed
             modelBuilder.Entity<RolePermission>().HasData(rolePermissions);
@@ -264,6 +275,8 @@ namespace Project.Data.Data
                 case 29: return "ASSIGN_ROLE";
                 case 30: return "ASSIGN_PERMISSION";
                 case 31: return "VIEW_BPMN";
+                case 32: return "CREATE_USER";
+
                 default: return "UNKNOWN_PERMISSION";
             }
         }
@@ -419,6 +432,567 @@ namespace Project.Data.Data
 
 
 
+        //private static void SeedDocumentsAndRelated(ModelBuilder modelBuilder)
+        //{
+        //    var now = DateTimeOffset.UtcNow;
+
+        //    // ========= 1) DOCUMENTS (8 bản ghi: đủ 4 sổ, mỗi sổ 2 văn bản) =========
+        //    modelBuilder.Entity<Document>().HasData(
+        //        // FPT - ĐẾN (TrackingBookId = 1, OrgId=1, Dept 1..3, CategoryId=1)
+        //        new Document
+        //        {
+        //            Id = 1001,
+        //            Summary = "Công văn đến số 0001 - FPT",
+        //            DocumentName = "CV-ĐẾN-FPT-2025-0001",
+        //            Urgency = (UrgencyLevel)1,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)1,
+        //            ProcessingEndDate = new DateTime(2025, 9, 5),
+        //            ProcessingContent = "Nội dung xử lý CV đến 0001 FPT",
+        //            WorkflowId = 1,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 1,
+        //            DeptId = 1,
+        //            OrganizationId = 1,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+        //        new Document
+        //        {
+        //            Id = 1002,
+        //            Summary = "Công văn đến số 0002 - FPT",
+        //            DocumentName = "CV-ĐẾN-FPT-2025-0002",
+        //            Urgency = (UrgencyLevel)2,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)1,
+        //            ProcessingEndDate = new DateTime(2025, 9, 10),
+        //            ProcessingContent = "Nội dung xử lý CV đến 0002 FPT",
+        //            WorkflowId = 1,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 1,
+        //            DeptId = 2,
+        //            OrganizationId = 1,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+
+        //        // FPT - ĐI (TrackingBookId = 2, OrgId=1, CategoryId=2)
+        //        new Document
+        //        {
+        //            Id = 1003,
+        //            Summary = "Văn bản đi số 0001 - FPT",
+        //            DocumentName = "VB-ĐI-FPT-2025-0001",
+        //            Urgency = (UrgencyLevel)1,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)2,
+        //            ProcessingEndDate = new DateTime(2025, 9, 3),
+        //            ProcessingContent = "VB đi 0001 FPT",
+        //            WorkflowId = 2,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 2,
+        //            DeptId = 3,
+        //            OrganizationId = 1,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+        //        new Document
+        //        {
+        //            Id = 1004,
+        //            Summary = "Văn bản đi số 0002 - FPT",
+        //            DocumentName = "VB-ĐI-FPT-2025-0002",
+        //            Urgency = (UrgencyLevel)2,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)2,
+        //            ProcessingEndDate = new DateTime(2025, 9, 12),
+        //            ProcessingContent = "VB đi 0002 FPT",
+        //            WorkflowId = 2,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 2,
+        //            DeptId = 1,
+        //            OrganizationId = 1,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+
+        //        // GREENWICH - ĐẾN (TrackingBookId = 3, OrgId=2, CategoryId=4)
+        //        new Document
+        //        {
+        //            Id = 1005,
+        //            Summary = "Công văn đến số 0001 - GW",
+        //            DocumentName = "CV-ĐẾN-GW-2025-0001",
+        //            Urgency = (UrgencyLevel)1,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)1,
+        //            ProcessingEndDate = new DateTime(2025, 9, 6),
+        //            ProcessingContent = "Nội dung xử lý CV đến 0001 GW",
+        //            WorkflowId = 1,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 4,
+        //            DeptId = 4,
+        //            OrganizationId = 2,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+        //        new Document
+        //        {
+        //            Id = 1006,
+        //            Summary = "Công văn đến số 0002 - GW",
+        //            DocumentName = "CV-ĐẾN-GW-2025-0002",
+        //            Urgency = (UrgencyLevel)2,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)1,
+        //            ProcessingEndDate = new DateTime(2025, 9, 11),
+        //            ProcessingContent = "Nội dung xử lý CV đến 0002 GW",
+        //            WorkflowId = 1,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 4,
+        //            DeptId = 5,
+        //            OrganizationId = 2,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+
+        //        // GREENWICH - ĐI (TrackingBookId = 4, OrgId=2, CategoryId=5)
+        //        new Document
+        //        {
+        //            Id = 1007,
+        //            Summary = "Văn bản đi số 0001 - GW",
+        //            DocumentName = "VB-ĐI-GW-2025-0001",
+        //            Urgency = (UrgencyLevel)1,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)2,
+        //            ProcessingEndDate = new DateTime(2025, 9, 4),
+        //            ProcessingContent = "VB đi 0001 GW",
+        //            WorkflowId = 2,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 5,
+        //            DeptId = 6,
+        //            OrganizationId = 2,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        },
+        //        new Document
+        //        {
+        //            Id = 1008,
+        //            Summary = "Văn bản đi số 0002 - GW",
+        //            DocumentName = "VB-ĐI-GW-2025-0002",
+        //            Urgency = (UrgencyLevel)2,
+        //            Security = (SecurityLevel)1,
+        //            Type = (DocumentType)2,
+        //            ProcessingEndDate = new DateTime(2025, 9, 14),
+        //            ProcessingContent = "VB đi 0002 GW",
+        //            WorkflowId = 2,
+        //            Status = (DocumentStatus)2,
+        //            CategoryId = 5,
+        //            DeptId = 4,
+        //            OrganizationId = 2,
+        //            DocumentTransferId = null,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false,
+        //            DeleteAt = null
+        //        }
+        //    );
+
+        //    // ========= 2) DOCUMENT TRANSFERS (trỏ về DocumentId) =========
+        //    modelBuilder.Entity<DocumentTransfer>().HasData(
+        //        // FPT - ĐẾN (sender = Greenwich = 2)
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2001,
+        //            OrganizationId = 1,
+        //            DepartmentIds = "1,2",
+        //            DocumentId = 1001,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "1,2,4",
+        //            OrganizationSenderId = 2,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2002,
+        //            OrganizationId = 1,
+        //            DepartmentIds = "2,3",
+        //            DocumentId = 1002,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "1,5",
+        //            OrganizationSenderId = 2,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+
+        //        // FPT - ĐI (sender = FPT = 1)
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2003,
+        //            OrganizationId = 1,
+        //            DepartmentIds = "1,4",
+        //            DocumentId = 1003,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "1,2,4",
+        //            OrganizationSenderId = 1,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2004,
+        //            OrganizationId = 1,
+        //            DepartmentIds = "1,2",
+        //            DocumentId = 1004,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "1,5",
+        //            OrganizationSenderId = 1,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+
+        //        // GW - ĐẾN (sender = FPT = 1)
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2005,
+        //            OrganizationId = 2,
+        //            DepartmentIds = "6,7",
+        //            DocumentId = 1005,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "18,19,20",
+        //            OrganizationSenderId = 1,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2006,
+        //            OrganizationId = 2,
+        //            DepartmentIds = "7,8",
+        //            DocumentId = 1006,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "18,21,22",
+        //            OrganizationSenderId = 1,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        },
+
+        //        // GW - ĐI (sender = GW = 2)
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2007,
+        //            OrganizationId = 2,
+        //            DepartmentIds = "6,8",
+        //            DocumentId = 1007,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "18,19,22",
+        //            OrganizationSenderId = 2,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTransfer
+        //        {
+        //            Id = 2008,
+        //            OrganizationId = 2,
+        //            DepartmentIds = "6,7",
+        //            DocumentId = 1008,
+        //            Status = (DocumentTransferStatus)1,
+        //            UserIds = "18,20,21",
+        //            OrganizationSenderId = 2,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        }
+        //    );
+
+        //    // ========= 3) DOCUMENT TRACKING BOOKS (đủ cả 4 sổ) =========
+        //    modelBuilder.Entity<DocumentTrackingBook>().HasData(
+        //        // FPT - ĐẾN → TB = 1 (ArriveDate)
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3001,
+        //            DocumentId = 1001,
+        //            TrackingBookId = 1,
+        //            PublishDate = null,
+        //            ArriveDate = now,
+        //            NumberPage = 2,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            ValueReferenceNumber = "0001/2025/CV-FPT",
+        //            SymbolNumber = "Số: 0001/CV-Đến",
+        //            ReceiversInfor = "Ban Giám hiệu; Phòng Hành chính.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3002,
+        //            DocumentId = 1002,
+        //            TrackingBookId = 1,
+        //            PublishDate = null,
+        //            ArriveDate = now,
+        //            NumberPage = 3,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            ValueReferenceNumber = "0002/2025/CV-FPT",
+        //            SymbolNumber = "Số: 0002/CV-Đến",
+        //            ReceiversInfor = "Ban Giám hiệu; Phòng Hành chính.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+
+        //        // FPT - ĐI → TB = 2 (PublishDate)
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3003,
+        //            DocumentId = 1003,
+        //            TrackingBookId = 2,
+        //            PublishDate = now,
+        //            ArriveDate = null,
+        //            NumberPage = 2,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            ValueReferenceNumber = "0001/2025/VB-FPT",
+        //            SymbolNumber = "Số: 0001/CV-Đi",
+        //            ReceiversInfor = "Phòng Hành chính; Phòng Đào tạo.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3004,
+        //            DocumentId = 1004,
+        //            TrackingBookId = 2,
+        //            PublishDate = now,
+        //            ArriveDate = null,
+        //            NumberPage = 3,
+        //            Signer = "Lý Văn (Chủ tịch)",
+        //            ValueReferenceNumber = "0002/2025/VB-FPT",
+        //            SymbolNumber = "Số: 0002/CV-Đi",
+        //            ReceiversInfor = "Phòng Hành chính; Các đơn vị liên quan.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+
+        //        // GW - ĐẾN → TB = 3
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3005,
+        //            DocumentId = 1005,
+        //            TrackingBookId = 3,
+        //            PublishDate = null,
+        //            ArriveDate = now,
+        //            NumberPage = 2,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            ValueReferenceNumber = "0001/2025/CV-GW",
+        //            SymbolNumber = "Số: 0001/CV-Đến",
+        //            ReceiversInfor = "Ban Giám hiệu; Phòng Hành chính.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3006,
+        //            DocumentId = 1006,
+        //            TrackingBookId = 3,
+        //            PublishDate = null,
+        //            ArriveDate = now,
+        //            NumberPage = 3,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            ValueReferenceNumber = "0002/2025/CV-GW",
+        //            SymbolNumber = "Số: 0002/CV-Đến",
+        //            ReceiversInfor = "Ban Giám hiệu; Phòng Hành chính.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        },
+
+        //        // GW - ĐI → TB = 4
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3007,
+        //            DocumentId = 1007,
+        //            TrackingBookId = 4,
+        //            PublishDate = now,
+        //            ArriveDate = null,
+        //            NumberPage = 2,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            ValueReferenceNumber = "0001/2025/VB-GW",
+        //            SymbolNumber = "Số: 0001/CV-Đi",
+        //            ReceiversInfor = "Phòng Hành chính; Các đơn vị liên quan.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentTrackingBook
+        //        {
+        //            Id = 3008,
+        //            DocumentId = 1008,
+        //            TrackingBookId = 4,
+        //            PublishDate = now,
+        //            ArriveDate = null,
+        //            NumberPage = 3,
+        //            Signer = "Đặng Văn Quân (Trưởng phòng)",
+        //            ValueReferenceNumber = "0002/2025/VB-GW",
+        //            SymbolNumber = "Số: 0002/CV-Đi",
+        //            ReceiversInfor = "Phòng Hành chính; Các đơn vị liên quan.",
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        }
+        //    );
+
+        //    // ========= 4) DOCUMENT SHARED (ví dụ tối thiểu) =========
+        //    modelBuilder.Entity<DocumentShared>().HasData(
+        //        new DocumentShared
+        //        {
+        //            Id = 4001,
+        //            DocumentId = 1003,
+        //            UserId = 3,   // share VB đi FPT cho Org Leader FPT
+        //            Status = (DocumentShareStatus)1,
+        //            IsViewable = true,
+        //            IsEditable = false,
+        //            IsDeletable = false,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentShared
+        //        {
+        //            Id = 4002,
+        //            DocumentId = 1005,
+        //            UserId = 18,  // share CV đến GW cho 1 user GW
+        //            Status = (DocumentShareStatus)1,
+        //            IsViewable = true,
+        //            IsEditable = false,
+        //            IsDeletable = false,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        }
+        //    );
+
+        //    // ========= 5) DOCUMENT PROCESS (ví dụ, Status để null) =========
+        //    modelBuilder.Entity<DocumentProcess>().HasData(
+        //        new DocumentProcess
+        //        {
+        //            Id = 5001,
+        //            Status = null,
+        //            DocumentName = "VB-ĐI-FPT-2025-0001",
+        //            UserName = "org.leader.fpt",
+        //            TargetName = "dept.leader.alpha.fpt",
+        //            Request = "Xem xét và góp ý",
+        //            DocumentShareId = 4001,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 1,
+        //            ModifiedBy = 1,
+        //            IsDeleted = false
+        //        },
+        //        new DocumentProcess
+        //        {
+        //            Id = 5002,
+        //            Status = null,
+        //            DocumentName = "CV-ĐẾN-GW-2025-0001",
+        //            UserName = "org.leader.greenwich",
+        //            TargetName = "dept.leader.alpha.greenwich",
+        //            Request = "Chuyển xử lý",
+        //            DocumentShareId = 4002,
+        //            CreatedDate = now,
+        //            ModifiedDate = now,
+        //            CreatedBy = 18,
+        //            ModifiedBy = 18,
+        //            IsDeleted = false
+        //        }
+        //    );
+        //}
 
         private static void SeedAppUsers(ModelBuilder modelBuilder)
         {
