@@ -16,6 +16,7 @@ namespace Project.Model.Model.DocumentTrackingBookModel
         public string? TrackingBookName { get; set; }
         public string? Signer { get; set; }
         public int? NumberPage { get; set; }
+        public DateTimeOffset? PublishDate { get; set; }
         
         // Thông tin user tạo công văn
         public int CreatedBy { get; set; }

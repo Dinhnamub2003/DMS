@@ -72,7 +72,25 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
 
                 var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
-                if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
+                if (!sharedAccessResult.IsSuccess)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = sharedAccessResult.Error
+                    });
+                }
+
+                if (sharedAccessResult.Data == null)
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        message = "Không tìm thấy thông tin chia sẻ cho người dùng."
+                    });
+                }
+
+                if (!sharedAccessResult.Data.CanView)
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, new
                     {

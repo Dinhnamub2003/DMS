@@ -13,6 +13,7 @@ namespace Project.Model.Model.DocumentModel
 
             public string? ValueReferenceNumber { get; set; }
             public string? SymbolNumber { get; set; }
+            public string? TrackingBookName { get; set; }
 
             public int DocumentId { get; set; }
             public string? Signer { get; set; }

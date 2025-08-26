@@ -144,7 +144,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(int documentId, int trackingBook, int createdBy, string sequenceNumber)
+        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(string sequenceNumber, int documentId, int trackingBook, int createdBy)
         {
             try
             {
@@ -433,6 +433,25 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     .Include(dtb => dtb.Document)
                         .ThenInclude(d => d.DocumentTrackingBooks)
                     .FirstOrDefaultAsync();
+                    
+                var orgInfo = await unitOfWork.DocumentRepository
+                    .GetQuery(d => d.Id == documentId)
+                    .Join(
+                        unitOfWork.DocumentTransferRepository.GetQuery(),
+                        d => d.DocumentTransferId,
+                        dt => dt.Id,
+                        (d, dt) => new { dt.OrganizationSenderId }
+                    )
+                    .Join(
+                        unitOfWork.OrganizationRepository.GetQuery(),
+                        x => x.OrganizationSenderId,
+                        o => o.Id,
+                        (x, o) => new { OrganizationSenderId = o.Id, OrganizationSenderName = o.Name }
+                    )
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
+                int organizationSenderId = orgInfo?.OrganizationSenderId ?? 0;
+                string organizationSenderName = orgInfo?.OrganizationSenderName ?? string.Empty;
                 
                 if(documentTrackingBook == null)
                 {
@@ -472,7 +491,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     // Gửi email cho từng người nhận
                     foreach (var recipient in validRecipients)
                     {
-                        var result = await SendDocumentTransferEmailAsync(senderUser, documentTrackingBook.Document, recipient);
+                        var result = await SendDocumentTransferEmailAsync(senderUser, organizationSenderName, documentTrackingBook.Document, recipient);
                         if (!result.IsSuccess)
                         {
                             logger.LogError("Failed to send email to recipient {RecipientId}: {Error}", recipient.Id, result.Error);
@@ -548,7 +567,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
         }
 
 
-             private async Task<Result<bool>> SendDocumentTransferEmailAsync(AppUser senderUser, Document documentDetails, AppUser recipient)
+             private async Task<Result<bool>> SendDocumentTransferEmailAsync(AppUser senderUser, string organizationSenderName, Document documentDetails, AppUser recipient)
         {
             try
             {
@@ -621,7 +640,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 var additionalParams = new Dictionary<string, object>
                 {
                     { "SenderName", senderUser.FullName ?? "N/A" },
-                    { "SenderOrganizationName", senderUser.Organization?.Name ?? "N/A" },
+                    { "SenderOrganizationName", organizationSenderName ?? "N/A" },
                     { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary ?? "N/A" : documentDetails.DocumentName },
                     { "DocumentSymbolNumber", documentDetails.DocumentTrackingBooks?.FirstOrDefault()?.SymbolNumber ?? "N/A" },
                     { "DocumentLink", $"{configuration["App:BaseUrl"]}/documents/{documentDetails.Id}" },
@@ -743,7 +762,8 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             {
                 var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
                     .Include(dtb => dtb.TrackingBook)
-                    .Where(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted && dtb.CreatedBy == created && dtb.Document.Status == DocumentStatus.SaveTrackingBook)
+                    .Where(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted && (dtb.Document.Status == DocumentStatus.SaveTrackingBook || dtb.Document.Status == DocumentStatus.Published 
+                    || dtb.Document.Status == DocumentStatus.AddSymbolNumber))
                     .FirstOrDefaultAsync();
 
                 if (documentTrackingBook == null)
@@ -771,6 +791,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     Signer = documentTrackingBook.Signer,
                     NumberPage = documentTrackingBook.NumberPage,
                     CreatedBy = documentTrackingBook.CreatedBy,
+                    PublishDate = documentTrackingBook.PublishDate,
                     OrganizationSenderName = await unitOfWork.OrganizationRepository.GetQuery(o => o.Id == organizationSenderId).Select(o => o.Name).FirstOrDefaultAsync()
                 };
                 // Parse ReceiversInfor và nhóm theo đơn vị/phòng ban

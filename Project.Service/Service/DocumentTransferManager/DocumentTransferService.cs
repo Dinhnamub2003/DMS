@@ -368,9 +368,10 @@ namespace Project.Service.Service.DocumentTransferManager
                 // Get document transfers for the organization with pagination and join Document and DocumentTrackingBook
                 var query = unitOfWork.DocumentTransferRepository.GetQuery(d => d.OrganizationId == organizationId && d.Status == DocumentTransferStatus.Pending);
                 
-                // Apply pagination
+                // Apply ordering by CreatedDate desc and pagination
                 var totalCount = await query.CountAsync();
                 var documentTransfers = await query
+                    .OrderByDescending(d => d.CreatedDate)
                     .Skip((pageIndex - 1) * pageSize)
                     .Take(pageSize)
                     .Include(dt => dt.Documents)
@@ -454,11 +455,12 @@ namespace Project.Service.Service.DocumentTransferManager
                         CreatedDate = transfer.CreatedDate
                     };
                     viewModels.Add(viewModel);
+       
                 }
                 
                 logger.LogInformation("Successfully retrieved {Count} document transfers for user {UserId} (Page {PageIndex}, Total: {TotalCount})", 
                     viewModels.Count, userId, pageIndex, totalCount);
-                    
+
                 return Result<List<DocumentTransferViewModel>>.Success(viewModels);
             }
             catch (Exception ex)
@@ -606,6 +608,7 @@ namespace Project.Service.Service.DocumentTransferManager
             try
             {
                 var document = await unitOfWork.DocumentRepository.GetQuery(d => d.Id == documentId)
+                    .Include(d => d.DocumentTrackingBooks)
                     .Where(d => d.DocumentTransfer.Id == d.DocumentTransferId).FirstOrDefaultAsync();
                 var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(dt => dt.Id == document.DocumentTransferId  && dt.Status == DocumentTransferStatus.Accepted)
                     .FirstOrDefaultAsync();
@@ -616,6 +619,11 @@ namespace Project.Service.Service.DocumentTransferManager
                 }
                 var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentTransfer.DocumentId && !dtb.IsDeleted)
                     .Include(dtb => dtb.TrackingBook)
+                    .FirstOrDefaultAsync();
+
+                var trackingBookName = await unitOfWork.DocumentTrackingBookRepository
+                    .GetQuery(dtb => dtb.DocumentId == documentId)
+                    .Select(dtb => dtb.TrackingBook.Name)
                     .FirstOrDefaultAsync();
                 if (documentTrackingBook == null)
                 {
@@ -629,6 +637,8 @@ namespace Project.Service.Service.DocumentTransferManager
                     Signer = documentTrackingBook.Signer,
                     NumberPage = documentTrackingBook.NumberPage,
                     CreatedBy = documentTrackingBook.CreatedBy,
+                    SymbolNumber = documentTrackingBook.SymbolNumber,
+                    TrackingBookName = trackingBookName,
                     PublishDate = (DateTimeOffset)documentTrackingBook.PublishDate,
                     OrganizationSenderName = await unitOfWork.OrganizationRepository.GetQuery(o => o.Id == organizationSenderId).Select(o => o.Name).FirstOrDefaultAsync()
                 };
