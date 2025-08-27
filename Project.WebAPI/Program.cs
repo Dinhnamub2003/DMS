@@ -274,8 +274,7 @@ builder.Services.AddScoped<IGeminiEmailTemplateService, GeminiEmailTemplateServi
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailQueueService, EmailQueueService>();
 builder.Services.AddScoped<IEmailTemplateService, EmailTemplateService>();
-builder.Services.Configure<PermissionNotificationOptions>(
-builder.Configuration.GetSection(PermissionNotificationOptions.PermissionNotification));
+
 builder.Services.AddHostedService<CronJobService>();
 builder.Services.AddHostedService<TokenCleanupService>();
 builder.Services.AddHostedService<EmailQueueBackgroundService>();

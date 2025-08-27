@@ -41,6 +41,12 @@ namespace Project.Service.Service.Permissons
             _logger = logger;
             _notificationService = notificationService;
             _notificationOptions = notificationOptions.Value;
+            
+            // Debug logging để kiểm tra cấu hình
+            _logger.LogInformation("PermissionService initialized with URLs:");
+            _logger.LogInformation("BasePermissionUrl: {BaseUrl}", _notificationOptions.BasePermissionUrl);
+            _logger.LogInformation("MyPermissionsUrl: {MyUrl}", _notificationOptions.MyPermissionsUrl);
+            _logger.LogInformation("GrantedByMePermissionsUrl: {GrantedUrl}", _notificationOptions.GrantedByMePermissionsUrl);
         }
 
         public async Task<Result<bool>> GrantTemporaryPermissionAsync(int adminUserId, int targetUserId, int permissionId, DateTime toDatetime, string reason = null)
@@ -122,6 +128,9 @@ namespace Project.Service.Service.Permissons
                 var permissionDisplayName = permission?.DisplayName ?? "Không xác định";
 
                 // Gửi thông báo đến người dùng được cấp quyền
+                var notificationUrl = _notificationOptions.BasePermissionUrl;
+                _logger.LogInformation("Creating PermissionGranted notification with URL: {Url}", notificationUrl);
+                
                 await _notificationService.CreateNotificationAsync(
                     targetUserId,
                     "PermissionGranted",
@@ -129,7 +138,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    $"{_notificationOptions.BasePermissionUrl}/{permissionId}"
+                    notificationUrl
                 );
 
                 //// Gửi thông báo xác nhận cho admin
@@ -208,6 +217,9 @@ namespace Project.Service.Service.Permissons
                 var permissionDisplayName = permission?.DisplayName ?? "Không xác định";
 
                 // Gửi thông báo đến người dùng bị thu hồi quyền
+                var notificationUrl = _notificationOptions.MyPermissionsUrl;
+                _logger.LogInformation("Creating PermissionRevoked notification with URL: {Url}", notificationUrl);
+                
                 await _notificationService.CreateNotificationAsync(
                     targetUserId,
                     "PermissionRevoked",
@@ -215,7 +227,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.MyPermissionsUrl
+                    notificationUrl
                 );
 
                 //// Gửi thông báo xác nhận cho admin
@@ -567,6 +579,9 @@ namespace Project.Service.Service.Permissons
                 var permissionDisplayName = permission?.DisplayName ?? "Không xác định";
 
                 // Gửi thông báo đến người dùng được gia hạn quyền
+                var notificationUrl = _notificationOptions.MyPermissionsUrl;
+                _logger.LogInformation("Creating PermissionExtended notification with URL: {Url}", notificationUrl);
+                
                 await _notificationService.CreateNotificationAsync(
                     targetUserId,
                     "PermissionExtended",
@@ -574,7 +589,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.MyPermissionsUrl
+                    notificationUrl
                 );
 
                 //// Gửi thông báo xác nhận cho admin
@@ -628,6 +643,9 @@ namespace Project.Service.Service.Permissons
                     {
                         var systemUserId = 0;
                         var permissionDisplayName = permission.Permission?.DisplayName ?? "Không xác định";
+                        var notificationUrl = _notificationOptions.MyPermissionsUrl;
+                        _logger.LogInformation("Creating PermissionExpired notification with URL: {Url}", notificationUrl);
+                        
                         await _notificationService.CreateNotificationAsync(
                             permission.UserId,
                             "PermissionExpired",
@@ -635,7 +653,7 @@ namespace Project.Service.Service.Permissons
                             systemUserId,
                             permission.PermissionId,
                             "Permission",
-                            _notificationOptions.MyPermissionsUrl
+                            notificationUrl
                         );
                     }
 
