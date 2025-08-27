@@ -40,8 +40,8 @@ namespace Project.WebAPI.Controllers.Document
             var result = await documentArriveService.StoreDocumentArrive(model, UserId);
             if (result.IsSuccess)
             {
-                logger.LogInformation("Successfully stored document arrive for user {UserId}", UserId);
-                return Ok(new { success = true, message = "Thêm công văn đến thành công" , result.Data});
+                logger.LogInformation("Successfully stored document {DocumentId} for user {UserId}", result.Data.Id, UserId);
+                return Ok(new { success = true, message = "Thêm công văn đến thành công", data = result.Data.Id });
             }
             else
             {

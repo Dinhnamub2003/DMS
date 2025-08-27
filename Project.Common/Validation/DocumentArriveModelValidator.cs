@@ -36,12 +36,12 @@ namespace Project.Common.Validation
 
                 RuleFor(x => x.ProcessingEndDate)
                     .NotNull().WithMessage("Ngày xử lý không được để trống")
-                    .Must(BeAFutureOrTodayDate)
+                    .Must(date => BeAFutureOrTodayDate(date))
                     .WithMessage("Ngày xử lý không hợp lệ");
 
 
-                // Optional: Validate file uploads
-                RuleForEach(x => x.Files).ChildRules(file =>
+            // Optional: Validate file uploads
+            RuleForEach(x => x.Files).ChildRules(file =>
                 {
                     file.RuleFor(f => f.Length)
                         .LessThanOrEqualTo(100 * 1024 * 1024) // 10MB

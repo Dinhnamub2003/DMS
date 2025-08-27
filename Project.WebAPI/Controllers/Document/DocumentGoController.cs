@@ -48,7 +48,7 @@ namespace Project.WebAPI.Controllers.Document
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully added document {DocumentId} for user {UserId}", result.Data.Id, UserId);
-                return Ok(new { success = true, message = "Thêm mới công văn thành công", data = result.Data.Id });
+                return Ok(new { success = true, message = "Thêm mới công văn đi thành công", data = result.Data.Id });
             }
             else
             {

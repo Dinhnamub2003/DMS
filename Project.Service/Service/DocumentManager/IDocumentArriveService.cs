@@ -15,7 +15,7 @@ namespace Project.Service.Service.DocumentManager
     public interface IDocumentArriveService
     {
 
-        Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel document, int userId);
+        Task<Result<Document>> StoreDocumentArrive(DocumentArriveAddModel document, int userId);
         Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId);
         Task HandleFileUploadUnEncrypt(Document document, IFormFile file, bool isRelated, int userId);
         Task<Result<DocumentArriveDetailViewModel>> GetDocumentById(int documentId, int userId);

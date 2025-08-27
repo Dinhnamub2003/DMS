@@ -11,22 +11,20 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentArriveAddModel
     {
-        [Required]
-        public string Summary { get; set; }
-        public string? ProcessingContent { get; set; }
+        public int WorkflowId { get; set; }
+
         public UrgencyLevel Urgency { get; set; }
         public SecurityLevel Security { get; set; }
+        public string? Summary { get; set; }
+        public string? ProcessingContent { get; set; }
         [Required]
-        public DateTime? ProcessingEndDate { get; set; }
+        public DateTime ProcessingEndDate { get; set; }
 
-        public DocumentType DocumentType { get; set; }
-        [Required]
         public int CategoryId { get; set; }
         public int DeptId { get; set; }
-        [Required]
         public int OrganizationId { get; set; }
-        [Required]
-        public List<IFormFile> Files { get; set; }
+
+        public List<IFormFile>? Files { get; set; }
         public List<IFormFile>? RelatedFiles { get; set; }
 
     }

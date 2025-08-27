@@ -72,7 +72,7 @@ namespace Project.Service.Service.DocumentManager
                         ModifiedDate = DateTime.Now,
                         WorkflowId = model.WorkflowId,
                         Status = DocumentStatus.Create,
-                        DocumentName = GetFileNameWithoutExtension(model.Files.First().FileName),
+                        DocumentName = GetFileNameWithoutExtension(model.Files.First().FileName)
                     };
 
                     unitOfWork.DocumentRepository.Add(document);
@@ -96,8 +96,6 @@ namespace Project.Service.Service.DocumentManager
                 }
 
                 await unitOfWork.SaveChangesAsync();
-
-
 
 
                 logger.LogInformation("Successfully added document {DocumentId} for user {UserId}", document.Id, userId);

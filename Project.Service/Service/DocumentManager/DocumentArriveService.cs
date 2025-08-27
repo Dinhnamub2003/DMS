@@ -34,7 +34,7 @@ namespace Project.Service.Service.DocumentManager
        ILogger<DocumentArriveService> logger,
        INotificationService notificationService) : IDocumentArriveService
     {
-        public async Task<Result<bool>> StoreDocumentArrive(DocumentArriveAddModel model, int userId)
+        public async Task<Result<Document>> StoreDocumentArrive(DocumentArriveAddModel model, int userId)
         {
             logger.LogInformation("Starting to store document arrive for user {UserId}", userId);
             try
@@ -44,7 +44,7 @@ namespace Project.Service.Service.DocumentManager
                 if (!validationResult.IsValid)
                 {
                     var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                    return Result<bool>.Failure(errors);
+                    return Result<Document>.Failure(errors);
                 }
 
 
@@ -63,8 +63,9 @@ namespace Project.Service.Service.DocumentManager
                     OrganizationId = model.OrganizationId,
                     CreatedDate = DateTime.Now,
                     ModifiedDate = DateTime.Now,
-                    Status = DocumentStatus.Create
-
+                    WorkflowId = model.WorkflowId,
+                    Status = DocumentStatus.Create,
+                    DocumentName = GetFileNameWithoutExtension(model.Files.First().FileName)
                 };
 
                 unitOfWork.DocumentRepository.Add(document);
@@ -89,12 +90,12 @@ namespace Project.Service.Service.DocumentManager
                     await unitOfWork.SaveChangesAsync();
 
                 logger.LogInformation("Successfully stored document arrive {DocumentId} for user {UserId}", document.Id, userId);
-                return Result<bool>.Success(true);
+                return Result<Document>.Success(document);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error storing document arrive for user {UserId}", userId);
-                return Result<bool>.Failure($"Lỗi: {ex.Message}");
+                return Result<Document>.Failure($"Lỗi: {ex.Message}");
             }
         }
         public async Task HandleFileUpload(Document document, IFormFile file, bool isRelated, int userId)
@@ -170,17 +171,17 @@ namespace Project.Service.Service.DocumentManager
 
         private async Task<string> GetOrganizationNameAsync(int organizationId)
         {
-            if (organizationId <= 0) return "Không xác định";
+            if (organizationId <= 0) return "";
             
             try
             {
                 var organization = await unitOfWork.OrganizationRepository.GetByIdAsync(organizationId);
-                return organization?.Name ?? "Không xác định";
+                return organization?.Name ?? "";
             }
             catch (Exception ex)
             {
                 logger.LogWarning(ex, "Error getting organization name for ID {OrganizationId}", organizationId);
-                return "Không xác định";
+                return "";
             }
         }
 
@@ -424,8 +425,6 @@ namespace Project.Service.Service.DocumentManager
 
                 // Convert to ViewModel
                 var viewModels = new List<DocumentArriveListViewModel>();
-                int sequenceNumber = (filter.PageIndex - 1) * filter.PageSize + 1;
-       
 
                 foreach (var dtb in documentTrackingBooks)
                 {
@@ -468,7 +467,9 @@ namespace Project.Service.Service.DocumentManager
 
                         // Số ký hiệu (từ DocumentTrackingBook)
                         ValueReferenceNumber = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
-                        .Where(dt => dt.DocumentId == documentInDocumentTransfer.DocumentId).Select(dt => dt.ValueReferenceNumber).FirstOrDefaultAsync(),
+                            .Where(dt => dt.DocumentId == (documentInDocumentTransfer != null ? documentInDocumentTransfer.DocumentId : dtb.Id))
+                            .Select(dt => dt.ValueReferenceNumber)
+                            .FirstOrDefaultAsync(),
 
                         // Ngày ban hành (từ DocumentTrackingBook)
                         PublishDate = dtb.DocumentTrackingBooks.Select(d => d.PublishDate).FirstOrDefault(),
@@ -496,15 +497,9 @@ namespace Project.Service.Service.DocumentManager
                 }
 
                 // Create paginated result
-                var paginatedResult = new PaginatedList<DocumentArriveListViewModel>(
-                    viewModels,
-                    totalCount,
-                    filter.PageIndex,
-                    filter.PageSize
-                );
-
-                logger.LogInformation("Successfully searched documents for user {CreatedBy}, found {Count} results", filter.CreatedBy, paginatedResult.Count);
-                return Result<List<DocumentArriveListViewModel>>.Success(paginatedResult);
+          
+          
+                return Result<List<DocumentArriveListViewModel>>.Success(viewModels);
             }
             catch (Exception ex)
             {
@@ -512,7 +507,21 @@ namespace Project.Service.Service.DocumentManager
                 return Result<List<DocumentArriveListViewModel>>.Failure($"Lỗi khi lấy danh sách văn bản đã xử lý: {ex.Message}");
             }
         }
-        
 
+        private string GetFileNameWithoutExtension(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return string.Empty;
+
+            // Tìm vị trí dấu chấm cuối cùng (đuôi file)
+            var lastDotIndex = fileName.LastIndexOf('.');
+
+            // Nếu không có dấu chấm hoặc dấu chấm ở đầu, trả về tên file gốc
+            if (lastDotIndex <= 0)
+                return fileName;
+
+            // Trả về phần tên file trước dấu chấm cuối cùng
+            return fileName.Substring(0, lastDotIndex);
+        }
     }
 }
