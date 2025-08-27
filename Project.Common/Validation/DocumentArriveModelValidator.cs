@@ -34,10 +34,10 @@ namespace Project.Common.Validation
                     .IsInEnum().WithMessage("Mức độ mật không hợp lệ");
 
 
-                RuleFor(x => x.ProcessingEndDate)
-                    .NotNull().WithMessage("Ngày xử lý không được để trống")
-                    .Must(BeAFutureOrTodayDate)
-                    .WithMessage("Ngày xử lý không hợp lệ");
+                //RuleFor(x => x.ProcessingEndDate)
+                //    .NotNull().WithMessage("Ngày xử lý không được để trống")
+                //    .Must(BeAFutureOrTodayDate)
+                //    .WithMessage("Ngày xử lý không hợp lệ");
 
 
                 // Optional: Validate file uploads

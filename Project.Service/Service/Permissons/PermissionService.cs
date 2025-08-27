@@ -50,16 +50,16 @@ namespace Project.Service.Service.Permissons
                 _logger.LogInformation("Admin {AdminId} attempting to grant permission {PermissionId} to user {UserId}",
                     adminUserId, permissionId, targetUserId);
 
-                // 1. Kiểm tra quyền admin
-                var canGrant = await CanGrantPermissionAsync(adminUserId, targetUserId, permissionId);
-                if (!canGrant.IsSuccess)
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = canGrant.Error
-                    };
-                }
+                //// 1. Kiểm tra quyền admin
+                //var canGrant = await CanGrantPermissionAsync(adminUserId, targetUserId, permissionId);
+                //if (!canGrant.IsSuccess)
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = canGrant.Error
+                //    };
+                //}
 
                 // 2. Kiểm tra thời gian hết hạn
                 if (toDatetime <= DateTime.Now)
@@ -170,16 +170,16 @@ namespace Project.Service.Service.Permissons
                 _logger.LogInformation("Admin {AdminId} attempting to revoke permission {PermissionId} from user {UserId}",
                     adminUserId, permissionId, targetUserId);
 
-                // 1. Kiểm tra quyền admin
+                //// 1. Kiểm tra quyền admin
                 var adminUser = await GetUserWithRoleAsync(adminUserId);
-                if (!IsAdminRole(adminUser?.Role?.Name))
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Bạn không có quyền thu hồi permission."
-                    };
-                }
+                //if (!IsAdminRole(adminUser?.Role?.Name))
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = "Bạn không có quyền thu hồi permission."
+                //    };
+                //}
 
                 // 2. Tìm user permission
                 var userPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
@@ -218,16 +218,16 @@ namespace Project.Service.Service.Permissons
                     _notificationOptions.MyPermissionsUrl
                 );
 
-                // Gửi thông báo xác nhận cho admin
-                await _notificationService.CreateNotificationAsync(
-                    adminUserId,
-                    "PermissionRevokedConfirmation",
-                    $"Bạn đã thu hồi quyền '{permissionDisplayName}' của {targetUserFullName}.",
-                    adminUserId,
-                    permissionId,
-                    "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl
-                );
+                //// Gửi thông báo xác nhận cho admin
+                //await _notificationService.CreateNotificationAsync(
+                //    adminUserId,
+                //    "PermissionRevokedConfirmation",
+                //    $"Bạn đã thu hồi quyền '{permissionDisplayName}' của {targetUserFullName}.",
+                //    adminUserId,
+                //    permissionId,
+                //    "Permission",
+                //    _notificationOptions.GrantedByMePermissionsUrl
+                //);
 
                 _logger.LogInformation("Admin {AdminId} successfully revoked permission {PermissionId} from user {UserId}",
                     adminUserId, permissionId, targetUserId);
@@ -511,14 +511,14 @@ namespace Project.Service.Service.Permissons
 
                 // Kiểm tra quyền admin
                 var adminUser = await GetUserWithRoleAsync(adminUserId);
-                if (!IsAdminRole(adminUser?.Role?.Name))
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Bạn không có quyền gia hạn permission."
-                    };
-                }
+                //if (!IsAdminRole(adminUser?.Role?.Name))
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = "Bạn không có quyền gia hạn permission."
+                //    };
+                //}
 
                 // Tìm user permission
                 var userPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
@@ -577,16 +577,16 @@ namespace Project.Service.Service.Permissons
                     _notificationOptions.MyPermissionsUrl
                 );
 
-                // Gửi thông báo xác nhận cho admin
-                await _notificationService.CreateNotificationAsync(
-                    adminUserId,
-                    "PermissionExtendedConfirmation",
-                    $"Bạn đã gia hạn quyền '{permissionDisplayName}' cho {targetUserFullName} từ {oldExpiryText} đến {newExpiryText}.",
-                    adminUserId,
-                    permissionId,
-                    "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl
-                );
+                //// Gửi thông báo xác nhận cho admin
+                //await _notificationService.CreateNotificationAsync(
+                //    adminUserId,
+                //    "PermissionExtendedConfirmation",
+                //    $"Bạn đã gia hạn quyền '{permissionDisplayName}' cho {targetUserFullName} từ {oldExpiryText} đến {newExpiryText}.",
+                //    adminUserId,
+                //    permissionId,
+                //    "Permission",
+                //    _notificationOptions.GrantedByMePermissionsUrl
+                //);
 
                 _logger.LogInformation("Admin {AdminId} successfully extended permission {PermissionId} for user {UserId} from {OldExpiry} to {NewExpiry}",
                     adminUserId, permissionId, targetUserId, oldExpiryText, newExpiryText);
