@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using Project.Business.Infrastructure;
 using Project.Data.Entity;
 using Project.Model.Model.UserModel.PermissionModel;
+using Project.Model.Model.CommonModel;
 using Project.Shared.Common;
 using Project.Service.Service.Notifications;
 
@@ -1127,5 +1128,141 @@ namespace Project.Service.Service.Permissons
         }
 
         #endregion
+
+        /// <summary>
+        /// Lấy quyền của user theo userId có phân trang
+        /// </summary>
+        public async Task<Result<PagingResponse<UserPermissionViewModel>>> GetUserPermissionsByUserIdPagedAsync(UserPermissionPagingRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Getting user permissions for user {UserId} with paging", request.UserId);
+
+                // Lấy query cơ bản
+                var query = _unitOfWork.UserPermissionRepository.GetQuery()
+                    .Include(up => up.User)
+                    .Include(up => up.Permission)
+                    .Include(up => up.ProvideUserNavigation)
+                    .Where(up => up.UserId == request.UserId && !up.IsDeleted);
+
+                // Áp dụng các filter
+                if (request.IsActive.HasValue)
+                {
+                    query = query.Where(up => up.IsExpired == !request.IsActive.Value);
+                }
+
+                if (request.IsExpired.HasValue)
+                {
+                    query = query.Where(up => up.IsExpired == request.IsExpired.Value);
+                }
+
+                if (request.IsForever.HasValue)
+                {
+                    query = query.Where(up => up.IsForever == request.IsForever.Value);
+                }
+
+
+
+                // Áp dụng search term
+                if (!string.IsNullOrEmpty(request.SearchTerm))
+                {
+                    var searchTerm = request.SearchTerm.ToLower();
+                    query = query.Where(up => 
+                        up.Permission.DisplayName.ToLower().Contains(searchTerm) ||
+                        up.Permission.Code.ToLower().Contains(searchTerm) ||
+                        up.Permission.Description.ToLower().Contains(searchTerm) ||
+                        up.ProvideUserNavigation.FirstName.ToLower().Contains(searchTerm) ||
+                        up.ProvideUserNavigation.LastName.ToLower().Contains(searchTerm)
+                    );
+                }
+
+                // Áp dụng sorting
+                if (!string.IsNullOrEmpty(request.SortBy))
+                {
+                    switch (request.SortBy.ToLower())
+                    {
+                        case "permissionname":
+                            query = request.IsAscending 
+                                ? query.OrderBy(up => up.Permission.DisplayName)
+                                : query.OrderByDescending(up => up.Permission.DisplayName);
+                            break;
+                        case "granteddate":
+                            query = request.IsAscending 
+                                ? query.OrderBy(up => up.FromDatetime)
+                                : query.OrderByDescending(up => up.FromDatetime);
+                            break;
+                        case "expirydate":
+                            query = request.IsAscending 
+                                ? query.OrderBy(up => up.ToDatetime)
+                                : query.OrderByDescending(up => up.ToDatetime);
+                            break;
+                        case "grantedby":
+                            query = request.IsAscending 
+                                ? query.OrderBy(up => up.ProvideUserNavigation.FirstName)
+                                : query.OrderByDescending(up => up.ProvideUserNavigation.FirstName);
+                            break;
+                        default:
+                            query = query.OrderByDescending(up => up.FromDatetime);
+                            break;
+                    }
+                }
+                else
+                {
+                    // Default sorting
+                    query = query.OrderByDescending(up => up.FromDatetime);
+                }
+
+                // Lấy tổng số records
+                var totalCount = await query.CountAsync();
+
+                // Áp dụng phân trang
+                var items = await query
+                    .Skip((request.PageIndex - 1) * request.PageSize)
+                    .Take(request.PageSize)
+                    .ToListAsync();
+
+                // Map sang ViewModel
+                var viewModels = items.Select(up => new UserPermissionViewModel
+                {
+                    Id = up.Id,
+                    UserId = up.UserId,
+                    UserName = up.User.UserName,
+                    UserFullName = up.User.FullName,
+                    UserEmail = up.User.Email,
+                    PermissionId = up.PermissionId,
+                    PermissionName = up.Permission.DisplayName,
+                    PermissionDescription = up.Permission.Description,
+                    GrantedBy = up.ProvideUser,
+                    GrantedByName = up.ProvideUserNavigation.FullName,
+                    GrantedDate = up.FromDatetime,
+                    ExpiryDate = up.ToDatetime,
+                    IsForever = up.IsForever,
+                    IsActive = !up.IsExpired && up.IsValidNow()
+                }).ToList();
+
+                // Tạo response phân trang
+                var pagingResponse = new PagingResponse<UserPermissionViewModel>(
+                    viewModels, 
+                    request.PageIndex, 
+                    request.PageSize, 
+                    totalCount
+                );
+
+                return new Result<PagingResponse<UserPermissionViewModel>>
+                {
+                    IsSuccess = true,
+                    Data = pagingResponse
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting user permissions for user {UserId} with paging", request.UserId);
+                return new Result<PagingResponse<UserPermissionViewModel>>
+                {
+                    IsSuccess = false,
+                    Error = "Có lỗi xảy ra khi lấy danh sách quyền của user"
+                };
+            }
+        }
     }
 }

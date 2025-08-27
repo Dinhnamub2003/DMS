@@ -938,6 +938,115 @@ namespace Project.Service.Service.UserManager
             }
         }
 
+        public async Task<Result<UserManageModel>> CreateAdminAsync(AdminCreateModel model, int createdBy)
+        {
+
+            _logger.LogInformation("Creating admin user: {Email} by user {CreatedBy}", model.Email, createdBy);
+
+            try
+            {
+                // Basic email format validation (DataAnnotations already applied, but double-check)
+                if (string.IsNullOrWhiteSpace(model.Email))
+                {
+                    return Result<UserManageModel>.Failure("Email là bắt buộc");
+                }
+                var emailAttr = new System.ComponentModel.DataAnnotations.EmailAddressAttribute();
+                if (!emailAttr.IsValid(model.Email))
+                {
+                    return Result<UserManageModel>.Failure("Định dạng email không hợp lệ");
+                }
+
+                // Check duplicate email
+                var existingByEmail = await _userManager.FindByEmailAsync(model.Email);
+                if (existingByEmail != null)
+                {
+                    return Result<UserManageModel>.Failure("Email đã tồn tại");
+                }
+
+                // Optional: use email as username if no explicit username is required
+                var userName = model.Email;
+
+                // Validate foreign keys
+                var orgExists = await _unitOfWork.OrganizationRepository.GetQuery()
+                    .AnyAsync(o => o.Id == model.OrganizationId && !o.IsDeleted);
+                if (!orgExists)
+                {
+                    return Result<UserManageModel>.Failure("Tổ chức không tồn tại");
+                }
+
+                if (model.DeptId.HasValue)
+                {
+                    var deptExists = await _unitOfWork.DepartmentRepository.GetQuery()
+                        .AnyAsync(d => d.Id == model.DeptId.Value && !d.IsDeleted);
+                    if (!deptExists)
+                    {
+                        return Result<UserManageModel>.Failure("Phòng ban không tồn tại");
+                    }
+                }
+
+                var roleExists = await _unitOfWork.AppRoleRepository.GetQuery()
+                    .AnyAsync(r => r.Id == model.RoleId && !r.IsDeleted);
+                if (!roleExists)
+                {
+                    return Result<UserManageModel>.Failure("Vai trò không tồn tại");
+                }
+
+                // Use default avatar URL
+                string avatarUrl = "https://th.bing.com/th/id/R.62e588c811f31b4d91ffbfd540637a94?rik=l3epYTEkHZV7nQ&pid=ImgRaw&r=0";
+
+                var user = new AppUser
+                {
+                    UserName = userName,
+                    Email = model.Email,
+                    FirstName = model.FirstName,
+                    LastName = model.LastName,
+                    Avatar = avatarUrl,
+                    Dob = model.Dob,
+                    Gender = model.Gender,
+                    Status = 1, // Active
+                    OrganizationId = model.OrganizationId,
+                    DeptId = model.DeptId,
+                    RoleId = model.RoleId,
+                    EmailConfirmed = true, // Admin created, no email verification required
+                    CreatedBy = createdBy,
+                    ModifiedBy = createdBy,
+                    CreatedDate = DateTimeOffset.UtcNow,
+                    ModifiedDate = DateTimeOffset.UtcNow,
+                    IsDeleted = false
+                };
+
+                IdentityResult createResult;
+                if (!string.IsNullOrWhiteSpace(model.Password))
+                {
+                    // Create with password
+                    createResult = await _userManager.CreateAsync(user, model.Password);
+                }
+                else
+                {
+                    // Create without password; HasPassword will be false
+                    createResult = await _userManager.CreateAsync(user);
+                }
+
+                if (!createResult.Succeeded)
+                {
+                    var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                    return Result<UserManageModel>.Failure($"Lỗi khi tạo tài khoản admin: {errors}");
+                }
+
+                // Map to management view
+                var created = await _unitOfWork.AppUserRepository.GetQuery()
+                    .Include(u => u.Organization).Include(u => u.Department).Include(u => u.Role)
+                    .FirstOrDefaultAsync(u => u.Id == user.Id);
+                var manageVm = _mapper.Map<UserManageModel>(created);
+                return Result<UserManageModel>.Success(manageVm);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating admin user: {Email}", model.Email);
+                return Result<UserManageModel>.Failure($"Lỗi khi tạo tài khoản admin: {ex.Message}");
+            }
+        }
+
         public async Task<Result<UserManageModel>> UpdateUserAsync(UserUpdateModel model, int modifiedBy)
         {
             _logger.LogInformation("Updating user ID: {Id} by user {ModifiedBy}", model.Id, modifiedBy);

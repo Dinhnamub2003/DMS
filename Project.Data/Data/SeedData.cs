@@ -110,7 +110,10 @@ namespace Project.Data.Data
                 new Permission { Id = 28, Code = "DELETE_ROLE", DisplayName = "Xóa vai trò", Description = "Quyền xóa vai trò" },
                 new Permission { Id = 29, Code = "ASSIGN_ROLE", DisplayName = "Phân vai trò", Description = "Quyền phân vai trò cho người dùng" },
                 new Permission { Id = 30, Code = "ASSIGN_PERMISSION", DisplayName = "Phân quyền", Description = "Quyền phân quyền cho vai trò" },
-                new Permission { Id = 31, Code = "VIEW_BPMN", DisplayName = "Xem biểu đồ quy trình", Description = "Quyền xem biểu đồ quy trình" }
+                new Permission { Id = 31, Code = "VIEW_BPMN", DisplayName = "Xem biểu đồ quy trình", Description = "Quyền xem biểu đồ quy trình" },
+
+                new Permission { Id = 32, Code = "CREATE_USER", DisplayName = "Tạo thành viên tổ chức", Description = "Quyền tạo thành viên mới cho tổ chức" }
+
             );
         }
 
@@ -150,6 +153,7 @@ namespace Project.Data.Data
                 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, // văn bản
                 26, 27, 28, 29, 30,               // role
                 24, 25                            // liên kết tổ chức
+                ,32 // tạo thành viên mới
             );
 
             // DEPT_LEADER (RoleId=2)
@@ -174,10 +178,12 @@ namespace Project.Data.Data
                 17, 18, 19, 20,       // workflow
                 31, 21, 22, 23,       // bpmn (VIEW=31 để đúng theo GetPermissionName)
                 26, 27, 28, 29, 30    // role
+                , 32 // tạo thành viên mới
+
             );
 
             // PRESIDENT (RoleId=11) full quyền
-            AddPermissions(11, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
+            AddPermissions(11, "PRESIDENT", Enumerable.Range(1, 32).ToArray());
 
 
             // ======================
@@ -189,6 +195,8 @@ namespace Project.Data.Data
                 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
                 26, 27, 28, 29, 30,
                 24, 25
+                , 32 // tạo thành viên mới
+
             );
 
             // DEPT_LEADER (RoleId=7)
@@ -213,10 +221,12 @@ namespace Project.Data.Data
                 17, 18, 19, 20,
                 31, 21, 22, 23,
                 26, 27, 28, 29, 30
+                , 32 // tạo thành viên mới
+
             );
 
             // PRESIDENT (RoleId=12) full quyền
-            AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
+            AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 32).ToArray());
 
             // ======================
             // ORG 3: Polytechnic
@@ -286,6 +296,8 @@ namespace Project.Data.Data
                 case 29: return "ASSIGN_ROLE";
                 case 30: return "ASSIGN_PERMISSION";
                 case 31: return "VIEW_BPMN";
+                case 32: return "CREATE_USER";
+
                 default: return "UNKNOWN_PERMISSION";
             }
         }
@@ -373,6 +385,7 @@ namespace Project.Data.Data
 
 
 
+       
 
         private static void SeedAppUsers(ModelBuilder modelBuilder)
         {

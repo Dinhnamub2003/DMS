@@ -280,6 +280,7 @@ builder.Services.AddHostedService<CronJobService>();
 builder.Services.AddHostedService<TokenCleanupService>();
 builder.Services.AddHostedService<EmailQueueBackgroundService>();
 builder.Services.AddHostedService<Project.Service.Service.CronJob.TrackingBookNumberExpireService>();
+builder.Services.AddHostedService<Project.Service.Service.CronJob.DocumentDueReminderService>();
 // 🔥 Đăng ký Middleware
 builder.Services.AddScoped<ExceptionHandlingMiddleware>();
 

@@ -409,6 +409,68 @@ namespace Project.WebAPI.Controllers.TrackingBook
             var fileName = $"trackingbook_{trackingBookId}_{DateTime.UtcNow:yyyyMMddHHmmss}.xlsx";
             return File(result.Data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
         }
+
+        [HttpGet("{trackingBookId}/export-outcoming")]
+        public async Task<IActionResult> ExportOutcomingTrackingBookDocuments(
+            [FromRoute] int trackingBookId,
+            [FromQuery][Required] int organizationId,
+            [FromQuery][Required] DateTime fromDate,
+            [FromQuery][Required] DateTime toDate)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            
+            if (trackingBookId <= 0 || organizationId <= 0)
+            {
+                return BadRequest(new { success = false, message = "Tham số không hợp lệ" });
+            }
+            if (fromDate > toDate)
+            {
+                return BadRequest(new { success = false, message = "fromDate phải nhỏ hơn hoặc bằng toDate" });
+            }
+
+            var result = await _trackingBookService.ExportOutcomingDocumentsToExcelAsync(trackingBookId, organizationId, fromDate, toDate);
+            if (!result.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = result.Error });
+            }
+
+            var fileName = $"SoCongVanDi_{trackingBookId}_{fromDate:yyyyMMdd}_{toDate:yyyyMMdd}.xlsx";
+            return File(result.Data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+        }
+
+        [HttpGet("{trackingBookId}/export-incoming")]
+        public async Task<IActionResult> ExportIncomingTrackingBookDocuments(
+            [FromRoute] int trackingBookId,
+            [FromQuery][Required] int organizationId,
+            [FromQuery][Required] DateTime fromDate,
+            [FromQuery][Required] DateTime toDate)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            
+            if (trackingBookId <= 0 || organizationId <= 0)
+            {
+                return BadRequest(new { success = false, message = "Tham số không hợp lệ" });
+            }
+            if (fromDate > toDate)
+            {
+                return BadRequest(new { success = false, message = "fromDate phải nhỏ hơn hoặc bằng toDate" });
+            }
+
+            var result = await _trackingBookService.ExportIncomingDocumentsToExcelAsync(trackingBookId, organizationId, fromDate, toDate);
+            if (!result.IsSuccess)
+            {
+                return BadRequest(new { success = false, message = result.Error });
+            }
+
+            var fileName = $"SoCongVanDen_{trackingBookId}_{fromDate:yyyyMMdd}_{toDate:yyyyMMdd}.xlsx";
+            return File(result.Data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+        }
     }
     public class ChangeStatusRequest
     {

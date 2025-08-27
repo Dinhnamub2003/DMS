@@ -24,5 +24,7 @@ namespace Project.Service.Service.TrackingBookManager
         Task<Result<bool>> AutoCompleteTrackingBookAsync(int trackingBookId);
         Task<Result<bool>> ChangeTrackingBookStatusAsync(int trackingBookId, TrackingBookStatus status);
         Task<Result<byte[]>> ExportDocumentsToExcelAsync(int trackingBookId, int organizationId, DateTime fromDate, DateTime toDate);
+        Task<Result<byte[]>> ExportOutcomingDocumentsToExcelAsync(int trackingBookId, int organizationId, DateTime fromDate, DateTime toDate);
+        Task<Result<byte[]>> ExportIncomingDocumentsToExcelAsync(int trackingBookId, int organizationId, DateTime fromDate, DateTime toDate);
     }
 }
