@@ -366,14 +366,14 @@ namespace Project.Service.Service.Permissons
             {
                 // 1. Kiểm tra admin có quyền không
                 var adminUser = await GetUserWithRoleAsync(adminUserId);
-                if (!IsAdminRole(adminUser?.Role?.Name))
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Bạn không có quyền gán permission. Chỉ Org_leader và Admin_org mới có quyền này."
-                    };
-                }
+                //if (!IsAdminRole(adminUser?.Role?.Name))
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = "Bạn không có quyền gán permission. Chỉ Org_leader và Admin_org mới có quyền này."
+                //    };
+                //}
 
                 // 2. Kiểm tra không được tự gán quyền cho mình
                 if (adminUserId == targetUserId)
