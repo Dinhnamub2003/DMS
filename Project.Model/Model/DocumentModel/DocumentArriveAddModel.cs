@@ -17,7 +17,6 @@ namespace Project.Model.Model.DocumentModel
         public SecurityLevel Security { get; set; }
         public string? Summary { get; set; }
         public string? ProcessingContent { get; set; }
-        [Required]
         public DateTime ProcessingEndDate { get; set; }
 
         public int CategoryId { get; set; }
