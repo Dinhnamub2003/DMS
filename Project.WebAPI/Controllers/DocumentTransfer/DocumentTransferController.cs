@@ -175,5 +175,50 @@ namespace Project.WebAPI.Controllers.DocumentTransfer
                 message = result.Error
             });
         }
+
+        [HttpGet("get-detail-document-transfer")]
+        public async Task<IActionResult> GetDetailTransfer(int documentId)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
+            if (documentId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Invalid document id"
+                });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "VIEW_INCOMING_DOCUMENT");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to write document tracking book"
+                });
+            }
+            var result = await documentTransferService.GetDetailDocumentTransfer(documentId, UserId);
+            if (result.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    success = true,
+                    message = "Get information document to store tracking book successfully",
+                    data = result.Data
+                });
+            }
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
     }
 }

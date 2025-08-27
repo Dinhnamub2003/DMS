@@ -18,8 +18,7 @@ namespace Project.Model.Model.DocumentModel
         public SecurityLevel Security { get; set; }
         [Required]
         public DateTime? ProcessingEndDate { get; set; }
-        [Required]
-        public string SymbolNumber { get; set; }
+
         public DocumentType DocumentType { get; set; }
         [Required]
         public int CategoryId { get; set; }

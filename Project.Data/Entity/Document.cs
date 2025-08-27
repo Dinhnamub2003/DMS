@@ -14,9 +14,9 @@ namespace Project.Data.Entity
         [Required]
         public string Summary { get; set; }
         public string? DocumentName { get; set; }
-        public UrgencyLevel Urgency { get; set; }
-        public SecurityLevel Security { get; set; }
-        public DocumentType Type { get; set; }
+        public UrgencyLevel? Urgency { get; set; }
+        public SecurityLevel? Security { get; set; }
+        public DocumentType? Type { get; set; }
 
         public DateTime? ProcessingEndDate { get; set; }
         public string? ProcessingContent {  get; set; }  

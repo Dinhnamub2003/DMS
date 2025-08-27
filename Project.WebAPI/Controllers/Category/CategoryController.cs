@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Project.Service.Service.CategoryManager;
 using System.Security.Claims;
+using Project.Shared.Common;
 
 namespace Project.WebAPI.Controllers.Category
 {
@@ -52,6 +53,19 @@ namespace Project.WebAPI.Controllers.Category
             var result = await categoryService.GetAllCategoriesByOrganizationAsync(organizationId);
             return result.IsSuccess
                 ? Ok(new { success = true, data = result.Data, message = "Lấy danh sách danh mục theo đơn vị thành công" })
+                : BadRequest(new { success = false, message = result.Error });
+        }
+
+        [HttpGet("get-grouped-category-by-organization")]
+        public async Task<IActionResult> GetGroupedCategoryByOrganization([FromQuery] int organizationId)
+        {
+            if (UserId <= 0)
+            {
+                return Unauthorized(new { success = false, message = "Unauthorized access" });
+            }
+            var result = await categoryService.GetGroupedCategoriesByOrganizationAsync(organizationId);
+            return result.IsSuccess
+                ? Ok(new { success = true, data = result.Data, message = "Lấy nhóm danh mục theo đơn vị thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
     }

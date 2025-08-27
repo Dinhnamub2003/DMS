@@ -18,6 +18,7 @@ namespace Project.Service.Service.DocumentTransferManager
         Task<Result<List<DocumentTransfer>>> GetDocumentTransfersCreatedAsync(int created, int pageSize, int pageIndex);
         Task<Result<bool>> AcceptDocumentTransfer(int documentTransferId, int workflowId, int created);
         Task<Result<DocumentTransferDetailViewModel>> GetInforDocumentToStoreTrackingBook(int documentId, int userId);
+        Task<Result<DocumentShareViewModel>> GetDetailDocumentTransfer(int documentId, int userId);
 
     }
 }

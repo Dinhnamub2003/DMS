@@ -212,98 +212,31 @@ namespace Project.Service.Service.DocumentManager
                     return Result<DocumentArriveDetailViewModel>.Failure("Không tìm thấy người dùng");
                 }
 
-                // Kiểm tra quyền xem nếu công văn mật
+                // Kiểm tra cấp độ mật
                 bool isConfidential = document.Security != SecurityLevel.Normal;
                 
-                // Lấy thông tin người được chia sẻ từ DocumentTrackingBook
-                var documentTrackingBook = document.DocumentTrackingBooks?.FirstOrDefault();
-                var authorizedUserIds = new List<int>();
-                
-                if (documentTrackingBook != null && !string.IsNullOrWhiteSpace(documentTrackingBook.ReceiversInfor))
-                {
-                    try
-                    {
-                        var receivers = JsonConvert.DeserializeObject<List<ReceiverInfoDto>>(documentTrackingBook.ReceiversInfor);
-                        if (receivers != null)
-                        {
-                            foreach (var receiver in receivers)
-                            {
-                                switch (receiver.Type?.ToLower())
-                                {
-                                    case "user":
-                                        if (receiver.UserId.HasValue)
-                                        {
-                                            authorizedUserIds.Add(receiver.UserId.Value);
-                                        }
-                                        break;
-                                    case "department":
-                                        if (receiver.DepartmentId.HasValue)
-                                        {
-                                            // Lấy tất cả user trong department
-                                            var deptUsers = await unitOfWork.AppUserRepository.GetQuery()
-                                                .Where(u => u.DeptId == receiver.DepartmentId.Value && !u.IsDeleted)
-                                                .Select(u => u.Id)
-                                                .ToListAsync();
-                                            authorizedUserIds.AddRange(deptUsers);
-                                        }
-                                        break;
-                                    case "organization":
-                                        if (receiver.OrganizationId.HasValue)
-                                        {
-                                            // Lấy tất cả user trong organization
-                                            var orgUsers = await unitOfWork.AppUserRepository.GetQuery()
-                                                .Where(u => u.OrganizationId == receiver.OrganizationId.Value && !u.IsDeleted)
-                                                .Select(u => u.Id)
-                                                .ToListAsync();
-                                            authorizedUserIds.AddRange(orgUsers);
-                                        }
-                                        break;
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogWarning(ex, "Failed to parse ReceiversInfor for document {DocumentId}", documentId);
-                    }
-                }
-                
-                // Thêm người tạo văn bản vào danh sách được phép
-                authorizedUserIds.Add(document.CreatedBy);
-                authorizedUserIds.Add(document.ModifiedBy);
-                // Loại bỏ duplicate và kiểm tra quyền
-                authorizedUserIds = authorizedUserIds.Distinct().ToList();
-                bool hasPermission = authorizedUserIds.Contains(userId);
-
                 var completeHistory = await GenerateCompleteHistoryAsync(documentId, userId);
-
                 var fileUploadViewModels = new List<FileUploadViewModel>();
 
-                // Tạo fileUploadViewModels với đầy đủ thông tin
+                // Xử lý từng file upload
                 foreach (var file in document.FileUploads)
                 {
-                    // Nếu là công văn mật và không có quyền xem => ẩn file
-                    if (isConfidential && !hasPermission)
-                    {
-                        return Result<DocumentArriveDetailViewModel>.Failure("Tài liệu mật không có quyền xem");
-                    }
-
                     try
                     {
-                        string fileName = null;
+                        // Lấy tên file
+                        string fileName = file.IsEncryptedFile 
+                            ? (await fileService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService)).fileName ?? file.EncryptedFileName
+                            : file.EncryptedFileName;
 
-                        if (file.IsEncryptedFile)
-                        {
-                            var (decryptedContent, contentType, originalFileName) =
-                                await fileService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService);
-                            fileName = originalFileName ?? file.EncryptedFileName;
-                        }
-                        else
-                        {
-                            fileName = file.EncryptedFileName;
-                        }
+                        // Kiểm tra quyền download dựa trên cấp độ mật
+                        bool canDownload = !isConfidential;
+                        string fileUrlView = "";
 
-                        var fileUrlView = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                        if (canDownload)
+                        {
+                            var fileUrlResult = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                            fileUrlView = fileUrlResult?.Data?.ToString() ?? "";
+                        }
 
                         fileUploadViewModels.Add(new FileUploadViewModel
                         {
@@ -312,13 +245,14 @@ namespace Project.Service.Service.DocumentManager
                             FileSize = file.FileSize,
                             IsRelated = file.IsRelatedDoc,
                             Version = file.Version,
-                            ViewUrl = fileUrlView.Data?.ToString()
+                            ViewUrl = fileUrlView,
+                            CanDownload = canDownload
                         });
                     }
                     catch (Exception ex)
                     {
-                        logger.LogWarning(ex, "Error when processing file upload {FileId} for document {DocumentId}", file.Id, documentId);
-                        // Continue with other files instead of returning failure
+                        logger.LogWarning(ex, "Error processing file {FileId} for document {DocumentId}", file.Id, documentId);
+                        continue;
                     }
                 }
 
@@ -358,6 +292,8 @@ namespace Project.Service.Service.DocumentManager
                 return Result<DocumentArriveDetailViewModel>.Failure($"Lỗi: {ex.Message}");
             }
         }
+
+
         private async Task<List<DocumentHistoryModel>> GenerateCompleteHistoryAsync(int documentId, int userId)
         {
             try
@@ -500,7 +436,7 @@ namespace Project.Service.Service.DocumentManager
                         try
                         {
                             var previewUrls = new List<string>();
-                            foreach (var file in dtb.FileUploads)
+                            foreach (var file in dtb.FileUploads.Where(f => !f.IsRelatedDoc))
                             {
                                 var previewUrlResult = await fileService.GenerateFilePreviewUrlAsync(file.Id);
                                 if (previewUrlResult.IsSuccess && !string.IsNullOrEmpty(previewUrlResult.Data))
@@ -520,7 +456,8 @@ namespace Project.Service.Service.DocumentManager
                             filePaths = string.Join(", ", dtb.FileUploads.Select(f => f.Path));
                         }
                     }
-
+                    var documentInDocumentTransfer = unitOfWork.DocumentTransferRepository.GetQuery()
+                        .FirstOrDefault(dt => dt.Id == dtb.DocumentTransferId);
                     var viewModel = new DocumentArriveListViewModel
                     {
                         DocumentStatus = dtb?.Status,
@@ -530,13 +467,16 @@ namespace Project.Service.Service.DocumentManager
                         Summary = dtb?.Summary,
 
                         // Số ký hiệu (từ DocumentTrackingBook)
-                        ValueReferenceNumber = dtb.DocumentTrackingBooks.Select(d => d.SymbolNumber).FirstOrDefault(),
+                        ValueReferenceNumber = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                        .Where(dt => dt.DocumentId == documentInDocumentTransfer.DocumentId).Select(dt => dt.ValueReferenceNumber).FirstOrDefaultAsync(),
 
                         // Ngày ban hành (từ DocumentTrackingBook)
                         PublishDate = dtb.DocumentTrackingBooks.Select(d => d.PublishDate).FirstOrDefault(),
 
                         // Ngày soạn thảo (từ Document)
                         CreatedDate = dtb.CreatedDate,
+                        Security = dtb.Security,
+                        Urgency = dtb.Urgency,
 
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,

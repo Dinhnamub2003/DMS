@@ -21,5 +21,6 @@ namespace Project.Service.Service.DocumentManager
         Task<Result<DocumentArriveDetailViewModel>> GetDocumentById(int documentId, int userId);
         Task<Result<List<DocumentArriveListViewModel>>> GetAllDocumentArriveByCreated(DocumentFilterModel filter, int userId);
 
+
     }
 }

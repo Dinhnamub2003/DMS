@@ -1,4 +1,5 @@
-﻿using Project.Data.Enum;
+﻿using Microsoft.Identity.Client;
+using Project.Data.Enum;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +31,8 @@ namespace Project.Model.Model.DocumentModel
         // Files (từ Document - FileUploads)
         public string? FilePaths { get; set; }
         public int? TransferId { get; set; }
+        public UrgencyLevel? Urgency { get; set; }
+        public SecurityLevel? Security { get; set; }
 
         public DocumentStatus? DocumentStatus { get; set; }
     }

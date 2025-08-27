@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2010.Word;
+﻿using AutoMapper;
+using DocumentFormat.OpenXml.Office2010.Word;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Google.Apis.Logging;
 using Microsoft.AspNetCore.Http;
@@ -11,16 +12,17 @@ using Project.Business.Infrastructure;
 using Project.Common.Helper;
 using Project.Data.Entity;
 using Project.Data.Enum;
+using Project.Model.Model.CommonModel;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.EmailModel;
+using Project.Model.Model.FileUploadModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.EncryptManager;
-using Project.Model.Model.CommonModel;
 using Project.Service.Service.FileUploadManager;
 using Project.Service.Service.Notifications;
 using Project.Service.Service.UserManager;
@@ -36,7 +38,7 @@ namespace Project.Service.Service.DocumentTransferManager
 {
     public class DocumentTransferService(IUnitOfWork unitOfWork, ILogger<DocumentTransferService> logger, IDocumentStatusManager documentStatusManager, 
         IDocumentShareService documentShareService, IDocumentProcessService documentProcessService, 
-        IDocumentTrackingBookService documentTrackingBookService, IFileService fileService, IEncryptService encryptService) : IDocumentTransferService
+        IDocumentTrackingBookService documentTrackingBookService, IFileService fileService, IEncryptService encryptService, IMapper mapper) : IDocumentTransferService
     {
 
         public async Task<Result<List<DocumentTransfer>>> CreateDocumentTransferAsync(DocumentTransferAddModel documentTransfer, int createdBy)
@@ -398,9 +400,13 @@ namespace Project.Service.Service.DocumentTransferManager
                     // Get Organization Sender information
                     var organizationSender = await unitOfWork.OrganizationRepository.GetByIdAsync(transfer.OrganizationSenderId);
                     
-                    // Get File view URLs
+                    // Kiểm tra cấp độ mật và quyền truy cập
+                    bool isConfidential = document?.Security != SecurityLevel.Normal;
+
+                    
+                    // Get File view URLs - ẩn ViewUrl nếu là tài liệu mật và không có quyền
                     var filePaths = new List<string>();
-                    if (document?.FileUploads != null)
+                    if (document?.FileUploads != null && !isConfidential )
                     {
                         foreach (var file in document.FileUploads)
                         {
@@ -556,37 +562,20 @@ namespace Project.Service.Service.DocumentTransferManager
         {
             try
             {
-                // For Azure Blob, we need to download the existing file and upload to new location
-                // The existingFile.Path contains the blob name
-                var fileName = existingFile.EncryptedFileName;
-                
-                // Download file content from existing blob
-                byte[] fileContent;
-                if (existingFile.IsEncryptedFile)
-                {
-                    // If file is encrypted, decrypt it first
-                    var (content, _, _) = await fileService.DownloadDecryptedFileAsync(existingFile, (EncryptionService)encryptService);
-                    fileContent = content;
-                }
-                else
-                {
-                    // If file is not encrypted, download directly
-                    fileContent = await fileService.DownloadEncryptedFileAsync(existingFile.Path);
-                }
-                
-                // Upload to new blob location
-                var newBlobPath = await fileService.SaveUnEncryptedFileToDiskAsync(fileContent, fileName);
+                    string newBlobPath;
+                    var fileContent = await fileService.DownloadEncryptedFileAsync(existingFile.Path);
+                    newBlobPath = await fileService.SaveUnEncryptedFileToDiskAsync(fileContent, existingFile.Path);
 
-                // Create new FileUpload record with the new blob path
+                // Create new FileUpload record với trạng thái mã hóa giống file gốc
                 var newFileUpload = new FileUpload
                 {
                     DocumentId = newDocumentId,
                     Version = existingFile.Version,
-                    Path = newBlobPath, // New blob path
+                    Path = newBlobPath,
                     FileSize = existingFile.FileSize,
-                    IsEncryptedFile = existingFile.IsEncryptedFile,
-                    EncryptedKey = existingFile.EncryptedKey,
-                    EncryptedFileName = existingFile.EncryptedFileName,
+                    IsEncryptedFile = existingFile.IsEncryptedFile, // Giữ nguyên trạng thái mã hóa
+                    EncryptedKey = existingFile.EncryptedKey, // Copy key nếu có
+                    EncryptedFileName = existingFile.EncryptedFileName, // Copy tên file đã mã hóa
                     IsRelatedDoc = existingFile.IsRelatedDoc,
                     CreatedDate = DateTime.UtcNow,
                     ModifiedDate = DateTime.UtcNow,
@@ -597,11 +586,10 @@ namespace Project.Service.Service.DocumentTransferManager
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error copying Azure Blob file {FileName} for document {DocumentId}", 
+                logger.LogError(ex, "Error copying file {FileName} for document {DocumentId}", 
                     existingFile.EncryptedFileName, newDocumentId);
                 throw;
             }
-
         }
         public async Task<Result<DocumentTransferDetailViewModel>> GetInforDocumentToStoreTrackingBook(int documentId, int userId)
         {
@@ -637,11 +625,12 @@ namespace Project.Service.Service.DocumentTransferManager
                     Signer = documentTrackingBook.Signer,
                     NumberPage = documentTrackingBook.NumberPage,
                     CreatedBy = documentTrackingBook.CreatedBy,
-                    SymbolNumber = documentTrackingBook.SymbolNumber,
+                    SymbolNumber =  unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId).Select(dtb => dtb.SymbolNumber).FirstOrDefault(),
                     TrackingBookName = trackingBookName,
                     PublishDate = (DateTimeOffset)documentTrackingBook.PublishDate,
                     OrganizationSenderName = await unitOfWork.OrganizationRepository.GetQuery(o => o.Id == organizationSenderId).Select(o => o.Name).FirstOrDefaultAsync()
                 };
+
 
                 // Parse ReceiversInfor và nhóm theo đơn vị/phòng ban
                 if (!string.IsNullOrWhiteSpace(documentTrackingBook.ReceiversInfor))
@@ -714,5 +703,88 @@ namespace Project.Service.Service.DocumentTransferManager
             }
         }
 
+        public async Task<Result<DocumentShareViewModel>> GetDetailDocumentTransfer(int documentId, int userId)
+        {
+            logger.LogInformation("Getting document by ID {DocumentId}", documentId);
+            try
+            {
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .Include(d => d.Organization)
+                    .Include(d => d.Category)
+                    .Include(d => d.Department)
+                    .Include(d => d.FileUploads)
+                    .Include(d => d.User)
+                    .FirstOrDefaultAsync(d => d.Id == documentId);
+
+                if (document == null)
+                {
+                    return Result<DocumentShareViewModel>.Failure($"Không tìm thấy công văn {documentId}");
+                }
+
+                // Xử lý file uploads
+                bool isConfidential = document.Security != SecurityLevel.Normal;
+
+                var fileUploadViewModels = new List<FileUploadViewModel>();
+                foreach (var file in document.FileUploads)
+                {
+                    try
+                    {
+                        // Lấy tên file
+                        string fileName = file.IsEncryptedFile
+                            ? (await fileService.DownloadDecryptedFileAsync(file, (EncryptionService)encryptService)).fileName ?? file.EncryptedFileName
+                            : file.EncryptedFileName;
+
+                        // Kiểm tra quyền download dựa trên cấp độ mật
+                        bool canDownload = !isConfidential;
+                        string fileUrlView = "";
+
+                        if (canDownload)
+                        {
+                            var fileUrlResult = await fileService.GenerateFilePreviewUrlAsync(file.Id);
+                            fileUrlView = fileUrlResult?.Data?.ToString() ?? "";
+                        }
+
+                        fileUploadViewModels.Add(new FileUploadViewModel
+                        {
+                            Id = file.Id,
+                            FileName = fileName,
+                            FileSize = file.FileSize,
+                            IsRelated = file.IsRelatedDoc,
+                            Version = file.Version,
+                            ViewUrl = fileUrlView,
+                            CanDownload = canDownload
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Error processing file {FileId} for document {DocumentId}", file.Id, documentId);
+                        continue;
+                    }
+                }
+                // Map sang DocumentShareViewModel
+                var documentShareViewModel = new DocumentShareViewModel
+                {
+                    Id = document.Id,
+                    IsViewable = true,
+                    IsEditable = true,
+                    IsDeletable = true,
+                    CreatedDate = document.CreatedDate.ToString("dd/MM/yyyy HH:mm"),
+                    Status = (DocumentShareStatus?)document.Status,
+                    DocumentDetail = mapper.Map<DocumentViewModel>(document),
+                };
+
+                // Set FileUploads vào DocumentDetail
+                documentShareViewModel.DocumentDetail.FileUploads = fileUploadViewModels;
+
+                logger.LogInformation("Successfully retrieved document {DocumentId}", documentId);
+                return Result<DocumentShareViewModel>.Success(documentShareViewModel);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error getting document {DocumentId}", documentId);
+                return Result<DocumentShareViewModel>.Failure($"Lỗi: {ex.Message}");
+            }
+
+        }
     }
 }

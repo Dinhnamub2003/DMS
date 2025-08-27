@@ -20,6 +20,8 @@ namespace Project.Common.AutoMapper
             CreateMap<FileUpload, FileUploadViewModel>()
             .ForMember(dest => dest.CreatedDate,
                opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))
+            .ForMember(dest => dest.IsRelated,
+               opt => opt.MapFrom(src => src.IsRelatedDoc))
              .ForMember(dest => dest.ModifiedDate,
                opt => opt.MapFrom(src => src.ModifiedDate == DateTimeOffset.MinValue ? null : src.ModifiedDate.ToString("dd-MM-yyyy HH:mm:ss")));
 

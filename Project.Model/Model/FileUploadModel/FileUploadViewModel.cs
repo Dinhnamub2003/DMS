@@ -16,6 +16,7 @@ namespace Project.Model.Model.FileUploadModel
         public string CreatedDate { get; set; }
         public string ModifiedDate { get; set; }
         public string ViewUrl { get; set; }
+        public bool CanDownload { get; set; } = true; // Mặc định cho phép download
     }
 
 }

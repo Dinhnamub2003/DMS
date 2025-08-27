@@ -41,7 +41,7 @@ namespace Project.WebAPI.Controllers.Document
             if (result.IsSuccess)
             {
                 logger.LogInformation("Successfully stored document arrive for user {UserId}", UserId);
-                return Ok(new { success = true, message = "Thêm công văn đến thành công" });
+                return Ok(new { success = true, message = "Thêm công văn đến thành công" , result.Data});
             }
             else
             {

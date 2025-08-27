@@ -9,11 +9,13 @@ namespace Project.Data.Enum
 {
     public enum SecurityLevel
     {
+        [Display(Name = "Chưa xác định")]
+        None = 0,
         [Display(Name = "Không độ mật")]
         Normal = 1,
         [Display(Name = "Mật")]
-        Confidential = 2,
+        Confidential = 3,
         [Display(Name = "Tuyệt mật")]
-        Secret = 3 
+        Secret = 2
     }
 }

@@ -97,7 +97,7 @@ namespace Project.Service.Service.TrackingBookNumberManager
                 }
 
                 // 3) Nếu không có số hết hạn, tạo mới
-                var count = await _unitOfWork.DocumentTrackingBookRepository.GetQuery()
+                var count = await _unitOfWork.TrackingBookNumberRepository.GetQuery()
                     .Where(x => x.TrackingBookId == trackingBookId && !x.IsDeleted)
                     .CountAsync();
                 var computedNumber = count + 1;

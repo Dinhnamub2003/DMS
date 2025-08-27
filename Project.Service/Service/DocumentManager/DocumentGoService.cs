@@ -370,11 +370,14 @@ namespace Project.Service.Service.DocumentManager
                 existingDocument.ModifiedDate = DateTime.Now;
                 existingDocument.ModifiedBy = userId;
 
-                if (document.Security != null && document.Security != 0)
+                if(existingDocument.Status != DocumentStatus.Processing || existingDocument.Status != DocumentStatus.Create)
                 {
-                    existingDocument.Security = (SecurityLevel)document.Security;
+                    if (document.Security != null && document.Security != 0)
+                    {
+                        existingDocument.Security = (SecurityLevel)document.Security;
+                    }
                 }
-
+              
                 unitOfWork.DocumentRepository.Update(existingDocument);
 
 

@@ -20,25 +20,13 @@ namespace Project.Data.Data
             SeedRoles(modelBuilder);
             SeedPermissions(modelBuilder);
             SeedRolePermissions(modelBuilder);
-            //SeedUserPermissions(modelBuilder);
-
-            // Thêm các mẫu dữ liệu cho các bảng khác
             SeedOrganizations(modelBuilder);
             SeedDepartments(modelBuilder);
             SeedAppUsers(modelBuilder);
-
             SeedCategories(modelBuilder);
-
-
-       
             SeedTrackingBooks(modelBuilder);
-
-            SeedEmailTemplates(modelBuilder);
             SeedComponentReferenceTemplate(modelBuilder);
-           
-
             SeedOrganizationLinks(modelBuilder);
-            //SeedDocumentProcess(modelBuilder);
             SeedAccountSignNow(modelBuilder);
         }
 
@@ -63,7 +51,15 @@ namespace Project.Data.Data
                 // Role full permission 
                 //President
                 new AppRole { Id = 11, Name = "PRESIDENT", DisplayName = "Chủ tịch", Description = "Chủ tịch tổ chức FPT", OrganizationId = 1, IsCustom = true },
-                new AppRole { Id = 12, Name = "PRESIDENT", DisplayName = "Chủ tịch", Description = "Chủ tịch tổ chức Greenwich", OrganizationId = 2, IsCustom = true }
+                new AppRole { Id = 12, Name = "PRESIDENT", DisplayName = "Chủ tịch", Description = "Chủ tịch tổ chức Greenwich", OrganizationId = 2, IsCustom = true },
+
+                // Polytechnic College Roles
+                new AppRole { Id = 13, Name = "ORG_LEADER", DisplayName = "Trưởng đơn vị", Description = "Trưởng đơn vị", OrganizationId = 3, IsCustom = true },
+                new AppRole { Id = 14, Name = "DEPT_LEADER", DisplayName = "Trưởng phòng ban", Description = "Trưởng phòng ban", OrganizationId = 3, IsCustom = true },
+                new AppRole { Id = 15, Name = "DOC_HANDLER", DisplayName = "Chuyên viên", Description = "Chuyên viên", OrganizationId = 3, IsCustom = true },
+                new AppRole { Id = 16, Name = "DOC_OFFICER", DisplayName = "Văn thư", Description = "Văn thư", OrganizationId = 3, IsCustom = true },
+                new AppRole { Id = 17, Name = "ADMIN_ORG", DisplayName = "Admin đơn vị", Description = "Admin đơn vị", OrganizationId = 3, IsCustom = true },
+                new AppRole { Id = 18, Name = "PRESIDENT", DisplayName = "Chủ tịch", Description = "Chủ tịch tổ chức Polytechnic", OrganizationId = 3, IsCustom = true }
 
             );
         }
@@ -222,6 +218,32 @@ namespace Project.Data.Data
             // PRESIDENT (RoleId=12) full quyền
             AddPermissions(12, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
 
+            // ======================
+            // ORG 3: Polytechnic
+            // ======================
+            AddPermissions(13, "ORG_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                26, 27, 28, 29, 30,
+                24, 25
+            );
+            AddPermissions(14, "DEPT_LEADER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9
+            );
+            AddPermissions(15, "DOC_HANDLER",
+                1, 2, 3, 7, 8, 9
+            );
+            AddPermissions(16, "DOC_OFFICER",
+                1, 2, 3, 4, 5, 6, 7, 8, 9, 11,
+                12, 13, 14, 15, 16,
+                24
+            );
+            AddPermissions(17, "ADMIN_ORG",
+                17, 18, 19, 20,
+                31, 21, 22, 23,
+                26, 27, 28, 29, 30
+            );
+            AddPermissions(18, "PRESIDENT", Enumerable.Range(1, 31).ToArray());
+
             // Commit seed
             modelBuilder.Entity<RolePermission>().HasData(rolePermissions);
         }
@@ -273,23 +295,29 @@ namespace Project.Data.Data
         private static void SeedOrganizations(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Organization>().HasData(
-                new Organization { Id = 1, Name = "FPT University", Description = "Đại học FPT", Status = 1 },
-                new Organization { Id = 2, Name = "Greenwich University", Description = "Đại học Greenwich", Status = 1 }
+                new Organization { Id = 1, Name = "FPT University", Description = "Đại học FPT", Status = 1, CreatedBy = 1, ModifiedBy = 1, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Organization { Id = 2, Name = "Greenwich University", Description = "Đại học Greenwich", Status = 1, CreatedBy = 18, ModifiedBy = 18, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Organization { Id = 3, Name = "Polytechnic College", Description = "Cao đẳng FPT Polytechnic", Status = 1, CreatedBy = 25, ModifiedBy = 25, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow }
             );
         }
 
         private static void SeedDepartments(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Department>().HasData(
-                // FPT University Departments (3 phòng ban)
-                new Department { Id = 1, Name = "ALPHA", Description = "Phòng ban ALPHA - FPT", Status = 1, OrganizationId = 1 },
-                new Department { Id = 2, Name = "BETA", Description = "Phòng ban BETA - FPT", Status = 1, OrganizationId = 1 },
-                new Department { Id = 3, Name = "DELTA", Description = "Phòng ban DELTA - FPT", Status = 1, OrganizationId = 1 },
+                // FPT University Departments (3 phòng ban) - CreatedBy = ORG_LEADER (RoleId=1, UserId=1)
+                new Department { Id = 1, Name = "ALPHA", Description = "Phòng ban ALPHA - FPT", Status = 1, OrganizationId = 1, CreatedBy = 1, ModifiedBy = 1, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Department { Id = 2, Name = "BETA", Description = "Phòng ban BETA - FPT", Status = 1, OrganizationId = 1, CreatedBy = 1, ModifiedBy = 1, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Department { Id = 3, Name = "DELTA", Description = "Phòng ban DELTA - FPT", Status = 1, OrganizationId = 1, CreatedBy = 1, ModifiedBy = 1, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
 
-                // Greenwich University Departments (3 phòng ban)
-                new Department { Id = 4, Name = "ALPHA", Description = "Phòng ban ALPHA - Greenwich", Status = 1, OrganizationId = 2 },
-                new Department { Id = 5, Name = "BETA", Description = "Phòng ban BETA - Greenwich", Status = 1, OrganizationId = 2 },
-                new Department { Id = 6, Name = "DELTA", Description = "Phòng ban DELTA - Greenwich", Status = 1, OrganizationId = 2 }
+                // Greenwich University Departments (3 phòng ban) - CreatedBy = ORG_LEADER (RoleId=6, UserId=18)
+                new Department { Id = 4, Name = "ALPHA", Description = "Phòng ban ALPHA - Greenwich", Status = 1, OrganizationId = 2, CreatedBy = 18, ModifiedBy = 18, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Department { Id = 5, Name = "BETA", Description = "Phòng ban BETA - Greenwich", Status = 1, OrganizationId = 2, CreatedBy = 18, ModifiedBy = 18, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Department { Id = 6, Name = "DELTA", Description = "Phòng ban DELTA - Greenwich", Status = 1, OrganizationId = 2, CreatedBy = 18, ModifiedBy = 18, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+
+                // Polytechnic College Departments (3 phòng ban) - CreatedBy = ORG_LEADER (RoleId=13, UserId=25)
+                new Department { Id = 7, Name = "ALPHA", Description = "Phòng ban ALPHA - Polytechnic", Status = 1, OrganizationId = 3, CreatedBy = 25, ModifiedBy = 25, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Department { Id = 8, Name = "BETA", Description = "Phòng ban BETA - Polytechnic", Status = 1, OrganizationId = 3, CreatedBy = 25, ModifiedBy = 25, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow },
+                new Department { Id = 9, Name = "DELTA", Description = "Phòng ban DELTA - Polytechnic", Status = 1, OrganizationId = 3, CreatedBy = 25, ModifiedBy = 25, CreatedDate = DateTimeOffset.UtcNow, ModifiedDate = DateTimeOffset.UtcNow }
             );
         }
 
@@ -298,122 +326,48 @@ namespace Project.Data.Data
             var now = DateTimeOffset.UtcNow;
             var systemUserId = 1;
 
-            modelBuilder.Entity<Category>().HasData(
-                // FPT University Categories (3 category chuẩn công văn)
-                new Category
+            var categories = new List<Category>();
+            int nextCategoryId = 1;
+
+            // Departments seeded earlier have Ids 1..9 (3 for each org)
+            var departmentIds = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+
+            foreach (var deptId in departmentIds)
+            {
+                // Báo cáo
+                categories.Add(new Category
                 {
-                    Id = 1,
-                    Name = "Công văn đến",
-                    Description = "Công văn từ cơ quan cấp trên hoặc đơn vị khác gửi đến",
-                    Acronym = "CVĐ",
-                    Status = 1,
-                    DeptId = 1, // ALPHA - FPT University
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                },
-                new Category
-                {
-                    Id = 2,
-                    Name = "Công văn đi",
-                    Description = "Công văn do đơn vị soạn thảo và gửi đi",
-                    Acronym = "CVD",
-                    Status = 1,
-                    DeptId = 2, // BETA - FPT University
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                },
-                new Category
-                {
-                    Id = 3,
+                    Id = nextCategoryId++,
                     Name = "Báo cáo",
                     Description = "Báo cáo định kỳ hoặc đột xuất của các phòng ban",
                     Acronym = "BC",
                     Status = 1,
-                    DeptId = 3, // DELTA - FPT University
+                    DeptId = deptId,
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
                     ModifiedBy = systemUserId,
                     IsDeleted = false
-                },
-                new Category
+                });
+
+                // Hướng dẫn
+                categories.Add(new Category
                 {
-                    Id = 7,
-                    Name = "Công văn đi",
-                    Description = "Công văn do đơn vị soạn thảo và gửi đi",
-                    Acronym = "CVD",
+                    Id = nextCategoryId++,
+                    Name = "Hướng dẫn",
+                    Description = "Tài liệu hướng dẫn, quy trình, quy định của phòng ban",
+                    Acronym = "HD",
                     Status = 1,
-                    DeptId = 1, // BETA - FPT University
+                    DeptId = deptId,
                     CreatedDate = now,
                     ModifiedDate = now,
                     CreatedBy = systemUserId,
                     ModifiedBy = systemUserId,
                     IsDeleted = false
-                },
-                new Category
-                {
-                    Id = 8,
-                    Name = "Báo cáo",
-                    Description = "Báo cáo định kỳ hoặc đột xuất của các phòng ban",
-                    Acronym = "BC",
-                    Status = 1,
-                    DeptId = 1, // DELTA - FPT University
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                },
-                // Greenwich University Categories (3 category chuẩn công văn)
-                new Category
-                {
-                    Id = 4,
-                    Name = "Công văn đến",
-                    Description = "Công văn từ cơ quan cấp trên hoặc đơn vị khác gửi đến",
-                    Acronym = "CVĐ",
-                    Status = 1,
-                    DeptId = 4, // ALPHA - Greenwich University
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                },
-                new Category
-                {
-                    Id = 5,
-                    Name = "Công văn đi",
-                    Description = "Công văn do đơn vị soạn thảo và gửi đi",
-                    Acronym = "CVD",
-                    Status = 1,
-                    DeptId = 5, // BETA - Greenwich University
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                },
-                new Category
-                {
-                    Id = 6,
-                    Name = "Báo cáo",
-                    Description = "Báo cáo định kỳ hoặc đột xuất của các phòng ban",
-                    Acronym = "BC",
-                    Status = 1,
-                    DeptId = 6, // DELTA - Greenwich University
-                    CreatedDate = now,
-                    ModifiedDate = now,
-                    CreatedBy = systemUserId,
-                    ModifiedBy = systemUserId,
-                    IsDeleted = false
-                }
-            );
+                });
+            }
+
+            modelBuilder.Entity<Category>().HasData(categories);
         }
 
 
@@ -773,20 +727,300 @@ namespace Project.Data.Data
                 ConcurrencyStamp = Guid.NewGuid().ToString()
             });
 
+            // Add 2 ADMIN_ORG users per organization
+            // Org 1: ADMIN_ORG RoleId = 5, DeptId = 1
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "admin.org1.1",
+                NormalizedUserName = "ADMIN.ORG1.1",
+                Email = "admin.org1.1@fpt.edu.vn",
+                NormalizedEmail = "ADMIN.ORG1.1@FPT.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Admin",
+                LastName = "Org1.1",
+                Avatar = "https://example.com/avatar/admin-org1-1.png",
+                Dob = new DateTime(1985, 1, 1),
+                Gender = true,
+                Status = 1,
+                OrganizationId = 1,
+                DeptId = 1,
+                RoleId = 5,
+                PhoneNumber = "0901111001",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
+
+            
+
+            // Org 2: ADMIN_ORG RoleId = 10, DeptId = 4
+           
+
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "admin.org2.2",
+                NormalizedUserName = "ADMIN.ORG2.2",
+                Email = "admin.org2.2@greenwich.edu.vn",
+                NormalizedEmail = "ADMIN.ORG2.2@GREENWICH.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Admin",
+                LastName = "Org2.2",
+                Avatar = "https://example.com/avatar/admin-org2-2.png",
+                Dob = new DateTime(1988, 4, 4),
+                Gender = false,
+                Status = 1,
+                OrganizationId = 2,
+                DeptId = 5,
+                RoleId = 10,
+                PhoneNumber = "0902222002",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
+
+            // Org 3: ADMIN_ORG RoleId = 17, DeptIds = 7,8
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "admin.org3.1",
+                NormalizedUserName = "ADMIN.ORG3.1",
+                Email = "admin.org3.1@poly.edu.vn",
+                NormalizedEmail = "ADMIN.ORG3.1@POLY.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Admin",
+                LastName = "Org3.1",
+                Avatar = "https://example.com/avatar/admin-org3-1.png",
+                Dob = new DateTime(1989, 5, 5),
+                Gender = true,
+                Status = 1,
+                OrganizationId = 3,
+                DeptId = 7,
+                RoleId = 17,
+                PhoneNumber = "0903333001",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
+
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "admin.org3.2",
+                NormalizedUserName = "ADMIN.ORG3.2",
+                Email = "admin.org3.2@poly.edu.vn",
+                NormalizedEmail = "ADMIN.ORG3.2@POLY.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Admin",
+                LastName = "Org3.2",
+                Avatar = "https://example.com/avatar/admin-org3-2.png",
+                Dob = new DateTime(1990, 6, 6),
+                Gender = false,
+                Status = 1,
+                OrganizationId = 3,
+                DeptId = 8,
+                RoleId = 17,
+                PhoneNumber = "0903333002",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
 
 
+            // ======================
+            // ORG 3: Polytechnic - Full users
+            // ======================
 
+            // PRESIDENT for Polytechnic (Organization 3)
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "president.poly",
+                NormalizedUserName = "PRESIDENT.POLY",
+                Email = "president@poly.edu.vn",
+                NormalizedEmail = "PRESIDENT@POLY.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Nguyễn",
+                LastName = "Chủ tịch",
+                Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                Dob = new DateTime(1970, 3, 3),
+                Gender = true,
+                Status = 1,
+                OrganizationId = 3,
+                DeptId = 7,
+                RoleId = 18, // PRESIDENT (Polytechnic)
+                PhoneNumber = "0900000003",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
 
+            // ORG_LEADER for Polytechnic
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "org.leader.poly",
+                NormalizedUserName = "ORG.LEADER.POLY",
+                Email = "org.leader@poly.edu.vn",
+                NormalizedEmail = "ORG.LEADER@POLY.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Phạm Văn",
+                LastName = "Quảng",
+                Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                Dob = new DateTime(1976, 9, 9),
+                Gender = true,
+                Status = 1,
+                OrganizationId = 3,
+                DeptId = 7,
+                RoleId = 13, // ORG_LEADER (Polytechnic)
+                PhoneNumber = "0901234700",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
+
+            // DEPT_LEADERS for Polytechnic (3 departments: 7,8,9)
+            string[] polyDeptNames = { "ALPHA", "BETA", "DELTA" };
+            string[] polyDeptLeaderNames = { "Xuân", "Yến", "Zara" };
+            for (int i = 0; i < 3; i++)
+            {
+                users.Add(new AppUser
+                {
+                    Id = userId++,
+                    UserName = $"dept.leader.{polyDeptNames[i].ToLower()}.poly",
+                    NormalizedUserName = $"DEPT.LEADER.{polyDeptNames[i]}.POLY",
+                    Email = $"dept.leader.{polyDeptNames[i].ToLower()}@poly.edu.vn",
+                    NormalizedEmail = $"DEPT.LEADER.{polyDeptNames[i]}@POLY.EDU.VN",
+                    EmailConfirmed = true,
+                    PasswordHash = hashedPassword,
+                    FirstName = "Lê",
+                    LastName = polyDeptLeaderNames[i],
+                    Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                    Dob = new DateTime(1980 + i, 6, 10),
+                    Gender = i % 2 == 0,
+                    Status = 1,
+                    OrganizationId = 3,
+                    DeptId = i + 7, // 7,8,9
+                    RoleId = 14, // DEPT_LEADER (Polytechnic)
+                    PhoneNumber = $"09012347{10 + i}",
+                    PhoneNumberConfirmed = true,
+                    CreatedDate = createdDate,
+                    ModifiedDate = createdDate,
+                    CreatedBy = 1,
+                    ModifiedBy = 1,
+                    IsDeleted = false,
+                    SecurityStamp = Guid.NewGuid().ToString(),
+                    ConcurrencyStamp = Guid.NewGuid().ToString()
+                });
+            }
+
+            // DOC_HANDLERS for Polytechnic (2 per department = 6 users)
+            string[] polyHandlerNames = { "Ân", "Bảo", "Chinh", "Duyên", "Em", "Giang" };
+            int polyHandlerIndex = 0;
+            for (int dept = 0; dept < 3; dept++)
+            {
+                for (int handler = 0; handler < 2; handler++)
+                {
+                    users.Add(new AppUser
+                    {
+                        Id = userId++,
+                        UserName = $"handler.{polyDeptNames[dept].ToLower()}.{handler + 1}.poly",
+                        NormalizedUserName = $"HANDLER.{polyDeptNames[dept]}.{handler + 1}.POLY",
+                        Email = $"handler.{polyDeptNames[dept].ToLower()}.{handler + 1}@poly.edu.vn",
+                        NormalizedEmail = $"HANDLER.{polyDeptNames[dept]}.{handler + 1}@POLY.EDU.VN",
+                        EmailConfirmed = true,
+                        PasswordHash = hashedPassword,
+                        FirstName = "Ngô",
+                        LastName = polyHandlerNames[polyHandlerIndex++],
+                        Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                        Dob = new DateTime(1987 + handler, dept + 3, 12),
+                        Gender = handler % 2 == 0,
+                        Status = 1,
+                        OrganizationId = 3,
+                        DeptId = dept + 7,
+                        RoleId = 15, // DOC_HANDLER (Polytechnic)
+                        PhoneNumber = $"09012348{dept * 2 + handler:00}",
+                        PhoneNumberConfirmed = true,
+                        CreatedDate = createdDate,
+                        ModifiedDate = createdDate,
+                        CreatedBy = 1,
+                        ModifiedBy = 1,
+                        IsDeleted = false,
+                        SecurityStamp = Guid.NewGuid().ToString(),
+                        ConcurrencyStamp = Guid.NewGuid().ToString()
+                    });
+                }
+            }
+
+            // DOC_OFFICER for Polytechnic
+            users.Add(new AppUser
+            {
+                Id = userId++,
+                UserName = "doc.officer.poly",
+                NormalizedUserName = "DOC.OFFICER.POLY",
+                Email = "doc.officer@poly.edu.vn",
+                NormalizedEmail = "DOC.OFFICER@POLY.EDU.VN",
+                EmailConfirmed = true,
+                PasswordHash = hashedPassword,
+                FirstName = "Huỳnh",
+                LastName = "Tấn",
+                Avatar = "https://n.sinaimg.cn/sinacn10116/276/w840h1036/20190812/ca86-icapxph6319657.jpg",
+                Dob = new DateTime(1984, 11, 22),
+                Gender = true,
+                Status = 1,
+                OrganizationId = 3,
+                DeptId = 7,
+                RoleId = 16, // DOC_OFFICER (Polytechnic)
+                PhoneNumber = "0901234899",
+                PhoneNumberConfirmed = true,
+                CreatedDate = createdDate,
+                ModifiedDate = createdDate,
+                CreatedBy = 1,
+                ModifiedBy = 1,
+                IsDeleted = false,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                ConcurrencyStamp = Guid.NewGuid().ToString()
+            });
 
             modelBuilder.Entity<AppUser>().HasData(users);
         }
-
-       
-
-
-
-
-
 
         private static void SeedComponentReferenceTemplate(ModelBuilder modelBuilder)
         {
@@ -798,211 +1032,8 @@ namespace Project.Data.Data
             );
         }
 
+
        
-
-
-
-
-        public static void SeedEmailTemplates(ModelBuilder modelBuilder)
-        {
-            var now = DateTimeOffset.UtcNow;
-            var systemUserId = 1; // Giả định ID của người dùng hệ thống hoặc admin
-
-            // JSON cho template lời mời liên kết tổ chức
-            var orgInvitationEmailJson = @"
-            {
-              ""keyword"": ""ORG_INVITATION_EMAIL"",
-              ""name"": ""Email Lời mời Liên kết Tổ chức"",
-              ""description"": ""Template email gửi khi một tổ chức gửi lời mời liên kết đến tổ chức khác, với branding của DMS."",
-              ""subject"": ""Lời mời liên kết từ tổ chức {{SenderOrganizationName}} - DMS"",
-              ""toList"": ""{{RecipientEmail}}"",
-              ""ccList"": """",
-              ""bccList"": """",
-              ""msgBody"": ""<div style=\""font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f4; padding: 20px;\"">\n  <div style=\""max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.05); overflow: hidden;\"">\n    <!-- Header -->\n    <div style=\""background-color: #007bff; color: #ffffff; padding: 25px 20px; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;\"">\n      <h1 style=\""margin: 0; font-size: 32px; font-weight: bold;\"">DMS</h1>\n      <p style=\""margin: 5px 0 0; font-size: 15px; opacity: 0.9;\"">Giải pháp quản lý doanh nghiệp toàn diện</p>\n    </div>\n\n    <!-- Body Content -->\n    <div style=\""padding: 30px;\"">\n      <h2 style=\""color: #007bff; margin-top: 0; font-size: 24px;\"">Lời mời liên kết tổ chức</h2>\n      <p style=\""font-size: 16px;\"">Kính gửi Quý đối tác,</p>\n      <p style=\""font-size: 16px;\"">Tổ chức <strong>{{SenderOrganizationName}}</strong> đã gửi lời mời liên kết đến tổ chức <strong>{{ReceiverOrganizationName}}</strong> thông qua hệ thống của DMS.</p>\n      \n      <div style=\""background-color: #f9f9f9; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0; border-radius: 4px;\"">\n        <p style=\""margin: 0 0 10px; font-size: 15px;\""><strong>Thông tin chi tiết lời mời:</strong></p>\n        <ul style=\""list-style: none; padding: 0; margin: 0; font-size: 15px;\"">\n          <li style=\""margin-bottom: 8px;\""><strong>Người gửi:</strong> {{SenderUserName}} ({{SenderUserEmail}})</li>\n          <li style=\""margin-bottom: 8px;\""><strong>Thời gian gửi:</strong> {{InvitationDate}}</li>\n          <li><strong>Hết hạn:</strong> {{ExpiryDate}}</li>\n        </ul>\n      </div>\n\n      {{MessageSection}}\n\n      <p style=\""margin-top: 25px; font-size: 16px;\"">Để xem chi tiết và phản hồi lời mời, vui lòng click vào nút dưới đây:</p>\n      <p style=\""text-align: center; margin-top: 35px; margin-bottom: 35px;\"">\n        <a href='{{\'\'}}InvitationUrl{{\'\'}}' style=\""background-color: #007bff; color: white; padding: 18px 35px; text-decoration: none; border-radius: 6px; font-size: 19px; font-weight: bold; display: inline-block; box-shadow: 0 4px 8px rgba(0,123,255,0.2); transition: background-color 0.3s ease;\"">Xem lời mời</a>\n      </p>\n\n      <p style=\""font-size: 13px; color: #666666; text-align: center;\"">\n        <em>Lưu ý: Liên kết này chỉ có hiệu lực trong <strong>{{ExpiryDurationValue}}</strong> và chỉ có thể được sử dụng một lần.</em>\n      </p>\n    </div>\n\n    <!-- Footer -->\n    <div style=\""background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top: 1px solid #e0e0e0;\"">\n      <p style=\""margin: 0;\"">&copy; 2025 DMS. All rights reserved.</p>\n      <p style=\""margin: 5px 0 0;\"">Giải pháp Quản lý Doanh nghiệp Toàn diện</p>\n      <p style=\""margin: 0;\"">Liên hệ hỗ trợ: <a href=\""mailto:[email_ho_tro_DMS]\"" style=\""color: #007bff; text-decoration: none;\"">[email_ho_tro_DMS]</a></p>\n    </div>\n  </div>\n</div>"",
-              ""isHtml"": true,
-              ""retry"": true,
-              ""availablePlaceholders"": [
-                {
-                  ""key"": ""SenderOrganizationName"",
-                  ""description"": ""Tên tổ chức gửi lời mời"",
-                  ""sampleValue"": ""Tổ chức A"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ReceiverOrganizationName"",
-                  ""description"": ""Tên tổ chức nhận lời mời"",
-                  ""sampleValue"": ""Tổ chức B"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""SenderUserName"",
-                  ""description"": ""Tên người dùng gửi lời mời"",
-                  ""sampleValue"": ""Nguyễn Văn A"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""SenderUserEmail"",
-                  ""description"": ""Email người dùng gửi lời mời"",
-                  ""sampleValue"": ""nguyenvana@example.com"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""InvitationDate"",
-                  ""description"": ""Ngày gửi lời mời (định dạng dd/MM/yyyy HH:mm)"",
-                  ""sampleValue"": ""01/01/2025 10:00"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ExpiryDate"",
-                  ""description"": ""Ngày hết hạn của lời mời (định dạng dd/MM/yyyy HH:mm)"",
-                  ""sampleValue"": ""02/01/2025 10:00"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""MessageSection"",
-                  ""description"": ""Phần HTML chứa lời nhắn (có thể rỗng nếu không có lời nhắn)"",
-                  ""sampleValue"": ""<p style=\""font-size: 16px;\""><strong>Lời nhắn từ người gửi:</strong> Đây là lời nhắn cá nhân từ tổ chức gửi lời mời.</p>"",
-                  ""isRequired"": false
-                },
-                {
-                  ""key"": ""InvitationUrl"",
-                  ""description"": ""Đường dẫn URL để xem và phản hồi lời mời"",
-                  ""sampleValue"": ""https://your-app.com/invitations/123?token=xyz"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""RecipientEmail"",
-                  ""description"": ""Email của người nhận (dùng trong ToList của template, sẽ bị ghi đè bởi OverrideToList)"",
-                  ""sampleValue"": ""recipient@example.com"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ExpiryDurationValue"",
-                  ""description"": ""Thời gian hiệu lực của liên kết (ví dụ: '1 ngày', '24 giờ', '72 giờ')"",
-                  ""sampleValue"": ""1 ngày"",
-                  ""isRequired"": true
-                }
-              ]
-            }";
-
-            // JSON cho template phản hồi lời mời liên kết
-            var orgInvitationResponseEmailJson = @"
-            {
-              ""keyword"": ""ORG_INVITATION_RESPONSE_EMAIL"",
-              ""name"": ""Email Phản hồi Lời mời Liên kết"",
-              ""description"": ""Template email gửi khi một tổ chức phản hồi (chấp nhận/từ chối) lời mời liên kết, với branding của DMS."",
-              ""subject"": ""Phản hồi lời mời liên kết từ {{ReceiverOrganizationName}} - DMS"",
-              ""toList"": ""{{SenderEmail}}"",
-              ""ccList"": """",
-              ""bccList"": """",
-              ""msgBody"": ""<div style=\""font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f4; padding: 20px;\"">\n  <div style=\""max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.05); overflow: hidden;\"">\n    <!-- Header -->\n    <div style=\""background-color: #007bff; color: #ffffff; padding: 25px 20px; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;\"">\n      <h1 style=\""margin: 0; font-size: 32px; font-weight: bold;\"">DMS</h1>\n      <p style=\""margin: 5px 0 0; font-size: 15px; opacity: 0.9;\"">Giải pháp quản lý doanh nghiệp toàn diện</p>\n    </div>\n\n    <!-- Body Content -->\n    <div style=\""padding: 30px;\"">\n      <h2 style=\""color: #007bff; margin-top: 0; font-size: 24px;\"">Thông báo phản hồi lời mời liên kết</h2>\n      <p style=\""font-size: 16px;\"">Kính gửi Quý đối tác,</p>\n      <p style=\""font-size: 16px;\"">Chúng tôi xin thông báo rằng tổ chức <strong>{{ReceiverOrganizationName}}</strong> đã <strong>{{ActionText}}</strong> lời mời liên kết của bạn trên hệ thống DMS.</p>\n      \n      <div style=\""background-color: #f9f9f9; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0; border-radius: 4px;\"">\n        <p style=\""margin: 0 0 10px; font-size: 15px;\""><strong>Chi tiết phản hồi:</strong></p>\n        <ul style=\""list-style: none; padding: 0; margin: 0; font-size: 15px;\"">\n          <li style=\""margin-bottom: 8px;\""><strong>Người phản hồi:</strong> {{ResponderUserName}} ({{ResponderUserEmail}})</li>\n          <li><strong>Thời gian phản hồi:</strong> {{ResponseDate}}</li>\n        </ul>\n      </div>\n\n      <div style=\""margin-top: 25px; padding: 15px; border-radius: 6px; background-color: #e6f7ff; border: 1px solid #91d5ff;\"">\n        {{StatusMessage}}\n      </div>\n\n      <p style=\""margin-top: 25px; font-size: 16px;\"">Để xem lại trạng thái liên kết hoặc quản lý các lời mời, vui lòng truy cập hệ thống DMS của bạn.</p>\n      <p style=\""text-align: center; margin-top: 35px; margin-bottom: 35px;\"">\n        <a href='[LINK_TO_DMS_DASHBOARD]' style=\""background-color: #007bff; color: white; padding: 18px 35px; text-decoration: none; border-radius: 6px; font-size: 19px; font-weight: bold; display: inline-block; box-shadow: 0 4px 8px rgba(0,123,255,0.2); transition: background-color 0.3s ease;\"">Truy cập DMS</a>\n      </p>\n    </div>\n\n    <!-- Footer -->\n    <div style=\""background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top: 1px solid #e0e0e0;\"">\n      <p style=\""margin: 0;\"">&copy; 2025 DMS. All rights reserved.</p>\n      <p style=\""margin: 5px 0 0;\"">Giải pháp Quản lý Doanh nghiệp Toàn diện</p>\n      <p style=\""margin: 0;\"">Liên hệ hỗ trợ: <a href=\""mailto:[email_ho_tro_DMS]\"" style=\""color: #007bff; text-decoration: none;\"">[email_ho_tro_DMS]</a></p>\n    </div>\n  </div>\n</div>"",
-              ""isHtml"": true,
-              ""retry"": true,
-              ""availablePlaceholders"": [
-                {
-                  ""key"": ""ReceiverOrganizationName"",
-                  ""description"": ""Tên tổ chức đã phản hồi lời mời"",
-                  ""sampleValue"": ""Tổ chức B"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ActionText"",
-                  ""description"": ""Hành động phản hồi (chấp nhận/từ chối)"",
-                  ""sampleValue"": ""chấp nhận"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ResponderUserName"",
-                  ""description"": ""Tên người dùng đã phản hồi lời mời"",
-                  ""sampleValue"": ""Trần Thị C"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ResponderUserEmail"",
-                  ""description"": ""Email người dùng đã phản hồi lời mời"",
-                  ""sampleValue"": ""tranthic@example.com"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""ResponseDate"",
-                  ""description"": ""Thời gian phản hồi (định dạng dd/MM/yyyy HH:mm)"",
-                  ""sampleValue"": ""02/01/2025 11:30"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""StatusMessage"",
-                  ""description"": ""Phần HTML thông báo trạng thái (chấp nhận/từ chối), ví dụ: '<p style=\""color: green;\"">🎉 Chúc mừng! Hai tổ chức đã được liên kết thành công.</p>' hoặc '<p style=\""color: red;\"">💔 Tiếc rằng lời mời của bạn đã bị từ chối.</p>'"",
-                  ""sampleValue"": ""<p style='color: green; font-weight: bold; font-size: 17px;'>🎉 Chúc mừng! Hai tổ chức đã được liên kết thành công.</p>"",
-                  ""isRequired"": true
-                },
-                {
-                  ""key"": ""SenderEmail"",
-                  ""description"": ""Email của người gửi lời mời ban đầu (dùng trong ToList của template, sẽ bị ghi đè bởi OverrideToList)"",
-                  ""sampleValue"": ""sender@example.com"",
-                  ""isRequired"": true
-                }
-              ]
-            }";
-
-            // JSON cho template email thông báo chuyển giao công văn
-            var documentTransferEmailJson = @"
-            {
-              ""Key"": ""DOCUMENT_TRANSFER_EMAIL"",
-              ""Name"": ""Email Thông báo Chuyển giao Công văn"",
-              ""Description"": ""Template email gửi khi một công văn được chuyển giao đến tổ chức hoặc người dùng khác."",
-              ""Subject"": ""Công văn mới từ {{SenderOrganizationName}}: {{DocumentSummary}}"",
-              ""ToList"": ""{{RecipientEmail}}"",
-              ""CcList"": """",
-              ""BccList"": """",
-              ""MsgBody"": ""<div style='font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333333; background-color: #f4f4f4; padding: 20px;'><div style='max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.05); overflow: hidden;'><div style='background-color: #007bff; color: #ffffff; padding: 25px 20px; text-align: center; border-top-left-radius: 8px; border-top-right-radius: 8px;'><h1 style='margin: 0; font-size: 32px; font-weight: bold;'>DMS</h1><p style='margin: 5px 0 0; font-size: 15px; opacity: 0.9;'>Giải pháp quản lý doanh nghiệp toàn diện</p></div><div style='padding: 30px;'><h2 style='color: #007bff; margin-top: 0; font-size: 24px;'>Thông báo Công văn Chuyển giao</h2><p style='font-size: 16px;'>Kính gửi {{RecipientName}},</p><p style='font-size: 16px;'>Bạn đã nhận được một công văn mới từ tổ chức <strong>{{SenderOrganizationName}}</strong> thông qua hệ thống của DMS.</p><div style='background-color: #f9f9f9; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0; border-radius: 4px;'><p style='margin: 0 0 10px; font-size: 15px;'><strong>Thông tin chi tiết công văn:</strong></p><ul style='list-style: none; padding: 0; margin: 0; font-size: 15px;'><li style='margin-bottom: 8px;'><strong>Người gửi:</strong> {{SenderName}}</li><li style='margin-bottom: 8px;'><strong>Tóm tắt:</strong> {{DocumentSummary}}</li><li><strong>Số ký hiệu:</strong> {{DocumentSymbolNumber}}</li></ul></div><p style='margin-top: 25px; font-size: 16px;'>Để xem chi tiết công văn, vui lòng click vào nút dưới đây:</p><p style='text-align: center; margin-top: 35px; margin-bottom: 35px;'><a href='{{DocumentLink}}' style='background-color: #007bff; color: white; padding: 18px 35px; text-decoration: none; border-radius: 6px; font-size: 19px; font-weight: bold; display: inline-block; box-shadow: 0 4px 8px rgba(0,123,255,0.2); transition: background-color 0.3s ease;'>Xem công văn</a></p><p style='font-size: 13px; color: #666666; text-align: center;'><em>Lưu ý: Đây là thông báo tự động, vui lòng không trả lời email này.</em></p></div><div style='background-color: #f0f0f0; padding: 20px; text-align: center; font-size: 12px; color: #777777; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top: 1px solid #e0e0e0;'><p style='margin: 0;'>&copy; 2025 DMS. All rights reserved.</p><p style='margin: 5px 0 0;'>Giải pháp Quản lý Doanh nghiệp Toàn diện</p><p style='margin: 0;'>Liên hệ hỗ trợ: <a href='mailto:[email_ho_tro_DMS]' style='color: #007bff; text-decoration: none;'>[email_ho_tro_DMS]</a></p></div></div></div>"",
-              ""IsHtml"": true,
-              ""Retry"": true,
-              ""AvailablePlaceholders"": [
-                {
-                  ""Key"": ""SenderName"",
-                  ""Description"": ""Tên đầy đủ của người gửi công văn"",
-                  ""SampleValue"": ""Nguyễn Văn A"",
-                  ""IsRequired"": true
-                },
-                {
-                  ""Key"": ""SenderOrganizationName"",
-                  ""Description"": ""Tên tổ chức của người gửi công văn"",
-                  ""SampleValue"": ""Công ty ABC"",
-                  ""IsRequired"": true
-                },
-                {
-                  ""Key"": ""DocumentSummary"",
-                  ""Description"": ""Tóm tắt nội dung của công văn"",
-                  ""SampleValue"": ""Báo cáo tài chính quý 2"",
-                  ""IsRequired"": true
-                },
-                {
-                  ""Key"": ""DocumentSymbolNumber"",
-                  ""Description"": ""Số ký hiệu của công văn"",
-                  ""SampleValue"": ""CV-2025-001"",
-                  ""IsRequired"": false
-                },
-                {
-                  ""Key"": ""DocumentLink"",
-                  ""Description"": ""Đường dẫn URL để xem chi tiết công văn"",
-                  ""SampleValue"": ""https://your-app.com/documents/123"",
-                  ""IsRequired"": true
-                },
-                {
-                  ""Key"": ""RecipientName"",
-                  ""Description"": ""Tên đầy đủ của người nhận email"",
-                  ""SampleValue"": ""Trần Thị B"",
-                  ""IsRequired"": true
-                },
-                {
-                  ""Key"": ""RecipientEmail"",
-                  ""Description"": ""Địa chỉ email của người nhận"",
-                  ""SampleValue"": ""tranb@example.com"",
-                  ""IsRequired"": true
-                }
-              ]
-            }";
-        }
 
 
         private static void SeedTrackingBooks(ModelBuilder modelBuilder)

@@ -30,12 +30,12 @@ namespace Project.Data.Configurations
 
             builder.Property(x => x.Urgency)
                 .HasConversion<int>()
-                .IsRequired();
+                .IsRequired(false);
 
 
             builder.Property(x => x.Security)
                 .HasConversion<int>()
-                .IsRequired();
+                .IsRequired(false);
 
 
             builder.Property(x => x.Status)
@@ -49,7 +49,7 @@ namespace Project.Data.Configurations
 
             builder.Property(x => x.Type)
                 .HasConversion<int>()
-                .IsRequired();
+                .IsRequired(false);
 
             builder.Property(x => x.ProcessingEndDate)
                 .IsRequired(false);

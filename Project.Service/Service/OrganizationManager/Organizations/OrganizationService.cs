@@ -297,8 +297,8 @@ namespace Project.Service.Service.OrganizationManager.Organizations
                     {
                         DocumentId = doc.Id,
                         Summary = doc.Summary,
-                        Type = doc.Type,
-                        Urgency = doc.Urgency,
+                        Type = (DocumentType)doc.Type,
+                        Urgency = (UrgencyLevel)doc.Urgency,
                         ProcessingEndDate = doc.ProcessingEndDate,
                         CurrentProcessor = currentProcessor,
                         DaysUntilDeadline = daysUntilDeadline
