@@ -31,8 +31,8 @@ namespace Project.Model.Model.DocumentModel
         // Files (từ Document - FileUploads)
         public string? FilePaths { get; set; }
         public int? TransferId { get; set; }
-        public UrgencyLevel? Urgency { get; set; }
-        public SecurityLevel? Security { get; set; }
+        public UrgencyLevel? UrgencyLevel { get; set; }
+        public SecurityLevel? SecurityLevel { get; set; }
 
         public DocumentStatus? DocumentStatus { get; set; }
     }

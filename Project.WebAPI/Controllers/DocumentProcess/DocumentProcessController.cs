@@ -97,7 +97,7 @@ namespace Project.WebAPI.Controllers.DocumentProcess
             }
         }
 
-        [HttpPost("accept-document-arrvie")]
+        [HttpPost("accept-document-arrive")]
         public async Task<IActionResult> AcceptDocumentArrive([FromBody] DocumentShareAddModel shareModel)
         {
             logger.LogInformation("Accepting document {DocumentId} by user {UserId}", shareModel.DocumentId, UserId);

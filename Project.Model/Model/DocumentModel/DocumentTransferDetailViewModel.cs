@@ -20,8 +20,8 @@ namespace Project.Model.Model.DocumentModel
             public int? NumberPage { get; set; }
 
             // Thông tin user tạo công văn
-            public int CreatedBy { get; set; }
-            public DateTimeOffset PublishDate { get; set; }
+            public int? CreatedBy { get; set; }
+            public DateTimeOffset? PublishDate { get; set; }
             public string? OrganizationSenderName { get; set; }
             // Nhóm người nhận theo đơn vị/phòng ban/người dùng đích danh
             public List<ReceiverGroupViewModel>? ReceiverGroups { get; set; }

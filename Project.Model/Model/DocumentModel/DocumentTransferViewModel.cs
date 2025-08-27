@@ -27,9 +27,9 @@ namespace Project.Model.Model.DocumentModel
         public DateTimeOffset? ArriveDate { get; set; }
         
         // Độ khẩn (từ Document)
-        public UrgencyLevel Urgency { get; set; }
+        public UrgencyLevel UrgencyLevel { get; set; }
 
-        public SecurityLevel Security { get; set; }
+        public SecurityLevel SecurityLevel { get; set; }
         
         // Files (từ Document - FileUploads)
         public List<string> FilePaths { get; set; } = new List<string>();

@@ -497,8 +497,8 @@ namespace Project.Service.Service.DocumentManager
 
                         // Ngày soạn thảo (từ Document)
                         CreatedDate = dtb.CreatedDate,
-                        Security = dtb.Security,
-                        Urgency = dtb.Urgency,
+                        SecurityLevel = dtb.Security,
+                        UrgencyLevel = dtb.Urgency,
 
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,

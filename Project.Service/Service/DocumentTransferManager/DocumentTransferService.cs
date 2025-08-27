@@ -446,9 +446,9 @@ namespace Project.Service.Service.DocumentTransferManager
                         ArriveDate = documentTrackingBook?.ArriveDate,
                         
                         // Độ khẩn (từ Document)
-                        Urgency = document?.Urgency ?? UrgencyLevel.Normal,
+                        UrgencyLevel = document?.Urgency ?? UrgencyLevel.Normal,
 
-                        Security = document?.Security ?? SecurityLevel.Normal,
+                        SecurityLevel = document?.Security ?? SecurityLevel.Normal,
                         
                         // Files (từ Document - FileUploads)
                         FilePaths = filePaths,
@@ -600,12 +600,8 @@ namespace Project.Service.Service.DocumentTransferManager
                     .Where(d => d.DocumentTransfer.Id == d.DocumentTransferId).FirstOrDefaultAsync();
                 var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(dt => dt.Id == document.DocumentTransferId  && dt.Status == DocumentTransferStatus.Accepted)
                     .FirstOrDefaultAsync();
-
-                if (documentTransfer == null)
-                {
-                    return Result<DocumentTransferDetailViewModel>.Failure("Document transfer not found for this document.");
-                }
-                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentTransfer.DocumentId && !dtb.IsDeleted)
+        
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
                     .Include(dtb => dtb.TrackingBook)
                     .FirstOrDefaultAsync();
 
@@ -613,27 +609,25 @@ namespace Project.Service.Service.DocumentTransferManager
                     .GetQuery(dtb => dtb.DocumentId == documentId)
                     .Select(dtb => dtb.TrackingBook.Name)
                     .FirstOrDefaultAsync();
-                if (documentTrackingBook == null)
-                {
-                    return Result<DocumentTransferDetailViewModel>.Failure("Document tracking book not found for this document.");
-                }
-                int organizationSenderId = documentTransfer.OrganizationSenderId;
+              
+                int organizationSenderId = documentTransfer?.OrganizationSenderId ?? 0;
                 var viewModel = new DocumentTransferDetailViewModel
                 {
                     DocumentId = documentId,
-                    ValueReferenceNumber = documentTrackingBook.ValueReferenceNumber,
-                    Signer = documentTrackingBook.Signer,
-                    NumberPage = documentTrackingBook.NumberPage,
-                    CreatedBy = documentTrackingBook.CreatedBy,
-                    SymbolNumber =  unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId).Select(dtb => dtb.SymbolNumber).FirstOrDefault(),
+                    ValueReferenceNumber = documentTrackingBook?.ValueReferenceNumber,
+                    Signer = documentTrackingBook?.Signer,
+                    NumberPage = documentTrackingBook?.NumberPage ?? 0,
+                    CreatedBy = documentTrackingBook?.CreatedBy,
+                    SymbolNumber = unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId).Select(dtb => dtb.SymbolNumber).FirstOrDefault(),
                     TrackingBookName = trackingBookName,
-                    PublishDate = (DateTimeOffset)documentTrackingBook.PublishDate,
-                    OrganizationSenderName = await unitOfWork.OrganizationRepository.GetQuery(o => o.Id == organizationSenderId).Select(o => o.Name).FirstOrDefaultAsync()
+                    PublishDate = documentTrackingBook?.PublishDate != null ? (DateTimeOffset)documentTrackingBook.PublishDate : null,
+                    OrganizationSenderName = organizationSenderId > 0 ? await unitOfWork.OrganizationRepository.GetQuery(o => o.Id == organizationSenderId).Select(o => o.Name).FirstOrDefaultAsync() : null,
+                    ReceiverGroups = new List<ReceiverGroupViewModel>()
                 };
 
 
                 // Parse ReceiversInfor và nhóm theo đơn vị/phòng ban
-                if (!string.IsNullOrWhiteSpace(documentTrackingBook.ReceiversInfor))
+                if (documentTrackingBook != null && !string.IsNullOrWhiteSpace(documentTrackingBook.ReceiversInfor))
                 {
                     try
                     {

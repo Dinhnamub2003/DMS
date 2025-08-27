@@ -15,6 +15,7 @@ namespace Project.Model.Model.DocumentModel
         public int? DepartmentId { get; set; }
 
         public UrgencyLevel? UrgencyLevel { get; set; }
+        public SecurityLevel? SecurityLevel { get; set; }
 
         // Trích yếu (từ Document)
         public string? Summary { get; set; }

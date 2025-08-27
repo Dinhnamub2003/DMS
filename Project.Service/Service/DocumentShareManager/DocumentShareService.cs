@@ -350,6 +350,7 @@ namespace Project.Service.Service.DocumentShareManager
 
                         // Ngày soạn thảo (từ Document)
                         CreatedDate = dtb.CreatedDate,
+                        SecurityLevel = dtb?.Document.Security,
 
                         // Files (từ Document - FileUploads) - sử dụng preview URLs
                         FilePaths = filePaths,
