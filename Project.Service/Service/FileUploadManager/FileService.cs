@@ -579,20 +579,37 @@ namespace Project.Service.Service.FileUploadManager
                 var extension = Path.GetExtension(file.Path)?.ToLower();
                 string previewUrl;
 
-                if (extension == ".pdf")
-                {
-                    // Google Drive Viewer cho PDF
-                    previewUrl = $"https://drive.google.com/viewerng/viewer?embedded=true&url={Uri.EscapeDataString(blobUrl)}";
-                }
-                else if (extension == ".doc" || extension == ".docx")
-                {
-                    // Google Docs Viewer cho DOC/DOCX
-                    previewUrl = $"https://docs.google.com/viewer?url={Uri.EscapeDataString(blobUrl)}&embedded=true";
-                }
-                else
-                {
-                    return Result<string>.Failure("Unsupported file type for preview.");
-                }
+                 if (extension == ".pdf")
+        {
+            // Google Drive Viewer cho PDF
+            previewUrl = $"https://drive.google.com/viewerng/viewer?embedded=true&url={Uri.EscapeDataString(blobUrl)}";
+        }
+        else if (extension == ".doc" || extension == ".docx")
+        {
+            // Google Docs Viewer cho DOC/DOCX
+            previewUrl = $"https://docs.google.com/viewer?url={Uri.EscapeDataString(blobUrl)}";
+        }
+        else if (extension == ".jpg" || extension == ".jpeg" || extension == ".png" || extension == ".gif")
+        {
+            // Ảnh: trả về URL trực tiếp để hiển thị trong <img> tag
+            // Không cần escape URL vì đây là URL trực tiếp từ Azure
+            previewUrl = blobUrl;
+        }
+        else if (extension == ".xls" || extension == ".xlsx")
+        {
+            // Google Sheets Viewer cho Excel
+            previewUrl = $"https://docs.google.com/spreadsheets/d/1/edit?usp=sharing&url={Uri.EscapeDataString(blobUrl)}";
+        }
+        else if (extension == ".ppt" || extension == ".pptx")
+        {
+            // Google Slides Viewer cho PowerPoint
+            previewUrl = $"https://docs.google.com/presentation/d/1/edit?usp=sharing&url={Uri.EscapeDataString(blobUrl)}";
+        }
+        else
+        {
+            // File không hỗ trợ preview, trả về URL download
+            previewUrl = blobUrl;
+        }
 
 
                 return Result<string>.Success(previewUrl);
