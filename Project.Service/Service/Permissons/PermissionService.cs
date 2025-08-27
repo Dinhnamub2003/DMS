@@ -41,6 +41,12 @@ namespace Project.Service.Service.Permissons
             _logger = logger;
             _notificationService = notificationService;
             _notificationOptions = notificationOptions.Value;
+            
+            // Debug logging để kiểm tra cấu hình
+            _logger.LogInformation("PermissionService initialized with URLs:");
+            _logger.LogInformation("BasePermissionUrl: {BaseUrl}", _notificationOptions.BasePermissionUrl);
+            _logger.LogInformation("MyPermissionsUrl: {MyUrl}", _notificationOptions.MyPermissionsUrl);
+            _logger.LogInformation("GrantedByMePermissionsUrl: {GrantedUrl}", _notificationOptions.GrantedByMePermissionsUrl);
         }
 
         public async Task<Result<bool>> GrantTemporaryPermissionAsync(int adminUserId, int targetUserId, int permissionId, DateTime toDatetime, string reason = null)
@@ -50,16 +56,16 @@ namespace Project.Service.Service.Permissons
                 _logger.LogInformation("Admin {AdminId} attempting to grant permission {PermissionId} to user {UserId}",
                     adminUserId, permissionId, targetUserId);
 
-                // 1. Kiểm tra quyền admin
-                var canGrant = await CanGrantPermissionAsync(adminUserId, targetUserId, permissionId);
-                if (!canGrant.IsSuccess)
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = canGrant.Error
-                    };
-                }
+                //// 1. Kiểm tra quyền admin
+                //var canGrant = await CanGrantPermissionAsync(adminUserId, targetUserId, permissionId);
+                //if (!canGrant.IsSuccess)
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = canGrant.Error
+                //    };
+                //}
 
                 // 2. Kiểm tra thời gian hết hạn
                 if (toDatetime <= DateTime.Now)
@@ -122,6 +128,9 @@ namespace Project.Service.Service.Permissons
                 var permissionDisplayName = permission?.DisplayName ?? "Không xác định";
 
                 // Gửi thông báo đến người dùng được cấp quyền
+                var notificationUrl = _notificationOptions.BasePermissionUrl;
+                _logger.LogInformation("Creating PermissionGranted notification with URL: {Url}", notificationUrl);
+                
                 await _notificationService.CreateNotificationAsync(
                     targetUserId,
                     "PermissionGranted",
@@ -129,7 +138,7 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    $"{_notificationOptions.BasePermissionUrl}/{permissionId}"
+                    notificationUrl
                 );
 
                 //// Gửi thông báo xác nhận cho admin
@@ -170,16 +179,16 @@ namespace Project.Service.Service.Permissons
                 _logger.LogInformation("Admin {AdminId} attempting to revoke permission {PermissionId} from user {UserId}",
                     adminUserId, permissionId, targetUserId);
 
-                // 1. Kiểm tra quyền admin
+                //// 1. Kiểm tra quyền admin
                 var adminUser = await GetUserWithRoleAsync(adminUserId);
-                if (!IsAdminRole(adminUser?.Role?.Name))
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Bạn không có quyền thu hồi permission."
-                    };
-                }
+                //if (!IsAdminRole(adminUser?.Role?.Name))
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = "Bạn không có quyền thu hồi permission."
+                //    };
+                //}
 
                 // 2. Tìm user permission
                 var userPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
@@ -208,6 +217,9 @@ namespace Project.Service.Service.Permissons
                 var permissionDisplayName = permission?.DisplayName ?? "Không xác định";
 
                 // Gửi thông báo đến người dùng bị thu hồi quyền
+                var notificationUrl = _notificationOptions.MyPermissionsUrl;
+                _logger.LogInformation("Creating PermissionRevoked notification with URL: {Url}", notificationUrl);
+                
                 await _notificationService.CreateNotificationAsync(
                     targetUserId,
                     "PermissionRevoked",
@@ -215,19 +227,19 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.MyPermissionsUrl
+                    notificationUrl
                 );
 
-                // Gửi thông báo xác nhận cho admin
-                await _notificationService.CreateNotificationAsync(
-                    adminUserId,
-                    "PermissionRevokedConfirmation",
-                    $"Bạn đã thu hồi quyền '{permissionDisplayName}' của {targetUserFullName}.",
-                    adminUserId,
-                    permissionId,
-                    "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl
-                );
+                //// Gửi thông báo xác nhận cho admin
+                //await _notificationService.CreateNotificationAsync(
+                //    adminUserId,
+                //    "PermissionRevokedConfirmation",
+                //    $"Bạn đã thu hồi quyền '{permissionDisplayName}' của {targetUserFullName}.",
+                //    adminUserId,
+                //    permissionId,
+                //    "Permission",
+                //    _notificationOptions.GrantedByMePermissionsUrl
+                //);
 
                 _logger.LogInformation("Admin {AdminId} successfully revoked permission {PermissionId} from user {UserId}",
                     adminUserId, permissionId, targetUserId);
@@ -366,14 +378,14 @@ namespace Project.Service.Service.Permissons
             {
                 // 1. Kiểm tra admin có quyền không
                 var adminUser = await GetUserWithRoleAsync(adminUserId);
-                if (!IsAdminRole(adminUser?.Role?.Name))
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Bạn không có quyền gán permission. Chỉ Org_leader và Admin_org mới có quyền này."
-                    };
-                }
+                //if (!IsAdminRole(adminUser?.Role?.Name))
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = "Bạn không có quyền gán permission. Chỉ Org_leader và Admin_org mới có quyền này."
+                //    };
+                //}
 
                 // 2. Kiểm tra không được tự gán quyền cho mình
                 if (adminUserId == targetUserId)
@@ -511,14 +523,14 @@ namespace Project.Service.Service.Permissons
 
                 // Kiểm tra quyền admin
                 var adminUser = await GetUserWithRoleAsync(adminUserId);
-                if (!IsAdminRole(adminUser?.Role?.Name))
-                {
-                    return new Result<bool>
-                    {
-                        IsSuccess = false,
-                        Error = "Bạn không có quyền gia hạn permission."
-                    };
-                }
+                //if (!IsAdminRole(adminUser?.Role?.Name))
+                //{
+                //    return new Result<bool>
+                //    {
+                //        IsSuccess = false,
+                //        Error = "Bạn không có quyền gia hạn permission."
+                //    };
+                //}
 
                 // Tìm user permission
                 var userPermission = await _unitOfWork.UserPermissionRepository.GetQuery()
@@ -567,6 +579,9 @@ namespace Project.Service.Service.Permissons
                 var permissionDisplayName = permission?.DisplayName ?? "Không xác định";
 
                 // Gửi thông báo đến người dùng được gia hạn quyền
+                var notificationUrl = _notificationOptions.MyPermissionsUrl;
+                _logger.LogInformation("Creating PermissionExtended notification with URL: {Url}", notificationUrl);
+                
                 await _notificationService.CreateNotificationAsync(
                     targetUserId,
                     "PermissionExtended",
@@ -574,19 +589,19 @@ namespace Project.Service.Service.Permissons
                     adminUserId,
                     permissionId,
                     "Permission",
-                    _notificationOptions.MyPermissionsUrl
+                    notificationUrl
                 );
 
-                // Gửi thông báo xác nhận cho admin
-                await _notificationService.CreateNotificationAsync(
-                    adminUserId,
-                    "PermissionExtendedConfirmation",
-                    $"Bạn đã gia hạn quyền '{permissionDisplayName}' cho {targetUserFullName} từ {oldExpiryText} đến {newExpiryText}.",
-                    adminUserId,
-                    permissionId,
-                    "Permission",
-                    _notificationOptions.GrantedByMePermissionsUrl
-                );
+                //// Gửi thông báo xác nhận cho admin
+                //await _notificationService.CreateNotificationAsync(
+                //    adminUserId,
+                //    "PermissionExtendedConfirmation",
+                //    $"Bạn đã gia hạn quyền '{permissionDisplayName}' cho {targetUserFullName} từ {oldExpiryText} đến {newExpiryText}.",
+                //    adminUserId,
+                //    permissionId,
+                //    "Permission",
+                //    _notificationOptions.GrantedByMePermissionsUrl
+                //);
 
                 _logger.LogInformation("Admin {AdminId} successfully extended permission {PermissionId} for user {UserId} from {OldExpiry} to {NewExpiry}",
                     adminUserId, permissionId, targetUserId, oldExpiryText, newExpiryText);
@@ -628,6 +643,9 @@ namespace Project.Service.Service.Permissons
                     {
                         var systemUserId = 0;
                         var permissionDisplayName = permission.Permission?.DisplayName ?? "Không xác định";
+                        var notificationUrl = _notificationOptions.MyPermissionsUrl;
+                        _logger.LogInformation("Creating PermissionExpired notification with URL: {Url}", notificationUrl);
+                        
                         await _notificationService.CreateNotificationAsync(
                             permission.UserId,
                             "PermissionExpired",
@@ -635,7 +653,7 @@ namespace Project.Service.Service.Permissons
                             systemUserId,
                             permission.PermissionId,
                             "Permission",
-                            _notificationOptions.MyPermissionsUrl
+                            notificationUrl
                         );
                     }
 

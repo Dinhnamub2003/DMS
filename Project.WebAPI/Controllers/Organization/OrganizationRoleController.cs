@@ -149,8 +149,16 @@ namespace Project.WebAPI.Controllers.Organization
         [HttpPut("role/{roleId}/permissions")]
         public async Task<IActionResult> UpdateRolePermissions(int roleId, [FromBody] List<int> permissionIds)
         {
+
+
+
             var adminUserId = GetCurrentUserId();
             var result = await _organizationRoleService.UpdateRolePermissionsAsync(adminUserId, roleId, permissionIds);
+
+
+
+
+
 
             if (result.IsSuccess)
                 return Ok(new { success = true, message = "Cập nhật quyền thành công" });

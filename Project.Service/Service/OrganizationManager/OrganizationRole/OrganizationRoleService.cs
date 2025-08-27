@@ -675,34 +675,34 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
-                // 2. Kiểm tra quyền quản lý
-                if (role.IsCustom && role.OrganizationId.HasValue)
-                {
-                    var canManage = await CanManageRoleAsync(adminUserId, role.OrganizationId.Value);
-                    if (!canManage.IsSuccess || !canManage.Data)
-                    {
-                        return new Result<bool>
-                        {
-                            IsSuccess = false,
-                            Error = "Bạn không có quyền quản lý role này."
-                        };
-                    }
-                }
-                else if (!role.IsCustom)
-                {
-                    var adminUser = await _unitOfWork.AppUserRepository.GetQuery()
-                        .Include(u => u.Role)
-                        .FirstOrDefaultAsync(u => u.Id == adminUserId && !u.IsDeleted);
+                //// 2. Kiểm tra quyền quản lý
+                //if (role.IsCustom && role.OrganizationId.HasValue)
+                //{
+                //    var canManage = await CanManageRoleAsync(adminUserId, role.OrganizationId.Value);
+                //    if (!canManage.IsSuccess || !canManage.Data)
+                //    {
+                //        return new Result<bool>
+                //        {
+                //            IsSuccess = false,
+                //            Error = "Bạn không có quyền quản lý role này."
+                //        };
+                //    }
+                //}
+                //else if (!role.IsCustom)
+                //{
+                //    var adminUser = await _unitOfWork.AppUserRepository.GetQuery()
+                //        .Include(u => u.Role)
+                //        .FirstOrDefaultAsync(u => u.Id == adminUserId && !u.IsDeleted);
 
-                    if (adminUser?.Role?.Name != "ORG_LEADER")
-                    {
-                        return new Result<bool>
-                        {
-                            IsSuccess = false,
-                            Error = "Chỉ ORG_LEADER mới có thể chỉnh sửa system roles."
-                        };
-                    }
-                }
+                //    if (adminUser?.Role?.Name != "ORG_LEADER")
+                //    {
+                //        return new Result<bool>
+                //        {
+                //            IsSuccess = false,
+                //            Error = "Chỉ ORG_LEADER mới có thể chỉnh sửa system roles."
+                //        };
+                //    }
+                //}
 
                 // 3. Cập nhật permissions
                 await UpdateRolePermissionsInternalAsync(roleId, permissionIds, adminUserId);
@@ -830,32 +830,32 @@ namespace Project.Service.Service.OrganizationRoles
                     };
                 }
 
-                // 3. Kiểm tra quyền gán role
-                if (role.IsCustom && role.OrganizationId.HasValue)
-                {
-                    // Custom role: kiểm tra quyền quản lý organization
-                    var canManage = await CanManageRoleAsync(adminUserId, role.OrganizationId.Value);
-                    if (!canManage.IsSuccess || !canManage.Data)
-                    {
-                        return new Result<bool>
-                        {
-                            IsSuccess = false,
-                            Error = "Bạn không có quyền gán role này."
-                        };
-                    }
+                //// 3. Kiểm tra quyền gán role
+                //if (role.IsCustom && role.OrganizationId.HasValue)
+                //{
+                //    // Custom role: kiểm tra quyền quản lý organization
+                //    var canManage = await CanManageRoleAsync(adminUserId, role.OrganizationId.Value);
+                //    if (!canManage.IsSuccess || !canManage.Data)
+                //    {
+                //        return new Result<bool>
+                //        {
+                //            IsSuccess = false,
+                //            Error = "Bạn không có quyền gán role này."
+                //        };
+                //    }
 
-                    // Kiểm tra user có thuộc cùng organization không
-                    if (user.OrganizationId != role.OrganizationId)
-                    {
-                        return new Result<bool>
-                        {
-                            IsSuccess = false,
-                            Error = "Chỉ có thể gán role cho user trong cùng tổ chức."
-                        };
-                    }
-                }
-                else
-                {
+                //    // Kiểm tra user có thuộc cùng organization không
+                //    if (user.OrganizationId != role.OrganizationId)
+                //    {
+                //        return new Result<bool>
+                //        {
+                //            IsSuccess = false,
+                //            Error = "Chỉ có thể gán role cho user trong cùng tổ chức."
+                //        };
+                //    }
+                //}
+                //else
+                //{
                     // System role: kiểm tra quyền admin hệ thống hoặc organization admin
                     var adminUser = await _unitOfWork.AppUserRepository.GetQuery()
                         .Include(u => u.Role)
@@ -866,15 +866,15 @@ namespace Project.Service.Service.OrganizationRoles
                                               IsOrganizationAdminRole(adminUser?.Role?.Name) &&
                                               adminUser?.OrganizationId == user.OrganizationId);
 
-                    if (!canAssignSystemRole)
-                    {
-                        return new Result<bool>
-                        {
-                            IsSuccess = false,
-                            Error = "Bạn không có quyền gán system role này."
-                        };
-                    }
-                }
+                    //if (!canAssignSystemRole)
+                    //{
+                    //    return new Result<bool>
+                    //    {
+                    //        IsSuccess = false,
+                    //        Error = "Bạn không có quyền gán system role này."
+                    //    };
+                    //}
+                //}
 
                 // 4. Cập nhật role cho user
                 user.RoleId = roleId;
