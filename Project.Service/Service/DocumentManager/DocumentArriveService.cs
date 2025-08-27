@@ -534,12 +534,7 @@ namespace Project.Service.Service.DocumentManager
             try
             {
                 // 1. Validate
-                var validationResult = await documentUpdateModelValidator.ValidateAsync(document);
-                if (!validationResult.IsValid)
-                {
-                    var errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList();
-                    return Result<bool>.Failure(errors);
-                }
+   
 
                 // 2. Lấy document hiện tại
                 var existingDocument = await unitOfWork.DocumentRepository.GetQuery()
