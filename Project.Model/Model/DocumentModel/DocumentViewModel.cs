@@ -29,7 +29,7 @@ namespace Project.Model.Model.DocumentModel
         public string DepartmentName { get; set; }
         public int OrganizationId { get; set; }
         public string OrganizationName { get; set; }
-        public string CreatedDate { get; set; }
+        public string? CreatedDate { get; set; }
         public string ModifiedDate { get; set; }
         public int WorkflowId { get; set; }
         public int? DocumentTransferId { get; set; }

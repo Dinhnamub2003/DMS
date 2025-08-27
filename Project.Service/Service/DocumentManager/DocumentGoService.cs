@@ -368,14 +368,14 @@ namespace Project.Service.Service.DocumentManager
                 existingDocument.ModifiedDate = DateTime.Now;
                 existingDocument.ModifiedBy = userId;
 
-                if(existingDocument.Status != DocumentStatus.Processing || existingDocument.Status != DocumentStatus.Create)
+                if (existingDocument.Status != DocumentStatus.Processing || existingDocument.Status != DocumentStatus.Create)
                 {
                     if (document.Security != null && document.Security != 0)
                     {
                         existingDocument.Security = (SecurityLevel)document.Security;
                     }
                 }
-              
+
                 unitOfWork.DocumentRepository.Update(existingDocument);
 
 
@@ -395,7 +395,7 @@ namespace Project.Service.Service.DocumentManager
                         await HandleFileUploadUnEncrypt(existingDocument, file, isRelated: true, userId);
                     }
                 }
-                
+
                 await unitOfWork.SaveChangesAsync();
 
 
@@ -408,6 +408,7 @@ namespace Project.Service.Service.DocumentManager
                 return Result<bool>.Failure($"Lỗi khi cập nhật công văn: {ex.Message}");
             }
         }
+
 
 
         public async Task<Result<PaginatedList<DocumentGoListModel>>> GetAllDocumentGoCreated(DocumentFilterModel filter, int userId)

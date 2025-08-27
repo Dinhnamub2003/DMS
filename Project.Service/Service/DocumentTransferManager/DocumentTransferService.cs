@@ -755,6 +755,10 @@ namespace Project.Service.Service.DocumentTransferManager
                         continue;
                     }
                 }
+                document.ProcessingEndDate = null;
+                document.Department = null;
+
+
                 // Map sang DocumentShareViewModel
                 var documentShareViewModel = new DocumentShareViewModel
                 {
@@ -769,6 +773,9 @@ namespace Project.Service.Service.DocumentTransferManager
 
                 // Set FileUploads vào DocumentDetail
                 documentShareViewModel.DocumentDetail.FileUploads = fileUploadViewModels;
+                documentShareViewModel.DocumentDetail.CreatedDate = null;
+
+
 
                 logger.LogInformation("Successfully retrieved document {DocumentId}", documentId);
                 return Result<DocumentShareViewModel>.Success(documentShareViewModel);
