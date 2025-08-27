@@ -71,15 +71,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
                 });
             }
 
-                var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
-                if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
-                {
-                    return StatusCode(StatusCodes.Status403Forbidden, new
-                    {
-                        success = false,
-                        message = "Bạn không có quyền xem công văn này"
-                    });
-                }
+                //var sharedAccessResult = await documentShareService.GetDocumentSharedAccessAsync(UserId, documentId);
+                //if (!sharedAccessResult.IsSuccess || sharedAccessResult.Data == null || !sharedAccessResult.Data.CanView)
+                //{
+                //    return StatusCode(StatusCodes.Status403Forbidden, new
+                //    {
+                //        success = false,
+                //        message = "Bạn không có quyền xem công văn này"
+                //    });
+                //}
 
                 // Lấy chi tiết
                 var result = await documentShareService.GetSharedDocumentById(documentId, UserId);
@@ -97,13 +97,15 @@ namespace Project.WebAPI.Controllers.DocumentShare
             }
 
 
-            var hasPermission = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
-            if (!hasPermission.IsSuccess || !hasPermission.Data)
+            // Cho phép nếu user có quyền xem văn bản đến hoặc đi
+            var hasViewOutgoing = await permissionService.HasPermissionAsync(UserId, "VIEW_OUTGOING_DOCUMENT");
+            var hasViewIncoming = await permissionService.HasPermissionAsync(UserId, "VIEW_INCOMING_DOCUMENT");
+            if ((!hasViewOutgoing.IsSuccess || !hasViewOutgoing.Data) && (!hasViewIncoming.IsSuccess || !hasViewIncoming.Data))
             {
                 return StatusCode(StatusCodes.Status403Forbidden, new
                 {
                     success = false,
-                    message = "Bạn không có quyền xem công văn "
+                    message = "Bạn không có quyền xem công văn"
                 });
             }
 

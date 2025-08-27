@@ -95,7 +95,7 @@ namespace Project.WebAPI.Controllers.User
             }
             var result = await userService.CreateAdminAsync(model, UserId);
             return result.IsSuccess
-                ? Ok(new { success = true, data = result.Data, message = "Tạo tài khoản admin thành công" })
+                ? Ok(new { success = true, data = result.Data, message = "Tạo tài khoản thành công" })
                 : BadRequest(new { success = false, message = result.Error });
         }
 
