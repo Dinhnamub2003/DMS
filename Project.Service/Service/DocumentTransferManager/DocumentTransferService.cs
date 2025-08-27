@@ -134,9 +134,9 @@ namespace Project.Service.Service.DocumentTransferManager
                             CreatedDate = DateTime.Now,
                             ModifiedDate = DateTime.Now,
                             Status = DocumentTransferStatus.Pending,
-                            DocumentId = documentTransfer.DocumentId,
+                            DocumentId = (int)documentTransfer.DocumentId,
                             OrganizationId = orgId,
-                            OrganizationSenderId = documentTransfer.OrganizationSenderId,
+                            OrganizationSenderId = (int)documentTransfer.OrganizationSenderId,
                             Signer = signerName,
                         };
                         
@@ -294,12 +294,12 @@ namespace Project.Service.Service.DocumentTransferManager
                  
 
                     // Update status và lưu vào database
-                    await documentStatusManager.UpdateStatusDocument(documentTransfer.DocumentId, DocumentStatus.Published);
+                    await documentStatusManager.UpdateStatusDocument((int)documentTransfer.DocumentId, DocumentStatus.Published);
                     
                     // Update DocumentTrackingBook với PublishDate và Receivers
                     var updateModel = new DocumentTrackingBookUpdateModel
                     {
-                        DocumentId = documentTransfer.DocumentId,
+                        DocumentId = (int)documentTransfer.DocumentId,
                         PublishDate = DateTime.Now,
                         Receivers = receivers
                     };
@@ -601,7 +601,7 @@ namespace Project.Service.Service.DocumentTransferManager
                 var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery(dt => dt.Id == document.DocumentTransferId  && dt.Status == DocumentTransferStatus.Accepted)
                     .FirstOrDefaultAsync();
         
-                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted)
+                var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentTransfer.DocumentId && !dtb.IsDeleted)
                     .Include(dtb => dtb.TrackingBook)
                     .FirstOrDefaultAsync();
 
@@ -615,7 +615,7 @@ namespace Project.Service.Service.DocumentTransferManager
                 {
                     DocumentId = documentId,
                     ValueReferenceNumber = documentTrackingBook?.ValueReferenceNumber,
-                    Signer = documentTrackingBook?.Signer,
+                    Signer = documentTransfer?.Signer,
                     NumberPage = documentTrackingBook?.NumberPage ?? 0,
                     CreatedBy = documentTrackingBook?.CreatedBy,
                     SymbolNumber = unitOfWork.DocumentTrackingBookRepository.GetQuery(dtb => dtb.DocumentId == documentId).Select(dtb => dtb.SymbolNumber).FirstOrDefault(),

@@ -214,6 +214,7 @@ namespace Project.Service.Service.DocumentManager
                 var document = await unitOfWork.DocumentRepository.GetQuery()
                     .Include(d => d.FileUploads)
                     .Include(d => d.Department)
+                    .Include(d => d.DocumentTransfer)
                     .Include(d => d.DocumentTrackingBooks)
                     .ThenInclude(dtb => dtb.TrackingBook)
                     .ThenInclude(tb => tb.TrackingBookNumbers)

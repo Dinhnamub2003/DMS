@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Project.Service.Service.DocumentTrackingBookManager;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Mvc;
+using Project.Data.Entity;
 using Project.Model.Model.DocumentTrackingBookModel;
-using Project.Service.Service.ReferenceTemplateManager;
-using System.Security.Claims;
+using Project.Model.Model.TrackingBookModel;
+using Project.Service.Service.DocumentTrackingBookManager;
 using Project.Service.Service.Permissons;
+using Project.Service.Service.ReferenceTemplateManager;
 using Project.Service.Service.TrackingBookNumberManager;
+using System.Security.Claims;
 
 namespace Project.WebAPI.Controllers.Doc
 {
@@ -80,7 +83,7 @@ namespace Project.WebAPI.Controllers.Doc
         }
 
         [HttpPost("store-document-arrive-into-tracking-book")]
-        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(string stt,int documentId, int trackingBook,string receiversInfoJson)
+        public async Task<IActionResult> StoreDocumentArriveIntoTrackingBook(string sequenceNumber, int documentId, int trackingBook)
         {
             if (UserId <= 0)
             {
@@ -99,15 +102,46 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "You don't have permission to publish document"
                 });
             }
-            if (documentId <= 0 || trackingBook <= 0)
+   
+            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(sequenceNumber , trackingBook, documentId, UserId);
+            if (result.IsSuccess)
             {
-                return StatusCode(StatusCodes.Status400BadRequest, new
+                return StatusCode(StatusCodes.Status200OK, new
                 {
-                    success = false,
-                    message = "Invalid document id"
+                    success = true,
+                    message = "Store document arrive into tracking book successfully",
+                    data = result.Data
                 });
             }
-            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(stt,documentId, trackingBook, UserId, receiversInfoJson);
+            return StatusCode(StatusCodes.Status400BadRequest, new
+            {
+                success = false,
+                message = result.Error
+            });
+        }
+
+        [HttpPost("create-document-arrive-into-tracking-book")]
+        public async Task<IActionResult> CreateDocumentArriveIntoTrackingBook(StoreDocumentArriveIntoTrackingBook model)
+        {
+            if (UserId <= 0)
+            {
+                return StatusCode(StatusCodes.Status401Unauthorized, new
+                {
+                    success = false,
+                    message = "Unauthorized"
+                });
+            }
+            var hasPermissionResult = await permissionService.HasPermissionAsync(UserId, "WRITE_DOC_BOOK");
+            if (!hasPermissionResult.IsSuccess || !hasPermissionResult.Data)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    success = false,
+                    message = "You don't have permission to publish document"
+                });
+            }
+
+            var result = await documentTrackingBookService.CreateDocumentArriveIntoTrackingBook(model, UserId);
             if (result.IsSuccess)
             {
                 return StatusCode(StatusCodes.Status200OK, new

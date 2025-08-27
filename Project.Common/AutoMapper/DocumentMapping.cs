@@ -48,6 +48,7 @@ namespace Project.Common.AutoMapper
             .ForMember(dest => dest.OrganizationId, opt => opt.MapFrom(src => src.Organization.Id))
             .ForMember(dest => dest.OrganizationName, opt => opt.MapFrom(src => src.Organization.Name))
             .ForMember(dest => dest.FileUploads, opt => opt.MapFrom(src => src.FileUploads))
+            .ForMember(dest => dest.DocumentTransferId, opt => opt.MapFrom(src => src.DocumentTransferId))
 
             .ForMember(dest => dest.CreatedDate,
                opt => opt.MapFrom(src => src.CreatedDate.ToString("dd-MM-yyyy HH:mm:ss")))

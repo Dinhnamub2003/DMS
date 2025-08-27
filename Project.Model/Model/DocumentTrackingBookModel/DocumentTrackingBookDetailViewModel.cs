@@ -25,5 +25,7 @@ namespace Project.Model.Model.DocumentTrackingBookModel
         // Nhóm người nhận theo đơn vị/phòng ban/người dùng đích danh
         public List<ReceiverGroupViewModel>? ReceiverGroups { get; set; }
 
+
+
     }
 }

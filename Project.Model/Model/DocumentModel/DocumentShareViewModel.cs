@@ -26,7 +26,8 @@ namespace Project.Model.Model.DocumentModel
         public bool? IsDeletable { get; set; } 
 
         public string? CreatedDate { get; set; }
-       
+ 
+
         public DocumentViewModel? DocumentDetail { get; set; }
 
         /// <summary>

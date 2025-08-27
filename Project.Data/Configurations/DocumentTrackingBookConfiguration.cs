@@ -40,11 +40,15 @@ namespace Project.Data.Configurations
                 .IsRequired(false);
 
 
+
             // Text Properties
             builder.Property(x => x.Signer)
                 .IsRequired(false)
                 .HasMaxLength(255);
-                
+            builder.Property(x => x.OrganizationSenderName)
+                    .IsRequired(false)
+                    .HasMaxLength(255);
+
             builder.Property(x => x.ValueReferenceNumber)
                 .IsRequired(false)
                 .HasMaxLength(500);

@@ -18,7 +18,8 @@ namespace Project.Data.Entity
         public string? ValueReferenceNumber { get; set; }
         public string? SymbolNumber { get; set; }
         public string? ReceiversInfor { get; set; }
-        
+        public string? OrganizationSenderName { get; set; }
+
         [ForeignKey("DocumentId")]
         public virtual Document? Document { get; set; }
         [ForeignKey("TrackingBookId")]

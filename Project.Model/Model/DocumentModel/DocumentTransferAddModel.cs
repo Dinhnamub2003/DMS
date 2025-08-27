@@ -8,8 +8,8 @@ namespace Project.Model.Model.DocumentModel
 {
     public class DocumentTransferAddModel
     {
-        public int DocumentId { get; set; }
-        public int OrganizationSenderId { get; set; }
+        public int? DocumentId { get; set; }
+        public int? OrganizationSenderId { get; set; }
         public List<int>? OrganizationIds { get; set; }
         public List<DepartmentModel>? Departments { get; set; }
         public List<UserModel>? Users { get; set; }

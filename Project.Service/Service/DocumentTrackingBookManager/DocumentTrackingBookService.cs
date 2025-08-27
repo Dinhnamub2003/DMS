@@ -6,10 +6,12 @@ using Project.Business.Infrastructure;
 using Project.Common.Helper;
 using Project.Data.Entity;
 using Project.Data.Enum;
+using Project.Model.Model.CommonModel;
 using Project.Model.Model.DocumentModel;
 using Project.Model.Model.DocumentTrackingBookModel;
 using Project.Model.Model.EmailModel;
 using Project.Model.Model.StamModel;
+using Project.Model.Model.TrackingBookModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
 using Project.Service.Service.Email.TemplateService;
@@ -19,7 +21,6 @@ using Project.Service.Service.Notifications;
 using Project.Service.Service.TrackingBookNumberManager;
 using Project.Shared.Common;
 using Project.Shared.Common.Enums;
-using Project.Model.Model.CommonModel;
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
@@ -144,7 +145,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(string sequenceNumber, int documentId, int trackingBook, int createdBy, string receiversInfoJson)
+        public async Task<Result<bool>> StoreDocumentArriveIntoTrackingBook(string sequenceNumber, int documentId, int trackingBook, int createdBy)
         {
             try
             {
@@ -163,23 +164,28 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     return Result<bool>.Failure("Document does not have associated transfer information.");
                 }
 
-                // Parse receiversInfo từ JSON string parameter
-                var receiversInfo = JsonConvert.DeserializeObject<List<ReceiverInfoDto>>(receiversInfoJson);
-                if (receiversInfo == null)
-                {
-                    return Result<bool>.Failure("Invalid receivers info format.");
-                }
+                // Tạo ReceiversInfor từ dữ liệu trong DocumentTransfer
+                var receiversInfo = new List<ReceiverInfoDto>();
 
                 // Chuẩn bị danh sách IDs để query tên
-                var deptIds = receiversInfo.Where(r => r.Type == "department" && r.DepartmentId.HasValue)
-                    .Select(r => r.DepartmentId.Value)
-                    .Distinct()
-                    .ToList();
+                var deptIds = new List<int>();
+                var userIds = new List<int>();
 
-                var userIds = receiversInfo.Where(r => r.Type == "user" && r.UserId.HasValue)
-                    .Select(r => r.UserId.Value)
-                    .Distinct()
-                    .ToList();
+                if (!string.IsNullOrEmpty(document.DocumentTransfer.DepartmentIds))
+                {
+                    deptIds = document.DocumentTransfer.DepartmentIds.Split(',')
+                        .Where(id => !string.IsNullOrEmpty(id))
+                        .Select(int.Parse)
+                        .ToList();
+                }
+
+                if (!string.IsNullOrEmpty(document.DocumentTransfer.UserIds))
+                {
+                    userIds = document.DocumentTransfer.UserIds.Split(',')
+                        .Where(id => !string.IsNullOrEmpty(id))
+                        .Select(int.Parse)
+                        .ToList();
+                }
 
                 // Query tất cả tên departments và users một lần
                 var departmentNames = new Dictionary<int, string>();
@@ -215,35 +221,41 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
                         var userDeptNames = userDepartments.ToDictionary(d => d.Id, d => d.Name);
 
-                        // Cập nhật receiversInfo với thông tin đầy đủ
-                        foreach (var receiver in receiversInfo.Where(r => r.Type == "user" && r.UserId.HasValue))
-                        {
-                            if (userNames.TryGetValue(receiver.UserId.Value, out var userName))
-                            {
-                                receiver.UserNames = userName;
+                        // Cập nhật userNames dictionary để chứa cả user info
+                        var userInfos = users.ToDictionary(u => u.Id, u => new { u.FullName, u.DeptId });
 
-                                // Tìm department của user
-                                var user = users.FirstOrDefault(u => u.Id == receiver.UserId.Value);
-                                if (user?.DeptId != null && userDeptNames.TryGetValue(user.DeptId.Value, out var deptName))
+                        // Tạo receiver cho từng user với đầy đủ thông tin
+                        foreach (var userId in userIds)
+                        {
+                            if (userInfos.TryGetValue(userId, out var userInfo))
+                            {
+                                receiversInfo.Add(new ReceiverInfoDto
                                 {
-                                    receiver.DepartmentId = user.DeptId.Value;
-                                    receiver.DepartmentNames = deptName;
-                                }
+                                    Type = "user",
+                                    UserId = userId,
+                                    UserNames = userNames.GetValueOrDefault(userId),
+                                    DepartmentId = userInfo.DeptId,
+                                    DepartmentNames = userDeptNames.GetValueOrDefault((int)userInfo.DeptId)
+                                });
                             }
                         }
+
+                        // Bỏ qua phần tạo user receivers ở dưới vì đã tạo ở đây rồi
+                        userIds.Clear();
                     }
                 }
 
-                // Cập nhật receiversInfo với tên departments
-                foreach (var receiver in receiversInfo.Where(r => r.Type == "department" && r.DepartmentId.HasValue))
+                // Tạo receiver cho từng department
+                foreach (var deptId in deptIds)
                 {
-                    if (departmentNames.TryGetValue(receiver.DepartmentId.Value, out var deptName))
+                    receiversInfo.Add(new ReceiverInfoDto
                     {
-                        receiver.DepartmentNames = deptName;
-                    }
+                        Type = "department",
+                        DepartmentId = deptId,
+                        DepartmentNames = departmentNames.GetValueOrDefault(deptId)
+                    });
                 }
 
-                // ... existing code ...
 
                 // Lấy SymbolNumber theo flow: DocumentTransfer -> Document gốc -> DocumentTrackingBook
                 var documentTransfer = await unitOfWork.DocumentTransferRepository.GetQuery()
@@ -256,6 +268,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 var originalDocumentId = documentTransfer?.DocumentId;
 
                 // Lấy SymbolNumber từ DocumentTrackingBook của document gốc
+
                 int numberPage = 0;
                 if (originalDocumentId.HasValue)
                 {
@@ -263,8 +276,11 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         .Where(dtb => dtb.DocumentId == originalDocumentId.Value)
                         .FirstOrDefaultAsync();
 
+
                     numberPage = (int)originalTrackingBook.NumberPage;
+
                 }
+
 
                 var newDocument = new DocumentTrackingBook
                 {
@@ -273,14 +289,14 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     ArriveDate = document.DocumentTransfer.CreatedDate,
                     ReceiversInfor = JsonConvert.SerializeObject(receiversInfo),
                     CreatedBy = createdBy,
-                    ModifiedBy = createdBy,
+                    ModifiedBy = createdBy, // Set ModifiedBy để thỏa mãn constraint
                     CreatedDate = DateTimeOffset.UtcNow,
                     ModifiedDate = DateTimeOffset.UtcNow,
                     SymbolNumber = sequenceNumber,
                     Signer = document.DocumentTransfer.Signer,
                     NumberPage = numberPage
-                };
 
+                };
                 unitOfWork.DocumentTrackingBookRepository.Add(newDocument);
 
                 await documentStatusManager.UpdateStatusDocument(documentId, DocumentStatus.SaveTrackingBook);
@@ -292,7 +308,145 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                 return Result<bool>.Failure($"Error when saving document into tracking book: {ex.Message}");
             }
         }
+        public async Task<Result<bool>> CreateDocumentArriveIntoTrackingBook(StoreDocumentArriveIntoTrackingBook model, int userId)
+        {
+            try
+            {
+                // Gộp thành 1 truy vấn: lấy Document và DocumentTransfer cùng lúc
+                var document = await unitOfWork.DocumentRepository.GetQuery()
+                    .Include(d => d.DocumentTransfer)
+                    .Include(d => d.DocumentTrackingBooks)
+                    .FirstOrDefaultAsync(d => d.Id == model.DocumentId);
+                if (document == null)
+                {
+                    return Result<bool>.Failure("Document not found.");
+                }
 
+                // Tạo receiversInfo từ dữ liệu trong DocumentTransferAddModel
+                var receiversInfo = new List<ReceiverInfoDto>();
+                
+                // Xử lý organizations từ DTO
+                if (model.model.OrganizationIds != null && model.model.OrganizationIds.Any())
+                {
+                    var orgIds = model.model.OrganizationIds.Distinct().ToList();
+                    
+                    // Query thông tin organization
+                    var organizations = await unitOfWork.OrganizationRepository.GetQuery()
+                        .Where(o => orgIds.Contains(o.Id))
+                        .Select(o => new { o.Id, o.Name })
+                        .ToListAsync();
+                        
+                    var orgNames = organizations.ToDictionary(o => o.Id, o => o.Name);
+                    
+                    // Tạo receiver cho từng organization
+                    foreach (var orgId in orgIds)
+                    {
+                        receiversInfo.Add(new ReceiverInfoDto
+                        {
+                            Type = "organization",
+                            OrganizationId = orgId,
+                            OrganizationNames = orgNames.GetValueOrDefault(orgId)
+                        });
+                    }
+                }
+                // Xử lý departments từ DTO
+                if (model.model.Departments != null && model.model.Departments.Any())
+                {
+                    var deptIds = model.model.Departments.Select(d => d.DepartmentId).Distinct().ToList();
+
+                    // Query tên departments
+                    var departments = await unitOfWork.DepartmentRepository.GetQuery()
+                        .Where(d => deptIds.Contains(d.Id))
+                        .Select(d => new { d.Id, d.Name })
+                        .ToListAsync();
+
+                    var departmentNames = departments.ToDictionary(d => d.Id, d => d.Name);
+
+                    // Tạo receiver cho từng department
+                    foreach (var dept in model.model.Departments)
+                    {
+                        receiversInfo.Add(new ReceiverInfoDto
+                        {
+                            Type = "department",
+                            DepartmentId = dept.DepartmentId,
+                            DepartmentNames = departmentNames.GetValueOrDefault(dept.DepartmentId)
+                        });
+                    }
+                }
+
+                // Xử lý users từ DTO
+                if (model.model.Users != null && model.model.Users.Any())
+                {
+                    var userIds = model.model.Users.Select(u => u.UserId).Distinct().ToList();
+
+                    // Query thông tin users và departments của họ
+                    var users = await unitOfWork.AppUserRepository.GetQuery()
+                        .Where(u => userIds.Contains(u.Id))
+                        .Select(u => new { u.Id, u.FullName, u.DeptId })
+                        .ToListAsync();
+
+                    var userNames = users.ToDictionary(u => u.Id, u => u.FullName);
+
+                    // Lấy department IDs của users
+                    var userDeptIds = users.Where(u => u.DeptId.HasValue).Select(u => u.DeptId.Value).Distinct().ToList();
+
+                    var userDeptNames = new Dictionary<int, string>();
+                    if (userDeptIds.Any())
+                    {
+                        var userDepartments = await unitOfWork.DepartmentRepository.GetQuery()
+                            .Where(d => userDeptIds.Contains(d.Id))
+                            .Select(d => new { d.Id, d.Name })
+                            .ToListAsync();
+
+                        userDeptNames = userDepartments.ToDictionary(d => d.Id, d => d.Name);
+                    }
+
+                    // Tạo receiver cho từng user
+                    foreach (var user in model.model.Users)
+                    {
+                        var userInfo = users.FirstOrDefault(u => u.Id == user.UserId);
+                        if (userInfo != null)
+                        {
+                            receiversInfo.Add(new ReceiverInfoDto
+                            {
+                                Type = "user",
+                                UserId = user.UserId,
+                                UserNames = userNames.GetValueOrDefault(user.UserId),
+                                DepartmentId = userInfo.DeptId,
+                                DepartmentNames = userInfo.DeptId.HasValue ? userDeptNames.GetValueOrDefault(userInfo.DeptId.Value) : null
+                            });
+                        }
+                    }
+                }
+
+                var newDocument = new DocumentTrackingBook
+                {
+                    TrackingBookId = model.TrackingBookId,
+                    DocumentId = model.DocumentId,
+                    ArriveDate = model.PublishDate,
+                    ReceiversInfor = JsonConvert.SerializeObject(receiversInfo),
+                    CreatedBy = userId,
+                    ModifiedBy = userId,
+                    CreatedDate = DateTimeOffset.UtcNow,
+                    ModifiedDate = DateTimeOffset.UtcNow,
+                    SymbolNumber = model.SymbolNumber,
+                    ValueReferenceNumber = model.ValueReferenceNumber,
+                    Signer = model.Signer,
+                    NumberPage = model.NumberPage,
+                    OrganizationSenderName = model.OrganizationSenderName,
+                };
+
+                unitOfWork.DocumentTrackingBookRepository.Add(newDocument);
+
+                await documentStatusManager.UpdateStatusDocument((int)model.DocumentId, DocumentStatus.SaveTrackingBook);
+                await unitOfWork.SaveChangesAsync();
+                return Result<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.Failure($"Error when saving document into tracking book: {ex.Message}");
+            }
+        }
         /// <summary>
         /// Lấy document tracking book với thông tin chi tiết
         /// </summary>
@@ -628,7 +782,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     { "SenderOrganizationName", organizationSenderName ?? "N/A" },
                     { "DocumentSummary", string.IsNullOrWhiteSpace(documentDetails.DocumentName) ? documentDetails.Summary ?? "N/A" : documentDetails.DocumentName },
                     { "DocumentSymbolNumber", documentDetails.DocumentTrackingBooks?.FirstOrDefault()?.SymbolNumber ?? "N/A" },
-                    { "DocumentLink", $"{configuration["App:BaseUrl"]}/documents/{documentDetails.Id}" },
+                    { "DocumentLink", $"{configuration["App:BaseUrl"]}" },
                     { "RecipientName", recipient.FullName ?? "N/A" },
                     { "RecipientEmail", recipient.Email }
                 };
@@ -741,34 +895,31 @@ namespace Project.Service.Service.DocumentTrackingBookManager
             }
         }
 
-        public async Task<Result<DocumentTrackingBookDetailViewModel>> GetDocumentTrackingBookDetail(int documentId, int created)
+        public async Task<Result<DocumentTransferDetailViewModel>> GetDocumentTrackingBookDetail(int documentId, int created)
         {
             try
             {
                 var documentTrackingBook = await unitOfWork.DocumentTrackingBookRepository.GetQuery()
                     .Include(dtb => dtb.TrackingBook)
-                    .Where(dtb => dtb.DocumentId == documentId && !dtb.IsDeleted && (dtb.Document.Status == DocumentStatus.SaveTrackingBook || dtb.Document.Status == DocumentStatus.Published
-                    || dtb.Document.Status == DocumentStatus.AddSymbolNumber))
+                    .Where(dtb => dtb.DocumentId == documentId)
                     .FirstOrDefaultAsync();
 
                 if (documentTrackingBook == null)
                 {
-                    return Result<DocumentTrackingBookDetailViewModel>.Failure("Document tracking book not found.");
+                    return Result<DocumentTransferDetailViewModel>.Failure("Document tracking book not found.");
                 }
 
                 var trackingBook = await unitOfWork.TrackingBookRepository.GetQuery()
-                    .Include(tb => tb.TrackingBookNumbers)
                     .Where(tb => tb.Id == documentTrackingBook.TrackingBookId && !tb.IsDeleted)
                     .FirstOrDefaultAsync();
 
                 if (trackingBook == null)
                 {
-                    return Result<DocumentTrackingBookDetailViewModel>.Failure("Tracking book not found.");
+                    return Result<DocumentTransferDetailViewModel>.Failure("Tracking book not found.");
                 }
-                int organizationSenderId = unitOfWork.DocumentTransferRepository.GetQuery().Where(dt => dt.DocumentId == documentTrackingBook.DocumentId).Select(dt => dt.OrganizationSenderId).FirstOrDefault();
-                var viewModel = new DocumentTrackingBookDetailViewModel
+                
+                var viewModel = new DocumentTransferDetailViewModel
                 {
-                    STT = trackingBook.TrackingBookNumbers.Select(tb => tb.Number).FirstOrDefault(),
                     DocumentId = documentTrackingBook.DocumentId,
                     TrackingBookName = trackingBook.Name,
                     ValueReferenceNumber = documentTrackingBook.ValueReferenceNumber,
@@ -777,7 +928,7 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     NumberPage = documentTrackingBook.NumberPage,
                     CreatedBy = documentTrackingBook.CreatedBy,
                     PublishDate = documentTrackingBook.PublishDate,
-                    OrganizationSenderName = await unitOfWork.OrganizationRepository.GetQuery(o => o.Id == organizationSenderId).Select(o => o.Name).FirstOrDefaultAsync()
+                    OrganizationSenderName = documentTrackingBook.OrganizationSenderName
                 };
                 // Parse ReceiversInfor và nhóm theo đơn vị/phòng ban
                 if (!string.IsNullOrWhiteSpace(documentTrackingBook.ReceiversInfor))
@@ -841,11 +992,11 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                         viewModel.ReceiverGroups = new List<ReceiverGroupViewModel>();
                     }
                 }
-                return Result<DocumentTrackingBookDetailViewModel>.Success(viewModel);
+                return Result<DocumentTransferDetailViewModel>.Success(viewModel);
             }
             catch (Exception ex)
             {
-                return Result<DocumentTrackingBookDetailViewModel>.Failure($"Error when fetching data of document tracking book: {ex.Message}");
+                return Result<DocumentTransferDetailViewModel>.Failure($"Error when fetching data of document tracking book: {ex.Message}");
             }
 
         }
