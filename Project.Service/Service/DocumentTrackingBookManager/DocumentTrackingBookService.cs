@@ -167,7 +167,23 @@ namespace Project.Service.Service.DocumentTrackingBookManager
 
                 // Tạo ReceiversInfor từ dữ liệu trong DocumentTransfer
                 var receiversInfo = new List<ReceiverInfoDto>();
+                if (document.DocumentTransfer.OrganizationId > 0)
+                {
+                    var organization = await unitOfWork.OrganizationRepository.GetQuery()
+                        .Where(o => o.Id == document.DocumentTransfer.OrganizationId)
+                        .Select(o => new { o.Id, o.Name })
+                        .FirstOrDefaultAsync();
 
+                    if (organization != null)
+                    {
+                        receiversInfo.Add(new ReceiverInfoDto
+                        {
+                            Type = "organization",
+                            OrganizationId = organization.Id,
+                            OrganizationNames = organization.Name
+                        });
+                    }
+                }
                 // Chuẩn bị danh sách IDs để query tên
                 var deptIds = new List<int>();
                 var userIds = new List<int>();
@@ -645,13 +661,14 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                           $"{configuration["App:BaseUrl"]}/incoming/pending/{documentTrackingBook.Document.Id}");
                     }
 
-                    await documentStatusManager.UpdateStatusDocument((int)documentTrackingBook.DocumentId, DocumentStatus.Published);
-
-                    var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
-                        .Where(ds => ds.DocumentId == documentTrackingBook.DocumentId && ds.UserId == userId && !ds.IsDeleted)
-                        .OrderByDescending(ds => ds.ModifiedDate)
-                        .FirstOrDefaultAsync();
-
+                }
+                
+                var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                    .Where(ds => ds.DocumentId == documentTrackingBook.DocumentId && ds.UserId == userId && !ds.IsDeleted)
+                    .OrderByDescending(ds => ds.ModifiedDate)
+                    .FirstOrDefaultAsync();
+                if (documentShare != null)
+                {
                     var _updateModel = new DocumentProcessUpdateModel
                     {
                         DocumentShareId = documentShare.Id,
@@ -662,8 +679,8 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                     {
                         await documentShareService.FinishDocument((int)documentShare.Id);
                     }
-
                 }
+                await documentStatusManager.UpdateStatusDocument((int)documentTrackingBook.DocumentId, DocumentStatus.Published);
 
                 await unitOfWork.SaveChangesAsync();
                 return Result<bool>.Success(true);

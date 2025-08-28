@@ -102,8 +102,16 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "You don't have permission to publish document"
                 });
             }
-   
-            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(sequenceNumber , trackingBook, documentId, UserId);
+            var checkExisting = await trackingBookNumberService.CheckNumberExistsAsync(UserId, trackingBook, int.Parse(sequenceNumber));
+            if (!checkExisting.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Number has expired, please try again"
+                });
+            }
+            var result = await documentTrackingBookService.StoreDocumentArriveIntoTrackingBook(sequenceNumber , documentId, trackingBook, UserId);
             if (result.IsSuccess)
             {
                 return StatusCode(StatusCodes.Status200OK, new
@@ -121,7 +129,7 @@ namespace Project.WebAPI.Controllers.Doc
         }
 
         [HttpPost("create-document-arrive-into-tracking-book")]
-        public async Task<IActionResult> CreateDocumentArriveIntoTrackingBook(StoreDocumentArriveIntoTrackingBook model)
+        public async Task<IActionResult> CreateDocumentArriveIntoTrackingBook(StoreDocumentArriveIntoTrackingBook model, string sequenceNumber)
         {
             if (UserId <= 0)
             {
@@ -140,7 +148,15 @@ namespace Project.WebAPI.Controllers.Doc
                     message = "You don't have permission to publish document"
                 });
             }
-
+            var checkExisting = await trackingBookNumberService.CheckNumberExistsAsync(UserId, model.TrackingBookId, int.Parse(sequenceNumber));
+            if (!checkExisting.IsSuccess)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, new
+                {
+                    success = false,
+                    message = "Number has expired, please try again"
+                });
+            }
             var result = await documentTrackingBookService.CreateDocumentArriveIntoTrackingBook(model, UserId);
             if (result.IsSuccess)
             {
@@ -239,7 +255,7 @@ namespace Project.WebAPI.Controllers.Doc
             });
         }
         [HttpPost("publish-document-tracking-book")]
-        public async Task<IActionResult> PublishDocumentTrackingBook(int documentId)
+        public async Task<IActionResult> PublishDocumentTrackingBook(int documentId, int trackingBookId)
         {
             if (UserId <= 0)
             {
@@ -271,7 +287,7 @@ namespace Project.WebAPI.Controllers.Doc
             }
 
             var result = await documentTrackingBookService.PublishDocumentTrackingBook(documentId, UserId);
-
+       
             if (result.IsSuccess)
             {
                 return StatusCode(StatusCodes.Status200OK, new
