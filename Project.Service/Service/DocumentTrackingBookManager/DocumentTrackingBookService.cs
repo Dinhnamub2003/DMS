@@ -14,6 +14,7 @@ using Project.Model.Model.StamModel;
 using Project.Model.Model.TrackingBookModel;
 using Project.Service.Service.DocumentManager;
 using Project.Service.Service.DocumentProcessManager;
+using Project.Service.Service.DocumentShareManager;
 using Project.Service.Service.Email.TemplateService;
 using Project.Service.Service.EncryptManager;
 using Project.Service.Service.FileUploadManager;
@@ -24,7 +25,7 @@ using Project.Shared.Common.Enums;
 
 namespace Project.Service.Service.DocumentTrackingBookManager
 {
-    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentProcessService documentProcessService, IEmailTemplateService emailTemplateService,
+    public class DocumentTrackingBookService(IUnitOfWork unitOfWork, IDocumentShareService documentShareService, IDocumentProcessService documentProcessService, IEmailTemplateService emailTemplateService,
     IConfiguration configuration, IDocumentStatusManager documentStatusManager,
     IFileService fileService, ILogger<DocumentTrackingBookService> logger,
     IEncryptService encryptService, INotificationService notificationService) : IDocumentTrackingBookService
@@ -642,6 +643,24 @@ namespace Project.Service.Service.DocumentTrackingBookManager
                          documentTrackingBook.Document.Id,
                          "Document",
                           $"{configuration["App:BaseUrl"]}/incoming/pending/{documentTrackingBook.Document.Id}");
+                    }
+
+                    await documentStatusManager.UpdateStatusDocument((int)documentTrackingBook.DocumentId, DocumentStatus.Published);
+
+                    var documentShare = await unitOfWork.DocumentShareRepository.GetQuery()
+                        .Where(ds => ds.DocumentId == documentTrackingBook.DocumentId && ds.UserId == userId && !ds.IsDeleted)
+                        .OrderByDescending(ds => ds.ModifiedDate)
+                        .FirstOrDefaultAsync();
+
+                    var _updateModel = new DocumentProcessUpdateModel
+                    {
+                        DocumentShareId = documentShare.Id,
+                        Status = ProcessStatus.Publish
+                    };
+                    var resultProcess = await documentProcessService.UpdateDocumentProcess(_updateModel);
+                    if (resultProcess.IsSuccess)
+                    {
+                        await documentShareService.FinishDocument((int)documentShare.Id);
                     }
 
                 }
