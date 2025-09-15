@@ -1,93 +1,194 @@
-# SEP_490
+# Project.DMS — Document Management System
 
+A modular .NET solution for managing outgoing and incoming documents, sharing, tracking books, permissions, encrypted file storage (Azure Blob), and real‑time notifications.
 
+## Overview
+Project.DMS provides a role‑based document workflow platform with secure file handling and a RESTful API. It supports document creation, sharing, publishing, transfer/accept flows, versioning, and tracking books, with encryption at rest for files stored in Azure Blob Storage.
 
-## Getting started
+## Features
+- Document lifecycle: create, share, publish, transfer, accept incoming
+- Tracking books: symbol numbers, arrive/publish dates, receivers
+- Organization/Department/Role/Permission model
+- File management: versioning and related documents
+- File encryption at rest on Azure Blob (AES‑CBC, per‑file key)
+- RESTful Web API with Swagger/OpenAPI
+- Seed data for quick start
+- Docker support
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+## Architecture
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/phucnvhe171648/sep_490.git
-git branch -M main
-git push -uf origin main
+Project.DMS.sln
+├─ Project.WebAPI/           # ASP.NET Core Web API (entry point)
+├─ Project.Service/          # Domain services (business logic)
+├─ Project.Data/             # EF Core entities, DbContext, migrations, seed
+├─ Project.Model/            # DTOs / ViewModels
+├─ Project.Business/         # Infrastructure repositories & Unit of Work
+├─ Project.Realtime/         # Real‑time notifications
+├─ Project.Common/           # Helpers, mapping profiles, validators
+├─ README.md
+├─ Dockerfile
+└─ docker-compose.yml
 ```
 
-## Integrate with your tools
+## Tech Stack
+- .NET (ASP.NET Core Web API, C#)
+- Entity Framework Core (Code‑First Migrations)
+- SQL Server (or compatible RDBMS)
+- Azure Blob Storage
+- Swagger (OpenAPI)
+- Docker / Docker Compose
 
-- [ ] [Set up project integrations](https://gitlab.com/phucnvhe171648/sep_490/-/settings/integrations)
+## Prerequisites
+- .NET SDK 8.0 (or the project’s target SDK)
+- SQL Server (local/dev) or compatible database
+- Azure Storage account (or Azurite for local development)
+- Docker Desktop (optional)
 
-## Collaborate with your team
+## Getting Started
+### 1) Configure application settings
+Do not commit real `appsettings*.json`. Use the provided template and environment variables.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Steps:
+- Copy `Project.WebAPI/appsettings.Template.json` to `Project.WebAPI/appsettings.json` (and optionally `appsettings.Development.json`).
+- Fill in your own connection string and Azure Blob settings.
+- Prefer overriding secrets via environment variables in development/production.
 
-## Test and Deploy
+Key sections:
+- Database connection string (`ConnectionStrings:DefaultConnection`)
+- Azure Blob Storage (`AzureBlob:ConnectionString`, `AzureBlob:Container`)
 
-Use the built-in continuous integration in GitLab.
+Example (Development `appsettings.json`):
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=ProjectDms;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "AzureBlob": {
+    "ConnectionString": "UseDevelopmentStorage=true",
+    "Container": "files"
+  }
+}
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Environment variable overrides (examples):
+```bash
+setx ConnectionStrings__DefaultConnection "Server=localhost;Database=ProjectDms;Trusted_Connection=True;TrustServerCertificate=True;"
+setx AzureBlob__ConnectionString "UseDevelopmentStorage=true"
+setx AzureBlob__Container "files"
+```
 
-***
+### 2) Prepare the database
+Run EF Core migrations from the solution root or `Project.WebAPI` directory:
+```bash
+# from solution root
+dotnet build
 
-# Editing this README
+# apply migrations
+dotnet ef database update --project Project.Data --startup-project Project.WebAPI
+```
+Seed data (organizations, departments, roles, permissions, users, tracking books, categories, email templates, etc.) is applied via `Project.Data/Data/SeedData.cs` during initialization.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 3) Run the API (Development)
+Using dotnet:
+```bash
+# from solution root
+dotnet build
+cd Project.WebAPI
+dotnet run
+```
+Open Swagger at:
+```
+https://localhost:xxxx/swagger
+http://localhost:xxxx/swagger
+```
 
-## Suggestions for a good README
+Using Docker:
+```bash
+# build image
+docker build -t project.dms-api -f Dockerfile .
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+# run (ensure env vars or appsettings are provided)
+docker run -p 5000:8080 --name project-dms project.dms-api
+```
+Or with Docker Compose:
+```bash
+docker-compose up -d --build
+```
 
-## Name
-Choose a self-explaining name for your project.
+## Core Concepts
+### Roles and permissions
+- System roles per organization: `ORG_LEADER`, `DEPT_LEADER`, `DOC_HANDLER`, `DOC_OFFICER`, `ADMIN_ORG`, `PRESIDENT`
+- Permissions are seeded and mapped to roles in `SeedData.cs`
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Documents
+- Outgoing and incoming flows
+- Transfer and accept flows for inter‑organization sharing
+- Tracking Book numbers, symbol numbers, arrive/publish dates
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Files and versions
+- Stored in Azure Blob
+- Versioning supported
+- Related documents supported
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Security: File encryption at rest
+Confidential files are encrypted before uploading to Azure Blob Storage.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- Algorithm: AES (symmetric), CBC mode, PKCS7 padding
+- Key size: 128‑bit per file
+- IV: random per encryption; prepended to ciphertext
+- Storage format: Base64( IV || Ciphertext ) persisted as file bytes
+- Filename encryption: original filename encrypted with the per‑file key
+- Key storage: Base64 string stored in DB (`FileUpload.EncryptedKey`)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Encryption flow (simplified):
+1) Generate a per‑file AES key → `GenerateKey()`
+2) Encrypt content → `EncryptToBase64(content, key)` (prepends IV)
+3) Encrypt filename → `EncryptToBase64(utf8(fileName), key)`
+4) Upload encrypted bytes to Blob → `SaveEncryptedFileToDiskAsync()`
+5) Persist `IsEncryptedFile=true`, `EncryptedKey`, `EncryptedFileName`, `Path`
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Decryption flow:
+1) Download bytes → split IV and ciphertext
+2) Decrypt with stored key → `DecryptFromBase64()`
+3) Decrypt filename similarly
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Access control:
+- For confidential documents, file view/download is restricted to authorized receivers (users/departments/organizations defined by the Tracking Book).
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## API Documentation
+- Swagger UI is available at `/swagger` when the API is running.
+- Controllers cover documents, sharing, tracking books, categories, and more.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Seed Data
+Defined in `Project.Data/Data/SeedData.cs`:
+- Organizations (e.g., FPT, Greenwich, Polytechnic)
+- Departments per organization
+- Roles, permissions, role‑permission mappings
+- Users per organization (includes `ADMIN_ORG`) with default password `Password123!`
+- Tracking books
+- Categories per department
+- Email templates
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Environment Variables
+- `ConnectionStrings__DefaultConnection`
+- `AzureBlob__ConnectionString`
+- `AzureBlob__Container`
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Troubleshooting
+- EF tools missing: `dotnet tool install --global dotnet-ef`
+- SSL issues in dev: use HTTP or trust dev certs `dotnet dev-certs https --trust`
+- Azure Blob errors: verify `AzureBlob` settings and container existence
+- Base64 decrypt errors: ensure `EncryptedFileName` and content are valid Base64 and match the stored key
+- Confidential file denied: verify Tracking Book receivers and user membership
+
+## Useful scripts
+```bash
+# apply migrations (from solution root)
+dotnet ef database update --project Project.Data --startup-project Project.WebAPI
+
+# run API
+dotnet run --project Project.WebAPI
+```
 
 ## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Internal project. All rights reserved.
